@@ -21,6 +21,12 @@ CONF_MANUFACTURER_CODE = "manufacturer_code"
 CONF_CLOUD_NAME = "cloud_name"
 CONF_REFRESH_INTERVAL = "refresh_interval"
 CONF_MAC = "mac"
+# Marks an entry for a udp_version >= 4 ("TLS") device. These devices use a
+# provisioned app certificate instead of the classic V3 token/key handshake.
+CONF_TLS = "tls"
+
+# Local storage for per-device JSON configs, e.g. `.storage/midea_ac_lan/`.
+STORAGE_PATH = f".storage/{DOMAIN}"
 
 # Select DEFAULT_CLOUD from the list of supported cloud. Index 1 (SmartHome)
 # exposes the E3 dayReportV2 usage report through its per-cloud proxy alias, so

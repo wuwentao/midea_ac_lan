@@ -61,6 +61,7 @@ from midealan.discover import discover
 
 if TYPE_CHECKING:
     from aiohttp import ClientSession
+    from midealan.tls import CertBundle
 
 from homeassistant.config_entries import ConfigFlowResult  # pylint: disable=E0611
 
@@ -76,14 +77,17 @@ from .const import (
     CONF_SN,
     CONF_SN8,
     CONF_SUBTYPE,
+    CONF_TLS,
     DEFAULT_CLOUD,
     DEVICES,
     DOMAIN,
     EXTRA_CONTROL,
     EXTRA_SENSOR,
+    STORAGE_PATH,
     supports_device,
 )
 from .midea_devices import MIDEA_DEVICES
+from .tls_storage import cert_bundle_from_storage, cert_bundle_to_storage
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -135,8 +139,6 @@ ADD_WAY = {
     "cache": "Remove login cache",
 }
 
-
-STORAGE_PATH = f".storage/{DOMAIN}"
 
 SKIP_LOGIN = "Skip Login (input any user/password)"
 
@@ -620,9 +622,84 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
 
         """
         try:
-            return await dm.connect()
+            return bool(await dm.connect())
         finally:
             dm.close_socket()
+
+    async def _async_add_tls_device(
+        self,
+        device_id: int,
+        device: dict,
+        cert_bundle: "CertBundle | None" = None,
+    ) -> ConfigFlowResult:
+        """Provision a certificate, test the connection, and add a TLS device.
+
+        TLS (udp_version >= 4) devices are authenticated with a cloud-issued app
+        certificate. Persist that certificate and its generated EC private key
+        in the per-device storage record, matching the official app's CertDB.
+
+        Returns
+        -------
+        Config flow result: the created entry on success, otherwise the auto
+        step with an error.
+
+        """
+        if cert_bundle is None:
+            if self.cloud is None:
+                return await self.async_step_auto(error="Cloud login is required")
+            cert_bundle = await self.cloud.apply_cert()
+        if cert_bundle is None:
+            return await self.async_step_auto(
+                error=(
+                    "Can't provision a certificate from the Midea cloud; a "
+                    "personal Midea account is required for TLS devices"
+                ),
+            )
+        dm = MideaDevice(
+            name="",
+            device_id=device_id,
+            device_type=cast("DeviceType", device.get(CONF_TYPE)),
+            ip_address=cast("str", device.get(CONF_IP_ADDRESS)),
+            port=cast("int", device.get(CONF_PORT)),
+            token="",
+            key="",
+            device_protocol=ProtocolVersion.V3,
+            model=cast("str", device.get(CONF_MODEL)),
+            subtype=0,
+            attributes={},
+        )
+        dm.apply_cert_bundle(cert_bundle)
+        if not await self._try_connect_device(dm):
+            return await self.async_step_auto(
+                error=f"Can't connect to TLS device {device_id}",
+            )
+        name = self.found_device.get(CONF_NAME) or self.supports.get(
+            device.get(CONF_TYPE),
+        )
+        data = {
+            CONF_NAME: name,
+            CONF_DEVICE_ID: device_id,
+            CONF_TYPE: device.get(CONF_TYPE),
+            CONF_PROTOCOL: ProtocolVersion.V3,
+            CONF_IP_ADDRESS: device.get(CONF_IP_ADDRESS),
+            CONF_PORT: device.get(CONF_PORT),
+            CONF_MODEL: device.get(CONF_MODEL),
+            CONF_SUBTYPE: self.found_device.get(CONF_SUBTYPE) or 0,
+            CONF_TOKEN: "",
+            CONF_KEY: "",
+            CONF_MAC: device.get(CONF_MAC),
+            CONF_SN: device.get(CONF_SN),
+            CONF_SN8: self.found_device.get(CONF_SN8),
+            CONF_MANUFACTURER_CODE: self.found_device.get(CONF_MANUFACTURER_CODE),
+            CONF_CLOUD_NAME: self.found_device.get(CONF_CLOUD_NAME)
+            or self._added_with_cloud_name(),
+            # Flag the entry so startup restores the certificate instead of
+            # expecting a token/key.
+            CONF_TLS: True,
+        }
+        stored_data = {**data, **cert_bundle_to_storage(cert_bundle)}
+        await self.hass.async_add_executor_job(self._save_device_config, stored_data)
+        return self.async_create_entry(title=f"{name}", data=data)
 
     async def async_step_auto(
         self,
@@ -654,6 +731,25 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                 self._load_device_config,
                 device_id,
             )
+            if device.get("sn_encrypted") and isinstance(storage_device, dict):
+                cert_bundle = cert_bundle_from_storage(storage_device)
+                if cert_bundle is not None:
+                    self.found_device.update(
+                        {
+                            CONF_NAME: storage_device.get(CONF_NAME),
+                            CONF_SUBTYPE: storage_device.get(CONF_SUBTYPE),
+                            CONF_SN8: storage_device.get(CONF_SN8),
+                            CONF_MANUFACTURER_CODE: storage_device.get(
+                                CONF_MANUFACTURER_CODE,
+                            ),
+                            CONF_CLOUD_NAME: storage_device.get(CONF_CLOUD_NAME),
+                        },
+                    )
+                    return await self._async_add_tls_device(
+                        device_id,
+                        device,
+                        cert_bundle,
+                    )
             # device config already exist, load from local json without cloud
             if self._check_storage_device(device, storage_device):
                 self.found_device = {
@@ -719,6 +815,12 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                 self.found_device[CONF_MANUFACTURER_CODE] = device_info.get(
                     "manufacturer_code",
                 )
+
+            # TLS (udp_version >= 4) devices use a cloud-issued app certificate
+            # instead of a token/key. Provision and persist it during setup, so
+            # these devices skip the V3 token/key path entirely.
+            if device.get("sn_encrypted"):
+                return await self._async_add_tls_device(device_id, device)
 
             # MUST get a auth passed token/key for v3 device, disable add before pass
             if device.get(CONF_PROTOCOL) == ProtocolVersion.V3:
