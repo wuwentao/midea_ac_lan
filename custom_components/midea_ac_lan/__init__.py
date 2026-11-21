@@ -73,6 +73,7 @@ from .tls_storage import cert_bundle_from_storage
 
 if TYPE_CHECKING:
     from midealan.tls import CertBundle
+from .ca_modes import attach_ca_mode_support
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -417,6 +418,7 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> b
         cloud_only,
     )
     if device:
+        attach_ca_mode_support(device)
         if refresh_interval is not None:
             device.set_refresh_interval(refresh_interval)
         await device.open()
