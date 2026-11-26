@@ -21,34 +21,34 @@
 
 ### 默认实体
 
-| 实体 ID                                 | 类型   | 描述     |
-| --------------------------------------- | ------ | -------- |
-| number.{DEVICEID}\_target\_temperature  | number | 目标温度 |
-| select.{DEVICEID}\_mode                 | select | 模式     |
-| switch.{DEVICEID}\_turbo                | switch | 速冷     |
-| sensor.{DEVICEID}\_current\_temperature | sensor | 当前温度 |
+| 实体 ID                                | 类型   | 描述     |
+| -------------------------------------- | ------ | -------- |
+| number.{DEVICEID}\_target_temperature  | number | 目标温度 |
+| select.{DEVICEID}\_mode                | select | 模式     |
+| switch.{DEVICEID}\_turbo               | switch | 速冷     |
+| sensor.{DEVICEID}\_current_temperature | sensor | 当前温度 |
 
 ### 额外实体
 
-| 实体 ID                                     | 类型          | 描述                 |
-| ------------------------------------------- | ------------- | -------------------- |
-| sensor.{DEVICEID}\_ambient\_temperature     | sensor        | 环境温度             |
-| sensor.{DEVICEID}\_compressor\_level        | sensor        | 压缩机档位           |
-| binary\_sensor.{DEVICEID}\_compressor       | binary_sensor | 压缩机               |
-| binary\_sensor.{DEVICEID}\_fan              | binary_sensor | 风机                 |
-| binary\_sensor.{DEVICEID}\_defrost          | binary_sensor | 化霜                 |
-| binary\_sensor.{DEVICEID}\_aux\_load        | binary_sensor | 辅助负载             |
-| binary\_sensor.{DEVICEID}\_light            | binary_sensor | 照明（只读）         |
-| sensor.{DEVICEID}\_compressor\_energy       | sensor        | 压缩机耗电量         |
-| sensor.{DEVICEID}\_estimated\_total\_energy | sensor        | 估算总耗电量         |
-| sensor.{DEVICEID}\_uptime                   | sensor        | 运行时间             |
-| sensor.{DEVICEID}\_defrost\_time            | sensor        | 化霜时间             |
-| sensor.{DEVICEID}\_aux\_load\_time          | sensor        | 辅助负载运行时间     |
-| sensor.{DEVICEID}\_fan\_time                | sensor        | 风机运行时间         |
-| sensor.{DEVICEID}\_light\_time              | sensor        | 照明时间             |
-| sensor.{DEVICEID}\_cabinet\_sensor\_raw     | sensor        | 箱内传感器（原始值） |
-| sensor.{DEVICEID}\_defrost\_sensor\_raw     | sensor        | 化霜传感器（原始值） |
-| sensor.{DEVICEID}\_ambient\_sensor\_raw     | sensor        | 环境传感器（原始值） |
+| 实体 ID                                   | 类型          | 描述                 |
+| ----------------------------------------- | ------------- | -------------------- |
+| sensor.{DEVICEID}\_ambient_temperature    | sensor        | 环境温度             |
+| sensor.{DEVICEID}\_compressor_level       | sensor        | 压缩机档位           |
+| binary_sensor.{DEVICEID}\_compressor      | binary_sensor | 压缩机               |
+| binary_sensor.{DEVICEID}\_fan             | binary_sensor | 风机                 |
+| binary_sensor.{DEVICEID}\_defrost         | binary_sensor | 化霜                 |
+| binary_sensor.{DEVICEID}\_aux_load        | binary_sensor | 辅助负载             |
+| binary_sensor.{DEVICEID}\_light           | binary_sensor | 照明（只读）         |
+| sensor.{DEVICEID}\_compressor_energy      | sensor        | 压缩机耗电量         |
+| sensor.{DEVICEID}\_estimated_total_energy | sensor        | 估算总耗电量         |
+| sensor.{DEVICEID}\_uptime                 | sensor        | 运行时间             |
+| sensor.{DEVICEID}\_defrost_time           | sensor        | 化霜时间             |
+| sensor.{DEVICEID}\_aux_load_time          | sensor        | 辅助负载运行时间     |
+| sensor.{DEVICEID}\_fan_time               | sensor        | 风机运行时间         |
+| sensor.{DEVICEID}\_light_time             | sensor        | 照明时间             |
+| sensor.{DEVICEID}\_cabinet_sensor_raw     | sensor        | 箱内传感器（原始值） |
+| sensor.{DEVICEID}\_defrost_sensor_raw     | sensor        | 化霜传感器（原始值） |
+| sensor.{DEVICEID}\_ambient_sensor_raw     | sensor        | 环境传感器（原始值） |
 
 ## 服务
 
