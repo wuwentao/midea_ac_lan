@@ -926,6 +926,15 @@
       },
       "menu_mark": {
         "name": "Menüjelölés"
+      },
+      "fan": {
+        "name": "Ventilátor"
+      },
+      "light": {
+        "name": "Világítás"
+      },
+      "aux_load": {
+        "name": "Segédterhelés"
       }
     },
     "button": {
@@ -1221,6 +1230,9 @@
       },
       "right_temp_set": {
         "name": "Jobb égő: Célhőmérséklet"
+      },
+      "target_temperature": {
+        "name": "Célhőmérséklet"
       }
     },
     "select": {
@@ -1364,7 +1376,12 @@
           "furring_clean": "Vízkőmentesítés",
           "disinfect": "Fertőtlenítés",
           "vegetable": "Zöldség",
-          "chop": "Aprított étel"
+          "chop": "Aprított étel",
+          "none": "Kézi",
+          "red_wine": "Vörösbor",
+          "white_wine": "Fehérbor",
+          "sparkling": "Pezsgő",
+          "beer": "Sör"
         }
       },
       "oscillation_angle": {
@@ -4493,6 +4510,42 @@
       },
       "tips_code": {
         "name": "Tájékoztató kód"
+      },
+      "ambient_temperature": {
+        "name": "Környezeti hőmérséklet"
+      },
+      "compressor_level": {
+        "name": "Kompresszor fokozat"
+      },
+      "compressor_energy": {
+        "name": "Kompresszor energiája"
+      },
+      "estimated_total_energy": {
+        "name": "Becsült teljes energia"
+      },
+      "uptime": {
+        "name": "Üzemidő"
+      },
+      "defrost_time": {
+        "name": "Leolvasztási idő"
+      },
+      "aux_load_time": {
+        "name": "Segédterhelés ideje"
+      },
+      "fan_time": {
+        "name": "Ventilátor ideje"
+      },
+      "light_time": {
+        "name": "Világítás ideje"
+      },
+      "cabinet_sensor_raw": {
+        "name": "Belső érzékelő (nyers)"
+      },
+      "defrost_sensor_raw": {
+        "name": "Leolvasztás érzékelő (nyers)"
+      },
+      "ambient_sensor_raw": {
+        "name": "Környezeti érzékelő (nyers)"
       }
     },
     "switch": {

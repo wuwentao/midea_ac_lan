@@ -116,6 +116,7 @@ Midea AC LAN 分成三個儲存庫，各自負責不同的工作：
 | C1   | 電熱壁掛爐        | [C1.md](doc/C1.md) |
 | C2   | 馬桶              | [C2.md](doc/C2.md) |
 | C3   | 熱泵 Wi-Fi 控制器 | [C3.md](doc/C3.md) |
+| C8   | 酒櫃              | [C8.md](doc/C8.md) |
 | CA   | 冰箱              | [CA.md](doc/CA.md) |
 | CC   | MDV Wi-Fi 控制器  | [CC.md](doc/CC.md) |
 | CD   | 熱泵熱水器        | [CD.md](doc/CD.md) |

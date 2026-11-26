@@ -926,6 +926,15 @@
       },
       "menu_mark": {
         "name": "Oznaka menija"
+      },
+      "fan": {
+        "name": "Ventilator"
+      },
+      "light": {
+        "name": "Luč"
+      },
+      "aux_load": {
+        "name": "Pomožni porabnik"
       }
     },
     "button": {
@@ -1237,6 +1246,9 @@
       },
       "right_temp_set": {
         "name": "Desni gorilnik: Ciljna temperatura"
+      },
+      "target_temperature": {
+        "name": "Ciljna temperatura"
       }
     },
     "select": {
@@ -1411,7 +1423,12 @@
           "furring_clean": "Odstranjevanje vodnega kamna",
           "disinfect": "Razkuževanje",
           "vegetable": "Zelenjava",
-          "chop": "Sesekljana hrana"
+          "chop": "Sesekljana hrana",
+          "none": "Ročno",
+          "red_wine": "Rdeče vino",
+          "white_wine": "Belo vino",
+          "sparkling": "Peneče vino",
+          "beer": "Pivo"
         }
       },
       "oscillation_angle": {
@@ -4641,6 +4658,42 @@
       },
       "tips_code": {
         "name": "Koda obvestila"
+      },
+      "ambient_temperature": {
+        "name": "Temperatura okolice"
+      },
+      "compressor_level": {
+        "name": "Stopnja kompresorja"
+      },
+      "compressor_energy": {
+        "name": "Energija kompresorja"
+      },
+      "estimated_total_energy": {
+        "name": "Ocenjena skupna energija"
+      },
+      "uptime": {
+        "name": "Čas delovanja"
+      },
+      "defrost_time": {
+        "name": "Čas odtaljevanja"
+      },
+      "aux_load_time": {
+        "name": "Čas pomožnega porabnika"
+      },
+      "fan_time": {
+        "name": "Čas ventilatorja"
+      },
+      "light_time": {
+        "name": "Čas luči"
+      },
+      "cabinet_sensor_raw": {
+        "name": "Senzor notranjosti (surovo)"
+      },
+      "defrost_sensor_raw": {
+        "name": "Senzor odtaljevanja (surovo)"
+      },
+      "ambient_sensor_raw": {
+        "name": "Senzor okolice (surovo)"
       }
     },
     "switch": {

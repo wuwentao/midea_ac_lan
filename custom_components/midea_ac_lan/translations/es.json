@@ -926,6 +926,15 @@
       },
       "menu_mark": {
         "name": "Marca de menú"
+      },
+      "fan": {
+        "name": "Ventilador"
+      },
+      "light": {
+        "name": "Luz"
+      },
+      "aux_load": {
+        "name": "Carga auxiliar"
       }
     },
     "button": {
@@ -1221,6 +1230,9 @@
       },
       "right_temp_set": {
         "name": "Quemador derecho: Temperatura objetivo"
+      },
+      "target_temperature": {
+        "name": "Temperatura objetivo"
       }
     },
     "select": {
@@ -1394,7 +1406,12 @@
           "furring_clean": "Descalcificar",
           "disinfect": "Desinfectar",
           "vegetable": "Verdura",
-          "chop": "Alimentos picados"
+          "chop": "Alimentos picados",
+          "none": "Manual",
+          "red_wine": "Vino tinto",
+          "white_wine": "Vino blanco",
+          "sparkling": "Vino espumoso",
+          "beer": "Cerveza"
         }
       },
       "oscillation_angle": {
@@ -4604,6 +4621,42 @@
       },
       "tips_code": {
         "name": "Código de aviso"
+      },
+      "ambient_temperature": {
+        "name": "Temperatura ambiente"
+      },
+      "compressor_level": {
+        "name": "Nivel del compresor"
+      },
+      "compressor_energy": {
+        "name": "Energía del compresor"
+      },
+      "estimated_total_energy": {
+        "name": "Energía total estimada"
+      },
+      "uptime": {
+        "name": "Tiempo de funcionamiento"
+      },
+      "defrost_time": {
+        "name": "Tiempo de descongelación"
+      },
+      "aux_load_time": {
+        "name": "Tiempo de la carga auxiliar"
+      },
+      "fan_time": {
+        "name": "Tiempo del ventilador"
+      },
+      "light_time": {
+        "name": "Tiempo de la luz"
+      },
+      "cabinet_sensor_raw": {
+        "name": "Sensor de la cámara (sin procesar)"
+      },
+      "defrost_sensor_raw": {
+        "name": "Sensor de descongelación (sin procesar)"
+      },
+      "ambient_sensor_raw": {
+        "name": "Sensor ambiente (sin procesar)"
       }
     },
     "switch": {

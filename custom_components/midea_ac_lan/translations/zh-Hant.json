@@ -926,6 +926,15 @@
       },
       "menu_mark": {
         "name": "菜譜標記"
+      },
+      "fan": {
+        "name": "風扇"
+      },
+      "light": {
+        "name": "照明"
+      },
+      "aux_load": {
+        "name": "輔助負載"
       }
     },
     "button": {
@@ -1237,6 +1246,9 @@
       },
       "right_temp_set": {
         "name": "右側爐頭: 設定溫度"
+      },
+      "target_temperature": {
+        "name": "目標溫度"
       }
     },
     "select": {
@@ -1411,7 +1423,12 @@
           "furring_clean": "除垢",
           "disinfect": "消毒",
           "vegetable": "蔬菜",
-          "chop": "切碎食物"
+          "chop": "切碎食物",
+          "none": "手動",
+          "red_wine": "紅葡萄酒",
+          "white_wine": "白葡萄酒",
+          "sparkling": "氣泡酒",
+          "beer": "啤酒"
         }
       },
       "oscillation_angle": {
@@ -4641,6 +4658,42 @@
       },
       "tips_code": {
         "name": "提示代碼"
+      },
+      "ambient_temperature": {
+        "name": "環境溫度"
+      },
+      "compressor_level": {
+        "name": "壓縮機檔位"
+      },
+      "compressor_energy": {
+        "name": "壓縮機耗電量"
+      },
+      "estimated_total_energy": {
+        "name": "估算總耗電量"
+      },
+      "uptime": {
+        "name": "運轉時間"
+      },
+      "defrost_time": {
+        "name": "除霜時間"
+      },
+      "aux_load_time": {
+        "name": "輔助負載運轉時間"
+      },
+      "fan_time": {
+        "name": "風扇運轉時間"
+      },
+      "light_time": {
+        "name": "照明時間"
+      },
+      "cabinet_sensor_raw": {
+        "name": "櫃內感測器（原始值）"
+      },
+      "defrost_sensor_raw": {
+        "name": "除霜感測器（原始值）"
+      },
+      "ambient_sensor_raw": {
+        "name": "環境感測器（原始值）"
       }
     },
     "switch": {

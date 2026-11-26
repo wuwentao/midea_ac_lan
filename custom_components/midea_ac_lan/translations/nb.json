@@ -926,6 +926,15 @@
       },
       "menu_mark": {
         "name": "Menymarkering"
+      },
+      "fan": {
+        "name": "Vifte"
+      },
+      "light": {
+        "name": "Lys"
+      },
+      "aux_load": {
+        "name": "Tilleggslast"
       }
     },
     "button": {
@@ -1237,6 +1246,9 @@
       },
       "right_temp_set": {
         "name": "Høyre brenner: Måltemperatur"
+      },
+      "target_temperature": {
+        "name": "Måltemperatur"
       }
     },
     "select": {
@@ -1411,7 +1423,12 @@
           "furring_clean": "Avkalking",
           "disinfect": "Desinfisering",
           "vegetable": "Grønnsaker",
-          "chop": "Hakket mat"
+          "chop": "Hakket mat",
+          "none": "Manuell",
+          "red_wine": "Rødvin",
+          "white_wine": "Hvitvin",
+          "sparkling": "Musserende vin",
+          "beer": "Øl"
         }
       },
       "oscillation_angle": {
@@ -4641,6 +4658,42 @@
       },
       "tips_code": {
         "name": "Infokode"
+      },
+      "ambient_temperature": {
+        "name": "Omgivelsestemperatur"
+      },
+      "compressor_level": {
+        "name": "Kompressornivå"
+      },
+      "compressor_energy": {
+        "name": "Kompressorenergi"
+      },
+      "estimated_total_energy": {
+        "name": "Estimert total energi"
+      },
+      "uptime": {
+        "name": "Driftstid"
+      },
+      "defrost_time": {
+        "name": "Avrimingstid"
+      },
+      "aux_load_time": {
+        "name": "Tid for tilleggslast"
+      },
+      "fan_time": {
+        "name": "Viftetid"
+      },
+      "light_time": {
+        "name": "Lystid"
+      },
+      "cabinet_sensor_raw": {
+        "name": "Skapsensor (råverdi)"
+      },
+      "defrost_sensor_raw": {
+        "name": "Avrimingssensor (råverdi)"
+      },
+      "ambient_sensor_raw": {
+        "name": "Omgivelsessensor (råverdi)"
       }
     },
     "switch": {

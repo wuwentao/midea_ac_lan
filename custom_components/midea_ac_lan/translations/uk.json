@@ -926,6 +926,15 @@
       },
       "menu_mark": {
         "name": "Позначка меню"
+      },
+      "fan": {
+        "name": "Вентилятор"
+      },
+      "light": {
+        "name": "Освітлення"
+      },
+      "aux_load": {
+        "name": "Додаткове навантаження"
       }
     },
     "button": {
@@ -1237,6 +1246,9 @@
       },
       "right_temp_set": {
         "name": "Права конфорка: Задана температура"
+      },
+      "target_temperature": {
+        "name": "Цільова температура"
       }
     },
     "select": {
@@ -1411,7 +1423,12 @@
           "furring_clean": "Видалення накипу",
           "disinfect": "Дезінфекція",
           "vegetable": "Овочі",
-          "chop": "Подрібнені продукти"
+          "chop": "Подрібнені продукти",
+          "none": "Ручний",
+          "red_wine": "Червоне вино",
+          "white_wine": "Біле вино",
+          "sparkling": "Ігристе вино",
+          "beer": "Пиво"
         }
       },
       "oscillation_angle": {
@@ -4641,6 +4658,42 @@
       },
       "tips_code": {
         "name": "Код сповіщення"
+      },
+      "ambient_temperature": {
+        "name": "Температура довкілля"
+      },
+      "compressor_level": {
+        "name": "Рівень компресора"
+      },
+      "compressor_energy": {
+        "name": "Енергія компресора"
+      },
+      "estimated_total_energy": {
+        "name": "Розрахункова загальна енергія"
+      },
+      "uptime": {
+        "name": "Час роботи"
+      },
+      "defrost_time": {
+        "name": "Час відтавання"
+      },
+      "aux_load_time": {
+        "name": "Час додаткового навантаження"
+      },
+      "fan_time": {
+        "name": "Час роботи вентилятора"
+      },
+      "light_time": {
+        "name": "Час роботи освітлення"
+      },
+      "cabinet_sensor_raw": {
+        "name": "Датчик камери (сирий)"
+      },
+      "defrost_sensor_raw": {
+        "name": "Датчик відтавання (сирий)"
+      },
+      "ambient_sensor_raw": {
+        "name": "Датчик довкілля (сирий)"
       }
     },
     "switch": {

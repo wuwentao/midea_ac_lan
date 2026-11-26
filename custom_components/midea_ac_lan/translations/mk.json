@@ -926,6 +926,15 @@
       },
       "menu_mark": {
         "name": "Ознака на мени"
+      },
+      "fan": {
+        "name": "Вентилатор"
+      },
+      "light": {
+        "name": "Светло"
+      },
+      "aux_load": {
+        "name": "Помошен потрошувач"
       }
     },
     "button": {
@@ -1237,6 +1246,9 @@
       },
       "right_temp_set": {
         "name": "Десен пламеник: Зададена температура"
+      },
+      "target_temperature": {
+        "name": "Целна температура"
       }
     },
     "select": {
@@ -1411,7 +1423,12 @@
           "furring_clean": "Отстранување бигор",
           "disinfect": "Дезинфекција",
           "vegetable": "Зеленчук",
-          "chop": "Сечкана храна"
+          "chop": "Сечкана храна",
+          "none": "Рачно",
+          "red_wine": "Црвено вино",
+          "white_wine": "Бело вино",
+          "sparkling": "Пенливо вино",
+          "beer": "Пиво"
         }
       },
       "oscillation_angle": {
@@ -4641,6 +4658,42 @@
       },
       "tips_code": {
         "name": "Код за известување"
+      },
+      "ambient_temperature": {
+        "name": "Амбиентална температура"
+      },
+      "compressor_level": {
+        "name": "Ниво на компресорот"
+      },
+      "compressor_energy": {
+        "name": "Енергија на компресорот"
+      },
+      "estimated_total_energy": {
+        "name": "Проценета вкупна енергија"
+      },
+      "uptime": {
+        "name": "Време на работа"
+      },
+      "defrost_time": {
+        "name": "Време на одмрзнување"
+      },
+      "aux_load_time": {
+        "name": "Време на помошниот потрошувач"
+      },
+      "fan_time": {
+        "name": "Време на вентилаторот"
+      },
+      "light_time": {
+        "name": "Време на светлото"
+      },
+      "cabinet_sensor_raw": {
+        "name": "Сензор на комората (суров)"
+      },
+      "defrost_sensor_raw": {
+        "name": "Сензор за одмрзнување (суров)"
+      },
+      "ambient_sensor_raw": {
+        "name": "Амбиентален сензор (суров)"
       }
     },
     "switch": {

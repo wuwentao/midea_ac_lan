@@ -926,6 +926,15 @@
       },
       "menu_mark": {
         "name": "Menu Mark"
+      },
+      "fan": {
+        "name": "Fan"
+      },
+      "light": {
+        "name": "Light"
+      },
+      "aux_load": {
+        "name": "Auxiliary Load"
       }
     },
     "button": {
@@ -1237,6 +1246,9 @@
       },
       "right_temp_set": {
         "name": "Right Burner: Temperature Setpoint"
+      },
+      "target_temperature": {
+        "name": "Target Temperature"
       }
     },
     "select": {
@@ -1411,7 +1423,12 @@
           "furring_clean": "Descale",
           "disinfect": "Disinfect",
           "vegetable": "Vegetable",
-          "chop": "Chopped Food"
+          "chop": "Chopped Food",
+          "none": "Manual",
+          "red_wine": "Red Wine",
+          "white_wine": "White Wine",
+          "sparkling": "Sparkling Wine",
+          "beer": "Beer"
         }
       },
       "oscillation_angle": {
@@ -4641,6 +4658,42 @@
       },
       "tips_code": {
         "name": "Tips Code"
+      },
+      "ambient_temperature": {
+        "name": "Ambient Temperature"
+      },
+      "compressor_level": {
+        "name": "Compressor Level"
+      },
+      "compressor_energy": {
+        "name": "Compressor Energy"
+      },
+      "estimated_total_energy": {
+        "name": "Estimated Total Energy"
+      },
+      "uptime": {
+        "name": "Uptime"
+      },
+      "defrost_time": {
+        "name": "Defrost Time"
+      },
+      "aux_load_time": {
+        "name": "Auxiliary Load Time"
+      },
+      "fan_time": {
+        "name": "Fan Time"
+      },
+      "light_time": {
+        "name": "Light Time"
+      },
+      "cabinet_sensor_raw": {
+        "name": "Cabinet Sensor (Raw)"
+      },
+      "defrost_sensor_raw": {
+        "name": "Defrost Sensor (Raw)"
+      },
+      "ambient_sensor_raw": {
+        "name": "Ambient Sensor (Raw)"
       }
     },
     "switch": {
