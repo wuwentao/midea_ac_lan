@@ -7,6 +7,7 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
+import voluptuous as vol
 from homeassistant.config_entries import SOURCE_USER
 from homeassistant.const import (
     CONF_CUSTOMIZE,
@@ -934,6 +935,65 @@ async def test_options_flow_schema(monkeypatch: pytest.MonkeyPatch) -> None:
         },
     )
     assert validated[CONF_REFRESH_INTERVAL] == 20
+
+
+async def test_e1_options_only_offer_signed_proxy_clouds(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Offer E1 filter reports only on clouds with signed-proxy support."""
+    monkeypatch.setitem(
+        config_flow.MIDEA_DEVICES,
+        DeviceType.E1,
+        {
+            "name": "E1",
+            "entities": {
+                "filter_wash_time": {
+                    "type": Platform.SENSOR,
+                    "name": "Filter Wash Time",
+                    "cloud_report": "filter_wash_time",
+                },
+            },
+        },
+    )
+    entry = SimpleNamespace(
+        data={
+            CONF_TYPE: DeviceType.E1,
+            CONF_DEVICE_ID: DEVICE_ID,
+            CONF_MODEL: "MODEL",
+            CONF_IP_ADDRESS: "192.0.2.1",
+        },
+        options={CONF_SERVER: "Midea Air"},
+    )
+    handler = MideaLanOptionsFlowHandler(entry)
+    handler.hass = SimpleNamespace(data={})
+
+    result = await handler.async_step_init()
+    schema = result["data_schema"]
+    form_data = {
+        CONF_IP_ADDRESS: "192.0.2.1",
+        CONF_REFRESH_INTERVAL: 30,
+        CONF_SENSORS: ["filter_wash_time"],
+    }
+    supported = {
+        name
+        for name, config in config_flow.SUPPORTED_CLOUDS.items()
+        if "alias=" in str(config.get("api_url", ""))
+    }
+    unsupported = set(config_flow.SUPPORTED_CLOUDS) - supported
+
+    assert {"美的美居", "SmartHome", "TSmartLife"} <= supported
+    assert {
+        "Midea Air",
+        "NetHome Plus",
+        "Ariston Clima",
+        "Toshiba Iolife",
+    } <= unsupported
+    assert schema(form_data)[CONF_SERVER] == DEFAULT_CLOUD
+    for server in supported:
+        assert schema({**form_data, CONF_SERVER: server})[CONF_SERVER] == server
+    for server in unsupported:
+        with pytest.raises(vol.Invalid):
+            schema({**form_data, CONF_SERVER: server})
 
 
 async def test_options_flow_without_optional_groups(
