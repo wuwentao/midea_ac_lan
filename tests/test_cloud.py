@@ -1,6 +1,7 @@
 """Tests for the Midea cloud usage coordinator."""
 
 from types import SimpleNamespace
+from typing import Any, cast
 from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
@@ -158,7 +159,10 @@ def test_every_device_cloud_report_has_a_factory() -> None:
     reports = {
         str(config["cloud_report"])
         for device in MIDEA_DEVICES.values()
-        for config in device["entities"].values()
+        for config in cast(
+            "dict[str, dict[str, Any]]",
+            device["entities"],
+        ).values()
         if config.get("cloud_report") is not None
     }
     assert reports

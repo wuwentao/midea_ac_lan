@@ -201,7 +201,7 @@ _E1_REPORT_FIELDS = frozenset({"filter_wash_time"})
 _E3_REPORT_FIELDS = frozenset(
     field.name
     for field in fields(E3DayReport)
-    if field.type in (float, int, str, float | None, int | None, str | None)
+    if field.type in {float, int, str, float | None, int | None, str | None}
 )
 
 _REPORT_FACTORIES = {

@@ -107,9 +107,7 @@ async def test_async_setup_entry_builds_all_sensor_types(
     ]
     assert added[0]._coordinator is coordinator
     assert added[1]._coordinator is coordinator
-    create.assert_called_once_with(
-        hass, entry, device.device_id, device.name, "energy"
-    )
+    create.assert_called_once_with(hass, entry, device.device_id, device.name, "energy")
     coordinator.async_refresh.assert_awaited_once_with()
 
 
@@ -139,9 +137,7 @@ async def test_async_setup_entry_skips_unconfigured_cloud_once(
         return_value=None,
     ) as create:
         await async_setup_entry(hass, entry, add_entities)
-    create.assert_called_once_with(
-        hass, entry, device.device_id, device.name, "energy"
-    )
+    create.assert_called_once_with(hass, entry, device.device_id, device.name, "energy")
     add_entities.assert_called_once_with([])
 
 

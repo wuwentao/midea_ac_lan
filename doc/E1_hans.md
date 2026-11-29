@@ -42,48 +42,48 @@
 
 ### 额外生成实体
 
-| EntityID                                 | 类型          | 名称                        | 描述                                          |
-| ---------------------------------------- | ------------- | --------------------------- | --------------------------------------------- |
-| binary_sensor.{DEVICEID}\_door           | binary_sensor | Door                        | 门状态                                        |
-| binary_sensor.{DEVICEID}\_rinse_aid      | binary_sensor | Rinse Aid Shortage          | 漂洗剂不足                                    |
-| binary_sensor.{DEVICEID}\_salt           | binary_sensor | Salt Shortage               | 软水盐不足                                    |
-| sensor.{DEVICEID}\_humidity              | sensor        | Humidity                    | 湿度                                          |
-| sensor.{DEVICEID}\_progress              | sensor        | Progress                    | 当前程序                                      |
-| sensor.{DEVICEID}\_status                | sensor        | Status                      | 状态                                          |
-| sensor.{DEVICEID}\_storage_remaining     | sensor        | Storage Time Remaining      | 保管剩余时间                                  |
-| sensor.{DEVICEID}\_time_remaining        | sensor        | Time Remaining              | 剩余时间                                      |
-| sensor.{DEVICEID}\_delay_remaining       | sensor        | Delayed Start Remaining     | 预约剩余时间 (分钟)                           |
-| sensor.{DEVICEID}\_operator              | sensor        | Run State                   | 运行状态 (start 或 pause)                     |
-| binary_sensor.{DEVICEID}\_door_auto_open | binary_sensor | Last Program Door Auto-Open | 上一程序是否自动开门 (断电或新程序启动前保持) |
-| sensor.{DEVICEID}\_temperature           | sensor        | Temperature                 | 温度                                          |
-| sensor.{DEVICEID}\_mode                  | sensor        | Working Mode                | 工作模式                                      |
-| sensor.{DEVICEID}\_error_code            | sensor        | Error Code                  | 错误码                                        |
-| sensor.{DEVICEID}\_softwater             | sensor        | Softwater Level             | 软水盐档位                                    |
-| sensor.{DEVICEID}\_bright                | sensor        | Bright Level                | 亮碟剂档位                                    |
-| sensor.{DEVICEID}\_wrong_operation       | sensor        | Wrong Operation             | 误操作 (诊断)                                 |
-| sensor.{DEVICEID}\_dry_set_min           | sensor        | Dry Set Time                | 烘干设定时间 (分钟)                           |
-| sensor.{DEVICEID}\_filter_wash_time      | sensor        | 滤网累计洗涤时长              | 清洁复位后的累计洗涤分钟数 (云端只读查询，默认不启用) |
-| sensor.{DEVICEID}\_clean_left_hour       | sensor        | Clean Remaining             | 剩余清洁时间 (小时)                           |
-| sensor.{DEVICEID}\_kitchenware_left_hour | sensor        | Kitchenware Remaining       | 剩余餐具时间 (小时)                           |
-| sensor.{DEVICEID}\_device_version        | sensor        | Device Version              | 设备版本 (诊断)                               |
-| sensor.{DEVICEID}\_throw_percent         | sensor        | Dispense Level              | 投放余量 (百分比)                             |
-| binary_sensor.{DEVICEID}\_uv             | binary_sensor | UV                          | 紫外线                                        |
-| binary_sensor.{DEVICEID}\_dry            | binary_sensor | Dry                         | 烘干                                          |
-| binary_sensor.{DEVICEID}\_dry_status     | binary_sensor | Drying                      | 烘干中                                        |
-| binary_sensor.{DEVICEID}\_storage_status | binary_sensor | Storage Running             | 存储运行中                                    |
-| binary_sensor.{DEVICEID}\_waterswitch    | binary_sensor | Water Switch                | 水路开关                                      |
-| binary_sensor.{DEVICEID}\_water_lack     | binary_sensor | Water Shortage              | 缺水                                          |
-| binary_sensor.{DEVICEID}\_wifi_unabled   | binary_sensor | WiFi Disabled               | WiFi 已禁用 (诊断)                            |
-| binary_sensor.{DEVICEID}\_auto_throw     | binary_sensor | Auto Dispense               | 自动投放                                      |
-| binary_sensor.{DEVICEID}\_lock_power     | binary_sensor | Power Lock                  | 电源锁                                        |
-| binary_sensor.{DEVICEID}\_beep_control   | binary_sensor | Beep                        | 提示音                                        |
-| binary_sensor.{DEVICEID}\_light_btn_on   | binary_sensor | Button Light                | 按键灯                                        |
-| binary_sensor.{DEVICEID}\_light_strip_on | binary_sensor | Light Strip                 | 灯带                                          |
-| lock.{DEVICEID}\_child_lock              | lock          | Child Lock                  | 童锁                                          |
-| switch.{DEVICEID}\_power                 | switch        | Power                       | 电源开关                                      |
-| switch.{DEVICEID}\_storage               | switch        | Storage                     | 保管开关                                      |
+| EntityID                                 | 类型          | 名称                        | 描述                                                                       |
+| ---------------------------------------- | ------------- | --------------------------- | -------------------------------------------------------------------------- |
+| binary_sensor.{DEVICEID}\_door           | binary_sensor | Door                        | 门状态                                                                     |
+| binary_sensor.{DEVICEID}\_rinse_aid      | binary_sensor | Rinse Aid Shortage          | 漂洗剂不足                                                                 |
+| binary_sensor.{DEVICEID}\_salt           | binary_sensor | Salt Shortage               | 软水盐不足                                                                 |
+| sensor.{DEVICEID}\_humidity              | sensor        | Humidity                    | 湿度                                                                       |
+| sensor.{DEVICEID}\_progress              | sensor        | Progress                    | 当前程序                                                                   |
+| sensor.{DEVICEID}\_status                | sensor        | Status                      | 状态                                                                       |
+| sensor.{DEVICEID}\_storage_remaining     | sensor        | Storage Time Remaining      | 保管剩余时间                                                               |
+| sensor.{DEVICEID}\_time_remaining        | sensor        | Time Remaining              | 剩余时间                                                                   |
+| sensor.{DEVICEID}\_delay_remaining       | sensor        | Delayed Start Remaining     | 预约剩余时间 (分钟)                                                        |
+| sensor.{DEVICEID}\_operator              | sensor        | Run State                   | 运行状态 (start 或 pause)                                                  |
+| binary_sensor.{DEVICEID}\_door_auto_open | binary_sensor | Last Program Door Auto-Open | 上一程序是否自动开门 (断电或新程序启动前保持)                              |
+| sensor.{DEVICEID}\_temperature           | sensor        | Temperature                 | 温度                                                                       |
+| sensor.{DEVICEID}\_mode                  | sensor        | Working Mode                | 工作模式                                                                   |
+| sensor.{DEVICEID}\_error_code            | sensor        | Error Code                  | 错误码                                                                     |
+| sensor.{DEVICEID}\_softwater             | sensor        | Softwater Level             | 软水盐档位                                                                 |
+| sensor.{DEVICEID}\_bright                | sensor        | Bright Level                | 亮碟剂档位                                                                 |
+| sensor.{DEVICEID}\_wrong_operation       | sensor        | Wrong Operation             | 误操作 (诊断)                                                              |
+| sensor.{DEVICEID}\_dry_set_min           | sensor        | Dry Set Time                | 烘干设定时间 (分钟)                                                        |
+| sensor.{DEVICEID}\_filter_wash_time      | sensor        | 滤网累计洗涤时长            | 清洁复位后的累计洗涤分钟数 (云端只读查询，默认不启用)                      |
+| sensor.{DEVICEID}\_clean_left_hour       | sensor        | Clean Remaining             | 剩余清洁时间 (小时)                                                        |
+| sensor.{DEVICEID}\_kitchenware_left_hour | sensor        | Kitchenware Remaining       | 剩余餐具时间 (小时)                                                        |
+| sensor.{DEVICEID}\_device_version        | sensor        | Device Version              | 设备版本 (诊断)                                                            |
+| sensor.{DEVICEID}\_throw_percent         | sensor        | Dispense Level              | 投放余量 (百分比)                                                          |
+| binary_sensor.{DEVICEID}\_uv             | binary_sensor | UV                          | 紫外线                                                                     |
+| binary_sensor.{DEVICEID}\_dry            | binary_sensor | Dry                         | 烘干                                                                       |
+| binary_sensor.{DEVICEID}\_dry_status     | binary_sensor | Drying                      | 烘干中                                                                     |
+| binary_sensor.{DEVICEID}\_storage_status | binary_sensor | Storage Running             | 存储运行中                                                                 |
+| binary_sensor.{DEVICEID}\_waterswitch    | binary_sensor | Water Switch                | 水路开关                                                                   |
+| binary_sensor.{DEVICEID}\_water_lack     | binary_sensor | Water Shortage              | 缺水                                                                       |
+| binary_sensor.{DEVICEID}\_wifi_unabled   | binary_sensor | WiFi Disabled               | WiFi 已禁用 (诊断)                                                         |
+| binary_sensor.{DEVICEID}\_auto_throw     | binary_sensor | Auto Dispense               | 自动投放                                                                   |
+| binary_sensor.{DEVICEID}\_lock_power     | binary_sensor | Power Lock                  | 电源锁                                                                     |
+| binary_sensor.{DEVICEID}\_beep_control   | binary_sensor | Beep                        | 提示音                                                                     |
+| binary_sensor.{DEVICEID}\_light_btn_on   | binary_sensor | Button Light                | 按键灯                                                                     |
+| binary_sensor.{DEVICEID}\_light_strip_on | binary_sensor | Light Strip                 | 灯带                                                                       |
+| lock.{DEVICEID}\_child_lock              | lock          | Child Lock                  | 童锁                                                                       |
+| switch.{DEVICEID}\_power                 | switch        | Power                       | 电源开关                                                                   |
+| switch.{DEVICEID}\_storage               | switch        | Storage                     | 保管开关                                                                   |
 | switch.{DEVICEID}\_dry_setting           | switch        | Drying Switch               | 下次洗涤后的烘干开关 (型号 `7600644C`、`7600002B`、`760001EC`、`760RX20S`) |
-| number.{DEVICEID}\_storage_set_time      | number        | Storage Duration            | 保管时长, 0–72 小时 (同上四个型号)            |
+| number.{DEVICEID}\_storage_set_time      | number        | Storage Duration            | 保管时长, 0–72 小时 (同上四个型号)                                         |
 
 洗碗机上报状态后，在集成的扩展控制中勾选 **烘干开关** 和 **保管时长**。
 `7600644C` 的 App 把该开关称为 **消毒烘干**，因此该型号显示这一名称；
@@ -117,21 +117,21 @@
 | attribute | 见下表                |
 | value     | 见下表                |
 
-| attribute                  | value                                    |
-| -------------------------- | ---------------------------------------- |
-| child_lock                 | true 或 false                            |
-| power                      | true 或 false                            |
-| storage                    | true 或 false                            |
+| attribute                  | value                                                               |
+| -------------------------- | ------------------------------------------------------------------- |
+| child_lock                 | true 或 false                                                       |
+| power                      | true 或 false                                                       |
+| storage                    | true 或 false                                                       |
 | dry_setting                | true 或 false (型号 `7600644C`、`7600002B`、`760001EC`、`760RX20S`) |
-| storage_set_time            | 0 至 72 整数小时 (同上四个型号)          |
-| mode_select                | 程序名, 如 `eco_wash`; 立即启动          |
-| program                    | 程序名, 如 `eco_wash` (不会启动)         |
-| delay_minutes              | 1 至 1440                                |
-| door_auto_open_setting     | true 或 false                            |
-| additional_setting         | 0 (满载) 或 2 (半载), 仅 `76000228` 型号 |
-| wash_region_setting        | 0 至 255                                 |
-| water_level_setting        | 0 至 255                                 |
-| water_strong_level_setting | 0 至 255                                 |
+| storage_set_time           | 0 至 72 整数小时 (同上四个型号)                                     |
+| mode_select                | 程序名, 如 `eco_wash`; 立即启动                                     |
+| program                    | 程序名, 如 `eco_wash` (不会启动)                                    |
+| delay_minutes              | 1 至 1440                                                           |
+| door_auto_open_setting     | true 或 false                                                       |
+| additional_setting         | 0 (满载) 或 2 (半载), 仅 `76000228` 型号                            |
+| wash_region_setting        | 0 至 255                                                            |
+| water_level_setting        | 0 至 255                                                            |
+| water_strong_level_setting | 0 至 255                                                            |
 
 示例
 
