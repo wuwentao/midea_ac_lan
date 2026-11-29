@@ -36,7 +36,7 @@ if TYPE_CHECKING:
 
         async def async_get_report(self, appliance_id: int) -> ReportT | None:
             """Return the report or None if the server has no data."""
-            ...
+            pass  # ruff: ignore[unnecessary-placeholder]
 
 
 class MideaCloudCoordinator[ReportT](DataUpdateCoordinator[ReportT | None]):
