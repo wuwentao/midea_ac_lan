@@ -4,6 +4,7 @@ import pytest
 
 from custom_components.midea_ac_lan.const import (
     FanSpeed,
+    normalize_manufacturer_code,
     supports_device,
     supports_model,
 )
@@ -53,6 +54,23 @@ def test_supports_device(
 ) -> None:
     """Apply removal, exclusion, model, and subtype filters."""
     assert supports_device(model, subtype, config) is expected
+
+
+def test_supports_device_excludes_manufacturer_code() -> None:
+    """Apply an explicit manufacturer exclusion independently of model scope."""
+    config = {"excluded_manufacturer_codes": ["0008"]}
+    assert supports_device("A", 1, config, "0000")
+    assert not supports_device("A", 1, config, "0008")
+    assert not supports_device("A", 1, config, 8)
+
+
+def test_normalize_manufacturer_code() -> None:
+    """Normalize LAN integer and cloud string identities consistently."""
+    assert normalize_manufacturer_code(8) == "0008"
+    assert normalize_manufacturer_code(0x1234) == "1234"
+    assert normalize_manufacturer_code("8") == "0008"
+    assert normalize_manufacturer_code(" 0000 ") == "0000"
+    assert normalize_manufacturer_code(None) is None
 
 
 def test_fan_speed_values() -> None:
