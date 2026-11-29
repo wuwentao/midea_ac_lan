@@ -1,6 +1,5 @@
 """Tests for CA-specific device metadata."""
 
-import asyncio
 import json
 from pathlib import Path
 from typing import cast
@@ -111,7 +110,7 @@ def test_legacy_switch_options_map_to_canonical_keys_without_dropping_others() -
     }
 
 
-def test_switch_setup_preserves_legacy_ca_mode_opt_ins() -> None:
+async def test_switch_setup_preserves_legacy_ca_mode_opt_ins() -> None:
     """Create the original three controls from the stored Portuguese options."""
     device = Mock()
     device.device_type = DeviceType.CA
@@ -136,7 +135,7 @@ def test_switch_setup_preserves_legacy_ca_mode_opt_ins() -> None:
     }
     add_entities = Mock()
 
-    asyncio.run(async_setup_entry(hass, config_entry, add_entities))
+    await async_setup_entry(hass, config_entry, add_entities)
 
     entities = add_entities.call_args.args[0]
     assert {entity.unique_id for entity in entities} == {
@@ -146,7 +145,7 @@ def test_switch_setup_preserves_legacy_ca_mode_opt_ins() -> None:
     }
 
 
-def test_switch_setup_excludes_toshiba_ca_modes() -> None:
+async def test_switch_setup_excludes_toshiba_ca_modes() -> None:
     """Do not create Midea full-body controls for Toshiba CA protocol."""
     device = Mock()
     device.device_type = DeviceType.CA
@@ -164,7 +163,7 @@ def test_switch_setup_excludes_toshiba_ca_modes() -> None:
     }
     add_entities = Mock()
 
-    asyncio.run(async_setup_entry(hass, config_entry, add_entities))
+    await async_setup_entry(hass, config_entry, add_entities)
 
     entities = add_entities.call_args.args[0]
     assert not {
