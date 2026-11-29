@@ -575,26 +575,31 @@ async def test_auto_form_and_cached_record() -> None:
     flow.available_device = {DEVICE_ID: "Device"}
     form = await flow.async_step_auto(error="problem")
     assert form["errors"] == {"base": "problem"}
-    flow.devices = {DEVICE_ID: discovered_device(protocol=ProtocolVersion.V3)}
+    discovered = discovered_device(protocol=ProtocolVersion.V3)
+    discovered[CONF_MANUFACTURER_CODE] = 8
+    flow.devices = {DEVICE_ID: discovered}
     flow.hass.async_add_executor_job.return_value = {
         CONF_NAME: "Cached",
         CONF_SUBTYPE: 2,
         CONF_TOKEN: "00",
         CONF_KEY: "11",
         CONF_SN8: "12345678",
-        CONF_MANUFACTURER_CODE: "0000",
+        CONF_MANUFACTURER_CODE: "",
         CONF_CLOUD_NAME: "SmartHome",
     }
     flow.async_step_manually = AsyncMock(return_value="manual")
     assert await flow.async_step_auto({CONF_DEVICE: DEVICE_ID}) == "manual"
     assert flow.found_device[CONF_NAME] == "Cached"
     assert flow.found_device[CONF_SN8] == "12345678"
+    assert flow.found_device[CONF_MANUFACTURER_CODE] == "0008"
 
 
 async def test_auto_login_and_v2_paths() -> None:
     """Handle missing/failed cache and continue V2 with cloud info."""
     flow = make_flow()
-    flow.devices = {DEVICE_ID: discovered_device()}
+    discovered = discovered_device()
+    discovered[CONF_MANUFACTURER_CODE] = 8
+    flow.devices = {DEVICE_ID: discovered}
     flow.hass.async_add_executor_job.return_value = {}
     flow.async_step_login = AsyncMock(return_value="login")
     assert await flow.async_step_auto({CONF_DEVICE: DEVICE_ID}) == "login"
@@ -619,7 +624,7 @@ async def test_auto_login_and_v2_paths() -> None:
             "name": "Cloud name",
             "model_number": 3,
             "sn8": "12345678",
-            "manufacturer_code": "0000",
+            "manufacturer_code": None,
         },
     )
     flow.cloud = cloud
@@ -636,6 +641,11 @@ async def test_auto_login_and_v2_paths() -> None:
     flow.async_step_manually = AsyncMock(return_value="manual")
     assert await flow.async_step_auto({CONF_DEVICE: DEVICE_ID}) == "manual"
     assert flow.found_device[CONF_NAME] == "Cloud name"
+    assert flow.found_device[CONF_MANUFACTURER_CODE] == "0008"
+
+    cloud.get_device_info.return_value["manufacturer_code"] = "8"
+    assert await flow.async_step_auto({CONF_DEVICE: DEVICE_ID}) == "manual"
+    assert flow.found_device[CONF_MANUFACTURER_CODE] == "0008"
     cloud.get_device_info.return_value = None
     assert await flow.async_step_auto({CONF_DEVICE: DEVICE_ID}) == "manual"
 
@@ -1274,3 +1284,24 @@ def test_ca_options_flow_migrates_legacy_mode_switch_selections() -> None:
         "holiday_mode",
     }
     assert sensor_field.default() == ["refrigerator_actual_temp"]
+
+
+def test_ca_options_flow_excludes_toshiba_modes() -> None:
+    """Do not offer standard Midea mode controls for Toshiba CA entries."""
+    entry = SimpleNamespace(
+        data={
+            CONF_TYPE: DeviceType.CA,
+            CONF_DEVICE_ID: DEVICE_ID,
+            CONF_MODEL: "TOSHIBA",
+            CONF_SUBTYPE: 1,
+            CONF_MANUFACTURER_CODE: "0008",
+            CONF_IP_ADDRESS: "192.0.2.1",
+        },
+        options={},
+    )
+    handler = MideaLanOptionsFlowHandler(entry)
+    handler.hass = SimpleNamespace(data={})
+
+    result = asyncio.run(handler.async_step_init())
+    schema = result["data_schema"].schema
+    assert all(field.schema != CONF_SWITCHES for field in schema)

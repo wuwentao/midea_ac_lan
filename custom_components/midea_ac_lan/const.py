@@ -67,6 +67,22 @@ EXTRA_CONTROL = [
 ALL_PLATFORM = EXTRA_SENSOR + EXTRA_CONTROL
 
 
+def normalize_manufacturer_code(value: object | None) -> str | None:
+    """Normalize LAN integer and cloud string manufacturer identities.
+
+    Returns
+    -------
+    A four-character code, or None when no identity was supplied.
+
+    """
+    if value is None:
+        return None
+    if isinstance(value, int):
+        return f"{value:04x}"
+    code = str(value).strip()
+    return code.zfill(4) if code else None
+
+
 def supports_model(model: object, config: dict[str, Any]) -> bool:
     """Return if the entity config applies to the device model.
 
@@ -86,8 +102,9 @@ def supports_device(
     model: object,
     subtype: object,
     config: dict[str, Any],
+    manufacturer_code: object | None = None,
 ) -> bool:
-    """Return if the entity config applies to the device model and subtype.
+    """Return if the entity config applies to this device identity.
 
     Returns
     -------
@@ -95,6 +112,12 @@ def supports_device(
 
     """
     if config.get("removed"):
+        return False
+    excluded_manufacturer_codes = cast(
+        "list[str]",
+        config.get("excluded_manufacturer_codes", []),
+    )
+    if normalize_manufacturer_code(manufacturer_code) in excluded_manufacturer_codes:
         return False
     normalized_subtype = int(cast("int", subtype))
     excluded_devices = cast(

@@ -34,45 +34,37 @@ def test_ca_mode_switch_translations_exist_in_all_locales() -> None:
             "storage_mode",
             "storage_mode",
             "refrigeracao_rapida",
-            "switch.151732607632612_refrigeracao_rapida",
         ),
         "freezing_mode": (
             "freezing_mode",
             "freezing_mode",
             "congelamento_rapido",
-            "switch.151732607632612_congelamento_rapido",
         ),
         "holiday_mode": (
             "holiday_mode",
-            None,
+            "holiday_on",
             "modo_ferias",
-            "switch.151732607632612_modo_ferias",
         ),
     }
-    for entity_key, (attribute, translation_key, alias, _) in expected.items():
+    for entity_key, (attribute, translation_key, alias) in expected.items():
         config = entities[entity_key]
         assert config["attribute"] == attribute
-        if translation_key is None:
-            assert "translation_key" not in config
-            assert config["name"] == "Modo Férias"
-        else:
-            assert config["translation_key"] == translation_key
+        assert config["translation_key"] == translation_key
         assert config["option_aliases"] == [alias]
         assert config["default"] is False
+        assert config["excluded_manufacturer_codes"] == ["0008"]
         assert supports_device("310Z999Z", 56, config)
-        assert not supports_device("OTHER", 56, config)
-        assert not supports_device("310Z999Z", 57, config)
+        assert supports_device("OTHER", 57, config, "0000")
+        assert not supports_device("OTHER", 57, config, "0008")
     for translation_file in TRANSLATIONS_DIR.glob("*.json"):
         translation = json.loads(translation_file.read_text(encoding="utf-8"))
         switches = translation["entity"]["switch"]
-        for _, translation_key, _, _ in expected.values():
-            if translation_key is None:
-                continue
+        for _, translation_key, _ in expected.values():
             assert switches[translation_key]["name"]
 
 
-def test_ca_switches_keep_original_unique_ids_and_display_names() -> None:
-    """Use the prior stable identity keys and Portuguese translation labels."""
+def test_ca_switches_keep_canonical_unique_ids_and_translated_names() -> None:
+    """Use stable identity keys without forcing one locale's display names."""
     device = Mock()
     device.device_type = DeviceType.CA
     device.device_id = 151732607632612
@@ -88,8 +80,8 @@ def test_ca_switches_keep_original_unique_ids_and_display_names() -> None:
         assert entity.unique_id == expected_unique_id
         assert expected_unique_id.startswith(f"{DOMAIN}.")
         assert entity._entity_key == entity_key
-        if entity_key == "holiday_mode":
-            assert entity._attr_name == "Modo Férias"
+        assert entity._attr_translation_key is not None
+        assert not hasattr(entity, "_attr_name")
 
 
 def test_legacy_switch_options_map_to_canonical_keys_without_dropping_others() -> None:
@@ -127,6 +119,7 @@ def test_switch_setup_preserves_legacy_ca_mode_opt_ins() -> None:
     device.name = "Geladeira"
     device.model = "310Z999Z"
     device.subtype = 56
+    device.manufacturer_code = "0000"
     device.attributes = {}
 
     hass = Mock()
@@ -151,3 +144,31 @@ def test_switch_setup_preserves_legacy_ca_mode_opt_ins() -> None:
         "midea_ac_lan.151732607632612_freezing_mode",
         "midea_ac_lan.151732607632612_holiday_mode",
     }
+
+
+def test_switch_setup_excludes_toshiba_ca_modes() -> None:
+    """Do not create Midea full-body controls for Toshiba CA protocol."""
+    device = Mock()
+    device.device_type = DeviceType.CA
+    device.device_id = 151732607632612
+    device.model = "TOSHIBA"
+    device.subtype = 1
+    device.manufacturer_code = "0008"
+    device.attributes = {}
+    hass = Mock()
+    hass.data = {DOMAIN: {DEVICES: {device.device_id: device}}}
+    config_entry = Mock()
+    config_entry.data = {CONF_DEVICE_ID: device.device_id}
+    config_entry.options = {
+        CONF_SWITCHES: ["storage_mode", "freezing_mode", "holiday_mode"],
+    }
+    add_entities = Mock()
+
+    asyncio.run(async_setup_entry(hass, config_entry, add_entities))
+
+    entities = add_entities.call_args.args[0]
+    assert not {
+        "storage_mode",
+        "freezing_mode",
+        "holiday_mode",
+    } & {entity._entity_key for entity in entities}

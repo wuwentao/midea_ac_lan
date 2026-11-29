@@ -105,6 +105,44 @@ def test_remove_unsupported_entities() -> None:
     ]
 
 
+def test_remove_toshiba_ca_mode_entities() -> None:
+    """Remove previously created CA controls once Toshiba identity is known."""
+    device = Mock(spec=MideaDevice)
+    device.device_type = DeviceType.CA
+    device.device_id = 42
+    device.model = "MODEL"
+    device.subtype = 1
+    device.manufacturer_code = "0008"
+    registry = Mock()
+    registry.async_get_entity_id.side_effect = [
+        "switch.fast_cool",
+        "switch.fast_freeze",
+        "switch.holiday",
+    ]
+    configs = {
+        key: {
+            "type": Platform.SWITCH,
+            "excluded_manufacturer_codes": ["0008"],
+        }
+        for key in ("storage_mode", "freezing_mode", "holiday_mode")
+    }
+    with (
+        patch.object(
+            midea_ac_lan,
+            "MIDEA_DEVICES",
+            {DeviceType.CA: {"entities": configs}},
+        ),
+        patch("custom_components.midea_ac_lan.er.async_get", return_value=registry),
+    ):
+        midea_ac_lan._remove_unsupported_entities(Mock(), device)
+
+    assert registry.async_remove.call_args_list == [
+        call("switch.fast_cool"),
+        call("switch.fast_freeze"),
+        call("switch.holiday"),
+    ]
+
+
 async def test_update_listener_reloads_entry() -> None:
     """Reload the changed config entry."""
     hass = Mock()
@@ -335,6 +373,47 @@ async def test_async_setup_entry_success_and_stop_cleanup() -> None:
         call(entry.add_update_listener.return_value),
     ]
     entry.add_update_listener.assert_called_once_with(midea_ac_lan.update_listener)
+
+
+async def test_async_setup_entry_backfills_ca_manufacturer_before_platforms() -> None:
+    """Use LAN identity to gate existing Toshiba entries during initial setup."""
+    device = Mock()
+    device.device_type = DeviceType.CA
+    device.device_id = 42
+    device.model = "TOSHIBA"
+    device.subtype = 1
+    device.manufacturer_code = "0008"
+    hass, _, _ = setup_hass(device)
+    hass.async_add_executor_job = AsyncMock(
+        return_value={42: {CONF_MANUFACTURER_CODE: 8}},
+    )
+    entry = config_entry(
+        data=entry_data(
+            **{
+                CONF_TYPE: DeviceType.CA,
+                CONF_MANUFACTURER_CODE: None,
+            },
+        ),
+    )
+
+    def update_entry(updated_entry: Mock, **changes: object) -> None:
+        for key, value in changes.items():
+            setattr(updated_entry, key, value)
+
+    hass.config_entries.async_update_entry.side_effect = update_entry
+    with (
+        patch.object(
+            midea_ac_lan,
+            "MIDEA_DEVICES",
+            {DeviceType.CA: {"entities": {}}},
+        ),
+        patch.object(midea_ac_lan, "_remove_unsupported_entities"),
+    ):
+        assert await midea_ac_lan.async_setup_entry(hass, entry)
+
+    selector_args = hass.async_add_import_executor_job.await_args.args
+    assert selector_args[-2] == "0008"
+    hass.config_entries.async_forward_entry_setups.assert_awaited_once()
 
 
 @pytest.mark.parametrize("error", [RuntimeError("forward"), asyncio.CancelledError()])
@@ -822,6 +901,99 @@ async def test_backfill_executes_discovery_callable() -> None:
         assert await midea_ac_lan._async_backfill_mac_and_sn(hass, entry)
 
     discover_mock.assert_called_once_with(ip_address="192.0.2.1")
+
+
+async def test_backfill_manufacturer_code_from_lan_discovery() -> None:
+    """Persist integer LAN identity so existing Toshiba entries are gated."""
+    data = {
+        CONF_TYPE: DeviceType.CA,
+        CONF_DEVICE_ID: 42,
+        CONF_IP_ADDRESS: "192.0.2.1",
+    }
+    entry = config_entry(data=data, options={CONF_IP_ADDRESS: "192.0.2.2"})
+    hass = Mock()
+    hass.async_add_executor_job = AsyncMock(
+        return_value={42: {CONF_MANUFACTURER_CODE: 8}},
+    )
+
+    assert await midea_ac_lan._async_backfill_manufacturer_code(hass, entry)
+    hass.config_entries.async_update_entry.assert_called_once_with(
+        entry,
+        data={**data, CONF_MANUFACTURER_CODE: "0008"},
+    )
+
+    hass.async_add_executor_job.return_value = {42: {}}
+    assert not await midea_ac_lan._async_backfill_manufacturer_code(hass, entry)
+
+    hass.async_add_executor_job.return_value = {}
+    assert not await midea_ac_lan._async_backfill_manufacturer_code(hass, entry)
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        {CONF_DEVICE_ID: 42},
+        {CONF_IP_ADDRESS: "192.0.2.1"},
+    ],
+)
+async def test_backfill_manufacturer_code_unavailable(
+    data: dict[str, object],
+) -> None:
+    """Leave identity unknown when lookup inputs or discovery are unavailable."""
+    hass = Mock()
+    entry = config_entry(data=data)
+    assert not await midea_ac_lan._async_backfill_manufacturer_code(hass, entry)
+
+    entry = config_entry(
+        data={CONF_DEVICE_ID: 42, CONF_IP_ADDRESS: "192.0.2.1"},
+    )
+    hass.async_add_executor_job = AsyncMock(side_effect=OSError("offline"))
+    assert not await midea_ac_lan._async_backfill_manufacturer_code(hass, entry)
+
+
+@pytest.mark.parametrize(
+    ("raw_code", "canonical_code", "needs_backfill"),
+    [
+        (None, None, True),
+        ("", None, True),
+        ("0008", "0008", False),
+        ("8", "0008", False),
+        (8, "0008", False),
+    ],
+)
+async def test_prepare_manufacturer_code(
+    raw_code: object,
+    canonical_code: str | None,
+    needs_backfill: bool,
+) -> None:
+    """Normalize legacy identities and discover only genuinely unknown ones."""
+    data = {
+        CONF_DEVICE_ID: 42,
+        CONF_IP_ADDRESS: "192.0.2.1",
+        CONF_MANUFACTURER_CODE: raw_code,
+    }
+    entry = config_entry(data=data)
+    hass = Mock()
+    with patch.object(
+        midea_ac_lan,
+        "_async_backfill_manufacturer_code",
+        new_callable=AsyncMock,
+        return_value=True,
+    ) as backfill:
+        assert await midea_ac_lan._async_prepare_manufacturer_code(hass, entry)
+
+    if needs_backfill:
+        backfill.assert_awaited_once_with(hass, entry)
+        hass.config_entries.async_update_entry.assert_not_called()
+    else:
+        backfill.assert_not_awaited()
+        if raw_code == canonical_code:
+            hass.config_entries.async_update_entry.assert_not_called()
+        else:
+            hass.config_entries.async_update_entry.assert_called_once_with(
+                entry,
+                data={**data, CONF_MANUFACTURER_CODE: canonical_code},
+            )
 
 
 async def test_migrate_device_identifiers() -> None:

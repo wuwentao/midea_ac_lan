@@ -43,7 +43,12 @@ async def async_setup_entry(
     for entity_key, config in entity_configs.items():
         if (
             config["type"] != Platform.SWITCH
-            or not supports_device(device.model, device.subtype, config)
+            or not supports_device(
+                device.model,
+                device.subtype,
+                config,
+                device.manufacturer_code,
+            )
             or (not config.get("default") and entity_key not in extra_switches)
         ):
             continue

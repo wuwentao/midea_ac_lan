@@ -31,18 +31,20 @@
 | sensor.{DEVICEID}\_right_flex_zone_setting_temp      | sensor        | Right Flex-zone Setting Temperature | 右变温区设置温度 |
 | sensor.{DEVICEID}\_humidity                          | sensor        | Humidity                            | 湿度             |
 | sensor.{DEVICEID}\_variable_mode                     | sensor        | Variable Mode                       | 变温区模式       |
-| switch.{DEVICEID}\_refrigeracao_rapida               | switch        | Fast Cool                           | 快速冷藏         |
-| switch.{DEVICEID}\_congelamento_rapido               | switch        | Fast Freeze                         | 快速冷冻         |
-| switch.{DEVICEID}\_modo_ferias                       | switch        | Holiday Mode                        | 假日模式         |
+| switch.{DEVICEID}\_storage_mode                      | switch        | Fast Cool                           | 快速冷藏         |
+| switch.{DEVICEID}\_freezing_mode                     | switch        | Fast Freeze                         | 快速冷冻         |
+| switch.{DEVICEID}\_holiday_mode                      | switch        | Holiday Mode                        | 假日模式         |
 
-### 310Z999Z 冰箱模式
+### 美的冰箱模式
 
-型号 `310Z999Z`、subtype `56` 可在额外开关选项中启用“快速冷藏”、
-“快速冷冻”和“假日模式”，以控制设备对应模式。这些开关仅对已完成硬件验证的
-型号和 subtype 开放；其他 CA 冰箱保留现有实体和行为。
+标准美的 CA 冰箱可在额外开关选项中启用“快速冷藏”、“快速冷冻”和“假日模式”。
+现有美的 `0000` CA Lua 版本均在相同的 X00 mode byte 中定义这三个模式；写入时，
+库会保留设备实际上报的完整 X00 body 长度。东芝 `0008` CA 冰箱使用不同协议，
+仍保持只读。
 
-实体 ID 使用表中现有的配置键，因此本功能不会更改现有用户或设备的 unique ID
-及 entity ID。
+型号 `310Z999Z`、subtype `56` 已完成三个模式的实体机 ON/OFF 验证。其他标准
+美的 CA 型号已有协议依据，但在正式依赖这些控制前仍建议完成实体机测试。表中
+canonical entity key 可保持 unique ID 稳定；预览版本使用过的旧选项名会自动识别。
 
 ### 310A2111 变温区模式
 

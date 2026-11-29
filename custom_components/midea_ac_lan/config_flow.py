@@ -88,6 +88,7 @@ from .const import (
     EXTRA_SENSOR,
     STORAGE_PATH,
     normalize_entity_options,
+    normalize_manufacturer_code,
     supports_device,
 )
 from .midea_devices import MIDEA_DEVICES
@@ -761,6 +762,9 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                 CONF_IP_ADDRESS: device.get(CONF_IP_ADDRESS),
                 CONF_PORT: device.get(CONF_PORT),
                 CONF_MODEL: device.get(CONF_MODEL),
+                CONF_MANUFACTURER_CODE: normalize_manufacturer_code(
+                    device.get(CONF_MANUFACTURER_CODE),
+                ),
             }
             storage_device = await self.hass.async_add_executor_job(
                 self._load_device_config,
@@ -804,8 +808,11 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                     # Re-adding from the local record (no cloud call): carry the
                     # cloud identity saved on the first add so it is not lost.
                     CONF_SN8: storage_device.get(CONF_SN8),
-                    CONF_MANUFACTURER_CODE: storage_device.get(
-                        CONF_MANUFACTURER_CODE,
+                    CONF_MANUFACTURER_CODE: (
+                        normalize_manufacturer_code(
+                            storage_device.get(CONF_MANUFACTURER_CODE),
+                        )
+                        or self.found_device.get(CONF_MANUFACTURER_CODE)
                     ),
                     CONF_CLOUD_NAME: storage_device.get(CONF_CLOUD_NAME),
                 }
@@ -858,6 +865,11 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                         if value is not None
                     },
                 )
+                cloud_manufacturer_code = normalize_manufacturer_code(
+                    device_info.get("manufacturer_code"),
+                )
+                if cloud_manufacturer_code is not None:
+                    self.found_device[CONF_MANUFACTURER_CODE] = cloud_manufacturer_code
 
             # TLS (udp_version >= 4) devices use a cloud-issued app certificate
             # instead of a token/key. Provision and persist it during setup, so
@@ -1292,6 +1304,7 @@ class MideaLanOptionsFlowHandler(OptionsFlow):
                 self._config_entry.data.get(CONF_MODEL),
                 self._config_entry.data.get(CONF_SUBTYPE, 0),
                 attribute_config,
+                self._config_entry.data.get(CONF_MANUFACTURER_CODE),
             ):
                 continue
             attribute_name = (
