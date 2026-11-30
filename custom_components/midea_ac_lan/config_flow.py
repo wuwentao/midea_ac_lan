@@ -1129,12 +1129,23 @@ class MideaLanOptionsFlowHandler(OptionsFlow):
                     ): cv.multi_select(switches),
                 },
             )
-        # E3 gas water heaters report water/gas usage only through the
-        # Midea cloud day report; the optional usage statistics sensors
-        # (see cloud.py) need the user's own Midea app account. The cloud
-        # server list is shared with the login flow (SUPPORTED_CLOUDS) and
-        # defaults to DEFAULT_CLOUD, which is report-capable.
-        if self._device_type == DeviceType.E3:
+        # Optional cloud sensors use the user's own Midea account, not the
+        # local device token/key. E1CloudClient accepts any registered cloud
+        # that provides the signed proxy used by the filter query.
+        if self._device_type == DeviceType.E3 or "filter_wash_time" in sensors:
+            cloud_servers = list(SUPPORTED_CLOUDS)
+            if self._device_type != DeviceType.E3:
+                cloud_servers = [
+                    name
+                    for name, config in SUPPORTED_CLOUDS.items()
+                    if "alias=" in str(config.get("api_url", ""))
+                ]
+            selected_cloud = self._config_entry.options.get(
+                CONF_SERVER,
+                DEFAULT_CLOUD,
+            )
+            if selected_cloud not in cloud_servers:
+                selected_cloud = DEFAULT_CLOUD
             data_schema = data_schema.extend(
                 {
                     vol.Optional(
@@ -1149,11 +1160,8 @@ class MideaLanOptionsFlowHandler(OptionsFlow):
                     ),
                     vol.Optional(
                         CONF_SERVER,
-                        default=self._config_entry.options.get(
-                            CONF_SERVER,
-                            DEFAULT_CLOUD,
-                        ),
-                    ): vol.In(list(SUPPORTED_CLOUDS)),
+                        default=selected_cloud,
+                    ): vol.In(cloud_servers),
                 },
             )
         data_schema = data_schema.extend(
