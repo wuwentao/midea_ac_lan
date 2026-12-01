@@ -225,7 +225,10 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
         True if storage device exist
 
         """
-        if storage_device.get(CONF_SUBTYPE) is None:
+        # Certificate-authenticated devices are restored only by the dedicated
+        # TLS branch. A damaged bundle must continue to cloud provisioning,
+        # never fall back to the classic token/key manual flow.
+        if device.get("sn_encrypted") or storage_device.get(CONF_SUBTYPE) is None:
             return False
         return not (
             device.get(CONF_PROTOCOL) == ProtocolVersion.V3

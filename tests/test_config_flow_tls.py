@@ -284,3 +284,34 @@ async def test_auto_step_reuses_stored_tls_certificate() -> None:
     restore.assert_called_once_with(storage)
     tls_add.assert_awaited_once_with(_DEVICE_ID, flow.devices[_DEVICE_ID], bundle)
     assert flow.found_device[CONF_NAME] == "Stored TLS device"
+
+
+async def test_auto_step_reprovisions_damaged_tls_certificate() -> None:
+    """A damaged TLS record never falls back to classic token/key setup."""
+    flow = _flow()
+    flow.cloud = Mock()
+    flow.cloud.get_device_info = AsyncMock(return_value=None)
+    storage = {
+        CONF_NAME: "Stored TLS device",
+        CONF_SUBTYPE: 3,
+        CONF_TOKEN: "",
+        CONF_KEY: "",
+        "tls_cert_private_key": "damaged",
+    }
+    with (
+        patch.object(flow, "_load_device_config", return_value=storage),
+        patch.object(
+            flow,
+            "_async_add_tls_device",
+            new_callable=AsyncMock,
+            return_value="tls",
+        ) as tls_add,
+        patch.object(
+            flow,
+            "async_step_manually",
+            new_callable=AsyncMock,
+        ) as manual,
+    ):
+        assert await flow.async_step_auto({CONF_DEVICE: _DEVICE_ID}) == "tls"
+    tls_add.assert_awaited_once_with(_DEVICE_ID, flow.devices[_DEVICE_ID])
+    manual.assert_not_awaited()
