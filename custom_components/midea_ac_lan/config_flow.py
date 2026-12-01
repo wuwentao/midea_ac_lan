@@ -26,6 +26,7 @@ from typing import TYPE_CHECKING, Any, cast
 
 import homeassistant.helpers.config_validation as cv
 import voluptuous as vol
+from aiohttp import ClientPayloadError
 from homeassistant.config_entries import ConfigEntry, ConfigFlow, OptionsFlow
 from homeassistant.const import (
     CONF_CUSTOMIZE,
@@ -650,7 +651,13 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
         if cert_bundle is None:
             if self.cloud is None:
                 return await self.async_step_auto(error="Cloud login is required")
-            cert_bundle = await self.cloud.apply_cert()
+            try:
+                cert_bundle = await self.cloud.apply_cert()
+            except ClientPayloadError:
+                _LOGGER.warning("Certificate provisioning response was interrupted")
+                return await self.async_step_auto(
+                    error="Certificate provisioning failed; please retry",
+                )
         if cert_bundle is None:
             return await self.async_step_auto(
                 error=(
@@ -661,13 +668,13 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
         dm = MideaDevice(
             name="",
             device_id=device_id,
-            device_type=cast("DeviceType", device.get(CONF_TYPE)),
-            ip_address=cast("str", device.get(CONF_IP_ADDRESS)),
-            port=cast("int", device.get(CONF_PORT)),
+            device_type=cast("DeviceType", device[CONF_TYPE]),
+            ip_address=cast("str", device[CONF_IP_ADDRESS]),
+            port=cast("int", device[CONF_PORT]),
             token="",
             key="",
             device_protocol=ProtocolVersion.V3,
-            model=cast("str", device.get(CONF_MODEL)),
+            model=cast("str", device[CONF_MODEL]),
             subtype=0,
             attributes={},
         )
@@ -943,6 +950,15 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                 return await self.async_step_manually(
                     error=f"protocol MUST be {device.get(CONF_PROTOCOL)}",
                 )
+
+            # TLS-only devices use cloud certificate provisioning rather than
+            # classic V3 token/key authentication. Reuse the auto path so a
+            # missing cloud login is requested before provisioning.
+            if device.get("sn_encrypted"):
+                self.available_device = {
+                    device_id: f"{device_id} ({self.supports.get(device[CONF_TYPE])})",
+                }
+                return await self.async_step_auto({CONF_DEVICE: device_id})
 
             # try to get token/key with preset account
             if user_input[CONF_PROTOCOL] == ProtocolVersion.V3 and (
