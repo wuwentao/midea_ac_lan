@@ -11,7 +11,9 @@ integration load process:
 
 import asyncio
 import logging
-from typing import Any, cast
+from collections.abc import Mapping
+from pathlib import Path
+from typing import TYPE_CHECKING, Any, cast
 
 import homeassistant.helpers.config_validation as cv
 import homeassistant.helpers.device_registry as dr
@@ -33,6 +35,7 @@ from homeassistant.const import (
 )
 from homeassistant.core import Event, HomeAssistant
 from homeassistant.helpers.typing import ConfigType
+from homeassistant.util.json import load_json
 from midealan.device import DeviceType, MideaDevice, ProtocolVersion
 from midealan.devices import device_selector
 from midealan.discover import discover
@@ -49,12 +52,18 @@ from .const import (
     CONF_SN,
     CONF_SN8,
     CONF_SUBTYPE,
+    CONF_TLS,
     DEVICES,
     DOMAIN,
     EXTRA_SWITCH,
+    STORAGE_PATH,
     supports_device,
 )
 from .midea_devices import MIDEA_DEVICES
+from .tls_storage import cert_bundle_from_storage
+
+if TYPE_CHECKING:
+    from midealan.tls import CertBundle
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -242,6 +251,23 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:  # ruff:
     return True
 
 
+def _load_tls_cert(hass: HomeAssistant, device_id: int) -> "CertBundle | None":
+    """Load the provisioned certificate bundle for one TLS device.
+
+    Returns
+    -------
+    The restored certificate bundle, or None for missing/corrupt storage.
+
+    """
+    record_file = Path(hass.config.path(STORAGE_PATH, f"{device_id}.json"))
+    if not record_file.exists():
+        return None
+    stored = load_json(str(record_file), default={})
+    if not isinstance(stored, Mapping):
+        return None
+    return cert_bundle_from_storage(stored)
+
+
 async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> bool:  # ruff: ignore[too-many-locals]
     """Set up platform for current integration.
 
@@ -280,7 +306,24 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> b
     # Cloud-derived identity fields (sn8/manufacturer_code/cloud_name) are read
     # inline at the device_selector call below to keep the local-variable count
     # within the lint limit.
-    if protocol == ProtocolVersion.V3 and (key == "" or token == ""):
+    # TLS (udp_version >= 4) devices restore the certificate/private key that
+    # was provisioned during config flow. This mirrors the official app's
+    # CertDBBean storage and avoids retaining the user's cloud password.
+    cert_bundle: CertBundle | None = None
+    if config_entry.data.get(CONF_TLS):
+        cert_bundle = await hass.async_add_executor_job(
+            _load_tls_cert,
+            hass,
+            device_id,
+        )
+        if cert_bundle is None:
+            _LOGGER.error(
+                "Can't load the TLS certificate for device %s; re-add the "
+                "device while logged in to the Midea cloud",
+                device_id,
+            )
+            return False
+    elif protocol == ProtocolVersion.V3 and (key == "" or token == ""):
         _LOGGER.error("For V3 devices, the key and the token is required")
         return False
     # device_selector in `midealan/devices/__init__.py`
@@ -302,6 +345,7 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> b
         config_entry.data.get(CONF_SN8),
         config_entry.data.get(CONF_MANUFACTURER_CODE),
         config_entry.data.get(CONF_CLOUD_NAME),
+        cert_bundle,
     )
     if device:
         if refresh_interval is not None:

@@ -34,6 +34,7 @@ from custom_components.midea_ac_lan.const import (
     CONF_SN,
     CONF_SN8,
     CONF_SUBTYPE,
+    CONF_TLS,
     DEVICES,
     DOMAIN,
 )
@@ -799,3 +800,74 @@ async def test_migrate_device_identifiers_skips_empty_entry() -> None:
         device_id="found",
         new_identifiers={(DOMAIN, "456")},
     )
+
+
+def test_load_tls_cert_missing_or_invalid() -> None:
+    """Return None when the per-device record is absent or not a mapping."""
+    hass = Mock()
+    hass.config.path.return_value = "/config/.storage/midea_ac_lan/42.json"
+    with patch.object(midea_ac_lan.Path, "exists", return_value=False):
+        assert midea_ac_lan._load_tls_cert(hass, 42) is None
+    with (
+        patch.object(midea_ac_lan.Path, "exists", return_value=True),
+        patch.object(midea_ac_lan, "load_json", return_value=[]),
+    ):
+        assert midea_ac_lan._load_tls_cert(hass, 42) is None
+
+
+def test_load_tls_cert_restores_storage() -> None:
+    """Deserialize certificate material from the device JSON record."""
+    hass = Mock()
+    hass.config.path.return_value = "/config/.storage/midea_ac_lan/42.json"
+    bundle = Mock()
+    stored = {"tls": "material"}
+    with (
+        patch.object(midea_ac_lan.Path, "exists", return_value=True),
+        patch.object(midea_ac_lan, "load_json", return_value=stored),
+        patch.object(
+            midea_ac_lan,
+            "cert_bundle_from_storage",
+            return_value=bundle,
+        ) as restore,
+    ):
+        assert midea_ac_lan._load_tls_cert(hass, 42) is bundle
+    restore.assert_called_once_with(stored)
+
+
+async def test_async_setup_entry_tls_missing_certificate_fails() -> None:
+    """Reject a TLS entry when its persisted certificate is missing."""
+    hass, _, _ = setup_hass(None)
+    hass.async_add_executor_job.side_effect = lambda func, *args: func(*args)
+    entry = config_entry(
+        data=entry_data(**{CONF_TLS: True, CONF_PROTOCOL: ProtocolVersion.V3}),
+    )
+    with patch.object(
+        midea_ac_lan,
+        "_load_tls_cert",
+        return_value=None,
+    ):
+        assert not await midea_ac_lan.async_setup_entry(hass, entry)
+    hass.async_add_import_executor_job.assert_not_awaited()
+
+
+async def test_async_setup_entry_tls_success_threads_cert_bundle() -> None:
+    """Provision a certificate and pass the bundle to device_selector."""
+    device = Mock()
+    device.device_type = 1
+    device.device_id = 42
+    device.model = "MODEL"
+    device.subtype = 1
+    hass, _, _ = setup_hass(device)
+    hass.async_add_executor_job.side_effect = lambda func, *args: func(*args)
+    bundle = Mock()
+    entry = config_entry(
+        data=entry_data(**{CONF_TLS: True, CONF_PROTOCOL: ProtocolVersion.V3}),
+    )
+    with (
+        patch.object(midea_ac_lan, "_load_tls_cert", return_value=bundle),
+        patch.object(midea_ac_lan, "MIDEA_DEVICES", {1: {"entities": {}}}),
+        patch.object(midea_ac_lan, "_remove_unsupported_entities"),
+    ):
+        assert await midea_ac_lan.async_setup_entry(hass, entry)
+    # The certificate bundle is the final positional argument to device_selector.
+    assert hass.async_add_import_executor_job.await_args.args[-1] is bundle

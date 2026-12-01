@@ -193,6 +193,11 @@ def test_save_and_load_device_config(tmp_path: Path) -> None:
             {CONF_SUBTYPE: 1, CONF_TOKEN: "token", CONF_KEY: "key"},
             True,
         ),
+        (
+            {CONF_PROTOCOL: ProtocolVersion.V3, "sn_encrypted": True},
+            {CONF_SUBTYPE: 1, CONF_TOKEN: "stale", CONF_KEY: "stale"},
+            False,
+        ),
     ],
 )
 def test_check_storage_device(
@@ -200,7 +205,7 @@ def test_check_storage_device(
     stored: dict[str, object],
     expected: bool,
 ) -> None:
-    """Require subtype and V3 credentials in cached records."""
+    """Require classic records to have a subtype and V3 credentials."""
     assert MideaLanConfigFlow._check_storage_device(device, stored) is expected
 
 
