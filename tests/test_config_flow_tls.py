@@ -251,6 +251,31 @@ async def test_tls_device_success_default_name() -> None:
     assert result["data"][CONF_SUBTYPE] == 0
 
 
+async def test_tls_device_success_preserves_manual_name() -> None:
+    """Use the name entered before manual TLS setup delegated to auto flow."""
+    flow = _flow()
+    flow.manual_device_name = "Kitchen heater"
+    flow.cloud = Mock()
+    flow.cloud.apply_cert = AsyncMock(return_value=_make_bundle())
+    with (
+        patch.object(MideaLanConfigFlow, "_try_connect_device", return_value=True),
+        patch.object(flow, "_save_device_config"),
+        patch(
+            "custom_components.midea_ac_lan.config_flow.cert_bundle_to_storage",
+            return_value={},
+        ),
+        patch.object(
+            flow,
+            "async_create_entry",
+            side_effect=lambda **kwargs: kwargs,
+        ),
+    ):
+        result = await flow._async_add_tls_device(_DEVICE_ID, _tls_device())
+
+    assert result["title"] == "Kitchen heater"
+    assert result["data"][CONF_NAME] == "Kitchen heater"
+
+
 async def test_auto_step_routes_tls_device() -> None:
     """async_step_auto dispatches a discovered TLS device to the TLS add path."""
     flow = _flow()
@@ -306,6 +331,7 @@ async def test_manual_step_routes_tls_device_to_certificate_flow() -> None:
     flow._check_key_from_cloud.assert_not_awaited()
     flow._try_connect_device.assert_not_awaited()
     assert flow.available_device == {_DEVICE_ID: f"{_DEVICE_ID} (E3 Device)"}
+    assert flow.manual_device_name == "TLS device"
 
 
 async def test_auto_step_reuses_stored_tls_certificate() -> None:

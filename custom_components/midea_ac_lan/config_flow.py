@@ -159,6 +159,7 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
         self.available_device: dict = {}
         self.devices: dict = {}
         self.found_device: dict[str, Any] = {}
+        self.manual_device_name: str | None = None
         self.supports: dict = {}
         self.unsorted: dict[int, Any] = {}
         self.account: dict = {}
@@ -683,8 +684,10 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
             return await self.async_step_auto(
                 error=f"Can't connect to TLS device {device_id}",
             )
-        name = self.found_device.get(CONF_NAME) or self.supports.get(
-            device.get(CONF_TYPE),
+        name = (
+            self.manual_device_name
+            or self.found_device.get(CONF_NAME)
+            or self.supports.get(device.get(CONF_TYPE))
         )
         data = {
             CONF_NAME: name,
@@ -953,8 +956,10 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
 
             # TLS-only devices use cloud certificate provisioning rather than
             # classic V3 token/key authentication. Reuse the auto path so a
-            # missing cloud login is requested before provisioning.
+            # missing cloud login is requested before provisioning. Keep the
+            # manually submitted name across the login and certificate steps.
             if device.get("sn_encrypted"):
+                self.manual_device_name = user_input[CONF_NAME]
                 self.available_device = {
                     device_id: f"{device_id} ({self.supports.get(device[CONF_TYPE])})",
                 }
