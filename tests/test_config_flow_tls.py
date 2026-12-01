@@ -255,6 +255,8 @@ async def test_tls_device_success_preserves_manual_name() -> None:
     """Use the name entered before manual TLS setup delegated to auto flow."""
     flow = _flow()
     flow.manual_device_name = "Kitchen heater"
+    flow.manual_device_model = "JSLQ27M10SPlus"
+    flow.manual_device_subtype = 0
     flow.cloud = Mock()
     flow.cloud.apply_cert = AsyncMock(return_value=_make_bundle())
     with (
@@ -274,6 +276,8 @@ async def test_tls_device_success_preserves_manual_name() -> None:
 
     assert result["title"] == "Kitchen heater"
     assert result["data"][CONF_NAME] == "Kitchen heater"
+    assert result["data"][CONF_MODEL] == "JSLQ27M10SPlus"
+    assert result["data"][CONF_SUBTYPE] == 0
 
 
 async def test_auto_step_routes_tls_device() -> None:
@@ -332,6 +336,35 @@ async def test_manual_step_routes_tls_device_to_certificate_flow() -> None:
     flow._try_connect_device.assert_not_awaited()
     assert flow.available_device == {_DEVICE_ID: f"{_DEVICE_ID} (E3 Device)"}
     assert flow.manual_device_name == "TLS device"
+    assert flow.manual_device_model == "JSLQ27M10SPlus"
+    assert flow.manual_device_subtype == 0
+
+
+async def test_manual_step_rejects_tls_identity_edits() -> None:
+    """Reject type and port edits instead of silently ignoring them."""
+    flow = _flow()
+    flow.devices = {_DEVICE_ID: _tls_device()}
+    input_data = {
+        CONF_NAME: "TLS device",
+        CONF_DEVICE_ID: _DEVICE_ID,
+        CONF_TYPE: 0xAC,
+        CONF_PROTOCOL: ProtocolVersion.V3,
+        CONF_IP_ADDRESS: "192.0.2.10",
+        CONF_PORT: 6445,
+        CONF_MODEL: "JSLQ27M10SPlus",
+        CONF_SUBTYPE: 0,
+        CONF_TOKEN: "",
+        CONF_KEY: "",
+    }
+
+    assert (await flow.async_step_manually(input_data))["errors"] == {
+        "base": "type MUST be 227",
+    }
+
+    input_data[CONF_TYPE] = 0xE3
+    assert (await flow.async_step_manually(input_data))["errors"] == {
+        "base": "port MUST be 6444",
+    }
 
 
 async def test_auto_step_reuses_stored_tls_certificate() -> None:

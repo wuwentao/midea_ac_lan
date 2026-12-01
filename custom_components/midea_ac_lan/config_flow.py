@@ -160,6 +160,8 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
         self.devices: dict = {}
         self.found_device: dict[str, Any] = {}
         self.manual_device_name: str | None = None
+        self.manual_device_model: str | None = None
+        self.manual_device_subtype: int | None = None
         self.supports: dict = {}
         self.unsorted: dict[int, Any] = {}
         self.account: dict = {}
@@ -696,8 +698,12 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
             CONF_PROTOCOL: ProtocolVersion.V3,
             CONF_IP_ADDRESS: device.get(CONF_IP_ADDRESS),
             CONF_PORT: device.get(CONF_PORT),
-            CONF_MODEL: device.get(CONF_MODEL),
-            CONF_SUBTYPE: self.found_device.get(CONF_SUBTYPE) or 0,
+            CONF_MODEL: self.manual_device_model or device.get(CONF_MODEL),
+            CONF_SUBTYPE: (
+                self.manual_device_subtype
+                if self.manual_device_subtype is not None
+                else self.found_device.get(CONF_SUBTYPE) or 0
+            ),
             CONF_TOKEN: "",
             CONF_KEY: "",
             CONF_MAC: device.get(CONF_MAC),
@@ -953,13 +959,22 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                 return await self.async_step_manually(
                     error=f"protocol MUST be {device.get(CONF_PROTOCOL)}",
                 )
-
             # TLS-only devices use cloud certificate provisioning rather than
             # classic V3 token/key authentication. Reuse the auto path so a
             # missing cloud login is requested before provisioning. Keep the
             # manually submitted name across the login and certificate steps.
             if device.get("sn_encrypted"):
+                if user_input[CONF_TYPE] != device.get(CONF_TYPE):
+                    return await self.async_step_manually(
+                        error=f"type MUST be {device.get(CONF_TYPE)}",
+                    )
+                if user_input[CONF_PORT] != device.get(CONF_PORT):
+                    return await self.async_step_manually(
+                        error=f"port MUST be {device.get(CONF_PORT)}",
+                    )
                 self.manual_device_name = user_input[CONF_NAME]
+                self.manual_device_model = user_input[CONF_MODEL]
+                self.manual_device_subtype = user_input[CONF_SUBTYPE]
                 self.available_device = {
                     device_id: f"{device_id} ({self.supports.get(device[CONF_TYPE])})",
                 }
