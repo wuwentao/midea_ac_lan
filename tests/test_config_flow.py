@@ -717,6 +717,57 @@ async def test_auto_v3_key_success_paths() -> None:
     }
 
 
+async def test_auto_v3_retry_restores_user_cloud_after_preset_fallback() -> None:
+    """Retry cloud lookups with the submitted account after preset fallback."""
+    flow = make_flow()
+    flow.available_device = {DEVICE_ID: "Device"}
+    flow.devices = {DEVICE_ID: discovered_device(protocol=ProtocolVersion.V3)}
+    flow.hass.async_add_executor_job.return_value = {}
+    flow.hass.data = {
+        DOMAIN: {
+            "login_data": {
+                CONF_SERVER: "SmartHome-US",
+                CONF_ACCOUNT: "user",
+                CONF_PASSWORD: "password",
+            },
+            "login_mode": "input",
+        },
+    }
+    user_cloud = Mock()
+    user_cloud.get_device_info = AsyncMock(return_value=None)
+    preset_cloud = Mock()
+    preset_cloud.get_device_info = AsyncMock(return_value=None)
+    flow.cloud = user_cloud
+
+    async def login(**kwargs: object) -> bool:
+        flow.cloud = preset_cloud if kwargs.get("force_login") else user_cloud
+        return True
+
+    flow._check_cloud_login = AsyncMock(side_effect=login)
+    flow._check_key_from_cloud = AsyncMock(
+        side_effect=[
+            {"error": "missing"},
+            {"error": "missing"},
+            {"token": "00", "key": "11"},
+        ],
+    )
+    flow.async_step_manually = AsyncMock(return_value="manual")
+
+    first_attempt = await flow.async_step_auto({CONF_DEVICE: DEVICE_ID})
+    assert first_attempt["errors"] == {
+        "base": f"Can't get available token from Midea server for device {DEVICE_ID}",
+    }
+    assert flow.cloud is None
+
+    assert await flow.async_step_auto({CONF_DEVICE: DEVICE_ID}) == "manual"
+    flow._check_cloud_login.assert_awaited_with(
+        cloud_name="SmartHome-US",
+        account="user",
+        password="password",  # ruff: ignore[hardcoded-password-func-arg]
+    )
+    assert flow.cloud is user_cloud
+
+
 async def test_manual_form_and_validation_errors() -> None:
     """Show defaults and report Token, discovery, ID, IP, and protocol errors."""
     flow = make_flow()

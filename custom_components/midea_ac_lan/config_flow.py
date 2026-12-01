@@ -854,6 +854,7 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
 
                     # get key phase 2: reinit cloud with preset account
                     if not await self._check_cloud_login(force_login=True):
+                        self.cloud = None
                         return await self.async_step_auto(
                             error="Perset account login failed!",
                         )
@@ -869,6 +870,8 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                             "Can't get available token from Midea server for device %s",
                             device_id,
                         )
+                        # Retry with the submitted account, not this preset cloud.
+                        self.cloud = None
                         return await self.async_step_auto(
                             error=(
                                 f"Can't get available token from Midea server"
