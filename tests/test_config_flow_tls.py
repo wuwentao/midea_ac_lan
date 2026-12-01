@@ -6,7 +6,6 @@ Kept in a dedicated module so it does not collide with the broader
 ``test_config_flow.py`` coverage suite.
 """
 
-from pathlib import Path
 from typing import Any
 from unittest.mock import AsyncMock, Mock, patch
 
@@ -15,27 +14,39 @@ from homeassistant.const import (
     CONF_DEVICE_ID,
     CONF_IP_ADDRESS,
     CONF_NAME,
-    CONF_PASSWORD,
     CONF_PORT,
     CONF_PROTOCOL,
     CONF_TOKEN,
     CONF_TYPE,
 )
 from midealan.device import ProtocolVersion
+from midealan.tls import CertBundle, generate_ec_keypair
 
 from custom_components.midea_ac_lan.config_flow import MideaLanConfigFlow
 from custom_components.midea_ac_lan.const import (
-    CONF_ACCOUNT,
     CONF_CLOUD_NAME,
     CONF_KEY,
+    CONF_MANUFACTURER_CODE,
     CONF_MODEL,
-    CONF_SERVER,
+    CONF_SN8,
     CONF_SUBTYPE,
     CONF_TLS,
     DOMAIN,
 )
 
 _DEVICE_ID = 42
+
+
+def _make_bundle() -> CertBundle:
+    """Build small certificate material for config-flow tests."""
+    return CertBundle(
+        cert_private_key=generate_ec_keypair(),
+        app_cert=b"app-cert",
+        center_cert=b"center-cert",
+        root_cert=b"root-cert",
+        ap_private_key="ap-key",
+        key_id="key-id",
+    )
 
 
 def _tls_device() -> dict[str, Any]:
@@ -59,13 +70,11 @@ def _flow() -> MideaLanConfigFlow:
     flow.hass.data = {
         DOMAIN: {
             "login_data": {
-                CONF_ACCOUNT: "user@example.com",
-                CONF_PASSWORD: "secret",
-                CONF_SERVER: "SmartHome",
+                "server": "SmartHome",
             },
         },
     }
-    # Run executor jobs inline so _try_connect_device / _save_device_config run.
+    # Run executor jobs inline so _save_device_config runs.
     flow.hass.async_add_executor_job = AsyncMock(
         side_effect=lambda func, *args: func(*args),
     )
@@ -90,6 +99,32 @@ async def test_tls_device_no_cloud_returns_to_auto() -> None:
     assert "Cloud login is required" in auto.await_args.kwargs["error"]
 
 
+async def test_tls_device_uses_supplied_stored_certificate() -> None:
+    """A restored bundle does not require another cloud certificate request."""
+    flow = _flow()
+    flow.cloud = None
+    bundle = _make_bundle()
+    with (
+        patch.object(MideaLanConfigFlow, "_try_connect_device", return_value=True),
+        patch.object(flow, "_save_device_config"),
+        patch(
+            "custom_components.midea_ac_lan.config_flow.cert_bundle_to_storage",
+            return_value={},
+        ),
+        patch.object(
+            flow,
+            "async_create_entry",
+            side_effect=lambda **kwargs: kwargs,
+        ),
+    ):
+        result = await flow._async_add_tls_device(
+            _DEVICE_ID,
+            _tls_device(),
+            bundle,
+        )
+    assert result["data"][CONF_TLS] is True
+
+
 async def test_tls_device_apply_cert_none_returns_to_auto() -> None:
     """Fall back to the auto step when the cloud cannot provision a cert."""
     flow = _flow()
@@ -110,7 +145,7 @@ async def test_tls_device_connect_failure_returns_to_auto() -> None:
     """Fall back to the auto step when the connection test fails."""
     flow = _flow()
     flow.cloud = Mock()
-    flow.cloud.apply_cert = AsyncMock(return_value=Mock())
+    flow.cloud.apply_cert = AsyncMock(return_value=_make_bundle())
     with (
         patch.object(MideaLanConfigFlow, "_try_connect_device", return_value=False),
         patch.object(
@@ -126,17 +161,31 @@ async def test_tls_device_connect_failure_returns_to_auto() -> None:
     assert f"Can't connect to TLS device {_DEVICE_ID}" in error
 
 
+async def test_try_connect_device_awaits_and_closes() -> None:
+    """Run the async connection test and always release its stream."""
+    device = Mock()
+    device.connect = AsyncMock(return_value=True)
+
+    assert await MideaLanConfigFlow._try_connect_device(device)
+
+    device.connect.assert_awaited_once_with()
+    device.close_socket.assert_called_once_with()
+
+
 async def test_tls_device_success_creates_entry() -> None:
-    """Create a TLS-flagged entry and save the cloud account to account.json."""
+    """Create a TLS entry and persist its certificate material."""
     flow = _flow()
     flow.cloud = Mock()
-    bundle = Mock()
+    bundle = _make_bundle()
     flow.cloud.apply_cert = AsyncMock(return_value=bundle)
 
     with (
         patch.object(MideaLanConfigFlow, "_try_connect_device", return_value=True),
         patch.object(flow, "_save_device_config") as save,
-        patch.object(flow, "_save_tls_account") as save_account,
+        patch(
+            "custom_components.midea_ac_lan.config_flow.cert_bundle_to_storage",
+            return_value={"tls": "value"},
+        ) as serialize,
         patch.object(
             flow,
             "async_create_entry",
@@ -153,14 +202,10 @@ async def test_tls_device_success_creates_entry() -> None:
     assert data[CONF_KEY] == ""
     assert data[CONF_DEVICE_ID] == _DEVICE_ID
     assert data[CONF_CLOUD_NAME] == "SmartHome"
-    # Credentials are saved to account.json, never to the config entry.
     assert "options" not in created
     save.assert_called_once()
-    save_account.assert_called_once()
-    account = save_account.call_args.args[0]
-    assert account[CONF_ACCOUNT] == "user@example.com"
-    assert account[CONF_PASSWORD] == "secret"
-    assert account[CONF_SERVER] == "SmartHome"
+    serialize.assert_called_once_with(bundle)
+    assert save.call_args.args[0]["tls"] == "value"
 
 
 async def test_tls_device_success_default_name() -> None:
@@ -168,11 +213,14 @@ async def test_tls_device_success_default_name() -> None:
     flow = _flow()
     flow.found_device = {}
     flow.cloud = Mock()
-    flow.cloud.apply_cert = AsyncMock(return_value=Mock())
+    flow.cloud.apply_cert = AsyncMock(return_value=_make_bundle())
     with (
         patch.object(MideaLanConfigFlow, "_try_connect_device", return_value=True),
         patch.object(flow, "_save_device_config"),
-        patch.object(flow, "_save_tls_account"),
+        patch(
+            "custom_components.midea_ac_lan.config_flow.cert_bundle_to_storage",
+            return_value={},
+        ),
         patch.object(
             flow,
             "async_create_entry",
@@ -183,25 +231,6 @@ async def test_tls_device_success_default_name() -> None:
     assert result["title"] == "E3 Device"
     assert result["data"][CONF_NAME] == "E3 Device"
     assert result["data"][CONF_SUBTYPE] == 0
-
-
-def test_save_tls_account_writes_json(tmp_path: Path) -> None:
-    """Persist the shared cloud account to account.json under STORAGE_PATH."""
-    flow = _flow()
-    flow.hass.config.path.side_effect = lambda *parts: str(tmp_path.joinpath(*parts))
-    account = {
-        CONF_ACCOUNT: "user@example.com",
-        CONF_PASSWORD: "secret",
-        CONF_SERVER: "SmartHome",
-    }
-    with patch(
-        "custom_components.midea_ac_lan.config_flow.save_json",
-    ) as save_json:
-        flow._save_tls_account(account)
-    save_json.assert_called_once()
-    saved_path, saved_account = save_json.call_args.args
-    assert saved_path.endswith("account.json")
-    assert saved_account == account
 
 
 async def test_auto_step_routes_tls_device() -> None:
@@ -228,3 +257,115 @@ async def test_auto_step_routes_tls_device() -> None:
     tls_add.assert_awaited_once()
     assert tls_add.await_args is not None
     assert tls_add.await_args.args[0] == _DEVICE_ID
+
+
+async def test_auto_step_reuses_stored_tls_certificate() -> None:
+    """Re-adding a TLS device restores its certificate before token handling."""
+    flow = _flow()
+    flow.cloud = None
+    bundle = _make_bundle()
+    storage = {
+        CONF_NAME: "Stored TLS device",
+        CONF_SUBTYPE: 3,
+        CONF_CLOUD_NAME: "SmartHome",
+    }
+    with (
+        patch.object(flow, "_load_device_config", return_value=storage),
+        patch(
+            "custom_components.midea_ac_lan.config_flow.cert_bundle_from_storage",
+            return_value=bundle,
+        ) as restore,
+        patch.object(
+            flow,
+            "_async_add_tls_device",
+            new_callable=AsyncMock,
+            return_value="tls",
+        ) as tls_add,
+    ):
+        assert await flow.async_step_auto({CONF_DEVICE: _DEVICE_ID}) == "tls"
+    restore.assert_called_once_with(storage)
+    tls_add.assert_awaited_once_with(_DEVICE_ID, flow.devices[_DEVICE_ID], bundle)
+    assert flow.found_device[CONF_NAME] == "Stored TLS device"
+
+
+async def test_auto_step_reprovisions_damaged_tls_certificate() -> None:
+    """A damaged TLS record never falls back to classic token/key setup."""
+    flow = _flow()
+    flow.cloud = Mock()
+    flow.cloud.get_device_info = AsyncMock(return_value=None)
+    storage = {
+        CONF_NAME: "Stored TLS device",
+        CONF_SUBTYPE: 3,
+        CONF_SN8: "stored01",
+        CONF_MANUFACTURER_CODE: "stored-vendor",
+        CONF_CLOUD_NAME: "SmartHome",
+        CONF_TOKEN: "",
+        CONF_KEY: "",
+        "tls_cert_private_key": "damaged",
+    }
+    with (
+        patch.object(flow, "_load_device_config", return_value=storage),
+        patch.object(
+            flow,
+            "_async_add_tls_device",
+            new_callable=AsyncMock,
+            return_value="tls",
+        ) as tls_add,
+        patch.object(
+            flow,
+            "async_step_manually",
+            new_callable=AsyncMock,
+        ) as manual,
+    ):
+        assert await flow.async_step_auto({CONF_DEVICE: _DEVICE_ID}) == "tls"
+    tls_add.assert_awaited_once_with(_DEVICE_ID, flow.devices[_DEVICE_ID])
+    manual.assert_not_awaited()
+    assert flow.found_device[CONF_NAME] == "Stored TLS device"
+    assert flow.found_device[CONF_SUBTYPE] == 3
+    assert flow.found_device[CONF_SN8] == "stored01"
+    assert flow.found_device[CONF_MANUFACTURER_CODE] == "stored-vendor"
+    assert flow.found_device[CONF_CLOUD_NAME] == "SmartHome"
+
+
+async def test_auto_step_merges_partial_cloud_tls_metadata() -> None:
+    """Fresh cloud values override stored TLS metadata without erasing fallbacks."""
+    flow = _flow()
+    flow.cloud = Mock()
+    flow.cloud.get_device_info = AsyncMock(
+        return_value={
+            "name": "Cloud TLS device",
+            "model_number": None,
+            "sn8": "cloud001",
+            "manufacturer_code": None,
+        },
+    )
+    storage = {
+        CONF_NAME: "Stored TLS device",
+        CONF_SUBTYPE: 3,
+        CONF_SN8: "stored01",
+        CONF_MANUFACTURER_CODE: "stored-vendor",
+        CONF_CLOUD_NAME: "SmartHome",
+        "tls_cert_private_key": "damaged",
+    }
+    with (
+        patch.object(flow, "_load_device_config", return_value=storage),
+        patch.object(
+            flow,
+            "_async_add_tls_device",
+            new_callable=AsyncMock,
+            return_value="tls",
+        ) as tls_add,
+        patch.object(
+            flow,
+            "async_step_manually",
+            new_callable=AsyncMock,
+        ) as manual,
+    ):
+        assert await flow.async_step_auto({CONF_DEVICE: _DEVICE_ID}) == "tls"
+    tls_add.assert_awaited_once_with(_DEVICE_ID, flow.devices[_DEVICE_ID])
+    manual.assert_not_awaited()
+    assert flow.found_device[CONF_NAME] == "Cloud TLS device"
+    assert flow.found_device[CONF_SUBTYPE] == 3
+    assert flow.found_device[CONF_SN8] == "cloud001"
+    assert flow.found_device[CONF_MANUFACTURER_CODE] == "stored-vendor"
+    assert flow.found_device[CONF_CLOUD_NAME] == "SmartHome"

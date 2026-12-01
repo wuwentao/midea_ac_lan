@@ -40,8 +40,6 @@ from homeassistant.const import (
     CONF_SWITCHES,
     CONF_TOKEN,
     CONF_TYPE,
-    MAJOR_VERSION,
-    MINOR_VERSION,
 )
 from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_create_clientsession
@@ -63,13 +61,9 @@ from midealan.discover import discover
 
 if TYPE_CHECKING:
     from aiohttp import ClientSession
+    from midealan.tls import CertBundle
 
-if (MAJOR_VERSION, MINOR_VERSION) >= (2024, 4):
-    from homeassistant.config_entries import ConfigFlowResult  # pylint: disable=E0611
-else:
-    from homeassistant.data_entry_flow import (  # type: ignore[assignment]
-        FlowResult as ConfigFlowResult,
-    )
+from homeassistant.config_entries import ConfigFlowResult  # pylint: disable=E0611
 
 from .const import (
     CONF_ACCOUNT,
@@ -90,12 +84,53 @@ from .const import (
     EXTRA_CONTROL,
     EXTRA_SENSOR,
     STORAGE_PATH,
-    TLS_ACCOUNT_FILE,
     supports_device,
 )
 from .midea_devices import MIDEA_DEVICES
+from .tls_storage import cert_bundle_from_storage, cert_bundle_to_storage
 
 _LOGGER = logging.getLogger(__name__)
+
+# Keep this many leading characters of an account visible when masking it for
+# the debug log, so a reporter can still recognize which account a login line
+# refers to without the full email / phone / username reaching a shared log.
+_ACCOUNT_VISIBLE_CHARS = 3
+
+
+def _mask_account(account: str | None) -> str:
+    """Mask an account for logging while keeping it recognizable.
+
+    Keep at most the first ``_ACCOUNT_VISIBLE_CHARS`` characters of the local
+    part (split on the last ``@``) and mask the rest, always masking at least
+    its last character so no nonempty account is logged in full. For an email
+    the domain is preserved (e.g. ``sem*********@gmail.com``), so the line stays
+    recognizable without exposing the whole address. If nothing would actually
+    be hidden (no local part such as ``@example.com``, or the characters to mask
+    were already ``*``), the whole value is masked instead.
+
+    Returns
+    -------
+    The account with its tail masked, safe to write to the debug log.
+
+    """
+    if not account:
+        return str(account)
+    # Split on the last "@" so a quoted local part that itself contains "@"
+    # (e.g. '"a@b"@example.com') stays wholly in the masked local part instead
+    # of leaking into the domain. rpartition puts the value in the tail when
+    # there is no "@", so fall back to treating the whole value as the local part.
+    local, sep, domain = account.rpartition("@")
+    if not sep:
+        local, domain = account, ""
+    # Always hide at least the last character of the local part.
+    visible = max(0, min(_ACCOUNT_VISIBLE_CHARS, len(local) - 1))
+    masked = f"{local[:visible]}{'*' * (len(local) - visible)}{sep}{domain}"
+    # If the result still equals the input, nothing was hidden (empty local
+    # part, or the masked chars were already "*"); mask the value in full.
+    if masked == account:
+        return "*" * len(account)
+    return masked
+
 
 ADD_WAY = {
     "discovery": "Discover automatically",
@@ -116,7 +151,7 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
     """
 
     VERSION = 2
-    MINOR_VERSION = 2
+    MINOR_VERSION = 3
 
     def __init__(self) -> None:
         """MideaLanConfigFlow class."""
@@ -165,18 +200,6 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
         record_file = storage_path.joinpath(f"{data[CONF_DEVICE_ID]!s}.json")
         save_json(str(record_file), data)
 
-    def _save_tls_account(self, account: dict[str, Any]) -> None:
-        """Save the shared Midea cloud account used to provision TLS certs.
-
-        TLS (udp_version >= 4) devices re-provision their certificate from the
-        cloud at every startup, so the credentials live in a shared
-        account.json under STORAGE_PATH instead of the config entry.
-        """
-        storage_path = Path(self.hass.config.path(STORAGE_PATH))
-        storage_path.mkdir(parents=True, exist_ok=True)
-        record_file = storage_path.joinpath(TLS_ACCOUNT_FILE)
-        save_json(str(record_file), account)
-
     def _load_device_config(self, device_id: int | str) -> Any:  # ruff:ignore[any-type]
         """Load device config from json file with device id.
 
@@ -202,7 +225,10 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
         True if storage device exist
 
         """
-        if storage_device.get(CONF_SUBTYPE) is None:
+        # Certificate-authenticated devices are restored only by the dedicated
+        # TLS branch. A damaged bundle must continue to cloud provisioning,
+        # never fall back to the classic token/key manual flow.
+        if device.get("sn_encrypted") or storage_device.get(CONF_SUBTYPE) is None:
             return False
         return not (
             device.get(CONF_PROTOCOL) == ProtocolVersion.V3
@@ -212,7 +238,7 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
             )
         )
 
-    def _already_configured(self, device_id: str, ip_address: str) -> bool:
+    def _already_configured(self, device_id: int | str, ip_address: str) -> bool:
         """Check device from json with device_id or ip address.
 
         Returns
@@ -221,8 +247,10 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
 
         """
         for entry in self._async_current_entries():
-            if device_id == entry.data.get(
-                CONF_DEVICE_ID,
+            configured_device_id = entry.data.get(CONF_DEVICE_ID)
+            if (
+                configured_device_id is not None
+                and str(device_id) == str(configured_device_id)
             ) or ip_address == entry.data.get(CONF_IP_ADDRESS):
                 return True
         return False
@@ -322,13 +350,7 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
             if user_input[CONF_SERVER] == next(iter(default_keys)):
                 # use preset account and DEFAULT_CLOUD cloud
                 _LOGGER.debug("skip login matched, cloud_servers: %s", cloud_servers)
-                # get DEFAULT_CLOUD key from dict
-                key = next(
-                    key
-                    for key, value in cloud_servers.items()
-                    if value == DEFAULT_CLOUD
-                )
-                cloud_server = cloud_servers[key]
+                cloud_server = DEFAULT_CLOUD
                 account = self.preset_account
                 password = self.preset_password
                 # set a login_mode flag
@@ -393,7 +415,8 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
         # available devices exist
         if len(all_devices) > 0:
             table = (
-                "Appliance code|Type|IP address|SN|Supported\n:--:|:--:|:--:|:--:|:--:"
+                "Appliance code|Type|IP address|SN|Supported|Reason\n"
+                ":--:|:--:|:--:|:--:|:--:|:--:"
             )
             green = "<font color=gree>YES</font>"
             red = "<font color=red>NO</font>"
@@ -406,11 +429,24 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                 sn = device.get("sn") or (
                     "encrypted (from cloud)" if device.get("sn_encrypted") else ""
                 )
+                # For an unsupported device, explain why so the user can file an
+                # actionable report instead of a blank "device not found". Prefer
+                # the reason midea-lan's discover() attaches (it describes the
+                # protocol-level cause, e.g. no device package, or a TLS
+                # transport still being verified); fall back to a generic note
+                # when running against an older midea-lan that has no such field.
+                # Guarded with .get() so the absent field degrades gracefully.
+                reason = (
+                    ""
+                    if supported
+                    else device.get("support_reason") or "not yet supported"
+                )
                 table += (
                     f"\n{device_id}|{f'{device.get(CONF_TYPE):02X}'}|"
                     f"{device.get(CONF_IP_ADDRESS)}|"
                     f"{sn}|"
-                    f"{green if supported else red}"
+                    f"{green if supported else red}|"
+                    f"{reason}"
                 )
         # no available device
         else:
@@ -515,13 +551,13 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
         if await self.cloud.login():
             _LOGGER.debug(
                 "Using account %s login to %s cloud pass",
-                account,
+                _mask_account(account),
                 cloud_name,
             )
             return True
         _LOGGER.debug(
             "ERROR: unable to use account %s login to %s cloud",
-            account,
+            _mask_account(account),
             cloud_name,
         )
         return False
@@ -564,7 +600,7 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                 subtype=0,
                 attributes={},
             )
-            if await self.hass.async_add_executor_job(self._try_connect_device, dm):
+            if await self._try_connect_device(dm):
                 return value
             # return debug log with failed key
             _LOGGER.debug(
@@ -577,11 +613,11 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
         return {"error": "connect_error"}
 
     @staticmethod
-    def _try_connect_device(dm: MideaDevice) -> bool:
+    async def _try_connect_device(dm: MideaDevice) -> bool:
         """Connect to a device, closing the socket afterwards.
 
-        Runs the blocking socket I/O in an executor so it never blocks the
-        event loop. V3 authentication is handled inside midea-lan's connect().
+        connect() runs the socket I/O as coroutines on the event loop. V3
+        authentication is handled inside midea-lan's connect().
 
         Returns
         -------
@@ -589,7 +625,7 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
 
         """
         try:
-            return dm.connect()
+            return bool(await dm.connect())
         finally:
             dm.close_socket()
 
@@ -597,13 +633,13 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
         self,
         device_id: int,
         device: dict,
+        cert_bundle: "CertBundle | None" = None,
     ) -> ConfigFlowResult:
         """Provision a certificate, test the connection, and add a TLS device.
 
-        TLS (udp_version >= 4) devices are authenticated with an app
-        certificate re-provisioned from the cloud at every startup, so the
-        login account is saved to a shared account.json under STORAGE_PATH
-        instead of a token/key in the entry.
+        TLS (udp_version >= 4) devices are authenticated with a cloud-issued app
+        certificate. Persist that certificate and its generated EC private key
+        in the per-device storage record, matching the official app's CertDB.
 
         Returns
         -------
@@ -611,9 +647,10 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
         step with an error.
 
         """
-        if self.cloud is None:
-            return await self.async_step_auto(error="Cloud login is required")
-        cert_bundle = await self.cloud.apply_cert()
+        if cert_bundle is None:
+            if self.cloud is None:
+                return await self.async_step_auto(error="Cloud login is required")
+            cert_bundle = await self.cloud.apply_cert()
         if cert_bundle is None:
             return await self.async_step_auto(
                 error=(
@@ -624,22 +661,21 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
         dm = MideaDevice(
             name="",
             device_id=device_id,
-            device_type=device.get(CONF_TYPE),
-            ip_address=device.get(CONF_IP_ADDRESS),
-            port=device.get(CONF_PORT),
+            device_type=cast("DeviceType", device.get(CONF_TYPE)),
+            ip_address=cast("str", device.get(CONF_IP_ADDRESS)),
+            port=cast("int", device.get(CONF_PORT)),
             token="",
             key="",
             device_protocol=ProtocolVersion.V3,
-            model=device.get(CONF_MODEL),
+            model=cast("str", device.get(CONF_MODEL)),
             subtype=0,
             attributes={},
-            cert_bundle=cert_bundle,
         )
-        if not await self.hass.async_add_executor_job(self._try_connect_device, dm):
+        dm.apply_cert_bundle(cert_bundle)
+        if not await self._try_connect_device(dm):
             return await self.async_step_auto(
                 error=f"Can't connect to TLS device {device_id}",
             )
-        login_data = self.hass.data[DOMAIN]["login_data"]
         name = self.found_device.get(CONF_NAME) or self.supports.get(
             device.get(CONF_TYPE),
         )
@@ -658,25 +694,14 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
             CONF_SN: device.get(CONF_SN),
             CONF_SN8: self.found_device.get(CONF_SN8),
             CONF_MANUFACTURER_CODE: self.found_device.get(CONF_MANUFACTURER_CODE),
-            CONF_CLOUD_NAME: login_data[CONF_SERVER],
-            # Flag the entry so startup re-provisions the certificate instead of
+            CONF_CLOUD_NAME: self.found_device.get(CONF_CLOUD_NAME)
+            or self._added_with_cloud_name(),
+            # Flag the entry so startup restores the certificate instead of
             # expecting a token/key.
             CONF_TLS: True,
         }
-        await self.hass.async_add_executor_job(self._save_device_config, data)
-        # The certificate can't be persisted (it carries a live private key), so
-        # save the cloud account used to re-provision it at every startup. It
-        # goes in a shared account.json (like the per-device token/key json)
-        # rather than the config entry, keeping the credentials out of entry
-        # data/options and HA diagnostics.
-        await self.hass.async_add_executor_job(
-            self._save_tls_account,
-            {
-                CONF_ACCOUNT: login_data[CONF_ACCOUNT],
-                CONF_PASSWORD: login_data[CONF_PASSWORD],
-                CONF_SERVER: login_data[CONF_SERVER],
-            },
-        )
+        stored_data = {**data, **cert_bundle_to_storage(cert_bundle)}
+        await self.hass.async_add_executor_job(self._save_device_config, stored_data)
         return self.async_create_entry(title=f"{name}", data=data)
 
     async def async_step_auto(
@@ -709,6 +734,28 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                 self._load_device_config,
                 device_id,
             )
+            if device.get("sn_encrypted") and isinstance(storage_device, dict):
+                # Preserve non-authentication metadata even when the cached
+                # certificate is damaged and must be reprovisioned. Fresh
+                # cloud device info below may still override these values.
+                self.found_device.update(
+                    {
+                        CONF_NAME: storage_device.get(CONF_NAME),
+                        CONF_SUBTYPE: storage_device.get(CONF_SUBTYPE),
+                        CONF_SN8: storage_device.get(CONF_SN8),
+                        CONF_MANUFACTURER_CODE: storage_device.get(
+                            CONF_MANUFACTURER_CODE,
+                        ),
+                        CONF_CLOUD_NAME: storage_device.get(CONF_CLOUD_NAME),
+                    },
+                )
+                cert_bundle = cert_bundle_from_storage(storage_device)
+                if cert_bundle is not None:
+                    return await self._async_add_tls_device(
+                        device_id,
+                        device,
+                        cert_bundle,
+                    )
             # device config already exist, load from local json without cloud
             if self._check_storage_device(device, storage_device):
                 self.found_device = {
@@ -751,7 +798,9 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                 _LOGGER.debug(
                     "Login with cached %s account %s failed in %s server",
                     self.hass.data[DOMAIN].get("login_mode"),
-                    self.hass.data[DOMAIN]["login_data"][CONF_ACCOUNT],
+                    _mask_account(
+                        self.hass.data[DOMAIN]["login_data"][CONF_ACCOUNT],
+                    ),
                     self.hass.data[DOMAIN]["login_data"][CONF_SERVER],
                 )
                 # remove error cache and relogin
@@ -763,19 +812,23 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
             if self.cloud is not None and (
                 device_info := await self.cloud.get_device_info(device_id)
             ):
-                # set subtype with model_number
-                self.found_device[CONF_NAME] = device_info.get("name")
-                self.found_device[CONF_SUBTYPE] = device_info.get("model_number")
-                # sn8/manufacturer_code identify the device model/vendor; keep
-                # them so they can be persisted with the config entry below.
-                self.found_device[CONF_SN8] = device_info.get("sn8")
-                self.found_device[CONF_MANUFACTURER_CODE] = device_info.get(
-                    "manufacturer_code",
+                # Keep stored fallback values when the cloud response is partial.
+                cloud_metadata = {
+                    CONF_NAME: device_info.get("name"),
+                    CONF_SUBTYPE: device_info.get("model_number"),
+                    CONF_SN8: device_info.get("sn8"),
+                    CONF_MANUFACTURER_CODE: device_info.get("manufacturer_code"),
+                }
+                self.found_device.update(
+                    {
+                        key: value
+                        for key, value in cloud_metadata.items()
+                        if value is not None
+                    },
                 )
 
-            # TLS (udp_version >= 4) devices use an app certificate instead of
-            # a token/key. The certificate is provisioned from the cloud here
-            # for the connection test and re-provisioned at every startup, so
+            # TLS (udp_version >= 4) devices use a cloud-issued app certificate
+            # instead of a token/key. Provision and persist it during setup, so
             # these devices skip the V3 token/key path entirely.
             if device.get("sn_encrypted"):
                 return await self._async_add_tls_device(device_id, device)
@@ -952,10 +1005,7 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                 subtype=0,
                 attributes={},
             )
-            if await self.hass.async_add_executor_job(
-                self._try_connect_device,
-                dm,
-            ):
+            if await self._try_connect_device(dm):
                 data = {
                     CONF_NAME: user_input[CONF_NAME],
                     CONF_DEVICE_ID: user_input[CONF_DEVICE_ID],
@@ -1192,12 +1242,23 @@ class MideaLanOptionsFlowHandler(OptionsFlow):
                     ): cv.multi_select(switches),
                 },
             )
-        # E3 gas water heaters report water/gas usage only through the
-        # Midea cloud day report; the optional usage statistics sensors
-        # (see cloud.py) need the user's own Midea app account. The cloud
-        # server list is shared with the login flow (SUPPORTED_CLOUDS) and
-        # defaults to DEFAULT_CLOUD, which is report-capable.
-        if self._device_type == DeviceType.E3:
+        # Optional cloud sensors use the user's own Midea account, not the
+        # local device token/key. E1CloudClient accepts any registered cloud
+        # that provides the signed proxy used by the filter query.
+        if self._device_type == DeviceType.E3 or "filter_wash_time" in sensors:
+            cloud_servers = list(SUPPORTED_CLOUDS)
+            if self._device_type != DeviceType.E3:
+                cloud_servers = [
+                    name
+                    for name, config in SUPPORTED_CLOUDS.items()
+                    if "alias=" in str(config.get("api_url", ""))
+                ]
+            selected_cloud = self._config_entry.options.get(
+                CONF_SERVER,
+                DEFAULT_CLOUD,
+            )
+            if selected_cloud not in cloud_servers:
+                selected_cloud = DEFAULT_CLOUD
             data_schema = data_schema.extend(
                 {
                     vol.Optional(
@@ -1212,11 +1273,8 @@ class MideaLanOptionsFlowHandler(OptionsFlow):
                     ),
                     vol.Optional(
                         CONF_SERVER,
-                        default=self._config_entry.options.get(
-                            CONF_SERVER,
-                            DEFAULT_CLOUD,
-                        ),
-                    ): vol.In(list(SUPPORTED_CLOUDS)),
+                        default=selected_cloud,
+                    ): vol.In(cloud_servers),
                 },
             )
         data_schema = data_schema.extend(

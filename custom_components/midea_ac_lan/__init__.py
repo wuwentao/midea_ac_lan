@@ -11,6 +11,7 @@ integration load process:
 
 import asyncio
 import logging
+from collections.abc import Mapping
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
@@ -24,18 +25,17 @@ from homeassistant.const import (
     CONF_DEVICE_ID,
     CONF_IP_ADDRESS,
     CONF_NAME,
-    CONF_PASSWORD,
     CONF_PORT,
     CONF_PROTOCOL,
+    CONF_SWITCHES,
     CONF_TOKEN,
     CONF_TYPE,
     EVENT_HOMEASSISTANT_STOP,
+    Platform,
 )
 from homeassistant.core import Event, HomeAssistant
-from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.util.json import load_json
-from midealan.cloud import get_midea_cloud
 from midealan.device import DeviceType, MideaDevice, ProtocolVersion
 from midealan.devices import device_selector
 from midealan.discover import discover
@@ -49,31 +49,34 @@ from .const import (
     CONF_MANUFACTURER_CODE,
     CONF_MODEL,
     CONF_REFRESH_INTERVAL,
-    CONF_SERVER,
     CONF_SN,
     CONF_SN8,
     CONF_SUBTYPE,
     CONF_TLS,
-    DEFAULT_CLOUD,
     DEVICES,
     DOMAIN,
     EXTRA_SWITCH,
     STORAGE_PATH,
-    TLS_ACCOUNT_FILE,
     supports_device,
 )
 from .midea_devices import MIDEA_DEVICES
+from .tls_storage import cert_bundle_from_storage
 
 if TYPE_CHECKING:
     from midealan.tls import CertBundle
 
 _LOGGER = logging.getLogger(__name__)
 
+_ATTRIBUTE_ALIASES: dict[int, dict[str, str]] = {
+    DeviceType.E7: {"function_no": "function_num"},
+    DeviceType.EB: {"function_no": "function_num"},
+}
 
-def _close_device(device: MideaDevice) -> None:
+
+async def _close_device(device: MideaDevice) -> None:
     """Close a Midea device connection without failing unload/setup cleanup."""
     try:
-        device.close()
+        await device.close()
     except (OSError, ConnectionError, AttributeError) as e:
         _LOGGER.warning("Failed to close Midea socket cleanly: %s", e)
 
@@ -162,14 +165,22 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:  # ruff:
                 and attribute_key not in attributes
             ):
                 attributes.append(attribute_key)
+    for aliases in _ATTRIBUTE_ALIASES.values():
+        for legacy_attribute in aliases:
+            if legacy_attribute not in attributes:
+                attributes.append(legacy_attribute)
 
     def service_set_attribute(service: Any) -> None:  # ruff:ignore[any-type]
         """Set service attribute func."""
         device_id: int = service.data["device_id"]
-        attr = service.data["attribute"]
+        requested_attr = service.data["attribute"]
         value = service.data["value"]
         dev: MideaDevice = hass.data[DOMAIN][DEVICES].get(device_id)
         if dev:
+            attr = _ATTRIBUTE_ALIASES.get(dev.device_type, {}).get(
+                requested_attr,
+                requested_attr,
+            )
             if attr == "fan_speed" and value == "auto":
                 value = 102
             item = None
@@ -187,7 +198,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:  # ruff:
                 _LOGGER.error(
                     "Appliance [%s] has no attribute %s or value is invalid",
                     device_id,
-                    attr,
+                    requested_attr,
                 )
 
     def service_send_command(service: Any) -> None:  # ruff:ignore[any-type]
@@ -240,64 +251,21 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:  # ruff:
     return True
 
 
-def _load_tls_account(hass: HomeAssistant) -> dict[str, Any]:
-    """Load the shared Midea cloud account used to provision TLS certs.
-
-    Reads the account.json saved by the config flow under STORAGE_PATH. Returns
-    an empty dict when the file is missing.
+def _load_tls_cert(hass: HomeAssistant, device_id: int) -> "CertBundle | None":
+    """Load the provisioned certificate bundle for one TLS device.
 
     Returns
     -------
-    The stored account mapping, or an empty dict.
+    The restored certificate bundle, or None for missing/corrupt storage.
 
     """
-    record_file = Path(hass.config.path(STORAGE_PATH, TLS_ACCOUNT_FILE))
-    if record_file.exists():
-        return cast("dict[str, Any]", load_json(str(record_file), default={}))
-    return {}
-
-
-async def _provision_tls_cert(
-    hass: HomeAssistant,
-    config_entry: ConfigEntry,
-) -> "CertBundle | None":
-    """Re-provision the LAN control certificate for a TLS device.
-
-    Logs in to the Midea cloud with the account credentials saved in the shared
-    account.json and requests a fresh app certificate. Returns None when
-    credentials are missing, the login fails, or the cloud does not provision
-    certs.
-
-    Returns
-    -------
-    The freshly provisioned certificate bundle, or None on failure.
-
-    """
-    account_data = await hass.async_add_executor_job(_load_tls_account, hass)
-    account = account_data.get(CONF_ACCOUNT)
-    password = account_data.get(CONF_PASSWORD)
-    server = account_data.get(CONF_SERVER) or DEFAULT_CLOUD
-    if not account or not password:
-        _LOGGER.error(
-            "TLS device %s has no Midea account configured; re-add a TLS device "
-            "while logged in to the Midea cloud to save the shared account.json",
-            config_entry.data.get(CONF_DEVICE_ID),
-        )
+    record_file = Path(hass.config.path(STORAGE_PATH, f"{device_id}.json"))
+    if not record_file.exists():
         return None
-    cloud = get_midea_cloud(
-        server,
-        async_get_clientsession(hass),
-        str(account),
-        str(password),
-    )
-    if not await cloud.login():
-        _LOGGER.error(
-            "Can't log in to %s cloud with account %s to provision the TLS certificate",
-            server,
-            account,
-        )
+    stored = load_json(str(record_file), default={})
+    if not isinstance(stored, Mapping):
         return None
-    return await cloud.apply_cert()
+    return cert_bundle_from_storage(stored)
 
 
 async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> bool:  # ruff: ignore[too-many-locals]
@@ -338,17 +306,20 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> b
     # Cloud-derived identity fields (sn8/manufacturer_code/cloud_name) are read
     # inline at the device_selector call below to keep the local-variable count
     # within the lint limit.
-    # TLS (udp_version >= 4) devices use an app certificate instead of a
-    # token/key. The certificate carries a live private key that cannot be
-    # persisted, so it is re-provisioned from the Midea cloud on every startup
-    # using the shared account credentials saved in account.json.
+    # TLS (udp_version >= 4) devices restore the certificate/private key that
+    # was provisioned during config flow. This mirrors the official app's
+    # CertDBBean storage and avoids retaining the user's cloud password.
     cert_bundle: CertBundle | None = None
     if config_entry.data.get(CONF_TLS):
-        cert_bundle = await _provision_tls_cert(hass, config_entry)
+        cert_bundle = await hass.async_add_executor_job(
+            _load_tls_cert,
+            hass,
+            device_id,
+        )
         if cert_bundle is None:
             _LOGGER.error(
-                "Can't provision a TLS certificate for device %s; check the "
-                "Midea account saved in account.json",
+                "Can't load the TLS certificate for device %s; re-add the "
+                "device while logged in to the Midea cloud",
                 device_id,
             )
             return False
@@ -379,17 +350,17 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> b
     if device:
         if refresh_interval is not None:
             device.set_refresh_interval(refresh_interval)
-        device.open()
+        await device.open()
         _device_store(hass)[device_id] = device
 
         async def _async_close_on_stop(_event: Event) -> None:
-            """Stop the device thread so it can't hold up Home Assistant's exit."""
-            # close() waits for the socket lock, which connect() holds for the
-            # whole connection attempt, so keep it off the event loop.
-            await hass.async_add_executor_job(_close_device, device)
+            """Stop the device service task so it can't delay HA's exit."""
+            # close() cancels the supervisor task and releases the stream on the
+            # event loop it runs on, so await it directly.
+            await _close_device(device)
 
         # Home Assistant does not unload config entries on shutdown, so without
-        # this the non-daemon device thread keeps running (e.g. sleeping up to
+        # this the device service task keeps running (e.g. sleeping up to
         # 600 s between reconnect attempts) and delays the process exit.
         # Registered before the platform forward so a stop during setup is covered.
         remove_stop_listener = hass.bus.async_listen_once(
@@ -409,7 +380,7 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> b
             # avoid leaking it (and the closed device) on the EventBus.
             remove_stop_listener()
             _device_store(hass).pop(device_id, None)
-            await hass.async_add_executor_job(_close_device, device)
+            await _close_device(device)
             raise
         # Keep the stop listener until the entry is unloaded or reloaded.
         config_entry.async_on_unload(remove_stop_listener)
@@ -447,7 +418,7 @@ async def async_unload_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> 
         if device_id is not None:
             dm = _device_store(hass).pop(device_id, None)
             if dm is not None:
-                _close_device(dm)
+                await _close_device(dm)
     return unload_ok
 
 
@@ -472,11 +443,13 @@ async def async_migrate_entry(hass: HomeAssistant, config_entry: ConfigEntry) ->
 
     # 2.1 -> 2.2: backfill mac address and serial number for existing devices
     entry_version_2 = 2
+    migration_minor_version = config_entry.minor_version
     if config_entry.version == entry_version_2 and config_entry.minor_version == 1:
         _LOGGER.debug("Migrating configuration from version 2.1")
 
         if await _async_backfill_mac_and_sn(hass, config_entry):
             hass.config_entries.async_update_entry(config_entry, minor_version=2)
+            migration_minor_version = 2
 
             _LOGGER.debug("Migration to configuration version 2.2 successful")
         else:
@@ -485,8 +458,78 @@ async def async_migrate_entry(hass: HomeAssistant, config_entry: ConfigEntry) ->
                 " mac/serial number migration will be retried on next start",
                 config_entry.data.get(CONF_DEVICE_ID),
             )
+            # The attribute rename is independent and idempotent. Apply it now,
+            # but retain 2.1 so identity discovery is retried next startup.
+            _migrate_function_num(hass, config_entry, advance_version=False)
+            return True
+
+    # 2.2 -> 2.3: rename the E7/EB function number attribute without losing an
+    # optional selection or orphaning its existing entity registry entry.
+    entry_minor_version_2 = 2
+    if (
+        config_entry.version == entry_version_2
+        and migration_minor_version == entry_minor_version_2
+    ):
+        _migrate_function_num(hass, config_entry, advance_version=True)
 
     return True
+
+
+def _migrate_function_num(
+    hass: HomeAssistant,
+    config_entry: ConfigEntry,
+    *,
+    advance_version: bool,
+) -> None:
+    """Migrate the released E7/EB function_no selection and entity identity."""
+    legacy_attribute = "function_no"
+    current_attribute = "function_num"
+    options = dict(config_entry.options)
+
+    if config_entry.data.get(CONF_TYPE) in _ATTRIBUTE_ALIASES:
+        selected_controls = options.get(CONF_SWITCHES)
+        if (
+            isinstance(selected_controls, list)
+            and legacy_attribute in selected_controls
+        ):
+            options[CONF_SWITCHES] = [
+                current_attribute if item == legacy_attribute else item
+                for item in selected_controls
+            ]
+
+        device_id = config_entry.data.get(CONF_DEVICE_ID)
+        if device_id is not None:
+            registry = er.async_get(hass)
+            legacy_unique_id = f"{DOMAIN}.{device_id}_{legacy_attribute}"
+            entity_id = registry.async_get_entity_id(
+                Platform.NUMBER,
+                DOMAIN,
+                legacy_unique_id,
+            )
+            if entity_id is None:
+                legacy_entity_id = f"{Platform.NUMBER}.{device_id}_{legacy_attribute}"
+                legacy_entry = registry.async_get(legacy_entity_id)
+                if (
+                    legacy_entry is not None
+                    and legacy_entry.domain == Platform.NUMBER
+                    and legacy_entry.platform == DOMAIN
+                    and legacy_entry.config_entry_id == config_entry.entry_id
+                    and legacy_entry.unique_id == legacy_unique_id
+                ):
+                    entity_id = legacy_entity_id
+            if entity_id is not None:
+                registry.async_update_entity(
+                    entity_id,
+                    new_unique_id=f"{DOMAIN}.{device_id}_{current_attribute}",
+                )
+
+    update: dict[str, Any] = {}
+    if options != config_entry.options:
+        update["options"] = options
+    if advance_version:
+        update["minor_version"] = 3
+    if update:
+        hass.config_entries.async_update_entry(config_entry, **update)
 
 
 async def _async_backfill_mac_and_sn(

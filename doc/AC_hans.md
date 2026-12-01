@@ -145,6 +145,8 @@
 | ---------------------------------------------- | ------------- | -------------------------------- | ----------------- |
 | sensor.{DEVICEID}\_full_dust                   | binary_sensor | Full of Dust                     | 尘满              |
 | sensor.{DEVICEID}\_indoor_humidity             | sensor        | Indoor humidity                  | 湿度              |
+| binary_sensor.{DEVICEID}\_humidify             | binary_sensor | Humidify                         | 加湿              |
+| sensor.{DEVICEID}\_target_humidity             | sensor        | Target Humidity                  | 目标湿度          |
 | sensor.{DEVICEID}\_indoor_temperature          | sensor        | Indoor Temperature               | 室内温度          |
 | sensor.{DEVICEID}\_outdoor_temperature         | sensor        | Outdoor Temperature              | 室外机温度        |
 | sensor.{DEVICEID}\_total_energy_consumption    | sensor        | Total Energy Consumption         | 总能耗            |
@@ -163,10 +165,12 @@
 | sensor.{DEVICEID}\_indoor_fan_speed            | sensor        | Indoor Fan Speed                 | 内风机转速        |
 | sensor.{DEVICEID}\_target_indoor_fan_speed     | sensor        | Target Indoor Fan Speed          | 内风机目标转速    |
 | sensor.{DEVICEID}\_water_pump_running          | binary_sensor | Water Pump Running               | 水泵运行          |
+| binary_sensor.{DEVICEID}\_defrosting           | binary_sensor | Defrosting                       | 除霜              |
 | fan.{DEVICEID}\_fresh_air                      | fan           | Fresh Air                        | 新风              |
 | fan.{DEVICEID}\_fresh_air_exhaust              | fan           | Fresh Air Exhaust                | 排风              |
 | select.{DEVICEID}\_fresh_air_mode              | select        | Fresh Air Speed                  | 新风风速          |
 | select.{DEVICEID}\_fresh_air_exhaust_mode      | select        | Fresh Air Exhaust Speed          | 排风风速          |
+| select.{DEVICEID}\_aux_heat_mode               | select        | Aux Heat Mode                    | 电辅热模式        |
 | switch.{DEVICEID}\_aux_heating                 | switch        | Aux Heating                      | 电辅热            |
 | switch.{DEVICEID}\_boost_mode                  | switch        | Boost Mode                       | 强劲模式          |
 | switch.{DEVICEID}\_breezeless                  | switch        | Breezeless                       | 无风感            |
@@ -191,6 +195,11 @@
 
 服务诊断实体为可选实体。如果设备不返回相应的美的分组数据，这些实体可能保持未知状态。
 
+可选的除霜传感器会在设备通过第 5 组数据报告有效的除霜状态后出现在集成选项中，
+包括设备报告未在除霜时。启用后，如果设备离线或尚未获得除霜状态，传感器将显示为不可用。
+设备在线时，如果后续第 5 组数据缺失或不完整，传感器可能保留上一次报告的状态，
+该状态不会自动过期。
+
 ## 内置新风系统
 
 部分美的的"中央新风机"产品，其实使用了空调的协议。如果你的新风机被识别为空调，则只用在选项中勾选"Fresh Air"的fan实体，然后使用该fan实体控制新风机即可。
@@ -203,11 +212,11 @@
 
 设置设备属性, 服务数据:
 
-| 名称      | 描述                                                                                                                                                                                                                                                                     |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| device_id | 设备的编号(Device ID)                                                                                                                                                                                                                                                    |
-| attribute | "aux_heating"<br/>"breezeless"<br/>"comfort_mode"<br/>"dry"<br/>"eco_mode"<br/>"indirect_wind"<br/>"natural_wind"<br/>"prompt_tone"<br/>"power"<br/>"screen_display"<br/>"screen_display_2"<br/>"smart_eye"<br/>"swing_horizontal"<br/>"swing_vertical"<br/>"turbo_mode" |
-| value     | true 或 false                                                                                                                                                                                                                                                            |
+| 名称      | 描述                                                                                                                                                                                                                                                                                         |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| device_id | 设备的编号(Device ID)                                                                                                                                                                                                                                                                        |
+| attribute | "aux_heating"<br/>"aux_heat_mode"<br/>"breezeless"<br/>"comfort_mode"<br/>"dry"<br/>"eco_mode"<br/>"indirect_wind"<br/>"natural_wind"<br/>"prompt_tone"<br/>"power"<br/>"screen_display"<br/>"screen_display_2"<br/>"smart_eye"<br/>"swing_horizontal"<br/>"swing_vertical"<br/>"turbo_mode" |
+| value     | 开关类为 true 或 false；"aux_heat_mode" 取值为 "off" / "aux_heat" / "aux_only"                                                                                                                                                                                                               |
 
 | 名称      | 描述                  |
 | --------- | --------------------- |
