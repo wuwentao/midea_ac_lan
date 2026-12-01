@@ -297,6 +297,17 @@ async def _prepare_cloud_control(
     )
     hass.data.setdefault(DOMAIN, {})[CLOUD_CREDENTIALS] = credentials
     factory = build_cloud_sender(hass, config_entry, device_id)
+    if factory is not None:
+        # Mark in the HA log that this device is driven entirely over the Midea
+        # cloud (not the LAN). The library emits a matching "[cloud] cloud-only
+        # run mode started" line once its supervisor runs; together they make
+        # the run mode unmistakable in a debug log, since cloud control has a
+        # very different latency and failure model than the LAN path.
+        _LOGGER.debug(
+            "[%s] cloud-only control mode enabled; driving device over the "
+            "Midea cloud instead of the LAN",
+            device_id,
+        )
     return factory, factory is not None
 
 

@@ -1,6 +1,7 @@
 """Tests for integration setup, lifecycle, services, and migration."""
 
 import asyncio
+import logging
 from enum import StrEnum
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock, call, patch
@@ -881,7 +882,9 @@ async def test_async_setup_entry_tls_success_threads_cert_bundle() -> None:
     assert args[-1] is False
 
 
-async def test_async_setup_entry_tls_cloud_control_threads_factory() -> None:
+async def test_async_setup_entry_tls_cloud_control_threads_factory(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
     """Route a dead-LAN TLS device over the cloud transparent sender."""
     device = Mock()
     device.device_type = 1
@@ -910,6 +913,7 @@ async def test_async_setup_entry_tls_cloud_control_threads_factory() -> None:
         ) as build_sender,
         patch.object(midea_ac_lan, "MIDEA_DEVICES", {1: {"entities": {}}}),
         patch.object(midea_ac_lan, "_remove_unsupported_entities"),
+        caplog.at_level(logging.DEBUG, logger="custom_components.midea_ac_lan"),
     ):
         assert await midea_ac_lan.async_setup_entry(hass, entry)
     # The lifted credentials are cached for the on-loop report coordinators.
@@ -921,3 +925,7 @@ async def test_async_setup_entry_tls_cloud_control_threads_factory() -> None:
     assert args[-2] is sender
     assert args[-1] is True
     device.open.assert_awaited_once_with()
+    # The setup logs a cloud-only marker so a debug log shows the run mode.
+    assert any(
+        "cloud-only control mode enabled" in record.message for record in caplog.records
+    )
