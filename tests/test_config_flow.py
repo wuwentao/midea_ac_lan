@@ -681,6 +681,8 @@ async def test_auto_v3_failure_paths(
     result = await flow.async_step_auto({CONF_DEVICE: DEVICE_ID})
     assert result["step_id"] == "auto"
     assert result["errors"] == {"base": expected_error}
+    if mode == "input" and not login_result:
+        assert flow.cloud is None
 
 
 async def test_auto_v3_key_success_paths() -> None:
@@ -770,6 +772,59 @@ async def test_auto_v3_retry_restores_user_cloud_after_preset_fallback() -> None
         account="user",
         password="password",  # ruff: ignore[hardcoded-password-func-arg]
     )
+    assert flow.cloud is user_cloud
+
+
+async def test_auto_v3_retry_restores_user_cloud_after_preset_login_failure() -> None:
+    """Retry user-account lookups after preset-account login itself fails."""
+    flow = make_flow()
+    flow.available_device = {DEVICE_ID: "Device"}
+    flow.devices = {DEVICE_ID: discovered_device(protocol=ProtocolVersion.V3)}
+    flow.hass.async_add_executor_job.return_value = {}
+    flow.hass.data = {
+        DOMAIN: {
+            "login_data": {
+                CONF_SERVER: "SmartHome-US",
+                CONF_ACCOUNT: "user",
+                CONF_PASSWORD: "password",
+            },
+            "login_mode": "input",
+        },
+    }
+    user_cloud = Mock()
+    user_cloud.get_device_info = AsyncMock(return_value=None)
+    preset_cloud = Mock()
+    preset_cloud.get_device_info = AsyncMock(return_value=None)
+    flow.cloud = user_cloud
+
+    async def login(**kwargs: object) -> bool:
+        is_preset = kwargs.get("force_login")
+        flow.cloud = preset_cloud if is_preset else user_cloud
+        return not is_preset
+
+    flow._check_cloud_login = AsyncMock(side_effect=login)
+    flow._check_key_from_cloud = AsyncMock(
+        side_effect=[
+            {"error": "missing"},
+            {"token": "00", "key": "11"},
+        ],
+    )
+    flow.async_step_manually = AsyncMock(return_value="manual")
+
+    first_attempt = await flow.async_step_auto({CONF_DEVICE: DEVICE_ID})
+    assert first_attempt["errors"] == {"base": "Perset account login failed!"}
+    assert flow.cloud is None
+
+    assert await flow.async_step_auto({CONF_DEVICE: DEVICE_ID}) == "manual"
+    flow._check_cloud_login.assert_awaited_with(
+        cloud_name="SmartHome-US",
+        account="user",
+        password="password",  # ruff: ignore[hardcoded-password-func-arg]
+    )
+    assert flow._check_key_from_cloud.await_args_list == [
+        call(DEVICE_ID),
+        call(DEVICE_ID),
+    ]
     assert flow.cloud is user_cloud
 
 
