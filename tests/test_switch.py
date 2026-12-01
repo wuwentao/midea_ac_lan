@@ -4,9 +4,11 @@ from unittest.mock import Mock, call
 
 from homeassistant.const import Platform
 from midealan.device import DeviceType
+from midealan.devices.e2 import DeviceAttributes as E2Attributes
 from midealan.devices.ed import DeviceAttributes as EDAttributes
 
 from custom_components.midea_ac_lan.switch import (
+    MideaE2ModeSwitch,
     MideaEDTeaBarBoilSwitch,
     MideaEDTeaBarChildLockSwitch,
     MideaSwitch,
@@ -123,6 +125,42 @@ def test_optimistic_switch_state(
     detached.turn_off()
     values["power"] = True
     assert entity.is_on
+
+
+def test_e2_mode_switch_does_not_clear_another_active_mode(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Do not send a shared mode-clear command for an inactive mode."""
+    install_config(
+        {
+            E2Attributes.eplus: {"type": Platform.SWITCH},
+            E2Attributes.efficient: {"type": Platform.SWITCH},
+        },
+        DeviceType.E2,
+    )
+    device, values = device_factory(
+        device_type=DeviceType.E2,
+        attributes={
+            E2Attributes.eplus: False,
+            E2Attributes.efficient: True,
+        },
+    )
+    inactive = MideaE2ModeSwitch(device, E2Attributes.eplus)
+    active = MideaE2ModeSwitch(device, E2Attributes.efficient)
+
+    assert active.is_on is True
+    inactive.turn_off()
+    assert device.set_attribute.call_count == 0
+    active.turn_off()
+    assert device.set_attribute.call_args.kwargs == {
+        "attr": E2Attributes.efficient,
+        "value": False,
+    }
+
+    values[E2Attributes.efficient] = False
+    active.turn_off()
+    assert device.set_attribute.call_count == 1
 
 
 def test_tea_bar_switches(

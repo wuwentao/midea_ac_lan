@@ -9685,14 +9685,14 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
             },
             E2Attributes.bottom_heat: {
                 "type": Platform.BINARY_SENSOR,
-                "translation_key": "bottom_heat",
+                "translation_key": "bottom_elec_heat",
                 "name": "Bottom Tank Heating",
                 "icon": "mdi:heat-wave",
                 "device_class": BinarySensorDeviceClass.RUNNING,
             },
             E2Attributes.top_heat: {
                 "type": Platform.BINARY_SENSOR,
-                "translation_key": "top_heat",
+                "translation_key": "top_elec_heat",
                 "name": "Top Tank Heating",
                 "icon": "mdi:heat-wave",
                 "device_class": BinarySensorDeviceClass.RUNNING,
@@ -9821,6 +9821,9 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "translation_key": "eplus",
                 "name": "Capacity Plus",
                 "icon": "mdi:water-plus",
+                # Hardware feedback confirms that this model acknowledges
+                # but rejects the shared Capacity Plus command.
+                "excluded_models": ["5100077J"],
             },
             E2Attributes.efficient: {
                 "type": Platform.SWITCH,

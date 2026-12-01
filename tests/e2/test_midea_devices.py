@@ -16,6 +16,7 @@ from homeassistant.helpers.entity import EntityCategory
 from midealan.const import DeviceType
 from midealan.devices.e2 import DeviceAttributes as E2Attributes
 
+from custom_components.midea_ac_lan.const import supports_device
 from custom_components.midea_ac_lan.midea_devices import MIDEA_DEVICES
 
 
@@ -31,7 +32,11 @@ def test_eplus_switch_config() -> None:
         "translation_key": "eplus",
         "name": "Capacity Plus",
         "icon": "mdi:water-plus",
+        "excluded_models": ["5100077J"],
     }
+    assert not supports_device("5100077J", 0, entities[E2Attributes.eplus])
+    assert not supports_device("5100077J", 255, entities[E2Attributes.eplus])
+    assert supports_device("OTHER", 0, entities[E2Attributes.eplus])
 
 
 @pytest.mark.parametrize(
@@ -50,7 +55,7 @@ def test_eplus_switch_config() -> None:
             E2Attributes.bottom_heat,
             {
                 "type": Platform.BINARY_SENSOR,
-                "translation_key": "bottom_heat",
+                "translation_key": "bottom_elec_heat",
                 "name": "Bottom Tank Heating",
                 "icon": "mdi:heat-wave",
                 "device_class": BinarySensorDeviceClass.RUNNING,
@@ -60,7 +65,7 @@ def test_eplus_switch_config() -> None:
             E2Attributes.top_heat,
             {
                 "type": Platform.BINARY_SENSOR,
-                "translation_key": "top_heat",
+                "translation_key": "top_elec_heat",
                 "name": "Top Tank Heating",
                 "icon": "mdi:heat-wave",
                 "device_class": BinarySensorDeviceClass.RUNNING,
