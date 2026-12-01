@@ -72,6 +72,46 @@ async def test_async_setup_entry_uses_tea_bar_classes(
     ]
 
 
+async def test_async_setup_entry_uses_e2_mode_class_and_model_filter(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Use safe off semantics and omit Capacity Plus on the rejected model."""
+    install_config(
+        {
+            E2Attributes.eplus: {
+                "type": Platform.SWITCH,
+                "default": True,
+                "excluded_models": ["5100077J"],
+            },
+            E2Attributes.efficient: {"type": Platform.SWITCH, "default": True},
+            E2Attributes.memory: {"type": Platform.SWITCH, "default": True},
+            "power": {"type": Platform.SWITCH, "default": True},
+        },
+        DeviceType.E2,
+    )
+    device, _ = device_factory(
+        device_type=DeviceType.E2,
+        model="5100077J",
+        subtype=0,
+    )
+    hass, entry, add_entities = setup_context(device)
+
+    await async_setup_entry(hass, entry, add_entities)
+
+    switches = add_entities.call_args.args[0]
+    assert [item._entity_key for item in switches] == [
+        E2Attributes.efficient,
+        E2Attributes.memory,
+        "power",
+    ]
+    assert [type(item) for item in switches] == [
+        MideaE2ModeSwitch,
+        MideaE2ModeSwitch,
+        MideaSwitch,
+    ]
+
+
 def test_switch_state_and_commands(
     device_factory: DeviceFactory,
     install_config: InstallConfig,
