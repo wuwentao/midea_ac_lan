@@ -4,7 +4,7 @@
 
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import AsyncMock, Mock, patch
+from unittest.mock import AsyncMock, Mock, call, patch
 
 import pytest
 import voluptuous as vol
@@ -760,6 +760,11 @@ async def test_auto_v3_retry_restores_user_cloud_after_preset_fallback() -> None
     assert flow.cloud is None
 
     assert await flow.async_step_auto({CONF_DEVICE: DEVICE_ID}) == "manual"
+    assert flow._check_key_from_cloud.await_args_list == [
+        call(DEVICE_ID),
+        call(DEVICE_ID, default_key=False),
+        call(DEVICE_ID),
+    ]
     flow._check_cloud_login.assert_awaited_with(
         cloud_name="SmartHome-US",
         account="user",
