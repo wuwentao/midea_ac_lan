@@ -664,7 +664,7 @@ async def test_auto_v3_failure_paths(
     flow.hass.data = {
         DOMAIN: {
             "login_data": {
-                CONF_SERVER: DEFAULT_CLOUD,
+                CONF_SERVER: "Midea Air",
                 CONF_ACCOUNT: "user",
                 CONF_PASSWORD: "password",
             },
@@ -672,7 +672,7 @@ async def test_auto_v3_failure_paths(
         },
     }
     flow.cloud = Mock()
-    flow.cloud.get_device_info = AsyncMock(return_value=None)
+    flow.cloud.get_device_info = AsyncMock(return_value={"name": "Device"})
     keys = [{"error": "missing"}]
     if phase_two_keys is not None:
         keys.append(phase_two_keys)
@@ -693,7 +693,7 @@ async def test_auto_v3_key_success_paths() -> None:
     flow.hass.data = {
         DOMAIN: {
             "login_data": {
-                CONF_SERVER: DEFAULT_CLOUD,
+                CONF_SERVER: "Midea Air",
                 CONF_ACCOUNT: "user",
                 CONF_PASSWORD: "password",
             },
@@ -701,7 +701,7 @@ async def test_auto_v3_key_success_paths() -> None:
         },
     }
     flow.cloud = Mock()
-    flow.cloud.get_device_info = AsyncMock(return_value=None)
+    flow.cloud.get_device_info = AsyncMock(return_value={"name": "Device"})
     flow.async_step_manually = AsyncMock(return_value="manual")
     flow._check_key_from_cloud = AsyncMock(return_value={"token": "00", "key": "11"})
     assert await flow.async_step_auto({CONF_DEVICE: DEVICE_ID}) == "manual"
@@ -728,7 +728,7 @@ async def test_auto_v3_retry_restores_user_cloud_after_preset_fallback() -> None
     flow.hass.data = {
         DOMAIN: {
             "login_data": {
-                CONF_SERVER: "SmartHome-US",
+                CONF_SERVER: "Midea Air",
                 CONF_ACCOUNT: "user",
                 CONF_PASSWORD: "password",
             },
@@ -736,9 +736,9 @@ async def test_auto_v3_retry_restores_user_cloud_after_preset_fallback() -> None
         },
     }
     user_cloud = Mock()
-    user_cloud.get_device_info = AsyncMock(return_value=None)
+    user_cloud.get_device_info = AsyncMock(return_value={"name": "Device"})
     preset_cloud = Mock()
-    preset_cloud.get_device_info = AsyncMock(return_value=None)
+    preset_cloud.get_device_info = AsyncMock(return_value={"name": "Device"})
     flow.cloud = user_cloud
 
     async def login(**kwargs: object) -> bool:
@@ -768,7 +768,7 @@ async def test_auto_v3_retry_restores_user_cloud_after_preset_fallback() -> None
         call(DEVICE_ID),
     ]
     flow._check_cloud_login.assert_awaited_with(
-        cloud_name="SmartHome-US",
+        cloud_name="Midea Air",
         account="user",
         password="password",  # ruff: ignore[hardcoded-password-func-arg]
     )
@@ -784,7 +784,7 @@ async def test_auto_v3_retry_restores_user_cloud_after_preset_login_failure() ->
     flow.hass.data = {
         DOMAIN: {
             "login_data": {
-                CONF_SERVER: "SmartHome-US",
+                CONF_SERVER: "Midea Air",
                 CONF_ACCOUNT: "user",
                 CONF_PASSWORD: "password",
             },
@@ -792,9 +792,9 @@ async def test_auto_v3_retry_restores_user_cloud_after_preset_login_failure() ->
         },
     }
     user_cloud = Mock()
-    user_cloud.get_device_info = AsyncMock(return_value=None)
+    user_cloud.get_device_info = AsyncMock(return_value={"name": "Device"})
     preset_cloud = Mock()
-    preset_cloud.get_device_info = AsyncMock(return_value=None)
+    preset_cloud.get_device_info = AsyncMock(return_value={"name": "Device"})
     flow.cloud = user_cloud
 
     async def login(**kwargs: object) -> bool:
@@ -817,7 +817,7 @@ async def test_auto_v3_retry_restores_user_cloud_after_preset_login_failure() ->
 
     assert await flow.async_step_auto({CONF_DEVICE: DEVICE_ID}) == "manual"
     flow._check_cloud_login.assert_awaited_with(
-        cloud_name="SmartHome-US",
+        cloud_name="Midea Air",
         account="user",
         password="password",  # ruff: ignore[hardcoded-password-func-arg]
     )
@@ -826,6 +826,77 @@ async def test_auto_v3_retry_restores_user_cloud_after_preset_login_failure() ->
         call(DEVICE_ID),
     ]
     assert flow.cloud is user_cloud
+
+
+@pytest.mark.parametrize("cloud_name", ["SmartHome", "美的美居"])
+async def test_auto_v3_requires_device_bound_to_account(cloud_name: str) -> None:
+    """Stop before token lookup when the account does not own the device."""
+    flow = make_flow()
+    flow.available_device = {DEVICE_ID: "Device"}
+    flow.devices = {DEVICE_ID: discovered_device(protocol=ProtocolVersion.V3)}
+    flow.hass.async_add_executor_job.return_value = {}
+    flow.hass.data = {
+        DOMAIN: {
+            "login_data": {
+                CONF_SERVER: cloud_name,
+                CONF_ACCOUNT: "user",
+                CONF_PASSWORD: "password",
+            },
+            "login_mode": "input",
+        },
+    }
+    flow.cloud = Mock()
+    flow.cloud.get_device_info = AsyncMock(return_value=None)
+    flow._check_key_from_cloud = AsyncMock()
+    flow._check_cloud_login = AsyncMock()
+
+    result = await flow.async_step_auto({CONF_DEVICE: DEVICE_ID})
+
+    assert result["errors"] == {
+        "base": (
+            "The appliance is not added to this SmartHome or Meiju account. "
+            "Add it in the official app before setup."
+        ),
+    }
+    flow._check_key_from_cloud.assert_not_awaited()
+    flow._check_cloud_login.assert_not_awaited()
+
+
+@pytest.mark.parametrize("cloud_name", ["SmartHome", "美的美居"])
+async def test_auto_v3_bound_account_failure_skips_preset_fallback(
+    cloud_name: str,
+) -> None:
+    """Do not retry account-bound cloud token failures with the preset user."""
+    flow = make_flow()
+    flow.available_device = {DEVICE_ID: "Device"}
+    flow.devices = {DEVICE_ID: discovered_device(protocol=ProtocolVersion.V3)}
+    flow.hass.async_add_executor_job.return_value = {}
+    flow.hass.data = {
+        DOMAIN: {
+            "login_data": {
+                CONF_SERVER: cloud_name,
+                CONF_ACCOUNT: "user",
+                CONF_PASSWORD: "password",
+            },
+            "login_mode": "input",
+        },
+    }
+    flow.cloud = Mock()
+    flow.cloud.get_device_info = AsyncMock(return_value={"name": "Device"})
+    flow._check_key_from_cloud = AsyncMock(return_value={"error": "missing"})
+    flow._check_cloud_login = AsyncMock()
+
+    result = await flow.async_step_auto({CONF_DEVICE: DEVICE_ID})
+
+    assert result["errors"] == {
+        "base": (
+            "The appliance could not be authenticated using this account's cloud "
+            "credentials. Confirm the appliance is added to the selected SmartHome "
+            "or Meiju account."
+        ),
+    }
+    flow._check_key_from_cloud.assert_awaited_once_with(DEVICE_ID)
+    flow._check_cloud_login.assert_not_awaited()
 
 
 async def test_manual_form_and_validation_errors() -> None:
