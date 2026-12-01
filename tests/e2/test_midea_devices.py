@@ -18,6 +18,94 @@ from midealan.devices.e2 import DeviceAttributes as E2Attributes
 
 from custom_components.midea_ac_lan.const import supports_device
 from custom_components.midea_ac_lan.midea_devices import MIDEA_DEVICES
+from custom_components.midea_ac_lan.switch import MideaSwitch, async_setup_entry
+from tests.helpers import DeviceFactory, InstallConfig, setup_context
+
+
+async def test_async_setup_entry_uses_generic_switches_and_model_filter(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Use registry-configured switches and omit rejected Capacity Plus."""
+    install_config(
+        {
+            E2Attributes.eplus: {
+                "type": Platform.SWITCH,
+                "default": True,
+                "excluded_models": ["5100077J"],
+                "off_only_when_active": True,
+            },
+            E2Attributes.efficient: {
+                "type": Platform.SWITCH,
+                "default": True,
+                "off_only_when_active": True,
+            },
+            E2Attributes.memory: {
+                "type": Platform.SWITCH,
+                "default": True,
+                "off_only_when_active": True,
+            },
+            "power": {"type": Platform.SWITCH, "default": True},
+        },
+        DeviceType.E2,
+    )
+    device, _ = device_factory(
+        device_type=DeviceType.E2,
+        model="5100077J",
+        subtype=0,
+    )
+    hass, entry, add_entities = setup_context(device)
+
+    await async_setup_entry(hass, entry, add_entities)
+
+    switches = add_entities.call_args.args[0]
+    assert [item._entity_key for item in switches] == [
+        E2Attributes.efficient,
+        E2Attributes.memory,
+        "power",
+    ]
+    assert [type(item) for item in switches] == [MideaSwitch, MideaSwitch, MideaSwitch]
+
+
+def test_e2_mode_switch_does_not_clear_another_active_mode(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Do not send a shared mode-clear command for an inactive mode."""
+    install_config(
+        {
+            E2Attributes.eplus: {
+                "type": Platform.SWITCH,
+                "off_only_when_active": True,
+            },
+            E2Attributes.efficient: {
+                "type": Platform.SWITCH,
+                "off_only_when_active": True,
+            },
+        },
+        DeviceType.E2,
+    )
+    device, values = device_factory(
+        device_type=DeviceType.E2,
+        attributes={
+            E2Attributes.eplus: False,
+            E2Attributes.efficient: True,
+        },
+    )
+    inactive = MideaSwitch(device, E2Attributes.eplus)
+    active = MideaSwitch(device, E2Attributes.efficient)
+
+    assert active.is_on is True
+    inactive.turn_off()
+    assert device.set_attribute.call_count == 0
+    active.turn_off()
+    assert device.set_attribute.call_args.kwargs == {
+        "attr": E2Attributes.efficient,
+        "value": False,
+    }
+    values[E2Attributes.efficient] = False
+    active.turn_off()
+    assert device.set_attribute.call_count == 1
 
 
 def test_eplus_switch_config() -> None:
