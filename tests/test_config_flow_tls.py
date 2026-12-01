@@ -26,7 +26,9 @@ from custom_components.midea_ac_lan.config_flow import MideaLanConfigFlow
 from custom_components.midea_ac_lan.const import (
     CONF_CLOUD_NAME,
     CONF_KEY,
+    CONF_MANUFACTURER_CODE,
     CONF_MODEL,
+    CONF_SN8,
     CONF_SUBTYPE,
     CONF_TLS,
     DOMAIN,
@@ -294,6 +296,9 @@ async def test_auto_step_reprovisions_damaged_tls_certificate() -> None:
     storage = {
         CONF_NAME: "Stored TLS device",
         CONF_SUBTYPE: 3,
+        CONF_SN8: "stored01",
+        CONF_MANUFACTURER_CODE: "stored-vendor",
+        CONF_CLOUD_NAME: "SmartHome",
         CONF_TOKEN: "",
         CONF_KEY: "",
         "tls_cert_private_key": "damaged",
@@ -315,3 +320,52 @@ async def test_auto_step_reprovisions_damaged_tls_certificate() -> None:
         assert await flow.async_step_auto({CONF_DEVICE: _DEVICE_ID}) == "tls"
     tls_add.assert_awaited_once_with(_DEVICE_ID, flow.devices[_DEVICE_ID])
     manual.assert_not_awaited()
+    assert flow.found_device[CONF_NAME] == "Stored TLS device"
+    assert flow.found_device[CONF_SUBTYPE] == 3
+    assert flow.found_device[CONF_SN8] == "stored01"
+    assert flow.found_device[CONF_MANUFACTURER_CODE] == "stored-vendor"
+    assert flow.found_device[CONF_CLOUD_NAME] == "SmartHome"
+
+
+async def test_auto_step_merges_partial_cloud_tls_metadata() -> None:
+    """Fresh cloud values override stored TLS metadata without erasing fallbacks."""
+    flow = _flow()
+    flow.cloud = Mock()
+    flow.cloud.get_device_info = AsyncMock(
+        return_value={
+            "name": "Cloud TLS device",
+            "model_number": None,
+            "sn8": "cloud001",
+            "manufacturer_code": None,
+        },
+    )
+    storage = {
+        CONF_NAME: "Stored TLS device",
+        CONF_SUBTYPE: 3,
+        CONF_SN8: "stored01",
+        CONF_MANUFACTURER_CODE: "stored-vendor",
+        CONF_CLOUD_NAME: "SmartHome",
+        "tls_cert_private_key": "damaged",
+    }
+    with (
+        patch.object(flow, "_load_device_config", return_value=storage),
+        patch.object(
+            flow,
+            "_async_add_tls_device",
+            new_callable=AsyncMock,
+            return_value="tls",
+        ) as tls_add,
+        patch.object(
+            flow,
+            "async_step_manually",
+            new_callable=AsyncMock,
+        ) as manual,
+    ):
+        assert await flow.async_step_auto({CONF_DEVICE: _DEVICE_ID}) == "tls"
+    tls_add.assert_awaited_once_with(_DEVICE_ID, flow.devices[_DEVICE_ID])
+    manual.assert_not_awaited()
+    assert flow.found_device[CONF_NAME] == "Cloud TLS device"
+    assert flow.found_device[CONF_SUBTYPE] == 3
+    assert flow.found_device[CONF_SN8] == "cloud001"
+    assert flow.found_device[CONF_MANUFACTURER_CODE] == "stored-vendor"
+    assert flow.found_device[CONF_CLOUD_NAME] == "SmartHome"

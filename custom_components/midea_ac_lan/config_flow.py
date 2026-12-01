@@ -735,19 +735,22 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                 device_id,
             )
             if device.get("sn_encrypted") and isinstance(storage_device, dict):
+                # Preserve non-authentication metadata even when the cached
+                # certificate is damaged and must be reprovisioned. Fresh
+                # cloud device info below may still override these values.
+                self.found_device.update(
+                    {
+                        CONF_NAME: storage_device.get(CONF_NAME),
+                        CONF_SUBTYPE: storage_device.get(CONF_SUBTYPE),
+                        CONF_SN8: storage_device.get(CONF_SN8),
+                        CONF_MANUFACTURER_CODE: storage_device.get(
+                            CONF_MANUFACTURER_CODE,
+                        ),
+                        CONF_CLOUD_NAME: storage_device.get(CONF_CLOUD_NAME),
+                    },
+                )
                 cert_bundle = cert_bundle_from_storage(storage_device)
                 if cert_bundle is not None:
-                    self.found_device.update(
-                        {
-                            CONF_NAME: storage_device.get(CONF_NAME),
-                            CONF_SUBTYPE: storage_device.get(CONF_SUBTYPE),
-                            CONF_SN8: storage_device.get(CONF_SN8),
-                            CONF_MANUFACTURER_CODE: storage_device.get(
-                                CONF_MANUFACTURER_CODE,
-                            ),
-                            CONF_CLOUD_NAME: storage_device.get(CONF_CLOUD_NAME),
-                        },
-                    )
                     return await self._async_add_tls_device(
                         device_id,
                         device,
@@ -809,14 +812,19 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
             if self.cloud is not None and (
                 device_info := await self.cloud.get_device_info(device_id)
             ):
-                # set subtype with model_number
-                self.found_device[CONF_NAME] = device_info.get("name")
-                self.found_device[CONF_SUBTYPE] = device_info.get("model_number")
-                # sn8/manufacturer_code identify the device model/vendor; keep
-                # them so they can be persisted with the config entry below.
-                self.found_device[CONF_SN8] = device_info.get("sn8")
-                self.found_device[CONF_MANUFACTURER_CODE] = device_info.get(
-                    "manufacturer_code",
+                # Keep stored fallback values when the cloud response is partial.
+                cloud_metadata = {
+                    CONF_NAME: device_info.get("name"),
+                    CONF_SUBTYPE: device_info.get("model_number"),
+                    CONF_SN8: device_info.get("sn8"),
+                    CONF_MANUFACTURER_CODE: device_info.get("manufacturer_code"),
+                }
+                self.found_device.update(
+                    {
+                        key: value
+                        for key, value in cloud_metadata.items()
+                        if value is not None
+                    },
                 )
 
             # TLS (udp_version >= 4) devices use a cloud-issued app certificate
