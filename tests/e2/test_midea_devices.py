@@ -33,6 +33,7 @@ def test_eplus_switch_config() -> None:
         "name": "Capacity Plus",
         "icon": "mdi:water-plus",
         "excluded_models": ["5100077J"],
+        "off_only_when_active": True,
     }
     assert not supports_device("5100077J", 0, entities[E2Attributes.eplus])
     assert not supports_device("5100077J", 255, entities[E2Attributes.eplus])
@@ -166,6 +167,7 @@ def test_eplus_switch_config() -> None:
                 "translation_key": "efficient",
                 "name": "Smart Power Saving",
                 "icon": "mdi:leaf",
+                "off_only_when_active": True,
             },
         ),
     ],

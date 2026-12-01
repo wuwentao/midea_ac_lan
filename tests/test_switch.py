@@ -8,7 +8,6 @@ from midealan.devices.e2 import DeviceAttributes as E2Attributes
 from midealan.devices.ed import DeviceAttributes as EDAttributes
 
 from custom_components.midea_ac_lan.switch import (
-    MideaE2ModeSwitch,
     MideaEDTeaBarBoilSwitch,
     MideaEDTeaBarChildLockSwitch,
     MideaSwitch,
@@ -72,20 +71,29 @@ async def test_async_setup_entry_uses_tea_bar_classes(
     ]
 
 
-async def test_async_setup_entry_uses_e2_mode_class_and_model_filter(
+async def test_async_setup_entry_uses_generic_switches_and_model_filter(
     device_factory: DeviceFactory,
     install_config: InstallConfig,
 ) -> None:
-    """Use safe off semantics and omit Capacity Plus on the rejected model."""
+    """Use registry-configured switches and omit rejected Capacity Plus."""
     install_config(
         {
             E2Attributes.eplus: {
                 "type": Platform.SWITCH,
                 "default": True,
                 "excluded_models": ["5100077J"],
+                "off_only_when_active": True,
             },
-            E2Attributes.efficient: {"type": Platform.SWITCH, "default": True},
-            E2Attributes.memory: {"type": Platform.SWITCH, "default": True},
+            E2Attributes.efficient: {
+                "type": Platform.SWITCH,
+                "default": True,
+                "off_only_when_active": True,
+            },
+            E2Attributes.memory: {
+                "type": Platform.SWITCH,
+                "default": True,
+                "off_only_when_active": True,
+            },
             "power": {"type": Platform.SWITCH, "default": True},
         },
         DeviceType.E2,
@@ -105,11 +113,7 @@ async def test_async_setup_entry_uses_e2_mode_class_and_model_filter(
         E2Attributes.memory,
         "power",
     ]
-    assert [type(item) for item in switches] == [
-        MideaE2ModeSwitch,
-        MideaE2ModeSwitch,
-        MideaSwitch,
-    ]
+    assert [type(item) for item in switches] == [MideaSwitch, MideaSwitch, MideaSwitch]
 
 
 def test_switch_state_and_commands(
@@ -167,6 +171,27 @@ def test_optimistic_switch_state(
     assert entity.is_on
 
 
+def test_configured_switch_skips_inactive_off(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Registry-configured switches can suppress unsafe inactive off commands."""
+    install_config(
+        {"mode": {"type": Platform.SWITCH, "off_only_when_active": True}},
+    )
+    device, values = device_factory(attributes={"mode": False})
+    entity = MideaSwitch(device, "mode")
+
+    entity.turn_off()
+    assert device.set_attribute.call_count == 0
+    values["mode"] = True
+    entity.turn_off()
+    assert device.set_attribute.call_args.kwargs == {
+        "attr": "mode",
+        "value": False,
+    }
+
+
 def test_e2_mode_switch_does_not_clear_another_active_mode(
     device_factory: DeviceFactory,
     install_config: InstallConfig,
@@ -174,8 +199,14 @@ def test_e2_mode_switch_does_not_clear_another_active_mode(
     """Do not send a shared mode-clear command for an inactive mode."""
     install_config(
         {
-            E2Attributes.eplus: {"type": Platform.SWITCH},
-            E2Attributes.efficient: {"type": Platform.SWITCH},
+            E2Attributes.eplus: {
+                "type": Platform.SWITCH,
+                "off_only_when_active": True,
+            },
+            E2Attributes.efficient: {
+                "type": Platform.SWITCH,
+                "off_only_when_active": True,
+            },
         },
         DeviceType.E2,
     )
@@ -186,8 +217,8 @@ def test_e2_mode_switch_does_not_clear_another_active_mode(
             E2Attributes.efficient: True,
         },
     )
-    inactive = MideaE2ModeSwitch(device, E2Attributes.eplus)
-    active = MideaE2ModeSwitch(device, E2Attributes.efficient)
+    inactive = MideaSwitch(device, E2Attributes.eplus)
+    active = MideaSwitch(device, E2Attributes.efficient)
 
     assert active.is_on is True
     inactive.turn_off()

@@ -9824,18 +9824,21 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 # Hardware feedback confirms that this model acknowledges
                 # but rejects the shared Capacity Plus command.
                 "excluded_models": ["5100077J"],
+                "off_only_when_active": True,
             },
             E2Attributes.efficient: {
                 "type": Platform.SWITCH,
                 "translation_key": "efficient",
                 "name": "Smart Power Saving",
                 "icon": "mdi:leaf",
+                "off_only_when_active": True,
             },
             E2Attributes.memory: {
                 "type": Platform.SWITCH,
                 "translation_key": "memory",
                 "name": "Memo U",
                 "icon": "mdi:brain",
+                "off_only_when_active": True,
             },
         },
     },

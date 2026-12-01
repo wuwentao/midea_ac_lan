@@ -8,8 +8,6 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity import ToggleEntity
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from midealan.device import DeviceType, MideaDevice
-from midealan.devices.e2 import DeviceAttributes as E2Attributes
-from midealan.devices.e2 import MideaE2Device
 from midealan.devices.ed import DeviceAttributes as EDAttributes
 from midealan.devices.ed import MideaEDDevice
 
@@ -48,12 +46,6 @@ async def async_setup_entry(
             dev = MideaEDTeaBarBoilSwitch(device, entity_key)
         elif device.device_type == DeviceType.ED and entity_key == "tea_bar_child_lock":
             dev = MideaEDTeaBarChildLockSwitch(device, entity_key)
-        elif device.device_type == DeviceType.E2 and entity_key in {
-            E2Attributes.eplus,
-            E2Attributes.efficient,
-            E2Attributes.memory,
-        }:
-            dev = MideaE2ModeSwitch(device, entity_key)
         else:
             dev = MideaSwitch(device, entity_key)
         switches.append(dev)
@@ -96,6 +88,8 @@ class MideaSwitch(MideaEntity, ToggleEntity):
 
     def turn_off(self, **kwargs: Any) -> None:  # ruff:ignore[any-type, unused-method-argument]
         """Turn off switch."""
+        if self._config.get("off_only_when_active") and self.is_on is not True:
+            return
         self._device.set_attribute(
             attr=self._attribute_key,
             value=self._config.get("off_value", False),
@@ -104,24 +98,6 @@ class MideaSwitch(MideaEntity, ToggleEntity):
             self._optimistic_value = False
             if self.hass:
                 self.schedule_update_if_running()
-
-
-class MideaE2ModeSwitch(MideaSwitch):
-    """Represent one of the mutually exclusive E2 operating modes."""
-
-    _device: MideaE2Device
-
-    def turn_off(self, **kwargs: Any) -> None:  # ruff:ignore[any-type]
-        """Clear the mode only when this mode is currently active.
-
-        The E2 protocol uses one shared clear command for Capacity Plus,
-        Smart Power Saving, and Memo U. HA may send an off command for an
-        already-off switch while another mode is active, so suppress that
-        unsafe command.
-        """
-        if self.is_on is not True:
-            return
-        super().turn_off(**kwargs)
 
 
 class MideaEDTeaBarBoilSwitch(MideaSwitch):
