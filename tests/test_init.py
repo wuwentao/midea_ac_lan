@@ -24,6 +24,7 @@ from midealan.device import DeviceType, MideaDevice, ProtocolVersion
 from custom_components import midea_ac_lan
 from custom_components.midea_ac_lan.const import (
     ALL_PLATFORM,
+    CLOUD_CREDENTIALS,
     CONF_ACCOUNT,
     CONF_CLOUD_NAME,
     CONF_KEY,
@@ -865,27 +866,58 @@ async def test_async_setup_entry_tls_success_threads_cert_bundle() -> None:
     )
     with (
         patch.object(midea_ac_lan, "_load_tls_cert", return_value=bundle),
+        patch.object(midea_ac_lan, "lift_account_credentials", return_value={}),
+        patch.object(midea_ac_lan, "build_cloud_sender", return_value=None),
         patch.object(midea_ac_lan, "MIDEA_DEVICES", {1: {"entities": {}}}),
         patch.object(midea_ac_lan, "_remove_unsupported_entities"),
     ):
         assert await midea_ac_lan.async_setup_entry(hass, entry)
-    hass.async_add_import_executor_job.assert_awaited_once_with(
-        midea_ac_lan.device_selector,
-        "Device",
-        42,
-        1,
-        "192.0.2.1",
-        6444,
-        "",
-        "",
-        ProtocolVersion.V3,
-        "MODEL",
-        1,
-        "",
-        "aabbccddeeff",
-        "00000000000000000000000000000000",
-        "00000000",
-        "0000",
-        "SmartHome",
-        bundle,
+    # device_selector's trailing args are (cert_bundle, cloud_send_factory,
+    # cloud_only). Without cloud control the bundle is still threaded and the
+    # device stays on its LAN path.
+    args = hass.async_add_import_executor_job.await_args.args
+    assert args[-3] is bundle
+    assert args[-2] is None
+    assert args[-1] is False
+
+
+async def test_async_setup_entry_tls_cloud_control_threads_factory() -> None:
+    """Route a dead-LAN TLS device over the cloud transparent sender."""
+    device = Mock()
+    device.device_type = 1
+    device.device_id = 42
+    device.model = "MODEL"
+    device.subtype = 1
+    hass, _, _ = setup_hass(device)
+    hass.async_add_executor_job.side_effect = lambda func, *args: func(*args)
+    bundle = Mock()
+    sender = Mock()
+    credentials = {CONF_ACCOUNT: "user@example.com", "password": "secret"}
+    entry = config_entry(
+        data=entry_data(**{CONF_TLS: True, CONF_PROTOCOL: ProtocolVersion.V3}),
     )
+    with (
+        patch.object(midea_ac_lan, "_load_tls_cert", return_value=bundle),
+        patch.object(
+            midea_ac_lan,
+            "lift_account_credentials",
+            return_value=credentials,
+        ),
+        patch.object(
+            midea_ac_lan,
+            "build_cloud_sender",
+            return_value=sender,
+        ) as build_sender,
+        patch.object(midea_ac_lan, "MIDEA_DEVICES", {1: {"entities": {}}}),
+        patch.object(midea_ac_lan, "_remove_unsupported_entities"),
+    ):
+        assert await midea_ac_lan.async_setup_entry(hass, entry)
+    # The lifted credentials are cached for the on-loop report coordinators.
+    assert hass.data[DOMAIN][CLOUD_CREDENTIALS] is credentials
+    build_sender.assert_called_once_with(hass, entry, 42)
+    # A cloud-controlled device threads the sender and runs cloud-only.
+    args = hass.async_add_import_executor_job.await_args.args
+    assert args[-3] is bundle
+    assert args[-2] is sender
+    assert args[-1] is True
+    device.open.assert_awaited_once_with()

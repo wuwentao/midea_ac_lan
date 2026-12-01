@@ -1,23 +1,39 @@
 """Coordinators for optional Midea cloud sensors."""
 
+import asyncio
 import logging
+from collections.abc import Callable, Coroutine, Mapping
 from dataclasses import fields
 from datetime import timedelta
-from typing import TYPE_CHECKING
+from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_PASSWORD, MAJOR_VERSION, MINOR_VERSION
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.json import save_json
 from homeassistant.helpers.update_coordinator import (
     DataUpdateCoordinator,
     UpdateFailed,
 )
+from homeassistant.util.json import load_json
+from midealan.cloud import SUPPORTED_CLOUDS, MideaCloud, get_midea_cloud
 from midealan.devices.e1.cloud import E1CloudClient
 from midealan.devices.e3.cloud import E3CloudClient, E3DayReport
-from midealan.exceptions import CloudError
+from midealan.exceptions import CloudError, ElementMissing
 
-from .const import CONF_ACCOUNT, CONF_SERVER, DEFAULT_CLOUD
+from .const import (
+    ACCOUNT_STORE_FILE,
+    CLOUD_CREDENTIALS,
+    CONF_ACCOUNT,
+    CONF_CLOUD_CONTROL,
+    CONF_SERVER,
+    CONF_TLS,
+    DEFAULT_CLOUD,
+    DOMAIN,
+    STORAGE_PATH,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -26,6 +42,125 @@ _LOGGER = logging.getLogger(__name__)
 # gateway.
 CLOUD_UPDATE_INTERVAL = timedelta(hours=6)
 FILTER_UPDATE_INTERVAL = timedelta(hours=1)
+
+# Coroutine factory bound to one appliance: given a serialized device frame it
+# returns the decoded cloud reply, or None when the cloud answered nothing.
+CloudSendFactory = Callable[[bytes], Coroutine[Any, Any, bytes | None]]
+
+
+def account_store_path(hass: HomeAssistant) -> str:
+    """Return the path of the shared cloud credential file.
+
+    Returns
+    -------
+    Absolute path to ``.storage/<domain>/account.json``.
+
+    """
+    return str(hass.config.path(STORAGE_PATH, ACCOUNT_STORE_FILE))
+
+
+def load_account_credentials(hass: HomeAssistant) -> dict[str, Any]:
+    """Load the shared cloud credentials. Blocking; call in an executor.
+
+    Returns
+    -------
+    A mapping with the ``account``/``password``/``server`` keys (values may be
+    None or missing), or an empty dict when the file is absent or malformed.
+
+    """
+    record_file = Path(account_store_path(hass))
+    if not record_file.exists():
+        return {}
+    stored = load_json(str(record_file), default={})
+    if not isinstance(stored, Mapping):
+        return {}
+    return {
+        CONF_ACCOUNT: stored.get(CONF_ACCOUNT),
+        CONF_PASSWORD: stored.get(CONF_PASSWORD),
+        CONF_SERVER: stored.get(CONF_SERVER),
+    }
+
+
+def save_account_credentials(
+    hass: HomeAssistant,
+    account: str,
+    password: str,
+    server: str,
+) -> None:
+    """Write the shared cloud credentials. Blocking; call in an executor."""
+    storage_dir = Path(hass.config.path(STORAGE_PATH))
+    storage_dir.mkdir(parents=True, exist_ok=True)
+    save_json(
+        account_store_path(hass),
+        {
+            CONF_ACCOUNT: account,
+            CONF_PASSWORD: password,
+            CONF_SERVER: server,
+        },
+    )
+
+
+def lift_account_credentials(
+    hass: HomeAssistant,
+    config_entry: ConfigEntry,
+) -> dict[str, Any]:
+    """Return the shared credentials, seeding them from legacy entry options.
+
+    Pre-shared-store entries keep their cloud account in ``config_entry.options``
+    (written by the E1/E3 options flow). The first setup that finds the shared
+    file empty seeds it from such an entry so existing E1/E3 users keep working
+    with no reconfiguration; later setups find it populated and leave it alone
+    (first non-empty wins, so this is idempotent and collision-safe across the
+    concurrent per-entry setups at startup). Blocking; call in an executor.
+
+    Returns
+    -------
+    The shared credentials mapping (possibly empty when nothing is stored).
+
+    """
+    stored = load_account_credentials(hass)
+    if stored.get(CONF_ACCOUNT) and stored.get(CONF_PASSWORD):
+        return stored
+    account = config_entry.options.get(CONF_ACCOUNT)
+    password = config_entry.options.get(CONF_PASSWORD)
+    if account and password:
+        server = config_entry.options.get(CONF_SERVER) or DEFAULT_CLOUD
+        save_account_credentials(hass, account, password, server)
+        return {
+            CONF_ACCOUNT: account,
+            CONF_PASSWORD: password,
+            CONF_SERVER: server,
+        }
+    return stored
+
+
+def resolve_cloud_credentials(
+    hass: HomeAssistant,
+    config_entry: ConfigEntry,
+) -> tuple[str | None, str | None, str]:
+    """Resolve the cloud credentials for an entry without blocking the loop.
+
+    Reads the shared store cached in ``hass.data`` at setup first, then falls
+    back to the entry options for an entry whose credentials have not been
+    lifted into the shared store yet. The server defaults to the report-capable
+    ``DEFAULT_CLOUD`` when nothing is stored.
+
+    Returns
+    -------
+    ``(account, password, server)``; account/password are None when unset.
+
+    """
+    stored: Mapping[str, Any] = {}
+    domain_data = hass.data.get(DOMAIN)
+    if isinstance(domain_data, Mapping):
+        cached = domain_data.get(CLOUD_CREDENTIALS)
+        if isinstance(cached, Mapping):
+            stored = cached
+    options = config_entry.options
+    account = stored.get(CONF_ACCOUNT) or options.get(CONF_ACCOUNT)
+    password = stored.get(CONF_PASSWORD) or options.get(CONF_PASSWORD)
+    server = stored.get(CONF_SERVER) or options.get(CONF_SERVER) or DEFAULT_CLOUD
+    return account, password, server
 
 
 if TYPE_CHECKING:
@@ -110,15 +245,13 @@ def create_cloud_coordinator(
         options.
 
     """
-    options = config_entry.options
-    account = options.get(CONF_ACCOUNT)
-    password = options.get(CONF_PASSWORD)
-    # DEFAULT_CLOUD is report-capable. Fall back to it when no server is
-    # stored or the stored value is empty. An unknown stored server makes
-    # E3CloudClient raise CloudError below (logged, sensors skipped); a known
-    # but report-incapable one fails later in the coordinator fetch and leaves
-    # the sensors unavailable.
-    server = options.get(CONF_SERVER) or DEFAULT_CLOUD
+    # Shared store first (cached in hass.data at setup), entry options as a
+    # fallback for an entry not yet lifted into the shared store. DEFAULT_CLOUD
+    # is report-capable; an unknown stored server makes E3CloudClient raise
+    # CloudError below (logged, sensors skipped), a known but report-incapable
+    # one fails later in the coordinator fetch and leaves the sensors
+    # unavailable.
+    account, password, server = resolve_cloud_credentials(hass, config_entry)
     if not account or not password:
         return None
     try:
@@ -159,10 +292,7 @@ def create_filter_wash_time_coordinator(
         or the configured cloud cannot provide signed proxy requests.
 
     """
-    options = config_entry.options
-    account = options.get(CONF_ACCOUNT)
-    password = options.get(CONF_PASSWORD)
-    server = options.get(CONF_SERVER) or DEFAULT_CLOUD
+    account, password, server = resolve_cloud_credentials(hass, config_entry)
     if not account or not password:
         return None
     try:
@@ -239,3 +369,115 @@ def create_cloud_report_coordinator(
         msg = f"Unknown Midea cloud report: {report}"
         raise ValueError(msg)
     return factory(hass, config_entry, device_id, device_name)
+
+
+class _CloudSender:
+    """Send one appliance's frames over the Midea cloud transparent channel.
+
+    ``MideaDevice.build_send`` calls this with a serialized frame whenever a
+    cloud-only device needs to query or control the appliance; the returned
+    coroutine resolves to the decoded cloud reply (or None when the cloud
+    answered nothing). ``send_transparent`` needs a logged-in session, so the
+    login happens lazily on the device event loop the first time a frame is
+    routed here: the cloud-only supervisor's protocol probe retries with
+    backoff, so driving the login from the first send keeps config-entry setup
+    from blocking on a cloud round-trip and lets a transient login failure
+    recover on its own.
+    """
+
+    def __init__(self, cloud: MideaCloud, appliance_id: int) -> None:
+        """Bind the sender to one cloud session and appliance id."""
+        self._cloud = cloud
+        self._appliance_id = appliance_id
+        self._login_lock = asyncio.Lock()
+        self._logged_in = False
+
+    async def __call__(self, frame: bytes) -> bytes | None:
+        """Log in if needed, then transparently send the frame to the cloud.
+
+        Returns
+        -------
+        The decoded cloud reply, or None when the login failed or the cloud
+        returned no synchronous answer. A None return is handled by the
+        supervisor exactly like a LAN timeout (the probe retries).
+
+        """
+        if not self._logged_in:
+            async with self._login_lock:
+                if not self._logged_in:
+                    self._logged_in = await self._cloud.login()
+        if not self._logged_in:
+            return None
+        return await self._cloud.send_transparent(self._appliance_id, frame)
+
+
+def _supports_transparent_send(server: str) -> bool:
+    """Return whether a cloud exposes the transparent-control proxy alias.
+
+    Only the clouds whose ``api_url`` carries the per-account ``alias=`` proxy
+    accept the transparent send used for cloud control.
+
+    Returns
+    -------
+    True if the named cloud can proxy a transparent-control request.
+
+    """
+    config = SUPPORTED_CLOUDS.get(server, {})
+    return "alias=" in str(config.get("api_url", ""))
+
+
+def build_cloud_sender(
+    hass: HomeAssistant,
+    config_entry: ConfigEntry,
+    device_id: int,
+) -> CloudSendFactory | None:
+    """Build the cloud transparent-send factory for a dead-LAN TLS device.
+
+    Returns
+    -------
+    CloudSendFactory | None
+        The factory to pass to ``device_selector`` (and None otherwise, leaving
+        the device on its normal LAN path). None is returned unless the entry is
+        a TLS device with cloud control enabled and shared cloud credentials are
+        available.
+
+    """
+    if not config_entry.data.get(CONF_TLS):
+        return None
+    if not config_entry.options.get(CONF_CLOUD_CONTROL):
+        return None
+    account, password, server = resolve_cloud_credentials(hass, config_entry)
+    if not account or not password:
+        _LOGGER.error(
+            "Cloud control is enabled for device %s but no Midea cloud account "
+            "is stored; re-add the device while logged in, or set the account "
+            "in the device options",
+            device_id,
+        )
+        return None
+    # Transparent control needs an alias= proxy cloud. The shared server is also
+    # used by the E3 report, which allows report-only clouds, so fall back to
+    # the alias-capable DEFAULT_CLOUD rather than failing every send silently.
+    if not _supports_transparent_send(server):
+        _LOGGER.warning(
+            "Cloud %s cannot proxy transparent control for device %s; using %s instead",
+            server,
+            device_id,
+            DEFAULT_CLOUD,
+        )
+        server = DEFAULT_CLOUD
+    try:
+        cloud = get_midea_cloud(
+            server,
+            async_get_clientsession(hass),
+            str(account),
+            str(password),
+        )
+    except (CloudError, ElementMissing):
+        _LOGGER.exception(
+            "Can't initialize Midea cloud %s for device %s",
+            server,
+            device_id,
+        )
+        return None
+    return _CloudSender(cloud, device_id)

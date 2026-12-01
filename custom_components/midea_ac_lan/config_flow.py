@@ -66,8 +66,10 @@ if TYPE_CHECKING:
 
 from homeassistant.config_entries import ConfigFlowResult  # pylint: disable=E0611
 
+from .cloud import load_account_credentials, save_account_credentials
 from .const import (
     CONF_ACCOUNT,
+    CONF_CLOUD_CONTROL,
     CONF_CLOUD_NAME,
     CONF_KEY,
     CONF_MAC,
@@ -381,6 +383,19 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                     CONF_PASSWORD: password,
                     CONF_SERVER: cloud_server,
                 }
+                # Persist a real user login to the shared credential store so
+                # the cloud features (E1/E3 reports and TLS cloud control)
+                # reuse it at every restart without re-entering it per device.
+                # The preset "skip login" account is a shared throwaway used
+                # only for discovery, so it is never written to disk.
+                if self.hass.data[DOMAIN].get("login_mode") == "input":
+                    await self.hass.async_add_executor_job(
+                        save_account_credentials,
+                        self.hass,
+                        account,
+                        password,
+                        cloud_server,
+                    )
                 # return to next step after login pass
                 return await self.async_step_auto()
             # return error with login failed
@@ -1200,6 +1215,20 @@ class MideaLanOptionsFlowHandler(OptionsFlow):
         if self._device_type == CONF_ACCOUNT:
             return self.async_abort(reason="account_option")
         if user_input is not None:
+            # Persist any cloud account the user entered to the shared store so
+            # every cloud feature reuses one account. The options copy is kept
+            # for backward compatibility and de-prioritized when the
+            # credentials are resolved.
+            account = user_input.get(CONF_ACCOUNT)
+            password = user_input.get(CONF_PASSWORD)
+            if account and password:
+                await self.hass.async_add_executor_job(
+                    save_account_credentials,
+                    self.hass,
+                    account,
+                    password,
+                    user_input.get(CONF_SERVER) or DEFAULT_CLOUD,
+                )
             return self.async_create_entry(title="", data=user_input)
         sensors = {}
         switches = {}
@@ -1278,41 +1307,10 @@ class MideaLanOptionsFlowHandler(OptionsFlow):
                     ): cv.multi_select(switches),
                 },
             )
-        # Optional cloud sensors use the user's own Midea account, not the
-        # local device token/key. E1CloudClient accepts any registered cloud
-        # that provides the signed proxy used by the filter query.
-        if self._device_type == DeviceType.E3 or "filter_wash_time" in sensors:
-            cloud_servers = list(SUPPORTED_CLOUDS)
-            if self._device_type != DeviceType.E3:
-                cloud_servers = [
-                    name
-                    for name, config in SUPPORTED_CLOUDS.items()
-                    if "alias=" in str(config.get("api_url", ""))
-                ]
-            selected_cloud = self._config_entry.options.get(
-                CONF_SERVER,
-                DEFAULT_CLOUD,
-            )
-            if selected_cloud not in cloud_servers:
-                selected_cloud = DEFAULT_CLOUD
-            data_schema = data_schema.extend(
-                {
-                    vol.Optional(
-                        CONF_ACCOUNT,
-                        default=self._config_entry.options.get(CONF_ACCOUNT, ""),
-                    ): str,
-                    vol.Optional(
-                        CONF_PASSWORD,
-                        default=self._config_entry.options.get(CONF_PASSWORD, ""),
-                    ): TextSelector(
-                        TextSelectorConfig(type=TextSelectorType.PASSWORD),
-                    ),
-                    vol.Optional(
-                        CONF_SERVER,
-                        default=selected_cloud,
-                    ): vol.In(cloud_servers),
-                },
-            )
+        data_schema = await self._extend_schema_with_cloud_options(
+            data_schema,
+            sensors,
+        )
         data_schema = data_schema.extend(
             {
                 vol.Optional(
@@ -1323,3 +1321,92 @@ class MideaLanOptionsFlowHandler(OptionsFlow):
         )
 
         return self.async_show_form(step_id="init", data_schema=data_schema)
+
+    async def _extend_schema_with_cloud_options(
+        self,
+        data_schema: vol.Schema,
+        sensors: dict,
+    ) -> vol.Schema:
+        """Add the opt-in cloud account and control fields when applicable.
+
+        Optional cloud features use the user's own Midea account, not the local
+        device token/key: the E1 filter report, the E3 usage report, and TLS
+        cloud control.
+
+        Returns
+        -------
+        vol.Schema
+            The schema, extended with the TLS cloud-control toggle and the
+            shared cloud credential fields when the device can use a cloud
+            feature. Unchanged for a device with no cloud feature.
+
+        """
+        is_tls = bool(self._config_entry.data.get(CONF_TLS))
+        # A udp_version >= 4 "TLS" device answers no LAN control frame, so offer
+        # an opt-in toggle that drives it over the Midea cloud instead. It is
+        # off by default: enabling it routes all of the device's traffic through
+        # Midea's servers and needs the user's cloud account.
+        if is_tls:
+            data_schema = data_schema.extend(
+                {
+                    vol.Optional(
+                        CONF_CLOUD_CONTROL,
+                        default=self._config_entry.options.get(
+                            CONF_CLOUD_CONTROL,
+                            False,
+                        ),
+                    ): bool,
+                },
+            )
+        # E3 reports accept any registered cloud; the signed proxy the filter
+        # query and transparent control need is only on the alias= clouds.
+        if (
+            self._device_type == DeviceType.E3
+            or "filter_wash_time" in sensors
+            or is_tls
+        ):
+            cloud_servers = list(SUPPORTED_CLOUDS)
+            if self._device_type != DeviceType.E3:
+                cloud_servers = [
+                    name
+                    for name, config in SUPPORTED_CLOUDS.items()
+                    if "alias=" in str(config.get("api_url", ""))
+                ]
+            # Shared store first, then the legacy per-entry options, so an
+            # account entered for another device is prefilled here too.
+            stored_creds = await self.hass.async_add_executor_job(
+                load_account_credentials,
+                self.hass,
+            )
+            default_account = stored_creds.get(CONF_ACCOUNT) or (
+                self._config_entry.options.get(CONF_ACCOUNT, "")
+            )
+            default_password = stored_creds.get(CONF_PASSWORD) or (
+                self._config_entry.options.get(CONF_PASSWORD, "")
+            )
+            selected_cloud = (
+                stored_creds.get(CONF_SERVER)
+                or self._config_entry.options.get(CONF_SERVER)
+                or DEFAULT_CLOUD
+            )
+            if selected_cloud not in cloud_servers:
+                selected_cloud = DEFAULT_CLOUD
+            data_schema = data_schema.extend(
+                {
+                    vol.Optional(
+                        CONF_ACCOUNT,
+                        default=default_account,
+                    ): str,
+                    vol.Optional(
+                        CONF_PASSWORD,
+                        default=default_password,
+                    ): TextSelector(
+                        TextSelectorConfig(type=TextSelectorType.PASSWORD),
+                    ),
+                    vol.Optional(
+                        CONF_SERVER,
+                        default=selected_cloud,
+                    ): vol.In(cloud_servers),
+                },
+            )
+        return data_schema

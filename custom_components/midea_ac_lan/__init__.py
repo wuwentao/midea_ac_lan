@@ -40,8 +40,10 @@ from midealan.device import DeviceType, MideaDevice, ProtocolVersion
 from midealan.devices import device_selector
 from midealan.discover import discover
 
+from .cloud import CloudSendFactory, build_cloud_sender, lift_account_credentials
 from .const import (
     ALL_PLATFORM,
+    CLOUD_CREDENTIALS,
     CONF_ACCOUNT,
     CONF_CLOUD_NAME,
     CONF_KEY,
@@ -268,6 +270,36 @@ def _load_tls_cert(hass: HomeAssistant, device_id: int) -> "CertBundle | None":
     return cert_bundle_from_storage(stored)
 
 
+async def _prepare_cloud_control(
+    hass: HomeAssistant,
+    config_entry: ConfigEntry,
+    device_id: int,
+) -> tuple[CloudSendFactory | None, bool]:
+    """Cache the shared cloud credentials and build the dead-LAN cloud sender.
+
+    Load the shared cloud credentials once per setup (seeding them from a legacy
+    E1/E3 entry's options on first run) and cache them so the on-loop report
+    coordinators can read them without blocking on file I/O.
+
+    Returns
+    -------
+    tuple[CloudSendFactory | None, bool]
+        The transparent-send factory and the cloud-only flag. A dead-LAN TLS
+        device with cloud control enabled gets a factory and runs entirely over
+        the cloud; every other device gets ``(None, False)`` and stays on its
+        normal LAN path.
+
+    """
+    credentials = await hass.async_add_executor_job(
+        lift_account_credentials,
+        hass,
+        config_entry,
+    )
+    hass.data.setdefault(DOMAIN, {})[CLOUD_CREDENTIALS] = credentials
+    factory = build_cloud_sender(hass, config_entry, device_id)
+    return factory, factory is not None
+
+
 async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> bool:  # ruff: ignore[too-many-locals]
     """Set up platform for current integration.
 
@@ -326,6 +358,14 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> b
     elif protocol == ProtocolVersion.V3 and (key == "" or token == ""):
         _LOGGER.error("For V3 devices, the key and the token is required")
         return False
+    # A dead-LAN TLS device with cloud control enabled is driven entirely over
+    # the cloud transparent channel; otherwise this returns (None, False) and
+    # the device stays on its normal LAN path.
+    cloud_send_factory, cloud_only = await _prepare_cloud_control(
+        hass,
+        config_entry,
+        device_id,
+    )
     # device_selector in `midealan/devices/__init__.py`
     device = await hass.async_add_import_executor_job(
         device_selector,
@@ -346,6 +386,8 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> b
         config_entry.data.get(CONF_MANUFACTURER_CODE),
         config_entry.data.get(CONF_CLOUD_NAME),
         cert_bundle,
+        cloud_send_factory,
+        cloud_only,
     )
     if device:
         if refresh_interval is not None:

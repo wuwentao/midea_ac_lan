@@ -24,9 +24,23 @@ CONF_MAC = "mac"
 # Marks an entry for a udp_version >= 4 ("TLS") device. These devices use a
 # provisioned app certificate instead of the classic V3 token/key handshake.
 CONF_TLS = "tls"
+# Opt-in flag (stored per-device in the entry options) that drives a dead-LAN
+# TLS device entirely over the Midea cloud transparent-control channel. These
+# appliances complete the LAN handshake but answer no control/query frame over
+# the LAN, so the integration routes their traffic through the cloud instead.
+CONF_CLOUD_CONTROL = "cloud_control"
 
 # Local storage for per-device JSON configs, e.g. `.storage/midea_ac_lan/`.
 STORAGE_PATH = f".storage/{DOMAIN}"
+# Shared cloud credential store under STORAGE_PATH. One Midea account per
+# install serves every cloud feature (E1 filter report, E3 usage report, and
+# TLS cloud control), so the account/password/server live in a single file
+# rather than being duplicated into each device's entry options.
+ACCOUNT_STORE_FILE = "account.json"
+# hass.data[DOMAIN] key holding the credentials loaded from ACCOUNT_STORE_FILE
+# at entry setup, so the on-loop report coordinators can read them without
+# blocking the event loop on file I/O.
+CLOUD_CREDENTIALS = "cloud_credentials"
 
 # Select DEFAULT_CLOUD from the list of supported cloud. Index 1 (SmartHome)
 # exposes the E3 dayReportV2 usage report through its per-cloud proxy alias, so
