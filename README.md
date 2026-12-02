@@ -323,16 +323,16 @@ If this project helps you, consider sponsoring its ongoing development, maintena
 
 ## 12. Statistics
 
-Regenerated daily by the [Stats Charts workflow](.github/workflows/stats.yml) and published to the [`stats`](https://github.com/wuwentao/midea_ac_lan/tree/stats) branch. HACS download counts come from each GitHub release asset's `download_count`; the total-over-time curve accumulates from the first daily snapshot forward, while the star history is rebuilt in full on every run.
+Regenerated daily by the [Stats Charts workflow](.github/workflows/stats.yml) and published to the [`stats`](https://github.com/wuwentao/midea_ac_lan/tree/stats) branch. Download figures come from each GitHub release asset's `download_count`, which counts all downloads of the asset (HACS, the install script, direct downloads, and the API alike), not HACS alone. Each download point is a daily snapshot of the current total, so the curve can dip when a release or asset is removed, and it only spans dates from the first snapshot onward. The star history is rebuilt from the current stargazer list on each run, so users who later unstar drop out of earlier dates too; it reflects today's stargazers over time, not the exact count on each past date.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wuwentao/midea_ac_lan/stats/charts/downloads-by-version-dark.svg">
-  <img alt="HACS downloads by release version" src="https://raw.githubusercontent.com/wuwentao/midea_ac_lan/stats/charts/downloads-by-version-light.svg">
+  <img alt="GitHub release downloads by version" src="https://raw.githubusercontent.com/wuwentao/midea_ac_lan/stats/charts/downloads-by-version-light.svg">
 </picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wuwentao/midea_ac_lan/stats/charts/downloads-total-dark.svg">
-  <img alt="Total HACS downloads over time" src="https://raw.githubusercontent.com/wuwentao/midea_ac_lan/stats/charts/downloads-total-light.svg">
+  <img alt="Total GitHub release downloads over time" src="https://raw.githubusercontent.com/wuwentao/midea_ac_lan/stats/charts/downloads-total-light.svg">
 </picture>
 
 <picture>

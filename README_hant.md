@@ -319,16 +319,16 @@ cd midea_ac_lan
 
 ## 12. 統計
 
-由 [Stats Charts 工作流程](.github/workflows/stats.yml) 每天自動產生，並發布到 [`stats`](https://github.com/wuwentao/midea_ac_lan/tree/stats) 分支。HACS 下載量來自每個 GitHub release 資產的 `download_count`；下載總量隨時間的曲線從首個每日快照開始逐日累積，而 star 歷史則在每次執行時完整重算。
+由 [Stats Charts 工作流程](.github/workflows/stats.yml) 每天自動產生，並發布到 [`stats`](https://github.com/wuwentao/midea_ac_lan/tree/stats) 分支。下載資料來自每個 GitHub release 資產的 `download_count`，它統計該資產的所有下載（包括 HACS、安裝指令稿、瀏覽器直接下載和 API），並非僅 HACS 下載量。每個下載資料點是當前總量的每日快照，因此當某個 release 或資產被刪除時曲線可能下降，且僅涵蓋首個快照之後的日期。star 歷史在每次執行時根據當前 stargazer 清單完整重算，因此後來取消 star 的使用者也會從較早的日期中一併移除；它反映的是當前 stargazer 隨時間的分布，而非每個歷史日期的真實 star 數。
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wuwentao/midea_ac_lan/stats/charts/downloads-by-version-dark.svg">
-  <img alt="各 release 版本的 HACS 下載量" src="https://raw.githubusercontent.com/wuwentao/midea_ac_lan/stats/charts/downloads-by-version-light.svg">
+  <img alt="各 release 版本的下載量" src="https://raw.githubusercontent.com/wuwentao/midea_ac_lan/stats/charts/downloads-by-version-light.svg">
 </picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wuwentao/midea_ac_lan/stats/charts/downloads-total-dark.svg">
-  <img alt="HACS 下載總量隨時間變化" src="https://raw.githubusercontent.com/wuwentao/midea_ac_lan/stats/charts/downloads-total-light.svg">
+  <img alt="release 下載總量隨時間變化" src="https://raw.githubusercontent.com/wuwentao/midea_ac_lan/stats/charts/downloads-total-light.svg">
 </picture>
 
 <picture>

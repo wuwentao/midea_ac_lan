@@ -1,4 +1,4 @@
-"""Render HACS download and GitHub star statistics as themed SVG charts.
+"""Render GitHub release download and star statistics as themed SVG charts.
 
 The ``stats`` GitHub Actions workflow fetches the raw releases and stargazers
 JSON with ``gh api`` and invokes this script. It appends a daily download
@@ -807,12 +807,12 @@ def _render_all(
 ) -> None:
     """Render and write all six light/dark SVG charts into ``charts_dir``."""
     by_version = BarChart(
-        title="HACS downloads by release version",
+        title="GitHub release downloads by version",
         subtitle=f"{_format_count(total)} downloads across {len(versions)} releases",
         bars=versions,
     )
     downloads_line = LineChart(
-        title="Total HACS downloads over time",
+        title="Total GitHub release downloads over time",
         subtitle=_line_subtitle(download_series),
         points=download_series,
         series=DOWNLOADS_SERIES,
