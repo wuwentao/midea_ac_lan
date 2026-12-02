@@ -3,6 +3,8 @@
 [![hacs_badge](https://img.shields.io/badge/HACS-Default-orange.svg)](https://github.com/hacs/integration)
 [![Stable](https://img.shields.io/github/v/release/wuwentao/midea_ac_lan)](https://github.com/wuwentao/midea_ac_lan/releases/latest)
 [![codecov](https://codecov.io/gh/wuwentao/midea_ac_lan/branch/main/graph/badge.svg)](https://app.codecov.io/gh/wuwentao/midea_ac_lan/tree/main)
+[![Downloads](https://img.shields.io/github/downloads/wuwentao/midea_ac_lan/total)](https://github.com/wuwentao/midea_ac_lan/releases)
+[![Stars](https://img.shields.io/github/stars/wuwentao/midea_ac_lan)](https://github.com/wuwentao/midea_ac_lan/stargazers)
 
 [English](README.md) | [简体中文](README_hans.md) | 繁體中文 | [Discord 交流群](https://discord.com/invite/ZWdd2fXndn) | [QQ 群](https://qm.qq.com/q/l53SGEwlZ6)
 
@@ -30,6 +32,7 @@
 - [10. 貢獻指南](#10-貢獻指南)
   - [10.1 新增裝置](#101-新增裝置)
 - [11. 贊助本專案](#11-贊助本專案)
+- [12. 統計](#12-統計)
 
 透過區域網路控制你的美的 M-Smart 家電。
 
@@ -313,3 +316,22 @@ cd midea_ac_lan
   <a href="https://buymeacoffee.com/wuwentao"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="40"></a>
   <a href="https://www.paypal.me/wuwentao2000"><img src="https://www.paypalobjects.com/webstatic/mktg/Logo/pp-logo-200px.png" alt="PayPal" height="40"></a>
 </p>
+
+## 12. 統計
+
+由 [Stats Charts 工作流程](.github/workflows/stats.yml) 每天自動產生，並發布到 [`stats`](https://github.com/wuwentao/midea_ac_lan/tree/stats) 分支。下載資料來自每個 GitHub release 資產的 `download_count`，它統計該資產的所有下載（包括 HACS、安裝指令稿、瀏覽器直接下載和 API），並非僅 HACS 下載量。每個下載資料點是當前總量的每日快照，因此當某個 release 或資產被刪除時曲線可能下降，且僅涵蓋首個快照之後的日期。star 歷史在每次執行時根據當前 stargazer 清單完整重算，因此後來取消 star 的使用者也會從較早的日期中一併移除；它反映的是當前 stargazer 隨時間的分布，而非每個歷史日期的真實 star 數。
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wuwentao/midea_ac_lan/stats/charts/downloads-by-version-dark.svg">
+  <img alt="各 release 版本的下載量" src="https://raw.githubusercontent.com/wuwentao/midea_ac_lan/stats/charts/downloads-by-version-light.svg">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wuwentao/midea_ac_lan/stats/charts/downloads-total-dark.svg">
+  <img alt="release 下載總量隨時間變化" src="https://raw.githubusercontent.com/wuwentao/midea_ac_lan/stats/charts/downloads-total-light.svg">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wuwentao/midea_ac_lan/stats/charts/stars-dark.svg">
+  <img alt="GitHub star 數量隨時間變化" src="https://raw.githubusercontent.com/wuwentao/midea_ac_lan/stats/charts/stars-light.svg">
+</picture>

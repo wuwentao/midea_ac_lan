@@ -132,6 +132,7 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "scripts/install_midea_lan.py" = ["INP001", "S404", "S603", "S607"]
+"scripts/generate_stats.py" = ["INP001"]  # scripts/ is not an importable package
 "library_test.py" = [
   "too-many-statements", # Too many statements
   "print",    # `print` found
