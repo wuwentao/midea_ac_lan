@@ -9,6 +9,7 @@ Kept in a dedicated module so it does not collide with the broader
 from typing import Any
 from unittest.mock import AsyncMock, Mock, patch
 
+from aiohttp import ClientPayloadError
 from homeassistant.const import (
     CONF_DEVICE,
     CONF_DEVICE_ID,
@@ -141,6 +142,23 @@ async def test_tls_device_apply_cert_none_returns_to_auto() -> None:
     assert "personal Midea account" in auto.await_args.kwargs["error"]
 
 
+async def test_tls_device_interrupted_cert_response_returns_to_auto() -> None:
+    """Keep an interrupted cloud response inside the retryable config flow."""
+    flow = _flow()
+    flow.cloud = Mock()
+    flow.cloud.apply_cert = AsyncMock(side_effect=ClientPayloadError)
+    with patch.object(
+        flow,
+        "async_step_auto",
+        new_callable=AsyncMock,
+        return_value="auto",
+    ) as auto:
+        assert await flow._async_add_tls_device(_DEVICE_ID, _tls_device()) == "auto"
+    auto.assert_awaited_once_with(
+        error="Certificate provisioning failed; please retry",
+    )
+
+
 async def test_tls_device_connect_failure_returns_to_auto() -> None:
     """Fall back to the auto step when the connection test fails."""
     flow = _flow()
@@ -233,6 +251,35 @@ async def test_tls_device_success_default_name() -> None:
     assert result["data"][CONF_SUBTYPE] == 0
 
 
+async def test_tls_device_success_preserves_manual_name() -> None:
+    """Use the name entered before manual TLS setup delegated to auto flow."""
+    flow = _flow()
+    flow.manual_device_name = "Kitchen heater"
+    flow.manual_device_model = "JSLQ27M10SPlus"
+    flow.manual_device_subtype = 0
+    flow.cloud = Mock()
+    flow.cloud.apply_cert = AsyncMock(return_value=_make_bundle())
+    with (
+        patch.object(MideaLanConfigFlow, "_try_connect_device", return_value=True),
+        patch.object(flow, "_save_device_config"),
+        patch(
+            "custom_components.midea_ac_lan.config_flow.cert_bundle_to_storage",
+            return_value={},
+        ),
+        patch.object(
+            flow,
+            "async_create_entry",
+            side_effect=lambda **kwargs: kwargs,
+        ),
+    ):
+        result = await flow._async_add_tls_device(_DEVICE_ID, _tls_device())
+
+    assert result["title"] == "Kitchen heater"
+    assert result["data"][CONF_NAME] == "Kitchen heater"
+    assert result["data"][CONF_MODEL] == "JSLQ27M10SPlus"
+    assert result["data"][CONF_SUBTYPE] == 0
+
+
 async def test_auto_step_routes_tls_device() -> None:
     """async_step_auto dispatches a discovered TLS device to the TLS add path."""
     flow = _flow()
@@ -257,6 +304,67 @@ async def test_auto_step_routes_tls_device() -> None:
     tls_add.assert_awaited_once()
     assert tls_add.await_args is not None
     assert tls_add.await_args.args[0] == _DEVICE_ID
+
+
+async def test_manual_step_routes_tls_device_to_certificate_flow() -> None:
+    """Manual IP setup dispatches a TLS-only device to certificate setup."""
+    flow = _flow()
+    flow.devices = {}
+    flow.hass.async_add_executor_job = AsyncMock(
+        return_value={_DEVICE_ID: _tls_device()},
+    )
+    flow.async_step_auto = AsyncMock(return_value="tls")  # type: ignore[method-assign]
+    flow._check_key_from_cloud = AsyncMock()  # type: ignore[method-assign]
+    flow._try_connect_device = AsyncMock()  # type: ignore[method-assign]
+    user_input = {
+        CONF_NAME: "TLS device",
+        CONF_DEVICE_ID: _DEVICE_ID,
+        CONF_TYPE: 0xE3,
+        CONF_PROTOCOL: ProtocolVersion.V3,
+        CONF_IP_ADDRESS: "192.0.2.10",
+        CONF_PORT: 6444,
+        CONF_MODEL: "JSLQ27M10SPlus",
+        CONF_SUBTYPE: 0,
+        CONF_TOKEN: "",
+        CONF_KEY: "",
+    }
+
+    assert await flow.async_step_manually(user_input) == "tls"
+
+    flow.async_step_auto.assert_awaited_once_with({CONF_DEVICE: _DEVICE_ID})
+    flow._check_key_from_cloud.assert_not_awaited()
+    flow._try_connect_device.assert_not_awaited()
+    assert flow.available_device == {_DEVICE_ID: f"{_DEVICE_ID} (E3 Device)"}
+    assert flow.manual_device_name == "TLS device"
+    assert flow.manual_device_model == "JSLQ27M10SPlus"
+    assert flow.manual_device_subtype == 0
+
+
+async def test_manual_step_rejects_tls_identity_edits() -> None:
+    """Reject type and port edits instead of silently ignoring them."""
+    flow = _flow()
+    flow.devices = {_DEVICE_ID: _tls_device()}
+    input_data = {
+        CONF_NAME: "TLS device",
+        CONF_DEVICE_ID: _DEVICE_ID,
+        CONF_TYPE: 0xAC,
+        CONF_PROTOCOL: ProtocolVersion.V3,
+        CONF_IP_ADDRESS: "192.0.2.10",
+        CONF_PORT: 6445,
+        CONF_MODEL: "JSLQ27M10SPlus",
+        CONF_SUBTYPE: 0,
+        CONF_TOKEN: "",
+        CONF_KEY: "",
+    }
+
+    assert (await flow.async_step_manually(input_data))["errors"] == {
+        "base": "type MUST be 227",
+    }
+
+    input_data[CONF_TYPE] = 0xE3
+    assert (await flow.async_step_manually(input_data))["errors"] == {
+        "base": "port MUST be 6444",
+    }
 
 
 async def test_auto_step_reuses_stored_tls_certificate() -> None:

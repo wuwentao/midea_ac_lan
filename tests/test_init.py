@@ -869,5 +869,23 @@ async def test_async_setup_entry_tls_success_threads_cert_bundle() -> None:
         patch.object(midea_ac_lan, "_remove_unsupported_entities"),
     ):
         assert await midea_ac_lan.async_setup_entry(hass, entry)
-    # The certificate bundle is the final positional argument to device_selector.
-    assert hass.async_add_import_executor_job.await_args.args[-1] is bundle
+    hass.async_add_import_executor_job.assert_awaited_once_with(
+        midea_ac_lan.device_selector,
+        "Device",
+        42,
+        1,
+        "192.0.2.1",
+        6444,
+        "",
+        "",
+        ProtocolVersion.V3,
+        "MODEL",
+        1,
+        "",
+        "aabbccddeeff",
+        "00000000000000000000000000000000",
+        "00000000",
+        "0000",
+        "SmartHome",
+        bundle,
+    )
