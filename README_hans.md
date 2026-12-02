@@ -3,6 +3,8 @@
 [![hacs_badge](https://img.shields.io/badge/HACS-Default-orange.svg)](https://github.com/hacs/integration)
 [![Stable](https://img.shields.io/github/v/release/wuwentao/midea_ac_lan)](https://github.com/wuwentao/midea_ac_lan/releases/latest)
 [![codecov](https://codecov.io/gh/wuwentao/midea_ac_lan/branch/main/graph/badge.svg)](https://app.codecov.io/gh/wuwentao/midea_ac_lan/tree/main)
+[![Downloads](https://img.shields.io/github/downloads/wuwentao/midea_ac_lan/total)](https://github.com/wuwentao/midea_ac_lan/releases)
+[![Stars](https://img.shields.io/github/stars/wuwentao/midea_ac_lan)](https://github.com/wuwentao/midea_ac_lan/stargazers)
 
 [English](README.md) | 简体中文 | [繁體中文](README_hant.md) | [Discord交流群](https://discord.com/invite/ZWdd2fXndn) | [QQ交流群](https://qm.qq.com/q/l53SGEwlZ6)
 
@@ -30,6 +32,7 @@
 - [10. Contributing Guide](#10-contributing-guide)
   - [10.1 新增设备支持](#101-新增设备支持)
 - [11. 赞助本项目](#11-赞助本项目)
+- [12. 统计](#12-统计)
 
 通过本地局域网控制你的美的M-Smart设备
 
@@ -314,3 +317,22 @@ cd midea_ac_lan
   <a href="https://buymeacoffee.com/wuwentao"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="40"></a>
   <a href="https://www.paypal.me/wuwentao2000"><img src="https://www.paypalobjects.com/webstatic/mktg/Logo/pp-logo-200px.png" alt="PayPal" height="40"></a>
 </p>
+
+## 12. 统计
+
+由 [Stats Charts 工作流](.github/workflows/stats.yml) 每天自动生成，并发布到 [`stats`](https://github.com/wuwentao/midea_ac_lan/tree/stats) 分支。HACS 下载量来自每个 GitHub release 资产的 `download_count`；下载总量随时间的曲线从首个每日快照开始逐日累积，而 star 历史则在每次运行时完整重算。
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wuwentao/midea_ac_lan/stats/charts/downloads-by-version-dark.svg">
+  <img alt="各 release 版本的 HACS 下载量" src="https://raw.githubusercontent.com/wuwentao/midea_ac_lan/stats/charts/downloads-by-version-light.svg">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wuwentao/midea_ac_lan/stats/charts/downloads-total-dark.svg">
+  <img alt="HACS 下载总量随时间变化" src="https://raw.githubusercontent.com/wuwentao/midea_ac_lan/stats/charts/downloads-total-light.svg">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wuwentao/midea_ac_lan/stats/charts/stars-dark.svg">
+  <img alt="GitHub star 数量随时间变化" src="https://raw.githubusercontent.com/wuwentao/midea_ac_lan/stats/charts/stars-light.svg">
+</picture>

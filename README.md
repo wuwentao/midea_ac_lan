@@ -3,6 +3,8 @@
 [![hacs_badge](https://img.shields.io/badge/HACS-Default-orange.svg)](https://github.com/hacs/integration)
 [![Stable](https://img.shields.io/github/v/release/wuwentao/midea_ac_lan)](https://github.com/wuwentao/midea_ac_lan/releases/latest)
 [![codecov](https://codecov.io/gh/wuwentao/midea_ac_lan/branch/main/graph/badge.svg)](https://app.codecov.io/gh/wuwentao/midea_ac_lan/tree/main)
+[![Downloads](https://img.shields.io/github/downloads/wuwentao/midea_ac_lan/total)](https://github.com/wuwentao/midea_ac_lan/releases)
+[![Stars](https://img.shields.io/github/stars/wuwentao/midea_ac_lan)](https://github.com/wuwentao/midea_ac_lan/stargazers)
 
 English | [简体中文](README_hans.md) | [繁體中文](README_hant.md) | [Discord Chat](https://discord.com/invite/ZWdd2fXndn) | [QQ Group](https://qm.qq.com/q/l53SGEwlZ6)
 
@@ -30,6 +32,7 @@ English | [简体中文](README_hans.md) | [繁體中文](README_hant.md) | [Dis
 - [10. Contributing Guide](#10-contributing-guide)
   - [10.1 Adding a new device](#101-adding-a-new-device)
 - [11. Sponsor this project](#11-sponsor-this-project)
+- [12. Statistics](#12-statistics)
 
 Control your Midea M-Smart appliances over the local network.
 
@@ -317,3 +320,22 @@ If this project helps you, consider sponsoring its ongoing development, maintena
   <a href="https://buymeacoffee.com/wuwentao"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="40"></a>
   <a href="https://www.paypal.me/wuwentao2000"><img src="https://www.paypalobjects.com/webstatic/mktg/Logo/pp-logo-200px.png" alt="PayPal" height="40"></a>
 </p>
+
+## 12. Statistics
+
+Regenerated daily by the [Stats Charts workflow](.github/workflows/stats.yml) and published to the [`stats`](https://github.com/wuwentao/midea_ac_lan/tree/stats) branch. HACS download counts come from each GitHub release asset's `download_count`; the total-over-time curve accumulates from the first daily snapshot forward, while the star history is rebuilt in full on every run.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wuwentao/midea_ac_lan/stats/charts/downloads-by-version-dark.svg">
+  <img alt="HACS downloads by release version" src="https://raw.githubusercontent.com/wuwentao/midea_ac_lan/stats/charts/downloads-by-version-light.svg">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wuwentao/midea_ac_lan/stats/charts/downloads-total-dark.svg">
+  <img alt="Total HACS downloads over time" src="https://raw.githubusercontent.com/wuwentao/midea_ac_lan/stats/charts/downloads-total-light.svg">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wuwentao/midea_ac_lan/stats/charts/stars-dark.svg">
+  <img alt="GitHub stars over time" src="https://raw.githubusercontent.com/wuwentao/midea_ac_lan/stats/charts/stars-light.svg">
+</picture>

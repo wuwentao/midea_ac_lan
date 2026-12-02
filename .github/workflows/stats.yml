@@ -1,0 +1,108 @@
+---
+name: Stats Charts
+
+# Scheduled cron is UTC. 16:23 UTC = 00:23 Beijing (UTC+8); the off-hour minute
+# avoids GitHub's congested top-of-hour scheduling. Scheduled workflows only run
+# from the default branch, so this file must live on main to stay active.
+on: # yamllint disable-line rule:truthy
+  schedule:
+    - cron: "23 16 * * *"
+  workflow_dispatch:
+
+# Push the generated charts/data to the orphan stats branch with the default
+# token; no PAT is required for a same-repo push.
+permissions:
+  contents: write
+
+# Serialise runs so overlapping schedule/dispatch invocations cannot race on the
+# stats branch; a newer run supersedes an in-flight one.
+concurrency:
+  group: stats
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  stats:
+    name: Refresh download and star charts
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          # Full history so stats-branch worktree operations and pushes are not
+          # constrained by a shallow clone.
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch raw GitHub statistics
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p raw
+          # download_count totals per release asset; --paginate merges the JSON
+          # array pages into one array.
+          gh api --paginate "repos/${GITHUB_REPOSITORY}/releases" \
+            > raw/releases.json
+          # The star+json media type adds the starred_at timestamp used to
+          # rebuild the full star timeline.
+          gh api --paginate \
+            -H "Accept: application/vnd.github.star+json" \
+            "repos/${GITHUB_REPOSITORY}/stargazers" \
+            > raw/stargazers.json
+
+      - name: Prepare stats branch worktree
+        run: |
+          # Query the remote directly so detection does not depend on which refs
+          # the checkout fetched.
+          if git ls-remote --exit-code --heads origin stats >/dev/null 2>&1; then
+            echo "Reusing existing stats branch"
+            git fetch origin stats
+            git worktree add -B stats stats-wt FETCH_HEAD
+          else
+            echo "Bootstrapping orphan stats branch"
+            git worktree add --detach stats-wt HEAD
+            # switch --orphan empties the worktree, giving a clean first commit.
+            git -C stats-wt switch --orphan stats
+          fi
+
+      - name: Generate charts and data
+        run: |
+          python3 scripts/generate_stats.py \
+            --releases raw/releases.json \
+            --stargazers raw/stargazers.json \
+            --work-dir stats-wt \
+            --snapshot-date "$(TZ=Asia/Shanghai date +%F)"
+          # Label the branch so nobody hand-edits generated output.
+          cat > stats-wt/README.md <<'EOF'
+          # Statistics branch
+
+          Auto-generated once per day by `.github/workflows/stats.yml`. Do not
+          edit by hand; any change is overwritten on the next run.
+
+          - `charts/` — light and dark SVG charts embedded in the main READMEs.
+          - `data/` — accumulated JSON series backing the charts.
+          EOF
+
+      - name: Commit and push
+        working-directory: stats-wt
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email \
+            "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          # Skip the commit/push when nothing changed (e.g. a same-day re-run).
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "chore(stats): refresh HACS download and star charts"
+            git push origin stats
+          fi
