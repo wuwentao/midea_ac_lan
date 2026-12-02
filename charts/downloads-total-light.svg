@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="420" viewBox="0 0 960 420" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+<rect width="960" height="420" fill="#fcfcfb"/>
+<text x="28" y="34" fill="#0b0b0b" font-size="19" font-weight="600">Total GitHub release downloads over time</text>
+<text x="28" y="54" fill="#52514e" font-size="13">480,148 on 2026-12-02</text>
+<line x1="76" y1="372.0" x2="900" y2="372.0" stroke="#e1e0d9" stroke-width="1"/>
+<text x="66" y="376.0" fill="#52514e" font-size="12" text-anchor="end">0</text>
+<line x1="76" y1="313.2" x2="900" y2="313.2" stroke="#e1e0d9" stroke-width="1"/>
+<text x="66" y="317.2" fill="#52514e" font-size="12" text-anchor="end">100,000</text>
+<line x1="76" y1="254.4" x2="900" y2="254.4" stroke="#e1e0d9" stroke-width="1"/>
+<text x="66" y="258.4" fill="#52514e" font-size="12" text-anchor="end">200,000</text>
+<line x1="76" y1="195.6" x2="900" y2="195.6" stroke="#e1e0d9" stroke-width="1"/>
+<text x="66" y="199.6" fill="#52514e" font-size="12" text-anchor="end">300,000</text>
+<line x1="76" y1="136.8" x2="900" y2="136.8" stroke="#e1e0d9" stroke-width="1"/>
+<text x="66" y="140.8" fill="#52514e" font-size="12" text-anchor="end">400,000</text>
+<line x1="76" y1="78.0" x2="900" y2="78.0" stroke="#e1e0d9" stroke-width="1"/>
+<text x="66" y="82.0" fill="#52514e" font-size="12" text-anchor="end">500,000</text>
+<line x1="76" y1="372" x2="900" y2="372" stroke="#c3c2b7" stroke-width="1"/>
+<polyline fill="none" stroke="#2a78d6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="488.0,89.7"/>
+<text x="488.0" y="392" fill="#52514e" font-size="12" text-anchor="middle">2026-12</text>
+<circle cx="488.0" cy="89.7" r="4.5" fill="#2a78d6"/>
+<text x="480.0" y="79.7" fill="#0b0b0b" font-size="12" font-weight="600" text-anchor="end">480,148</text>
+</svg>

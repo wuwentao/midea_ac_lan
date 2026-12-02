@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="936" viewBox="0 0 960 936" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+<rect width="960" height="936" fill="#fcfcfb"/>
+<text x="28" y="34" fill="#0b0b0b" font-size="19" font-weight="600">GitHub release downloads by version</text>
+<text x="28" y="54" fill="#52514e" font-size="13">480,148 downloads across 37 releases</text>
+<line x1="108.0" y1="78" x2="108.0" y2="892" stroke="#e1e0d9" stroke-width="1"/>
+<text x="108.0" y="912" fill="#52514e" font-size="12" text-anchor="middle">0</text>
+<line x1="360.0" y1="78" x2="360.0" y2="892" stroke="#e1e0d9" stroke-width="1"/>
+<text x="360.0" y="912" fill="#52514e" font-size="12" text-anchor="middle">20,000</text>
+<line x1="612.0" y1="78" x2="612.0" y2="892" stroke="#e1e0d9" stroke-width="1"/>
+<text x="612.0" y="912" fill="#52514e" font-size="12" text-anchor="middle">40,000</text>
+<line x1="864.0" y1="78" x2="864.0" y2="892" stroke="#e1e0d9" stroke-width="1"/>
+<text x="864.0" y="912" fill="#52514e" font-size="12" text-anchor="middle">60,000</text>
+<text x="100" y="93.0" fill="#52514e" font-size="12" text-anchor="end">v2026.11.0</text>
+<rect x="108" y="82.5" width="391.3" height="13" rx="3" fill="#2a78d6"/>
+<text x="505.3" y="93.0" fill="#0b0b0b" font-size="12" text-anchor="start">31,056</text>
+<text x="100" y="115.0" fill="#52514e" font-size="12" text-anchor="end">v2026.10.0</text>
+<rect x="108" y="104.5" width="732.0" height="13" rx="3" fill="#2a78d6"/>
+<text x="846.0" y="115.0" fill="#0b0b0b" font-size="12" text-anchor="start">58,098</text>
+<text x="100" y="137.0" fill="#52514e" font-size="12" text-anchor="end">v2026.9.2</text>
+<rect x="108" y="126.5" width="467.0" height="13" rx="3" fill="#2a78d6"/>
+<text x="581.0" y="137.0" fill="#0b0b0b" font-size="12" text-anchor="start">37,066</text>
+<text x="100" y="159.0" fill="#52514e" font-size="12" text-anchor="end">v2026.9.1</text>
+<rect x="108" y="148.5" width="401.5" height="13" rx="3" fill="#2a78d6"/>
+<text x="515.5" y="159.0" fill="#0b0b0b" font-size="12" text-anchor="start">31,863</text>
+<text x="100" y="181.0" fill="#52514e" font-size="12" text-anchor="end">v2026.9.0</text>
+<rect x="108" y="170.5" width="262.0" height="13" rx="3" fill="#2a78d6"/>
+<text x="376.0" y="181.0" fill="#0b0b0b" font-size="12" text-anchor="start">20,795</text>
+<text x="100" y="203.0" fill="#52514e" font-size="12" text-anchor="end">v2026.8.0</text>
+<rect x="108" y="192.5" width="449.6" height="13" rx="3" fill="#2a78d6"/>
+<text x="563.6" y="203.0" fill="#0b0b0b" font-size="12" text-anchor="start">35,680</text>
+<text x="100" y="225.0" fill="#52514e" font-size="12" text-anchor="end">v0.7.1</text>
+<rect x="108" y="214.5" width="363.5" height="13" rx="3" fill="#2a78d6"/>
+<text x="477.5" y="225.0" fill="#0b0b0b" font-size="12" text-anchor="start">28,852</text>
+<text x="100" y="247.0" fill="#52514e" font-size="12" text-anchor="end">v0.7.0</text>
+<rect x="108" y="236.5" width="193.3" height="13" rx="3" fill="#2a78d6"/>
+<text x="307.3" y="247.0" fill="#0b0b0b" font-size="12" text-anchor="start">15,345</text>
+<text x="100" y="269.0" fill="#52514e" font-size="12" text-anchor="end">v0.6.12</text>
+<rect x="108" y="258.5" width="528.1" height="13" rx="3" fill="#2a78d6"/>
+<text x="642.1" y="269.0" fill="#0b0b0b" font-size="12" text-anchor="start">41,916</text>
+<text x="100" y="291.0" fill="#52514e" font-size="12" text-anchor="end">v0.6.11</text>
+<rect x="108" y="280.5" width="466.1" height="13" rx="3" fill="#2a78d6"/>
+<text x="580.1" y="291.0" fill="#0b0b0b" font-size="12" text-anchor="start">36,995</text>
+<text x="100" y="313.0" fill="#52514e" font-size="12" text-anchor="end">v0.6.10</text>
+<rect x="108" y="302.5" width="611.4" height="13" rx="3" fill="#2a78d6"/>
+<text x="725.4" y="313.0" fill="#0b0b0b" font-size="12" text-anchor="start">48,526</text>
+<text x="100" y="335.0" fill="#52514e" font-size="12" text-anchor="end">v0.6.9</text>
+<rect x="108" y="324.5" width="327.8" height="13" rx="3" fill="#2a78d6"/>
+<text x="441.8" y="335.0" fill="#0b0b0b" font-size="12" text-anchor="start">26,012</text>
+<text x="100" y="357.0" fill="#52514e" font-size="12" text-anchor="end">v0.6.8</text>
+<rect x="108" y="346.5" width="361.7" height="13" rx="3" fill="#2a78d6"/>
+<text x="475.7" y="357.0" fill="#0b0b0b" font-size="12" text-anchor="start">28,703</text>
+<text x="100" y="379.0" fill="#52514e" font-size="12" text-anchor="end">v0.6.7</text>
+<rect x="108" y="368.5" width="139.3" height="13" rx="3" fill="#2a78d6"/>
+<text x="253.3" y="379.0" fill="#0b0b0b" font-size="12" text-anchor="start">11,059</text>
+<text x="100" y="401.0" fill="#52514e" font-size="12" text-anchor="end">v0.6.6</text>
+<rect x="108" y="390.5" width="137.5" height="13" rx="3" fill="#2a78d6"/>
+<text x="251.5" y="401.0" fill="#0b0b0b" font-size="12" text-anchor="start">10,916</text>
+<text x="100" y="423.0" fill="#52514e" font-size="12" text-anchor="end">v0.6.5</text>
+<rect x="108" y="412.5" width="87.5" height="13" rx="3" fill="#2a78d6"/>
+<text x="201.5" y="423.0" fill="#0b0b0b" font-size="12" text-anchor="start">6,947</text>
+<text x="100" y="445.0" fill="#52514e" font-size="12" text-anchor="end">v0.6.4</text>
+<rect x="108" y="434.5" width="11.0" height="13" rx="3" fill="#2a78d6"/>
+<text x="125.0" y="445.0" fill="#0b0b0b" font-size="12" text-anchor="start">876</text>
+<text x="100" y="467.0" fill="#52514e" font-size="12" text-anchor="end">v0.6.3</text>
+<rect x="108" y="456.5" width="5.2" height="13" rx="3" fill="#2a78d6"/>
+<text x="119.2" y="467.0" fill="#0b0b0b" font-size="12" text-anchor="start">409</text>
+<text x="100" y="489.0" fill="#52514e" font-size="12" text-anchor="end">v0.6.2</text>
+<rect x="108" y="478.5" width="4.2" height="13" rx="3" fill="#2a78d6"/>
+<text x="118.2" y="489.0" fill="#0b0b0b" font-size="12" text-anchor="start">336</text>
+<text x="100" y="511.0" fill="#52514e" font-size="12" text-anchor="end">v0.6.1</text>
+<rect x="108" y="500.5" width="6.0" height="13" rx="3" fill="#2a78d6"/>
+<text x="120.0" y="511.0" fill="#0b0b0b" font-size="12" text-anchor="start">480</text>
+<text x="100" y="533.0" fill="#52514e" font-size="12" text-anchor="end">v0.6.0</text>
+<rect x="108" y="522.5" width="8.7" height="13" rx="3" fill="#2a78d6"/>
+<text x="122.7" y="533.0" fill="#0b0b0b" font-size="12" text-anchor="start">688</text>
+<text x="100" y="555.0" fill="#52514e" font-size="12" text-anchor="end">v0.5.9</text>
+<rect x="108" y="544.5" width="13.6" height="13" rx="3" fill="#2a78d6"/>
+<text x="127.6" y="555.0" fill="#0b0b0b" font-size="12" text-anchor="start">1,079</text>
+<text x="100" y="577.0" fill="#52514e" font-size="12" text-anchor="end">v0.5.8</text>
+<rect x="108" y="566.5" width="4.2" height="13" rx="3" fill="#2a78d6"/>
+<text x="118.2" y="577.0" fill="#0b0b0b" font-size="12" text-anchor="start">333</text>
+<text x="100" y="599.0" fill="#52514e" font-size="12" text-anchor="end">v0.5.7</text>
+<rect x="108" y="588.5" width="18.6" height="13" rx="3" fill="#2a78d6"/>
+<text x="132.6" y="599.0" fill="#0b0b0b" font-size="12" text-anchor="start">1,478</text>
+<text x="100" y="621.0" fill="#52514e" font-size="12" text-anchor="end">v0.5.6</text>
+<rect x="108" y="610.5" width="2.5" height="13" rx="3" fill="#2a78d6"/>
+<text x="116.5" y="621.0" fill="#0b0b0b" font-size="12" text-anchor="start">195</text>
+<text x="100" y="643.0" fill="#52514e" font-size="12" text-anchor="end">v0.5.5</text>
+<rect x="108" y="632.5" width="7.1" height="13" rx="3" fill="#2a78d6"/>
+<text x="121.1" y="643.0" fill="#0b0b0b" font-size="12" text-anchor="start">566</text>
+<text x="100" y="665.0" fill="#52514e" font-size="12" text-anchor="end">v0.5.4</text>
+<rect x="108" y="654.5" width="10.6" height="13" rx="3" fill="#2a78d6"/>
+<text x="124.6" y="665.0" fill="#0b0b0b" font-size="12" text-anchor="start">843</text>
+<text x="100" y="687.0" fill="#52514e" font-size="12" text-anchor="end">v0.5.3</text>
+<rect x="108" y="676.5" width="5.2" height="13" rx="3" fill="#2a78d6"/>
+<text x="119.2" y="687.0" fill="#0b0b0b" font-size="12" text-anchor="start">412</text>
+<text x="100" y="709.0" fill="#52514e" font-size="12" text-anchor="end">v0.5.2</text>
+<rect x="108" y="698.5" width="3.3" height="13" rx="3" fill="#2a78d6"/>
+<text x="117.3" y="709.0" fill="#0b0b0b" font-size="12" text-anchor="start">260</text>
+<text x="100" y="731.0" fill="#52514e" font-size="12" text-anchor="end">v0.5.1</text>
+<rect x="108" y="720.5" width="1.0" height="13" rx="3" fill="#2a78d6"/>
+<text x="115.0" y="731.0" fill="#0b0b0b" font-size="12" text-anchor="start">81</text>
+<text x="100" y="753.0" fill="#52514e" font-size="12" text-anchor="end">v0.5.0</text>
+<rect x="108" y="742.5" width="3.0" height="13" rx="3" fill="#2a78d6"/>
+<text x="117.0" y="753.0" fill="#0b0b0b" font-size="12" text-anchor="start">237</text>
+<text x="100" y="775.0" fill="#52514e" font-size="12" text-anchor="end">v0.4.3</text>
+<rect x="108" y="764.5" width="6.4" height="13" rx="3" fill="#2a78d6"/>
+<text x="120.4" y="775.0" fill="#0b0b0b" font-size="12" text-anchor="start">506</text>
+<text x="100" y="797.0" fill="#52514e" font-size="12" text-anchor="end">v0.4.2</text>
+<rect x="108" y="786.5" width="6.6" height="13" rx="3" fill="#2a78d6"/>
+<text x="120.6" y="797.0" fill="#0b0b0b" font-size="12" text-anchor="start">523</text>
+<text x="100" y="819.0" fill="#52514e" font-size="12" text-anchor="end">v0.4.1</text>
+<rect x="108" y="808.5" width="6.0" height="13" rx="3" fill="#2a78d6"/>
+<text x="120.0" y="819.0" fill="#0b0b0b" font-size="12" text-anchor="start">473</text>
+<text x="100" y="841.0" fill="#52514e" font-size="12" text-anchor="end">v0.4.0</text>
+<rect x="108" y="830.5" width="2.6" height="13" rx="3" fill="#2a78d6"/>
+<text x="116.6" y="841.0" fill="#0b0b0b" font-size="12" text-anchor="start">206</text>
+<text x="100" y="863.0" fill="#52514e" font-size="12" text-anchor="end">v0.4.0-alpha</text>
+<text x="114.0" y="863.0" fill="#0b0b0b" font-size="12" text-anchor="start">0</text>
+<text x="100" y="885.0" fill="#52514e" font-size="12" text-anchor="end">v0.3.23</text>
+<rect x="108" y="874.5" width="4.3" height="13" rx="3" fill="#2a78d6"/>
+<text x="118.3" y="885.0" fill="#0b0b0b" font-size="12" text-anchor="start">338</text>
+</svg>
