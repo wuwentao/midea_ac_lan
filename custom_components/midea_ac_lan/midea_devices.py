@@ -7190,7 +7190,8 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "translation_key": "instant_power0",
                 "name": "Power Consumption",
                 "device_class": SensorDeviceClass.POWER,
-                # midea-lan returns the raw 16-bit value in watts (unscaled)
+                # midea-lan converts the vendor 10 W units to watts for the
+                # 171H120F X10 and UP_UNITPARA bodies, so the state is in W
                 "unit": UnitOfPower.WATT,
                 "state_class": SensorStateClass.MEASUREMENT,
             },
