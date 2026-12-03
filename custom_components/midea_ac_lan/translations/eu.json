@@ -926,6 +926,15 @@
       },
       "menu_mark": {
         "name": "Menu-marka"
+      },
+      "fan": {
+        "name": "Haizagailua"
+      },
+      "light": {
+        "name": "Argia"
+      },
+      "aux_load": {
+        "name": "Karga osagarria"
       }
     },
     "button": {
@@ -1237,6 +1246,9 @@
       },
       "right_temp_set": {
         "name": "Eskuineko erregailua: Helburuko tenperatura"
+      },
+      "target_temperature": {
+        "name": "Helburu tenperatura"
       }
     },
     "select": {
@@ -1411,7 +1423,12 @@
           "furring_clean": "Karea kendu",
           "disinfect": "Desinfektatu",
           "vegetable": "Barazkiak",
-          "chop": "Elikagai txikituak"
+          "chop": "Elikagai txikituak",
+          "none": "Eskuzkoa",
+          "red_wine": "Ardo beltza",
+          "white_wine": "Ardo zuria",
+          "sparkling": "Ardo aparduna",
+          "beer": "Garagardoa"
         }
       },
       "oscillation_angle": {
@@ -4641,6 +4658,42 @@
       },
       "tips_code": {
         "name": "Ohar-kodea"
+      },
+      "ambient_temperature": {
+        "name": "Giro tenperatura"
+      },
+      "compressor_level": {
+        "name": "Konpresorearen maila"
+      },
+      "compressor_energy": {
+        "name": "Konpresorearen energia"
+      },
+      "estimated_total_energy": {
+        "name": "Estimatutako energia osoa"
+      },
+      "uptime": {
+        "name": "Martxan egondako denbora"
+      },
+      "defrost_time": {
+        "name": "Desizozte denbora"
+      },
+      "aux_load_time": {
+        "name": "Karga osagarriaren denbora"
+      },
+      "fan_time": {
+        "name": "Haizagailuaren denbora"
+      },
+      "light_time": {
+        "name": "Argiaren denbora"
+      },
+      "cabinet_sensor_raw": {
+        "name": "Barneko sentsorea (gordina)"
+      },
+      "defrost_sensor_raw": {
+        "name": "Desizozte sentsorea (gordina)"
+      },
+      "ambient_sensor_raw": {
+        "name": "Giro sentsorea (gordina)"
       }
     },
     "switch": {
@@ -5017,9 +5070,10 @@
           "sensors": "Sentsore gehigarriak",
           "switches": "Kontrol gehigarriak",
           "customize": "Pertsonalizatu",
-          "account": "Midea hodeiko kontua (erabilera-estatistiken sentsoreetarako)",
-          "password": "Midea hodeiko kontuaren pasahitza (erabilera-estatistiken sentsoreetarako)",
-          "server": "Kontuaren Midea hodeiko zerbitzaria (erabilera-estatistiken sentsoreetarako)"
+          "cloud_control": "Kontrolatu gailu hau Midea hodeiaren bidez (LAN bidezko kontrolik gabeko gailuentzat; trafiko guztia Midearen zerbitzarien bidez bidaltzen du)",
+          "account": "Midea hodeiko kontua (erabilera-estatistiken sentsoreetarako eta hodei bidezko kontrolerako)",
+          "password": "Midea hodeiko kontuaren pasahitza (erabilera-estatistiken sentsoreetarako eta hodei bidezko kontrolerako)",
+          "server": "Kontuaren Midea hodeiko zerbitzaria (erabilera-estatistiken sentsoreetarako eta hodei bidezko kontrolerako)"
         },
         "title": "Konfiguratu"
       }

@@ -1,8 +1,8 @@
 """Render GitHub release download and star statistics as themed SVG charts.
 
 The ``stats`` GitHub Actions workflow fetches the raw releases and stargazers
-JSON with ``gh api`` and invokes this script. It appends a daily download
-snapshot, recomputes the full cumulative star timeline, and renders light and
+JSON with ``gh api`` and invokes this script. It totals each release's asset
+downloads, recomputes the full cumulative star timeline, and renders light and
 dark SVG charts into the ``stats`` branch worktree.
 
 Pure standard library on purpose: the workflow needs no third-party dependency
@@ -21,26 +21,27 @@ import argparse
 import json
 import math
 from dataclasses import dataclass
-from datetime import UTC, date, datetime
+from datetime import date
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
-
-# Series identifiers (kept out of literal comparisons for clarity).
-DOWNLOADS_SERIES = "downloads"
-STARS_SERIES = "stars"
 
 # Everything stays in the system UI sans per the dataviz skill. Quote the one
 # family that contains a space with single quotes so the value is valid inside a
 # double-quoted SVG attribute.
 FONT_FAMILY = "system-ui, -apple-system, 'Segoe UI', sans-serif"
+# Monospace for figures (release dates and download counts) so digits read as a
+# tidy tabular column and stand apart from the sans-serif version label.
+MONO_FONT_FAMILY = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
 
 # Theme palette validated with the dataviz skill's validate_palette.js against
 # the light surface #fcfcfb and the dark surface #1a1a19: downloads use
 # categorical slot 1 (blue), stars use slot 2 (orange); chrome/ink roles are the
-# reference palette's chart-chrome values for each surface.
+# reference palette's chart-chrome values for each surface. "muted" is the
+# reference palette's axis/label ink (#898781 on both surfaces) used for the
+# de-emphasised release date.
 
 
 @dataclass(frozen=True)
@@ -51,6 +52,7 @@ class Theme:
     surface: str
     ink: str
     secondary: str
+    muted: str
     grid: str
     baseline: str
     downloads: str
@@ -62,6 +64,7 @@ LIGHT_THEME = Theme(
     surface="#fcfcfb",
     ink="#0b0b0b",
     secondary="#52514e",
+    muted="#898781",
     grid="#e1e0d9",
     baseline="#c3c2b7",
     downloads="#2a78d6",
@@ -72,6 +75,7 @@ DARK_THEME = Theme(
     surface="#1a1a19",
     ink="#ffffff",
     secondary="#c3c2b7",
+    muted="#898781",
     grid="#2c2c2a",
     baseline="#383835",
     downloads="#3987e5",
@@ -86,13 +90,16 @@ TITLE_FONT_SIZE = 19
 SUBTITLE_FONT_SIZE = 13
 AXIS_FONT_SIZE = 12
 LABEL_FONT_SIZE = 12
+# Release date sits one step below the value/label size so it reads as a
+# secondary reference.
+DATE_FONT_SIZE = 10
 AXIS_LABEL_DY = 20
 LABEL_BASELINE_DY = 4
 Y_TICK_COUNT = 5
 MAX_X_TICKS = 6
 NICE_FACTORS = (1, 2, 2.5, 5, 10)
 
-# Line charts (downloads-over-time, stars-over-time).
+# Line chart (stars-over-time).
 LINE_WIDTH = 960
 LINE_HEIGHT = 420
 LINE_MARGIN_TOP = 78
@@ -104,17 +111,20 @@ MARKER_RADIUS = 4.5
 MARKER_LABEL_DX = 8
 MARKER_LABEL_DY = 10
 
-# Horizontal bar chart (downloads per release version).
+# Horizontal bar chart (downloads per release version). The y label is one line:
+# the version tag followed by its release date in parentheses, so the wide left
+# margin leaves room for "vYYYY.MM.P (YYYY-MM-DD)".
 BAR_WIDTH = 960
 BAR_ROW_HEIGHT = 22
 BAR_THICKNESS = 13
 BAR_MARGIN_TOP = 78
 BAR_MARGIN_BOTTOM = 44
-BAR_MARGIN_LEFT = 108
+BAR_MARGIN_LEFT = 176
 BAR_MARGIN_RIGHT = 96
 BAR_CORNER = 3
 BAR_LABEL_GAP = 6
 TAG_LABEL_GAP = 8
+DATE_LABEL_DX = 4
 Y_LABEL_GAP = 10
 
 ISO_DATE_LENGTH = 10
@@ -166,7 +176,6 @@ class LineChart:
     title: str
     subtitle: str
     points: list[TimePoint]
-    series: str
 
 
 @dataclass(frozen=True)
@@ -181,10 +190,8 @@ class BarChart:
 def _downloads_by_version(path: Path) -> list[VersionDownloads]:
     """Read releases JSON and total each tag's release-asset downloads.
 
-    A pre-release with no uploaded asset contributes zero.
-
     Returns:
-        Version totals ordered newest release first.
+        One ``VersionDownloads`` per release, newest release first.
 
     """
     releases = json.loads(path.read_text(encoding="utf-8"))
@@ -211,44 +218,6 @@ def _total_downloads(versions: list[VersionDownloads]) -> int:
 
     """
     return sum(version.downloads for version in versions)
-
-
-def _update_downloads_history(
-    path: Path,
-    snapshot_date: str,
-    total: int,
-    versions: list[VersionDownloads],
-) -> list[TimePoint]:
-    """Upsert today's download snapshot and return the total-over-time series.
-
-    GitHub reports only the current cumulative ``download_count``, with no
-    history, so the total-over-time curve is accumulated forward one daily
-    snapshot at a time. A snapshot for ``snapshot_date`` replaces any existing
-    row with the same date, keeping a same-day re-run idempotent.
-
-    Returns:
-        The accumulated total-download series ordered by date.
-
-    """
-    history: list[dict[str, Any]] = []
-    if path.exists():
-        loaded = json.loads(path.read_text(encoding="utf-8"))
-        if isinstance(loaded, list):
-            history = [row for row in loaded if row.get("date") != snapshot_date]
-    row: dict[str, Any] = {
-        "date": snapshot_date,
-        "total": total,
-        "by_version": {version.tag: version.downloads for version in versions},
-    }
-    history.append(row)
-    history.sort(key=lambda item: str(item["date"]))
-    path.write_text(
-        json.dumps(history, indent=2, ensure_ascii=False) + "\n",
-        encoding="utf-8",
-    )
-    return [
-        TimePoint(date=str(item["date"]), value=int(item["total"])) for item in history
-    ]
 
 
 def _star_timeline(path: Path) -> list[TimePoint]:
@@ -366,18 +335,6 @@ def _even_indices(length: int, count: int) -> list[int]:
     return sorted({round(i * step) for i in range(count)})
 
 
-def _series_color(theme: Theme, series: str) -> str:
-    """Resolve the accent colour for a named series in the given theme.
-
-    Returns:
-        The hex colour for the series on this theme's surface.
-
-    """
-    if series == STARS_SERIES:
-        return theme.stars
-    return theme.downloads
-
-
 def _svg_document(width: int, height: int, theme: Theme, body: list[str]) -> str:
     """Wrap SVG body fragments in a themed, self-contained SVG document.
 
@@ -482,8 +439,8 @@ def _scale_point(scale: TimeScale, point: TimePoint) -> tuple[float, float]:
 
     """
     ordinal = date.fromisoformat(point.date).toordinal()
-    # A zero-span series (a single snapshot, e.g. day one) sits at the
-    # horizontal centre so its value label clears the left y-axis labels.
+    # A zero-span series (a single data point) sits at the horizontal centre so
+    # its value label clears the left y-axis labels.
     ratio = (ordinal - scale.min_ordinal) / scale.span if scale.span else 0.5
     x = scale.box.left + scale.box.width * ratio
     y = scale.box.top + scale.box.height * (1 - point.value / scale.top_value)
@@ -606,7 +563,7 @@ def _line_end_marker(
     ]
 
 
-def _render_line(chart: LineChart, theme: Theme) -> str:
+def _render_line(chart: LineChart, theme: Theme, color: str) -> str:
     """Render a single-series time-series line chart as a themed SVG.
 
     Returns:
@@ -633,7 +590,6 @@ def _render_line(chart: LineChart, theme: Theme) -> str:
         ticks=ticks,
         top_value=ticks[-1] or 1,
     )
-    color = _series_color(theme, chart.series)
     body.extend(_line_gridlines(scale, theme))
     body.extend(
         [
@@ -701,6 +657,48 @@ def _bar_axis(
     return marks
 
 
+def _bar_label(
+    box: PlotBox,
+    theme: Theme,
+    bar: VersionDownloads,
+    center_y: float,
+) -> str:
+    """Build the y-axis label: the version tag then its release date.
+
+    The release date renders on the same line as a smaller reference in
+    parentheses, e.g. ``v2026.11.0 (2026-11-20)``, right-aligned just left of
+    the bar. The tag uses the primary-ink sans-serif font while the date uses
+    the muted-ink monospace font, so version and date read as clearly distinct
+    and the fixed-width ``(YYYY-MM-DD)`` dates line up into a tidy column.
+
+    Returns:
+        One SVG ``<text>`` element for the row label.
+
+    """
+    attrs = {
+        "x": box.left - TAG_LABEL_GAP,
+        "y": center_y + LABEL_BASELINE_DY,
+        "fill": theme.ink,
+        "font-size": LABEL_FONT_SIZE,
+        "text-anchor": "end",
+    }
+    head = " ".join(f'{key}="{_attr(value)}"' for key, value in attrs.items())
+    content = _escape(bar.tag)
+    release_date = bar.published_at[:ISO_DATE_LENGTH]
+    if release_date:
+        content += _tag(
+            "tspan",
+            {
+                "dx": DATE_LABEL_DX,
+                "fill": theme.muted,
+                "font-family": MONO_FONT_FAMILY,
+                "font-size": DATE_FONT_SIZE,
+            },
+            f"({release_date})",
+        )
+    return f"<text {head}>{content}</text>"
+
+
 def _bar_rows(
     box: PlotBox,
     theme: Theme,
@@ -717,19 +715,7 @@ def _bar_rows(
     for index, bar in enumerate(bars):
         center_y = box.top + index * BAR_ROW_HEIGHT + BAR_ROW_HEIGHT / 2
         width = box.width * (bar.downloads / top_value)
-        rows.append(
-            _tag(
-                "text",
-                {
-                    "x": box.left - TAG_LABEL_GAP,
-                    "y": center_y + LABEL_BASELINE_DY,
-                    "fill": theme.secondary,
-                    "font-size": LABEL_FONT_SIZE,
-                    "text-anchor": "end",
-                },
-                bar.tag,
-            ),
-        )
+        rows.append(_bar_label(box, theme, bar, center_y))
         if width:
             rows.append(
                 _tag(
@@ -744,6 +730,8 @@ def _bar_rows(
                     },
                 ),
             )
+        # The download count is the measure: primary ink, semibold, monospace so
+        # the figures read crisply and apart from the sans-serif version label.
         rows.append(
             _tag(
                 "text",
@@ -751,7 +739,9 @@ def _bar_rows(
                     "x": box.left + width + BAR_LABEL_GAP,
                     "y": center_y + LABEL_BASELINE_DY,
                     "fill": theme.ink,
+                    "font-family": MONO_FONT_FAMILY,
                     "font-size": LABEL_FONT_SIZE,
+                    "font-weight": 600,
                     "text-anchor": "start",
                 },
                 _format_count(bar.downloads),
@@ -802,32 +792,23 @@ def _render_all(
     charts_dir: Path,
     versions: list[VersionDownloads],
     total: int,
-    download_series: list[TimePoint],
     stars: list[TimePoint],
 ) -> None:
-    """Render and write all six light/dark SVG charts into ``charts_dir``."""
+    """Render and write all four light/dark SVG charts into ``charts_dir``."""
     by_version = BarChart(
         title="GitHub release downloads by version",
         subtitle=f"{_format_count(total)} downloads across {len(versions)} releases",
         bars=versions,
     )
-    downloads_line = LineChart(
-        title="Total GitHub release downloads over time",
-        subtitle=_line_subtitle(download_series),
-        points=download_series,
-        series=DOWNLOADS_SERIES,
-    )
     stars_line = LineChart(
         title="GitHub stars over time",
         subtitle=_line_subtitle(stars),
         points=stars,
-        series=STARS_SERIES,
     )
     for theme in (LIGHT_THEME, DARK_THEME):
         renders = {
             f"downloads-by-version-{theme.name}.svg": _render_bars(by_version, theme),
-            f"downloads-total-{theme.name}.svg": _render_line(downloads_line, theme),
-            f"stars-{theme.name}.svg": _render_line(stars_line, theme),
+            f"stars-{theme.name}.svg": _render_line(stars_line, theme, theme.stars),
         }
         for filename, markup in renders.items():
             (charts_dir / filename).write_text(markup, encoding="utf-8")
@@ -859,16 +840,11 @@ def _parse_args() -> argparse.Namespace:
         required=True,
         help="stats-branch worktree holding data/ and charts/",
     )
-    parser.add_argument(
-        "--snapshot-date",
-        default=datetime.now(tz=UTC).date().isoformat(),
-        help="ISO date for today's download snapshot (default: today UTC)",
-    )
     return parser.parse_args()
 
 
 def main() -> None:
-    """Accumulate the daily snapshot, rebuild star history, and render charts."""
+    """Rebuild the star history and render the charts."""
     args = _parse_args()
     work_dir: Path = args.work_dir
     data_dir = work_dir / "data"
@@ -878,15 +854,9 @@ def main() -> None:
 
     versions = _downloads_by_version(args.releases)
     total = _total_downloads(versions)
-    download_series = _update_downloads_history(
-        data_dir / "downloads_history.json",
-        args.snapshot_date,
-        total,
-        versions,
-    )
     stars = _star_timeline(args.stargazers)
     _write_stars(data_dir / "stars.json", stars)
-    _render_all(charts_dir, versions, total, download_series, stars)
+    _render_all(charts_dir, versions, total, stars)
 
 
 if __name__ == "__main__":

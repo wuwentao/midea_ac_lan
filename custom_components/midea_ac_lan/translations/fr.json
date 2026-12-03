@@ -926,6 +926,15 @@
       },
       "menu_mark": {
         "name": "Repère de menu"
+      },
+      "fan": {
+        "name": "Ventilateur"
+      },
+      "light": {
+        "name": "Éclairage"
+      },
+      "aux_load": {
+        "name": "Charge auxiliaire"
       }
     },
     "button": {
@@ -1221,6 +1230,9 @@
       },
       "right_temp_set": {
         "name": "Brûleur droit: Température cible"
+      },
+      "target_temperature": {
+        "name": "Température cible"
       }
     },
     "select": {
@@ -1364,7 +1376,12 @@
           "furring_clean": "Détartrer",
           "disinfect": "Désinfecter",
           "vegetable": "Légumes",
-          "chop": "Aliments hachés"
+          "chop": "Aliments hachés",
+          "none": "Manuel",
+          "red_wine": "Vin rouge",
+          "white_wine": "Vin blanc",
+          "sparkling": "Vin pétillant",
+          "beer": "Bière"
         }
       },
       "oscillation_angle": {
@@ -4493,6 +4510,42 @@
       },
       "tips_code": {
         "name": "Code d'information"
+      },
+      "ambient_temperature": {
+        "name": "Température ambiante"
+      },
+      "compressor_level": {
+        "name": "Niveau du compresseur"
+      },
+      "compressor_energy": {
+        "name": "Énergie du compresseur"
+      },
+      "estimated_total_energy": {
+        "name": "Énergie totale estimée"
+      },
+      "uptime": {
+        "name": "Durée de fonctionnement"
+      },
+      "defrost_time": {
+        "name": "Durée de dégivrage"
+      },
+      "aux_load_time": {
+        "name": "Durée de la charge auxiliaire"
+      },
+      "fan_time": {
+        "name": "Durée du ventilateur"
+      },
+      "light_time": {
+        "name": "Durée d'éclairage"
+      },
+      "cabinet_sensor_raw": {
+        "name": "Capteur de la cave (brut)"
+      },
+      "defrost_sensor_raw": {
+        "name": "Capteur de dégivrage (brut)"
+      },
+      "ambient_sensor_raw": {
+        "name": "Capteur ambiant (brut)"
       }
     },
     "switch": {
@@ -4865,7 +4918,11 @@
           "refresh_interval": "Refresh interval (0 means not refreshing actively)",
           "sensors": "Capteurs supplémentaire",
           "switches": "Contrôles supplémentaire",
-          "customize": "Personnaliser"
+          "customize": "Personnaliser",
+          "cloud_control": "Contrôler cet appareil via le cloud Midea (pour les appareils sans contrôle LAN ; tout le trafic transite par les serveurs de Midea)",
+          "account": "Compte cloud Midea (pour les capteurs de statistiques d'utilisation et le contrôle via le cloud)",
+          "password": "Mot de passe du compte cloud Midea (pour les capteurs de statistiques d'utilisation et le contrôle via le cloud)",
+          "server": "Serveur cloud Midea du compte (pour les capteurs de statistiques d'utilisation et le contrôle via le cloud)"
         },
         "title": "Configurer"
       }

@@ -926,6 +926,15 @@
       },
       "menu_mark": {
         "name": "菜谱标记"
+      },
+      "fan": {
+        "name": "风机"
+      },
+      "light": {
+        "name": "照明"
+      },
+      "aux_load": {
+        "name": "辅助负载"
       }
     },
     "button": {
@@ -1237,6 +1246,9 @@
       },
       "right_temp_set": {
         "name": "右侧炉头: 设定温度"
+      },
+      "target_temperature": {
+        "name": "目标温度"
       }
     },
     "select": {
@@ -1398,7 +1410,12 @@
           "furring_clean": "除垢",
           "disinfect": "消毒",
           "vegetable": "蔬菜",
-          "chop": "剁碎食物"
+          "chop": "剁碎食物",
+          "none": "手动",
+          "red_wine": "红葡萄酒",
+          "white_wine": "白葡萄酒",
+          "sparkling": "起泡酒",
+          "beer": "啤酒"
         }
       },
       "oscillation_angle": {
@@ -4581,6 +4598,42 @@
       },
       "tips_code": {
         "name": "提示代码"
+      },
+      "ambient_temperature": {
+        "name": "环境温度"
+      },
+      "compressor_level": {
+        "name": "压缩机档位"
+      },
+      "compressor_energy": {
+        "name": "压缩机耗电量"
+      },
+      "estimated_total_energy": {
+        "name": "估算总耗电量"
+      },
+      "uptime": {
+        "name": "运行时间"
+      },
+      "defrost_time": {
+        "name": "化霜时间"
+      },
+      "aux_load_time": {
+        "name": "辅助负载运行时间"
+      },
+      "fan_time": {
+        "name": "风机运行时间"
+      },
+      "light_time": {
+        "name": "照明时间"
+      },
+      "cabinet_sensor_raw": {
+        "name": "箱内传感器（原始值）"
+      },
+      "defrost_sensor_raw": {
+        "name": "化霜传感器（原始值）"
+      },
+      "ambient_sensor_raw": {
+        "name": "环境传感器（原始值）"
       }
     },
     "switch": {
@@ -4957,9 +5010,10 @@
           "sensors": "扩展传感器",
           "switches": "扩展控制",
           "customize": "自定义",
-          "account": "美的云账号（用于用水/用气量统计传感器）",
-          "password": "美的云账号密码（用于用水/用气量统计传感器）",
-          "server": "账号所属美的云服务器（用于用水/用气量统计传感器）"
+          "cloud_control": "通过美的云控制此设备（用于不支持局域网控制的设备；所有通信将经过美的服务器）",
+          "account": "美的云账号（用于用水/用气量统计传感器及云控制）",
+          "password": "美的云账号密码（用于用水/用气量统计传感器及云控制）",
+          "server": "账号所属美的云服务器（用于用水/用气量统计传感器及云控制）"
         },
         "title": "配置"
       }

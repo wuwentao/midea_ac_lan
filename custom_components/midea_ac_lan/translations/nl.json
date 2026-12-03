@@ -926,6 +926,15 @@
       },
       "menu_mark": {
         "name": "Menumarkering"
+      },
+      "fan": {
+        "name": "Ventilator"
+      },
+      "light": {
+        "name": "Verlichting"
+      },
+      "aux_load": {
+        "name": "Hulpbelasting"
       }
     },
     "button": {
@@ -1237,6 +1246,9 @@
       },
       "right_temp_set": {
         "name": "Rechter brander: Doeltemperatuur"
+      },
+      "target_temperature": {
+        "name": "Doeltemperatuur"
       }
     },
     "select": {
@@ -1411,7 +1423,12 @@
           "furring_clean": "Ontkalken",
           "disinfect": "Desinfecteren",
           "vegetable": "Groenten",
-          "chop": "Gesneden voedsel"
+          "chop": "Gesneden voedsel",
+          "none": "Handmatig",
+          "red_wine": "Rode wijn",
+          "white_wine": "Witte wijn",
+          "sparkling": "Mousserende wijn",
+          "beer": "Bier"
         }
       },
       "oscillation_angle": {
@@ -4641,6 +4658,42 @@
       },
       "tips_code": {
         "name": "Meldingscode"
+      },
+      "ambient_temperature": {
+        "name": "Omgevingstemperatuur"
+      },
+      "compressor_level": {
+        "name": "Compressorniveau"
+      },
+      "compressor_energy": {
+        "name": "Energie van de compressor"
+      },
+      "estimated_total_energy": {
+        "name": "Geschatte totale energie"
+      },
+      "uptime": {
+        "name": "Bedrijfstijd"
+      },
+      "defrost_time": {
+        "name": "Ontdooitijd"
+      },
+      "aux_load_time": {
+        "name": "Tijd van de hulpbelasting"
+      },
+      "fan_time": {
+        "name": "Ventilatortijd"
+      },
+      "light_time": {
+        "name": "Verlichtingstijd"
+      },
+      "cabinet_sensor_raw": {
+        "name": "Kastsensor (ruw)"
+      },
+      "defrost_sensor_raw": {
+        "name": "Ontdooisensor (ruw)"
+      },
+      "ambient_sensor_raw": {
+        "name": "Omgevingssensor (ruw)"
       }
     },
     "switch": {
@@ -5017,9 +5070,10 @@
           "sensors": "Extra sensoren",
           "switches": "Extra bedieningselementen",
           "customize": "Aanpassen",
-          "account": "Midea cloud-account (voor de verbruiksstatistieksensoren)",
-          "password": "Wachtwoord Midea cloud-account (voor de verbruiksstatistieksensoren)",
-          "server": "Midea cloud-server van het account (voor de verbruiksstatistieksensoren)"
+          "cloud_control": "Dit apparaat via de Midea-cloud bedienen (voor apparaten zonder LAN-bediening; verzendt al het verkeer via de servers van Midea)",
+          "account": "Midea-cloudaccount (voor de gebruiksstatistieksensoren en cloudbediening)",
+          "password": "Wachtwoord van het Midea-cloudaccount (voor de gebruiksstatistieksensoren en cloudbediening)",
+          "server": "Midea-cloudserver van het account (voor de gebruiksstatistieksensoren en cloudbediening)"
         },
         "title": "Configureren"
       }

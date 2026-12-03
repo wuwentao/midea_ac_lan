@@ -926,6 +926,15 @@
       },
       "menu_mark": {
         "name": "Marca de menú"
+      },
+      "fan": {
+        "name": "Ventilador"
+      },
+      "light": {
+        "name": "Llum"
+      },
+      "aux_load": {
+        "name": "Càrrega auxiliar"
       }
     },
     "button": {
@@ -1237,6 +1246,9 @@
       },
       "right_temp_set": {
         "name": "Cremador dret: Temperatura objectiu"
+      },
+      "target_temperature": {
+        "name": "Temperatura objectiu"
       }
     },
     "select": {
@@ -1411,7 +1423,12 @@
           "furring_clean": "Descalcificar",
           "disinfect": "Desinfectar",
           "vegetable": "Verdura",
-          "chop": "Aliments trossejats"
+          "chop": "Aliments trossejats",
+          "none": "Manual",
+          "red_wine": "Vi negre",
+          "white_wine": "Vi blanc",
+          "sparkling": "Vi escumós",
+          "beer": "Cervesa"
         }
       },
       "oscillation_angle": {
@@ -4641,6 +4658,42 @@
       },
       "tips_code": {
         "name": "Codi d'avís"
+      },
+      "ambient_temperature": {
+        "name": "Temperatura ambient"
+      },
+      "compressor_level": {
+        "name": "Nivell del compressor"
+      },
+      "compressor_energy": {
+        "name": "Energia del compressor"
+      },
+      "estimated_total_energy": {
+        "name": "Energia total estimada"
+      },
+      "uptime": {
+        "name": "Temps de funcionament"
+      },
+      "defrost_time": {
+        "name": "Temps de desgebrament"
+      },
+      "aux_load_time": {
+        "name": "Temps de la càrrega auxiliar"
+      },
+      "fan_time": {
+        "name": "Temps del ventilador"
+      },
+      "light_time": {
+        "name": "Temps de la llum"
+      },
+      "cabinet_sensor_raw": {
+        "name": "Sensor de la cambra (brut)"
+      },
+      "defrost_sensor_raw": {
+        "name": "Sensor de desgebrament (brut)"
+      },
+      "ambient_sensor_raw": {
+        "name": "Sensor ambient (brut)"
       }
     },
     "switch": {
@@ -5017,9 +5070,10 @@
           "sensors": "Sensors addicionals",
           "switches": "Controls addicionals",
           "customize": "Personalitza",
-          "account": "Compte del núvol de Midea (per als sensors d'estadístiques d'ús)",
-          "password": "Contrasenya del compte del núvol de Midea (per als sensors d'estadístiques d'ús)",
-          "server": "Servidor del núvol de Midea del compte (per als sensors d'estadístiques d'ús)"
+          "cloud_control": "Controla aquest dispositiu a través del núvol de Midea (per a dispositius sense control per LAN; envia tot el trànsit a través dels servidors de Midea)",
+          "account": "Compte del núvol de Midea (per als sensors d'estadístiques d'ús i el control pel núvol)",
+          "password": "Contrasenya del compte del núvol de Midea (per als sensors d'estadístiques d'ús i el control pel núvol)",
+          "server": "Servidor del núvol de Midea del compte (per als sensors d'estadístiques d'ús i el control pel núvol)"
         },
         "title": "Configura"
       }

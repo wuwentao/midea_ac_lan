@@ -926,6 +926,15 @@
       },
       "menu_mark": {
         "name": "Marca de menu"
+      },
+      "fan": {
+        "name": "Ventoinha"
+      },
+      "light": {
+        "name": "Luz"
+      },
+      "aux_load": {
+        "name": "Carga auxiliar"
       }
     },
     "button": {
@@ -1237,6 +1246,9 @@
       },
       "right_temp_set": {
         "name": "Queimador direito: Temperatura alvo"
+      },
+      "target_temperature": {
+        "name": "Temperatura alvo"
       }
     },
     "select": {
@@ -1411,7 +1423,12 @@
           "furring_clean": "Descalcificar",
           "disinfect": "Desinfetar",
           "vegetable": "Legumes",
-          "chop": "Alimentos picados"
+          "chop": "Alimentos picados",
+          "none": "Manual",
+          "red_wine": "Vinho tinto",
+          "white_wine": "Vinho branco",
+          "sparkling": "Espumante",
+          "beer": "Cerveja"
         }
       },
       "oscillation_angle": {
@@ -4641,6 +4658,42 @@
       },
       "tips_code": {
         "name": "Código de aviso"
+      },
+      "ambient_temperature": {
+        "name": "Temperatura ambiente"
+      },
+      "compressor_level": {
+        "name": "Nível do compressor"
+      },
+      "compressor_energy": {
+        "name": "Energia do compressor"
+      },
+      "estimated_total_energy": {
+        "name": "Energia total estimada"
+      },
+      "uptime": {
+        "name": "Tempo ligado"
+      },
+      "defrost_time": {
+        "name": "Tempo de descongelação"
+      },
+      "aux_load_time": {
+        "name": "Tempo da carga auxiliar"
+      },
+      "fan_time": {
+        "name": "Tempo da ventoinha"
+      },
+      "light_time": {
+        "name": "Tempo da luz"
+      },
+      "cabinet_sensor_raw": {
+        "name": "Sensor interior (bruto)"
+      },
+      "defrost_sensor_raw": {
+        "name": "Sensor de descongelação (bruto)"
+      },
+      "ambient_sensor_raw": {
+        "name": "Sensor ambiente (bruto)"
       }
     },
     "switch": {
@@ -5017,9 +5070,10 @@
           "sensors": "Sensores adicionais",
           "switches": "Controlos adicionais",
           "customize": "Personalizar",
-          "account": "Conta da nuvem Midea (para os sensores de estatísticas de utilização)",
-          "password": "Palavra-passe da conta da nuvem Midea (para os sensores de estatísticas de utilização)",
-          "server": "Servidor da nuvem Midea da conta (para os sensores de estatísticas de utilização)"
+          "cloud_control": "Controlar este dispositivo através da cloud da Midea (para dispositivos sem controlo por LAN; envia todo o tráfego através dos servidores da Midea)",
+          "account": "Conta da cloud Midea (para os sensores de estatísticas de utilização e o controlo pela cloud)",
+          "password": "Palavra-passe da conta da cloud Midea (para os sensores de estatísticas de utilização e o controlo pela cloud)",
+          "server": "Servidor da cloud Midea da conta (para os sensores de estatísticas de utilização e o controlo pela cloud)"
         },
         "title": "Configurar"
       }

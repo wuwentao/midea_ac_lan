@@ -926,6 +926,15 @@
       },
       "menu_mark": {
         "name": "Znacznik menu"
+      },
+      "fan": {
+        "name": "Wentylator"
+      },
+      "light": {
+        "name": "Oświetlenie"
+      },
+      "aux_load": {
+        "name": "Obciążenie pomocnicze"
       }
     },
     "button": {
@@ -1237,6 +1246,9 @@
       },
       "right_temp_set": {
         "name": "Prawy palnik: Temperatura docelowa"
+      },
+      "target_temperature": {
+        "name": "Temperatura docelowa"
       }
     },
     "select": {
@@ -1411,7 +1423,12 @@
           "furring_clean": "Odkamienianie",
           "disinfect": "Dezynfekcja",
           "vegetable": "Warzywa",
-          "chop": "Posiekane jedzenie"
+          "chop": "Posiekane jedzenie",
+          "none": "Ręczny",
+          "red_wine": "Wino czerwone",
+          "white_wine": "Wino białe",
+          "sparkling": "Wino musujące",
+          "beer": "Piwo"
         }
       },
       "oscillation_angle": {
@@ -4641,6 +4658,42 @@
       },
       "tips_code": {
         "name": "Kod informacji"
+      },
+      "ambient_temperature": {
+        "name": "Temperatura otoczenia"
+      },
+      "compressor_level": {
+        "name": "Poziom sprężarki"
+      },
+      "compressor_energy": {
+        "name": "Energia sprężarki"
+      },
+      "estimated_total_energy": {
+        "name": "Szacowana całkowita energia"
+      },
+      "uptime": {
+        "name": "Czas pracy"
+      },
+      "defrost_time": {
+        "name": "Czas odszraniania"
+      },
+      "aux_load_time": {
+        "name": "Czas obciążenia pomocniczego"
+      },
+      "fan_time": {
+        "name": "Czas pracy wentylatora"
+      },
+      "light_time": {
+        "name": "Czas świecenia"
+      },
+      "cabinet_sensor_raw": {
+        "name": "Czujnik komory (surowy)"
+      },
+      "defrost_sensor_raw": {
+        "name": "Czujnik odszraniania (surowy)"
+      },
+      "ambient_sensor_raw": {
+        "name": "Czujnik otoczenia (surowy)"
       }
     },
     "switch": {
@@ -5017,9 +5070,10 @@
           "sensors": "Dodatkowe czujniki",
           "switches": "Dodatkowe elementy sterujące",
           "customize": "Dostosuj",
-          "account": "Konto w chmurze Midea (dla czujników statystyk użycia)",
-          "password": "Hasło konta w chmurze Midea (dla czujników statystyk użycia)",
-          "server": "Serwer chmury Midea dla konta (dla czujników statystyk użycia)"
+          "cloud_control": "Steruj tym urządzeniem przez chmurę Midea (dla urządzeń bez sterowania przez sieć LAN; cały ruch przechodzi przez serwery Midea)",
+          "account": "Konto w chmurze Midea (dla czujników statystyk użycia i sterowania w chmurze)",
+          "password": "Hasło do konta w chmurze Midea (dla czujników statystyk użycia i sterowania w chmurze)",
+          "server": "Serwer chmury Midea dla konta (dla czujników statystyk użycia i sterowania w chmurze)"
         },
         "title": "Konfiguruj"
       }

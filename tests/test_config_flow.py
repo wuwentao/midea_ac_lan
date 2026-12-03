@@ -4,7 +4,7 @@
 
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import AsyncMock, Mock, patch
+from unittest.mock import AsyncMock, Mock, call, patch
 
 import pytest
 import voluptuous as vol
@@ -35,6 +35,7 @@ from custom_components.midea_ac_lan.config_flow import (
 )
 from custom_components.midea_ac_lan.const import (
     CONF_ACCOUNT,
+    CONF_CLOUD_CONTROL,
     CONF_CLOUD_NAME,
     CONF_KEY,
     CONF_MAC,
@@ -45,6 +46,7 @@ from custom_components.midea_ac_lan.const import (
     CONF_SN,
     CONF_SN8,
     CONF_SUBTYPE,
+    CONF_TLS,
     DEFAULT_CLOUD,
     DEVICES,
     DOMAIN,
@@ -924,6 +926,7 @@ async def test_options_flow_schema(monkeypatch: pytest.MonkeyPatch) -> None:
     handler = MideaLanOptionsFlowHandler(entry)
     handler.hass = SimpleNamespace(
         data={DOMAIN: {DEVICES: {DEVICE_ID: device}}},
+        async_add_executor_job=AsyncMock(return_value={}),
     )
     result = await handler.async_step_init()
     schema = result["data_schema"]
@@ -970,7 +973,10 @@ async def test_e1_options_only_offer_signed_proxy_clouds(
         options={CONF_SERVER: "Midea Air"},
     )
     handler = MideaLanOptionsFlowHandler(entry)
-    handler.hass = SimpleNamespace(data={})
+    handler.hass = SimpleNamespace(
+        data={},
+        async_add_executor_job=AsyncMock(return_value={}),
+    )
 
     result = await handler.async_step_init()
     schema = result["data_schema"]
@@ -1026,3 +1032,206 @@ async def test_options_flow_without_optional_groups(
     handler.hass = SimpleNamespace(data={})
     result = await handler.async_step_init()
     assert result["step_id"] == "init"
+
+
+async def test_options_flow_submit_saves_account() -> None:
+    """Persist a cloud account entered in the device options to the store."""
+    handler = MideaLanOptionsFlowHandler(
+        SimpleNamespace(data={CONF_TYPE: 0xAC}, options={}),
+    )
+    handler.hass = SimpleNamespace(
+        async_add_executor_job=AsyncMock(return_value={}),
+    )
+    result = await handler.async_step_init(
+        {
+            CONF_REFRESH_INTERVAL: 30,
+            CONF_ACCOUNT: "user@example.com",
+            CONF_PASSWORD: "secret",
+            CONF_SERVER: "美的美居",
+        },
+    )
+    # The account lives only in the shared store; it is stripped from the entry
+    # options so there is a single source of truth. Unrelated options stay.
+    assert result["data"] == {CONF_REFRESH_INTERVAL: 30}
+    # The save reads the shared store first (to preserve a hidden report-only
+    # server), then writes the entered account; with an empty store the entered
+    # server is saved as-is.
+    assert handler.hass.async_add_executor_job.await_args_list == [
+        call(config_flow.load_account_credentials, handler.hass),
+        call(
+            config_flow.save_account_credentials,
+            handler.hass,
+            "user@example.com",
+            "secret",
+            "美的美居",
+        ),
+    ]
+
+
+async def test_options_flow_keeps_stored_report_server_on_default_resubmit() -> None:
+    """Keep a stored report-only server when the prefilled default is re-submitted."""
+    handler = MideaLanOptionsFlowHandler(
+        SimpleNamespace(data={CONF_TYPE: 0xAC}, options={}),
+    )
+    handler.hass = SimpleNamespace(
+        async_add_executor_job=AsyncMock(
+            return_value={
+                CONF_ACCOUNT: "user@example.com",
+                CONF_PASSWORD: "stored-pass",
+                CONF_SERVER: "NetHome Plus",
+            },
+        ),
+    )
+    result = await handler.async_step_init(
+        {
+            CONF_REFRESH_INTERVAL: 30,
+            CONF_ACCOUNT: "user@example.com",
+            CONF_PASSWORD: "secret",
+            CONF_SERVER: DEFAULT_CLOUD,
+        },
+    )
+    assert result["data"] == {CONF_REFRESH_INTERVAL: 30}
+    # The account is unchanged and the form only resubmitted the prefilled
+    # DEFAULT_CLOUD, so the hidden report-only server is preserved rather than
+    # overwritten with the fallback.
+    assert handler.hass.async_add_executor_job.await_args_list == [
+        call(config_flow.load_account_credentials, handler.hass),
+        call(
+            config_flow.save_account_credentials,
+            handler.hass,
+            "user@example.com",
+            "secret",
+            "NetHome Plus",
+        ),
+    ]
+
+
+async def test_options_flow_honors_explicit_e3_server_change() -> None:
+    """Save an E3 user's explicit DEFAULT_CLOUD pick over a stored report server."""
+    handler = MideaLanOptionsFlowHandler(
+        SimpleNamespace(data={CONF_TYPE: DeviceType.E3}, options={}),
+    )
+    handler.hass = SimpleNamespace(
+        async_add_executor_job=AsyncMock(
+            return_value={
+                CONF_ACCOUNT: "user@example.com",
+                CONF_PASSWORD: "stored-pass",
+                CONF_SERVER: "NetHome Plus",
+            },
+        ),
+    )
+    result = await handler.async_step_init(
+        {
+            CONF_REFRESH_INTERVAL: 30,
+            CONF_ACCOUNT: "user@example.com",
+            CONF_PASSWORD: "secret",
+            CONF_SERVER: DEFAULT_CLOUD,
+        },
+    )
+    assert result["data"] == {CONF_REFRESH_INTERVAL: 30}
+    # An E3 form lists every registered cloud, so submitting DEFAULT_CLOUD is a
+    # deliberate change that must replace the stored report-only server rather
+    # than be mistaken for the untouched prefill.
+    assert handler.hass.async_add_executor_job.await_args_list == [
+        call(config_flow.load_account_credentials, handler.hass),
+        call(
+            config_flow.save_account_credentials,
+            handler.hass,
+            "user@example.com",
+            "secret",
+            DEFAULT_CLOUD,
+        ),
+    ]
+
+
+async def test_options_flow_tls_offers_cloud_control(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Offer the cloud-control toggle and prefill shared creds for a TLS device."""
+    monkeypatch.setitem(
+        config_flow.MIDEA_DEVICES,
+        0xAC,
+        {"name": "AC", "entities": {}},
+    )
+    entry = SimpleNamespace(
+        data={
+            CONF_TYPE: 0xAC,
+            CONF_DEVICE_ID: DEVICE_ID,
+            CONF_MODEL: "MODEL",
+            CONF_SUBTYPE: 1,
+            CONF_IP_ADDRESS: "192.0.2.1",
+            CONF_TLS: True,
+        },
+        options={},
+    )
+    handler = MideaLanOptionsFlowHandler(entry)
+    handler.hass = SimpleNamespace(
+        data={},
+        async_add_executor_job=AsyncMock(
+            return_value={
+                CONF_ACCOUNT: "stored@example.com",
+                CONF_PASSWORD: "stored-pass",
+                CONF_SERVER: DEFAULT_CLOUD,
+            },
+        ),
+    )
+    result = await handler.async_step_init()
+    schema = result["data_schema"]
+    # The toggle defaults off and the shared account prefills the cloud fields.
+    defaults = schema({CONF_IP_ADDRESS: "192.0.2.1", CONF_REFRESH_INTERVAL: 30})
+    assert defaults[CONF_CLOUD_CONTROL] is False
+    assert defaults[CONF_ACCOUNT] == "stored@example.com"
+    assert defaults[CONF_SERVER] == DEFAULT_CLOUD
+    # And the user can switch it on.
+    enabled = schema(
+        {
+            CONF_IP_ADDRESS: "192.0.2.1",
+            CONF_REFRESH_INTERVAL: 30,
+            CONF_CLOUD_CONTROL: True,
+        },
+    )
+    assert enabled[CONF_CLOUD_CONTROL] is True
+
+
+async def test_options_flow_tls_prefill_discards_unavailable_server(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Snap the prefilled server back to the default when it is unavailable.
+
+    A TLS device only offers the alias-proxy clouds. A report-only server left
+    in the shared store (e.g. from an earlier E1/E3 report config) is not among
+    them, so the prefilled default must fall back to DEFAULT_CLOUD to stay a
+    valid choice for the ``vol.In`` validator.
+    """
+    monkeypatch.setitem(
+        config_flow.MIDEA_DEVICES,
+        0xAC,
+        {"name": "AC", "entities": {}},
+    )
+    entry = SimpleNamespace(
+        data={
+            CONF_TYPE: 0xAC,
+            CONF_DEVICE_ID: DEVICE_ID,
+            CONF_MODEL: "MODEL",
+            CONF_SUBTYPE: 1,
+            CONF_IP_ADDRESS: "192.0.2.1",
+            CONF_TLS: True,
+        },
+        options={},
+    )
+    handler = MideaLanOptionsFlowHandler(entry)
+    handler.hass = SimpleNamespace(
+        data={},
+        async_add_executor_job=AsyncMock(
+            return_value={
+                CONF_ACCOUNT: "stored@example.com",
+                CONF_PASSWORD: "stored-pass",
+                CONF_SERVER: "NetHome Plus",
+            },
+        ),
+    )
+    result = await handler.async_step_init()
+    defaults = result["data_schema"](
+        {CONF_IP_ADDRESS: "192.0.2.1", CONF_REFRESH_INTERVAL: 30},
+    )
+    assert defaults[CONF_SERVER] == DEFAULT_CLOUD

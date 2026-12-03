@@ -28,6 +28,7 @@ English | [简体中文](README_hans.md) | [繁體中文](README_hant.md) | [Dis
   - [8.2 Refresh interval](#82-refresh-interval)
   - [8.3 Extra sensor and switch entities](#83-extra-sensor-and-switch-entities)
   - [8.4 Customize](#84-customize)
+  - [8.5 Cloud control for cloud-only appliances](#85-cloud-control-for-cloud-only-appliances)
 - [9. Debug and Test](#9-debug-and-test)
 - [10. Contributing Guide](#10-contributing-guide)
   - [10.1 Adding a new device](#101-adding-a-new-device)
@@ -120,6 +121,7 @@ Please check the document links below for the supported features and usage of ea
 | C1   | Electric Wall-hung Boiler       | [C1.md](doc/C1.md) |
 | C2   | Toilet                          | [C2.md](doc/C2.md) |
 | C3   | Heat Pump Wi-Fi Controller      | [C3.md](doc/C3.md) |
+| C8   | Beverage Cooler                 | [C8.md](doc/C8.md) |
 | CA   | Refrigerator                    | [CA.md](doc/CA.md) |
 | CC   | MDV Wi-Fi Controller            | [CC.md](doc/CC.md) |
 | CD   | Heat Pump Water Heater          | [CD.md](doc/CD.md) |
@@ -283,6 +285,18 @@ Example
 
 ![Customize](doc/imgs/customize.png)
 
+### 8.5 Cloud control for cloud-only appliances
+
+Some newer appliances (reported as TLS / `udp_version >= 4` devices, such as the 0xE3 gas water heater in [issue #1168](https://github.com/wuwentao/midea_ac_lan/issues/1168)) complete the LAN handshake but do not answer control or status frames over the local network; even the official app drives them through Midea Cloud. For these devices only, the options form (`CONFIGURE`) offers a **Cloud control** toggle. It is off by default and appears only for TLS appliances.
+
+When enabled, the integration sends commands and reads status through your Midea cloud account, following the official app's "LAN first, otherwise cloud" behavior. Normal LAN appliances are unaffected and never use this path.
+
+> ❗ Cloud control depends on Midea Cloud and your Internet connection, so it is slower and less reliable than LAN control. Enable it only for appliances that cannot be controlled over the LAN.
+
+**One Midea account per installation.** The cloud account (account, password, and cloud/server) is stored once per installation in `.storage/midea_ac_lan/account.json` and shared by every appliance that uses a cloud feature — cloud control and the optional cloud usage sensors (E1 filter wash time, E3 daily report). Enter or update it from any device's options and it prefills for every other device. This replaces the earlier per-device cloud account that was kept in each appliance's options.
+
+**Upgrading from an earlier version.** Most users need to do nothing. On upgrade, a cloud account already saved in a device's options is migrated automatically into the shared `account.json` and removed from the per-device options. If different appliances previously used different cloud accounts, only the first migrated account is kept; re-enter the account you want from any device's options.
+
 ## 9. Debug and Test
 
 For getting debug logs or modifying source code, please refer to [Debug and Test](doc/debug.md).
@@ -323,16 +337,9 @@ If this project helps you, consider sponsoring its ongoing development, maintena
 
 ## 12. Statistics
 
-Regenerated daily by the [Stats Charts workflow](.github/workflows/stats.yml) and published to the [`stats`](https://github.com/wuwentao/midea_ac_lan/tree/stats) branch. Download figures come from each GitHub release asset's `download_count`, which counts all downloads of the asset (HACS, the install script, direct downloads, and the API alike), not HACS alone. Each download point is a daily snapshot of the current total, so the curve can dip when a release or asset is removed, and it only spans dates from the first snapshot onward. The star history is rebuilt from the current stargazer list on each run, so users who later unstar drop out of earlier dates too; it reflects today's stargazers over time, not the exact count on each past date.
-
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wuwentao/midea_ac_lan/stats/charts/downloads-by-version-dark.svg">
   <img alt="GitHub release downloads by version" src="https://raw.githubusercontent.com/wuwentao/midea_ac_lan/stats/charts/downloads-by-version-light.svg">
-</picture>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wuwentao/midea_ac_lan/stats/charts/downloads-total-dark.svg">
-  <img alt="Total GitHub release downloads over time" src="https://raw.githubusercontent.com/wuwentao/midea_ac_lan/stats/charts/downloads-total-light.svg">
 </picture>
 
 <picture>

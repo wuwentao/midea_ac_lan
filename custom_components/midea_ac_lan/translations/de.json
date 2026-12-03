@@ -926,6 +926,15 @@
       },
       "menu_mark": {
         "name": "Menümarkierung"
+      },
+      "fan": {
+        "name": "Lüfter"
+      },
+      "light": {
+        "name": "Licht"
+      },
+      "aux_load": {
+        "name": "Zusatzlast"
       }
     },
     "button": {
@@ -1221,6 +1230,9 @@
       },
       "right_temp_set": {
         "name": "Rechter Brenner: Solltemperatur"
+      },
+      "target_temperature": {
+        "name": "Zieltemperatur"
       }
     },
     "select": {
@@ -1364,7 +1376,12 @@
           "furring_clean": "Entkalken",
           "disinfect": "Desinfizieren",
           "vegetable": "Gemüse",
-          "chop": "Geschnittene Lebensmittel"
+          "chop": "Geschnittene Lebensmittel",
+          "none": "Manuell",
+          "red_wine": "Rotwein",
+          "white_wine": "Weißwein",
+          "sparkling": "Schaumwein",
+          "beer": "Bier"
         }
       },
       "oscillation_angle": {
@@ -4493,6 +4510,42 @@
       },
       "tips_code": {
         "name": "Hinweiscode"
+      },
+      "ambient_temperature": {
+        "name": "Umgebungstemperatur"
+      },
+      "compressor_level": {
+        "name": "Kompressorstufe"
+      },
+      "compressor_energy": {
+        "name": "Energie des Kompressors"
+      },
+      "estimated_total_energy": {
+        "name": "Geschätzte Gesamtenergie"
+      },
+      "uptime": {
+        "name": "Betriebszeit"
+      },
+      "defrost_time": {
+        "name": "Abtauzeit"
+      },
+      "aux_load_time": {
+        "name": "Laufzeit der Zusatzlast"
+      },
+      "fan_time": {
+        "name": "Lüfterlaufzeit"
+      },
+      "light_time": {
+        "name": "Beleuchtungsdauer"
+      },
+      "cabinet_sensor_raw": {
+        "name": "Innenraumsensor (Rohwert)"
+      },
+      "defrost_sensor_raw": {
+        "name": "Abtausensor (Rohwert)"
+      },
+      "ambient_sensor_raw": {
+        "name": "Umgebungssensor (Rohwert)"
       }
     },
     "switch": {
@@ -4868,7 +4921,11 @@
           "refresh_interval": "Aktualisierungsintervall (0 bedeutet, dass nicht aktiv aktualisiert wird)",
           "sensors": "Zusätzliche Sensoren",
           "switches": "Zusätzliche Schalter",
-          "customize": "Anpassen"
+          "customize": "Anpassen",
+          "cloud_control": "Dieses Gerät über die Midea-Cloud steuern (für Geräte ohne LAN-Steuerung; sendet den gesamten Datenverkehr über die Server von Midea)",
+          "account": "Midea-Cloud-Konto (für die Nutzungsstatistik-Sensoren und die Cloud-Steuerung)",
+          "password": "Passwort des Midea-Cloud-Kontos (für die Nutzungsstatistik-Sensoren und die Cloud-Steuerung)",
+          "server": "Midea-Cloud-Server des Kontos (für die Nutzungsstatistik-Sensoren und die Cloud-Steuerung)"
         },
         "title": "Konfiguration"
       }

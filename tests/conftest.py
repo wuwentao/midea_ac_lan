@@ -1,6 +1,7 @@
 """Home Assistant fixtures with only the external Midea device mocked."""
 
 from collections.abc import Callable, Generator
+from pathlib import Path
 from typing import Any
 from unittest.mock import Mock, patch
 
@@ -18,20 +19,38 @@ from homeassistant.core import HomeAssistant
 from midealan.device import DeviceType, MideaDevice, ProtocolVersion
 
 from custom_components.midea_ac_lan.const import (
+    ACCOUNT_STORE_FILE,
     CONF_MAC,
     CONF_MODEL,
     CONF_SN,
     CONF_SUBTYPE,
     DOMAIN,
+    STORAGE_PATH,
 )
 
-from .ha import MockConfigEntry
+from .ha import MockConfigEntry, get_test_config_dir
 
 pytest_plugins = ["tests.helpers"]
 
 TEST_DEVICE_ID = 123456
 TEST_MAC = "02:00:00:00:00:01"
 TEST_SN = "00000000000000000000000000000000"
+
+
+@pytest.fixture(autouse=True)
+def _isolate_account_store() -> Generator[None]:
+    """Remove the shared cloud credential file around every test.
+
+    The integration persists credentials with a raw ``save_json`` to
+    ``hass.config.path(STORAGE_PATH, ACCOUNT_STORE_FILE)``. Under the real
+    Home Assistant fixture that path resolves to the packaged test config
+    directory, which is reused across the whole run, so a credentialed test
+    would otherwise leak its account into later ones.
+    """
+    store = Path(get_test_config_dir(STORAGE_PATH, ACCOUNT_STORE_FILE))
+    store.unlink(missing_ok=True)
+    yield
+    store.unlink(missing_ok=True)
 
 
 @pytest.fixture

@@ -926,6 +926,15 @@
       },
       "menu_mark": {
         "name": "Contrassegno menu"
+      },
+      "fan": {
+        "name": "Ventola"
+      },
+      "light": {
+        "name": "Luce"
+      },
+      "aux_load": {
+        "name": "Carico ausiliario"
       }
     },
     "button": {
@@ -1221,6 +1230,9 @@
       },
       "right_temp_set": {
         "name": "Bruciatore destro: Temperatura obiettivo"
+      },
+      "target_temperature": {
+        "name": "Temperatura impostata"
       }
     },
     "select": {
@@ -1364,7 +1376,12 @@
           "furring_clean": "Decalcificazione",
           "disinfect": "Disinfezione",
           "vegetable": "Verdure",
-          "chop": "Alimenti tritati"
+          "chop": "Alimenti tritati",
+          "none": "Manuale",
+          "red_wine": "Vino rosso",
+          "white_wine": "Vino bianco",
+          "sparkling": "Vino frizzante",
+          "beer": "Birra"
         }
       },
       "oscillation_angle": {
@@ -4487,6 +4504,42 @@
       },
       "tips_code": {
         "name": "Codice avviso"
+      },
+      "ambient_temperature": {
+        "name": "Temperatura ambiente"
+      },
+      "compressor_level": {
+        "name": "Livello compressore"
+      },
+      "compressor_energy": {
+        "name": "Energia del compressore"
+      },
+      "estimated_total_energy": {
+        "name": "Energia totale stimata"
+      },
+      "uptime": {
+        "name": "Tempo di attività"
+      },
+      "defrost_time": {
+        "name": "Tempo di sbrinamento"
+      },
+      "aux_load_time": {
+        "name": "Tempo del carico ausiliario"
+      },
+      "fan_time": {
+        "name": "Tempo della ventola"
+      },
+      "light_time": {
+        "name": "Tempo della luce"
+      },
+      "cabinet_sensor_raw": {
+        "name": "Sensore vano (grezzo)"
+      },
+      "defrost_sensor_raw": {
+        "name": "Sensore sbrinamento (grezzo)"
+      },
+      "ambient_sensor_raw": {
+        "name": "Sensore ambiente (grezzo)"
       }
     },
     "switch": {
@@ -4859,7 +4912,11 @@
           "refresh_interval": "Intervallo aggiornamento (0 significa nessun aggiornamento attivo)",
           "sensors": "Sensori aggiuntivi",
           "switches": "Controlli aggiuntivi",
-          "customize": "Personalizza"
+          "customize": "Personalizza",
+          "cloud_control": "Controlla questo dispositivo tramite il cloud Midea (per i dispositivi senza controllo LAN; invia tutto il traffico attraverso i server di Midea)",
+          "account": "Account cloud Midea (per i sensori delle statistiche di utilizzo e il controllo tramite cloud)",
+          "password": "Password dell'account cloud Midea (per i sensori delle statistiche di utilizzo e il controllo tramite cloud)",
+          "server": "Server cloud Midea dell'account (per i sensori delle statistiche di utilizzo e il controllo tramite cloud)"
         },
         "title": "Configura"
       }

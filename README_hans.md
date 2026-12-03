@@ -28,6 +28,7 @@
   - [8.2 刷新间隔](#82-刷新间隔)
   - [8.3 额外的传感器及开关实体](#83-额外的传感器及开关实体)
   - [8.4 自定义](#84-自定义)
+  - [8.5 仅云端设备的云端控制](#85-仅云端设备的云端控制)
 - [9. Debug 调试和测试](#9-debug调试和测试)
 - [10. Contributing Guide](#10-contributing-guide)
   - [10.1 新增设备支持](#101-新增设备支持)
@@ -119,6 +120,7 @@ Midea AC LAN 由三个职责不同的仓库共同组成：
 | C1   | 电壁挂炉                    | [C1_hans.md](doc/C1_hans.md) |
 | C2   | 智能马桶                    | [C2_hans.md](doc/C2_hans.md) |
 | C3   | 热泵空调Wi-Fi线控器         | [C3_hans.md](doc/C3_hans.md) |
+| C8   | 酒柜                        | [C8_hans.md](doc/C8_hans.md) |
 | CA   | 冰箱                        | [CA_hans.md](doc/CA_hans.md) |
 | CC   | 中央空调(风管机)Wi-Fi线控器 | [CC_hans.md](doc/CC_hans.md) |
 | CD   | 空气能热水器                | [CD_hans.md](doc/CD_hans.md) |
@@ -280,6 +282,18 @@ wget -O - https://github.com/wuwentao/midea_ac_lan/raw/main/scripts/install.sh |
 
 ![自定义](doc/imgs/customize.png)
 
+### 8.5 仅云端设备的云端控制
+
+部分较新的设备（在日志中标记为 TLS / `udp_version >= 4`，例如 [issue #1168](https://github.com/wuwentao/midea_ac_lan/issues/1168) 中的 0xE3 燃气热水器）虽然能完成局域网握手，但不会通过局域网响应任何控制或状态报文；即便是官方 App 也要通过 Midea Cloud 控制它们。仅针对这类设备，配置表单（`CONFIGURE`）会提供 **云端控制** 开关。该开关默认关闭，且只对 TLS 设备显示。
+
+启用后，本集成会通过你的美的云端账号发送控制命令并读取状态，行为与官方 App“优先局域网、否则走云端”一致。普通局域网设备不受影响，也绝不会走这条路径。
+
+> ❗ 云端控制依赖 Midea Cloud 和你的互联网连接，因此比局域网控制更慢、更不稳定。请仅对无法通过局域网控制的设备启用。
+
+**每个安装仅一个美的账号。** 云端账号（账号、密码和云端/服务器）在每个安装中仅在 `.storage/midea_ac_lan/account.json` 存储一份，并由所有使用云端功能的设备共享——包括云端控制和可选的云端用量传感器（E1 滤网清洗时间、E3 每日报告）。在任意一台设备的选项中填写或更新它，其它设备都会自动预填。这取代了之前保存在每台设备选项中的按设备云端账号。
+
+**从旧版本升级。** 大多数用户无需任何操作。升级时，已保存在某台设备选项中的云端账号会自动迁移到共享的 `account.json`，并从该设备的按设备选项中移除。如果不同设备此前使用了不同的云端账号，仅保留第一个被迁移的账号；请在任意设备的选项中重新填写你想使用的账号。
+
 ## 9. Debug调试和测试
 
 获取Debug Log或者修改源码，请参考[Debug调试和测试](doc/debug_hans.md)
@@ -320,16 +334,9 @@ cd midea_ac_lan
 
 ## 12. 统计
 
-由 [Stats Charts 工作流](.github/workflows/stats.yml) 每天自动生成，并发布到 [`stats`](https://github.com/wuwentao/midea_ac_lan/tree/stats) 分支。下载数据来自每个 GitHub release 资产的 `download_count`，它统计该资产的所有下载（包括 HACS、安装脚本、浏览器直接下载和 API），并非仅 HACS 下载量。每个下载数据点是当前总量的每日快照，因此当某个 release 或资产被删除时曲线可能下降，且仅涵盖首个快照之后的日期。star 历史在每次运行时根据当前 stargazer 列表完整重算，因此后来取消 star 的用户也会从更早的日期中一并移除；它反映的是当前 stargazer 随时间的分布，而非每个历史日期的真实 star 数。
-
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wuwentao/midea_ac_lan/stats/charts/downloads-by-version-dark.svg">
   <img alt="各 release 版本的下载量" src="https://raw.githubusercontent.com/wuwentao/midea_ac_lan/stats/charts/downloads-by-version-light.svg">
-</picture>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wuwentao/midea_ac_lan/stats/charts/downloads-total-dark.svg">
-  <img alt="release 下载总量随时间变化" src="https://raw.githubusercontent.com/wuwentao/midea_ac_lan/stats/charts/downloads-total-light.svg">
 </picture>
 
 <picture>
