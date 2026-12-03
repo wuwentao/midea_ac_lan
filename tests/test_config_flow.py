@@ -1106,6 +1106,44 @@ async def test_options_flow_keeps_stored_report_server_on_default_resubmit() -> 
     ]
 
 
+async def test_options_flow_honors_explicit_e3_server_change() -> None:
+    """Save an E3 user's explicit DEFAULT_CLOUD pick over a stored report server."""
+    handler = MideaLanOptionsFlowHandler(
+        SimpleNamespace(data={CONF_TYPE: DeviceType.E3}, options={}),
+    )
+    handler.hass = SimpleNamespace(
+        async_add_executor_job=AsyncMock(
+            return_value={
+                CONF_ACCOUNT: "user@example.com",
+                CONF_PASSWORD: "stored-pass",
+                CONF_SERVER: "NetHome Plus",
+            },
+        ),
+    )
+    result = await handler.async_step_init(
+        {
+            CONF_REFRESH_INTERVAL: 30,
+            CONF_ACCOUNT: "user@example.com",
+            CONF_PASSWORD: "secret",
+            CONF_SERVER: DEFAULT_CLOUD,
+        },
+    )
+    assert result["data"] == {CONF_REFRESH_INTERVAL: 30}
+    # An E3 form lists every registered cloud, so submitting DEFAULT_CLOUD is a
+    # deliberate change that must replace the stored report-only server rather
+    # than be mistaken for the untouched prefill.
+    assert handler.hass.async_add_executor_job.await_args_list == [
+        call(config_flow.load_account_credentials, handler.hass),
+        call(
+            config_flow.save_account_credentials,
+            handler.hass,
+            "user@example.com",
+            "secret",
+            DEFAULT_CLOUD,
+        ),
+    ]
+
+
 async def test_options_flow_tls_offers_cloud_control(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

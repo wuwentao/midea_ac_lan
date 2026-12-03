@@ -1228,11 +1228,15 @@ class MideaLanOptionsFlowHandler(OptionsFlow):
             sent = user_input.get(CONF_SERVER) or DEFAULT_CLOUD
             kept = stored.get(CONF_SERVER)
             same = account == stored.get(CONF_ACCOUNT)
-            # A TLS device's form only offers the alias= clouds, so a stored
-            # report-only server (e.g. one an E1/E3 usage sensor uses) is hidden
-            # and prefills as DEFAULT_CLOUD. Keep it rather than letting a save
-            # that did not change the account overwrite it with that fallback.
-            server = kept if same and kept and sent == DEFAULT_CLOUD else sent
+            # Keep the stored report-only server only when THIS device's form
+            # could not offer it: a non-E3 device lists just the alias= clouds,
+            # so a report server an E1/E3 usage sensor uses is hidden and
+            # prefills as DEFAULT_CLOUD. Re-submitting that fallback for the same
+            # account must not overwrite it. When the form did offer the stored
+            # server (an E3 device lists every cloud), a submitted value —
+            # DEFAULT_CLOUD included — is the user's explicit pick, so honor it.
+            hidden = bool(kept) and kept not in self._offered_cloud_servers()
+            server = kept if same and hidden and sent == DEFAULT_CLOUD else sent
             await self.hass.async_add_executor_job(
                 save_account_credentials,
                 self.hass,
@@ -1354,6 +1358,27 @@ class MideaLanOptionsFlowHandler(OptionsFlow):
 
         return self.async_show_form(step_id="init", data_schema=data_schema)
 
+    def _offered_cloud_servers(self) -> list[str]:
+        """Return the cloud servers this device's options form offers.
+
+        An E3 usage report accepts any registered cloud; the signed proxy the
+        filter query and TLS transparent control need is only on the alias=
+        clouds, so a non-E3 device is offered just those.
+
+        Returns
+        -------
+        list[str]
+            The server names shown in the CONF_SERVER dropdown.
+
+        """
+        if self._device_type == DeviceType.E3:
+            return list(SUPPORTED_CLOUDS)
+        return [
+            name
+            for name, config in SUPPORTED_CLOUDS.items()
+            if "alias=" in str(config.get("api_url", ""))
+        ]
+
     async def _extend_schema_with_cloud_options(
         self,
         data_schema: vol.Schema,
@@ -1397,13 +1422,7 @@ class MideaLanOptionsFlowHandler(OptionsFlow):
             or "filter_wash_time" in sensors
             or is_tls
         ):
-            cloud_servers = list(SUPPORTED_CLOUDS)
-            if self._device_type != DeviceType.E3:
-                cloud_servers = [
-                    name
-                    for name, config in SUPPORTED_CLOUDS.items()
-                    if "alias=" in str(config.get("api_url", ""))
-                ]
+            cloud_servers = self._offered_cloud_servers()
             # The shared store is the single source of truth, so one account
             # entered for any device prefills here for every other device too.
             stored_creds = await self.hass.async_add_executor_job(
