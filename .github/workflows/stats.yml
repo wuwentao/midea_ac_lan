@@ -76,6 +76,11 @@ jobs:
 
       - name: Generate charts and data
         run: |
+          # A reused stats branch may still carry artifacts from an earlier
+          # layout (e.g. the retired downloads-history JSON and total-downloads
+          # SVGs). Clear the generated directories so only the current run's
+          # output is published; the generator recreates both.
+          rm -rf stats-wt/charts stats-wt/data
           python3 scripts/generate_stats.py \
             --releases raw/releases.json \
             --stargazers raw/stargazers.json \
