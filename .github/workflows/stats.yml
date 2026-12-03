@@ -76,11 +76,15 @@ jobs:
 
       - name: Generate charts and data
         run: |
+          # A reused stats branch may still carry artifacts from an earlier
+          # layout (e.g. the retired downloads-history JSON and total-downloads
+          # SVGs). Clear the generated directories so only the current run's
+          # output is published; the generator recreates both.
+          rm -rf stats-wt/charts stats-wt/data
           python3 scripts/generate_stats.py \
             --releases raw/releases.json \
             --stargazers raw/stargazers.json \
-            --work-dir stats-wt \
-            --snapshot-date "$(TZ=Asia/Shanghai date +%F)"
+            --work-dir stats-wt
           # Label the branch so nobody hand-edits generated output.
           cat > stats-wt/README.md <<'EOF'
           # Statistics branch
@@ -89,7 +93,7 @@ jobs:
           edit by hand; any change is overwritten on the next run.
 
           - `charts/` — light and dark SVG charts embedded in the main READMEs.
-          - `data/` — accumulated JSON series backing the charts.
+          - `data/` — star-history JSON backing the stars chart.
           EOF
 
       - name: Commit and push
