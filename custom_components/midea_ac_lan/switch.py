@@ -88,6 +88,8 @@ class MideaSwitch(MideaEntity, ToggleEntity):
 
     def turn_off(self, **kwargs: Any) -> None:  # ruff:ignore[any-type, unused-method-argument]
         """Turn off switch."""
+        if self._config.get("off_only_when_active") and self.is_on is not True:
+            return
         self._device.set_attribute(
             attr=self._attribute_key,
             value=self._config.get("off_value", False),

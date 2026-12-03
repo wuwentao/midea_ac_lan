@@ -125,6 +125,27 @@ def test_optimistic_switch_state(
     assert entity.is_on
 
 
+def test_configured_switch_skips_inactive_off(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Registry-configured switches can suppress unsafe inactive off commands."""
+    install_config(
+        {"mode": {"type": Platform.SWITCH, "off_only_when_active": True}},
+    )
+    device, values = device_factory(attributes={"mode": False})
+    entity = MideaSwitch(device, "mode")
+
+    entity.turn_off()
+    assert device.set_attribute.call_count == 0
+    values["mode"] = True
+    entity.turn_off()
+    assert device.set_attribute.call_args.kwargs == {
+        "attr": "mode",
+        "value": False,
+    }
+
+
 def test_tea_bar_switches(
     device_factory: DeviceFactory,
     install_config: InstallConfig,
