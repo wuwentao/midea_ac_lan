@@ -154,7 +154,7 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
     """
 
     VERSION = 2
-    MINOR_VERSION = 3
+    MINOR_VERSION = 4
 
     def __init__(self) -> None:
         """MideaLanConfigFlow class."""
@@ -1201,6 +1201,39 @@ class MideaLanOptionsFlowHandler(OptionsFlow):
         # pruning is needed here; doing it in place mutated the list while
         # iterating (skipping elements) and mutated HA-owned entry state.
 
+    async def _save_and_strip_cloud_account(
+        self,
+        user_input: dict[str, Any],
+    ) -> dict[str, Any]:
+        """Persist entered cloud credentials and strip them from the options.
+
+        Cloud credentials live only in the shared account.json, never in a
+        device's entry options: one Midea account per install serves every
+        cloud feature. Persisting them to the shared store and dropping the
+        three keys from the entry keeps a single source of truth (no duplicate,
+        drifting per-device copies).
+
+        Returns
+        -------
+        The user input with the three cloud-credential keys removed.
+
+        """
+        account = user_input.get(CONF_ACCOUNT)
+        password = user_input.get(CONF_PASSWORD)
+        if account and password:
+            await self.hass.async_add_executor_job(
+                save_account_credentials,
+                self.hass,
+                account,
+                password,
+                user_input.get(CONF_SERVER) or DEFAULT_CLOUD,
+            )
+        return {
+            key: value
+            for key, value in user_input.items()
+            if key not in {CONF_ACCOUNT, CONF_PASSWORD, CONF_SERVER}
+        }
+
     async def async_step_init(
         self,
         user_input: dict[str, Any] | None = None,
@@ -1215,21 +1248,8 @@ class MideaLanOptionsFlowHandler(OptionsFlow):
         if self._device_type == CONF_ACCOUNT:
             return self.async_abort(reason="account_option")
         if user_input is not None:
-            # Persist any cloud account the user entered to the shared store so
-            # every cloud feature reuses one account. The options copy is kept
-            # for backward compatibility and de-prioritized when the
-            # credentials are resolved.
-            account = user_input.get(CONF_ACCOUNT)
-            password = user_input.get(CONF_PASSWORD)
-            if account and password:
-                await self.hass.async_add_executor_job(
-                    save_account_credentials,
-                    self.hass,
-                    account,
-                    password,
-                    user_input.get(CONF_SERVER) or DEFAULT_CLOUD,
-                )
-            return self.async_create_entry(title="", data=user_input)
+            options = await self._save_and_strip_cloud_account(user_input)
+            return self.async_create_entry(title="", data=options)
         sensors = {}
         switches = {}
         device_id = self._config_entry.data.get(CONF_DEVICE_ID)
@@ -1372,23 +1392,15 @@ class MideaLanOptionsFlowHandler(OptionsFlow):
                     for name, config in SUPPORTED_CLOUDS.items()
                     if "alias=" in str(config.get("api_url", ""))
                 ]
-            # Shared store first, then the legacy per-entry options, so an
-            # account entered for another device is prefilled here too.
+            # The shared store is the single source of truth, so one account
+            # entered for any device prefills here for every other device too.
             stored_creds = await self.hass.async_add_executor_job(
                 load_account_credentials,
                 self.hass,
             )
-            default_account = stored_creds.get(CONF_ACCOUNT) or (
-                self._config_entry.options.get(CONF_ACCOUNT, "")
-            )
-            default_password = stored_creds.get(CONF_PASSWORD) or (
-                self._config_entry.options.get(CONF_PASSWORD, "")
-            )
-            selected_cloud = (
-                stored_creds.get(CONF_SERVER)
-                or self._config_entry.options.get(CONF_SERVER)
-                or DEFAULT_CLOUD
-            )
+            default_account = stored_creds.get(CONF_ACCOUNT) or ""
+            default_password = stored_creds.get(CONF_PASSWORD) or ""
+            selected_cloud = stored_creds.get(CONF_SERVER) or DEFAULT_CLOUD
             if selected_cloud not in cloud_servers:
                 selected_cloud = DEFAULT_CLOUD
             data_schema = data_schema.extend(

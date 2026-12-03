@@ -12,6 +12,7 @@ from homeassistant.const import (
     CONF_DEVICE_ID,
     CONF_IP_ADDRESS,
     CONF_NAME,
+    CONF_PASSWORD,
     CONF_PORT,
     CONF_PROTOCOL,
     CONF_SWITCHES,
@@ -33,6 +34,7 @@ from custom_components.midea_ac_lan.const import (
     CONF_MANUFACTURER_CODE,
     CONF_MODEL,
     CONF_REFRESH_INTERVAL,
+    CONF_SERVER,
     CONF_SN,
     CONF_SN8,
     CONF_SUBTYPE,
@@ -422,6 +424,7 @@ async def test_async_migrate_entry_versions() -> None:
     assert hass.config_entries.async_update_entry.call_args_list == [
         call(entry, minor_version=2),
         call(entry, minor_version=3),
+        call(entry, minor_version=4),
     ]
 
     hass.reset_mock()
@@ -483,7 +486,7 @@ async def test_function_num_migration_survives_backfill_retry() -> None:
 
 
 async def test_function_num_chained_migration_is_stateful_and_idempotent() -> None:
-    """Apply the full 2.1-to-2.3 migration and keep the existing entity ID."""
+    """Apply the full 2.1-to-2.4 migration and keep the existing entity ID."""
     hass = Mock()
     entry = config_entry(
         data=entry_data(**{CONF_TYPE: DeviceType.E7}),
@@ -525,7 +528,7 @@ async def test_function_num_chained_migration_is_stateful_and_idempotent() -> No
     ):
         assert await midea_ac_lan.async_migrate_entry(hass, entry)
         assert entry.version == 2
-        assert entry.minor_version == 3
+        assert entry.minor_version == 4
         assert entry.options == {
             CONF_SWITCHES: ["function_num", "work_status"],
         }
@@ -566,11 +569,16 @@ async def test_migrate_function_num_selection_and_entity(
         "number.42_function_no",
         new_unique_id=f"{DOMAIN}.42_function_num",
     )
-    hass.config_entries.async_update_entry.assert_called_once_with(
-        entry,
-        options={CONF_SWITCHES: ["function_num", "work_status"]},
-        minor_version=3,
-    )
+    # 2.2 -> 2.3 renames the control and advances the version; the chained
+    # 2.3 -> 2.4 cloud-credential step then advances it again (no creds to lift).
+    assert hass.config_entries.async_update_entry.call_args_list == [
+        call(
+            entry,
+            options={CONF_SWITCHES: ["function_num", "work_status"]},
+            minor_version=3,
+        ),
+        call(entry, minor_version=4),
+    ]
 
 
 async def test_migrate_function_num_legacy_entity_id() -> None:
@@ -659,13 +667,13 @@ async def test_migrate_function_num_without_legacy_entity(
         assert await midea_ac_lan.async_migrate_entry(hass, entry)
 
     registry.async_update_entity.assert_not_called()
-    hass.config_entries.async_update_entry.assert_called_once_with(
-        entry,
-        minor_version=3,
-    )
+    assert hass.config_entries.async_update_entry.call_args_list == [
+        call(entry, minor_version=3),
+        call(entry, minor_version=4),
+    ]
 
 
-async def test_migrate_non_cooking_entry_to_minor_version_three() -> None:
+async def test_migrate_non_cooking_entry_advances_to_latest_minor_version() -> None:
     """Advance other device entries without applying cooking-device migration."""
     hass = Mock()
     entry = config_entry(
@@ -678,9 +686,40 @@ async def test_migrate_non_cooking_entry_to_minor_version_three() -> None:
         assert await midea_ac_lan.async_migrate_entry(hass, entry)
 
     async_get_registry.assert_not_called()
+    # 2.2 -> 2.3 (non-cooking: no rename) then the chained 2.3 -> 2.4 step.
+    assert hass.config_entries.async_update_entry.call_args_list == [
+        call(entry, minor_version=3),
+        call(entry, minor_version=4),
+    ]
+
+
+async def test_migrate_lifts_cloud_credentials_and_prunes_options() -> None:
+    """2.3 -> 2.4 lifts legacy options credentials and prunes them from the entry."""
+    hass = Mock()
+    hass.async_add_executor_job = AsyncMock()
+    entry = config_entry(
+        options={
+            CONF_ACCOUNT: "user@example.com",
+            CONF_PASSWORD: "secret",
+            CONF_SERVER: "SmartHome",
+            CONF_SWITCHES: ["power"],
+        },
+    )
+    entry.minor_version = 3
+
+    assert await midea_ac_lan.async_migrate_entry(hass, entry)
+
+    # The legacy per-entry credentials are lifted into the shared account.json.
+    hass.async_add_executor_job.assert_awaited_once_with(
+        midea_ac_lan.lift_account_credentials,
+        hass,
+        entry,
+    )
+    # The three credential keys are stripped; unrelated options stay.
     hass.config_entries.async_update_entry.assert_called_once_with(
         entry,
-        minor_version=3,
+        minor_version=4,
+        options={CONF_SWITCHES: ["power"]},
     )
 
 
@@ -867,7 +906,7 @@ async def test_async_setup_entry_tls_success_threads_cert_bundle() -> None:
     )
     with (
         patch.object(midea_ac_lan, "_load_tls_cert", return_value=bundle),
-        patch.object(midea_ac_lan, "lift_account_credentials", return_value={}),
+        patch.object(midea_ac_lan, "load_account_credentials", return_value={}),
         patch.object(midea_ac_lan, "build_cloud_sender", return_value=None),
         patch.object(midea_ac_lan, "MIDEA_DEVICES", {1: {"entities": {}}}),
         patch.object(midea_ac_lan, "_remove_unsupported_entities"),
@@ -903,7 +942,7 @@ async def test_async_setup_entry_tls_cloud_control_threads_factory(
         patch.object(midea_ac_lan, "_load_tls_cert", return_value=bundle),
         patch.object(
             midea_ac_lan,
-            "lift_account_credentials",
+            "load_account_credentials",
             return_value=credentials,
         ),
         patch.object(

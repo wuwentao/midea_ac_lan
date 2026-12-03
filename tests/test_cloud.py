@@ -37,6 +37,25 @@ from custom_components.midea_ac_lan.const import (
 from custom_components.midea_ac_lan.midea_devices import MIDEA_DEVICES
 
 
+def _cache_credentials(
+    hass: Mock,
+    *,
+    account: str | None = "user",
+    password: str | None = "secret",  # ruff: ignore[hardcoded-password-default]
+    server: str | None = None,
+) -> None:
+    """Seed hass.data with the shared credentials cached at entry setup."""
+    hass.data = {
+        DOMAIN: {
+            CLOUD_CREDENTIALS: {
+                CONF_ACCOUNT: account,
+                CONF_PASSWORD: password,
+                CONF_SERVER: server,
+            },
+        },
+    }
+
+
 async def test_coordinator_update_success_and_error() -> None:
     """Return reports and translate library cloud failures for Home Assistant."""
     hass = Mock()
@@ -111,11 +130,9 @@ def test_create_coordinator(
     expected_server: str,
 ) -> None:
     """Create a coordinator with the selected server and converted device ID."""
-    options = {CONF_ACCOUNT: "user", CONF_PASSWORD: "secret"}
-    if stored_server is not None:
-        options[CONF_SERVER] = stored_server
-    entry = Mock(options=options)
     hass = Mock()
+    _cache_credentials(hass, server=stored_server)
+    entry = Mock()
     session = object()
     client = Mock()
     with (
@@ -142,13 +159,8 @@ def test_create_coordinator(
 
 def test_create_coordinator_rejects_unsupported_server() -> None:
     """Skip usage sensors when the library rejects the stored server."""
-    entry = SimpleNamespace(
-        options={
-            CONF_ACCOUNT: "user",
-            CONF_PASSWORD: "secret",
-            CONF_SERVER: "unsupported",
-        },
-    )
+    hass = Mock()
+    _cache_credentials(hass, server="unsupported")
     with (
         patch("custom_components.midea_ac_lan.cloud.async_get_clientsession"),
         patch(
@@ -156,7 +168,7 @@ def test_create_coordinator_rejects_unsupported_server() -> None:
             side_effect=CloudError("unsupported"),
         ),
     ):
-        assert create_cloud_coordinator(Mock(), entry, 1, "Device") is None
+        assert create_cloud_coordinator(hass, Mock(), 1, "Device") is None
 
 
 def test_create_cloud_report_coordinator_rejects_unknown_kind() -> None:
@@ -275,7 +287,7 @@ def test_lift_account_credentials_without_any_source(tmp_path: Path) -> None:
 
 
 def test_resolve_cloud_credentials_prefers_cached_store() -> None:
-    """Prefer the credentials cached in hass.data over the entry options."""
+    """Read the shared credentials cached in hass.data at setup."""
     hass = Mock()
     hass.data = {
         DOMAIN: {
@@ -286,8 +298,7 @@ def test_resolve_cloud_credentials_prefers_cached_store() -> None:
             },
         },
     }
-    entry = Mock(options={CONF_ACCOUNT: "opt", CONF_PASSWORD: "opt-pass"})
-    assert resolve_cloud_credentials(hass, entry) == (
+    assert resolve_cloud_credentials(hass) == (
         "cached",
         "cached-pass",
         "美的美居",
@@ -295,36 +306,21 @@ def test_resolve_cloud_credentials_prefers_cached_store() -> None:
 
 
 def test_resolve_cloud_credentials_ignores_non_mapping_cache() -> None:
-    """Fall back to options when the cached value is not a mapping."""
+    """Return the empty defaults when the cached value is not a mapping."""
     hass = Mock()
     hass.data = {DOMAIN: {CLOUD_CREDENTIALS: "garbage"}}
-    entry = Mock(options={CONF_ACCOUNT: "opt", CONF_PASSWORD: "opt-pass"})
-    assert resolve_cloud_credentials(hass, entry) == (
-        "opt",
-        "opt-pass",
+    assert resolve_cloud_credentials(hass) == (
+        None,
+        None,
         DEFAULT_CLOUD,
     )
-
-
-def test_resolve_cloud_credentials_falls_back_to_options() -> None:
-    """Read the entry options when nothing is cached in hass.data."""
-    hass = Mock()
-    hass.data = {}
-    entry = Mock(
-        options={
-            CONF_ACCOUNT: "opt",
-            CONF_PASSWORD: "opt-pass",
-            CONF_SERVER: "SmartHome",
-        },
-    )
-    assert resolve_cloud_credentials(hass, entry) == ("opt", "opt-pass", "SmartHome")
 
 
 def test_resolve_cloud_credentials_defaults_everything() -> None:
     """Return no account and the default server when nothing is stored."""
     hass = Mock()
     hass.data = {}
-    assert resolve_cloud_credentials(hass, Mock(options={})) == (
+    assert resolve_cloud_credentials(hass) == (
         None,
         None,
         DEFAULT_CLOUD,
@@ -425,16 +421,8 @@ def test_build_cloud_sender_requires_credentials() -> None:
 def test_build_cloud_sender_builds_sender_for_alias_cloud() -> None:
     """Build a bound sender for a TLS device with alias-cloud credentials."""
     hass = Mock()
-    hass.data = {}
-    entry = Mock(
-        data={CONF_TLS: True},
-        options={
-            CONF_CLOUD_CONTROL: True,
-            CONF_ACCOUNT: "user",
-            CONF_PASSWORD: "secret",
-            CONF_SERVER: DEFAULT_CLOUD,
-        },
-    )
+    _cache_credentials(hass, server=DEFAULT_CLOUD)
+    entry = Mock(data={CONF_TLS: True}, options={CONF_CLOUD_CONTROL: True})
     cloud = Mock()
     with (
         patch(
@@ -456,16 +444,8 @@ def test_build_cloud_sender_builds_sender_for_alias_cloud() -> None:
 def test_build_cloud_sender_falls_back_to_default_cloud() -> None:
     """Fall back to the alias-capable DEFAULT_CLOUD for a report-only server."""
     hass = Mock()
-    hass.data = {}
-    entry = Mock(
-        data={CONF_TLS: True},
-        options={
-            CONF_CLOUD_CONTROL: True,
-            CONF_ACCOUNT: "user",
-            CONF_PASSWORD: "secret",
-            CONF_SERVER: "NetHome Plus",
-        },
-    )
+    _cache_credentials(hass, server="NetHome Plus")
+    entry = Mock(data={CONF_TLS: True}, options={CONF_CLOUD_CONTROL: True})
     with (
         patch(
             "custom_components.midea_ac_lan.cloud.async_get_clientsession",
@@ -485,16 +465,8 @@ def test_build_cloud_sender_falls_back_to_default_cloud() -> None:
 def test_build_cloud_sender_handles_cloud_init_failure(error: Exception) -> None:
     """Return None when the library cannot initialize the cloud session."""
     hass = Mock()
-    hass.data = {}
-    entry = Mock(
-        data={CONF_TLS: True},
-        options={
-            CONF_CLOUD_CONTROL: True,
-            CONF_ACCOUNT: "user",
-            CONF_PASSWORD: "secret",
-            CONF_SERVER: DEFAULT_CLOUD,
-        },
-    )
+    _cache_credentials(hass, server=DEFAULT_CLOUD)
+    entry = Mock(data={CONF_TLS: True}, options={CONF_CLOUD_CONTROL: True})
     with (
         patch(
             "custom_components.midea_ac_lan.cloud.async_get_clientsession",

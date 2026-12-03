@@ -1048,7 +1048,9 @@ async def test_options_flow_submit_saves_account() -> None:
             CONF_SERVER: "美的美居",
         },
     )
-    assert result["data"][CONF_ACCOUNT] == "user@example.com"
+    # The account lives only in the shared store; it is stripped from the entry
+    # options so there is a single source of truth. Unrelated options stay.
+    assert result["data"] == {CONF_REFRESH_INTERVAL: 30}
     handler.hass.async_add_executor_job.assert_awaited_once_with(
         config_flow.save_account_credentials,
         handler.hass,
@@ -1105,3 +1107,47 @@ async def test_options_flow_tls_offers_cloud_control(
         },
     )
     assert enabled[CONF_CLOUD_CONTROL] is True
+
+
+async def test_options_flow_tls_prefill_discards_unavailable_server(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Snap the prefilled server back to the default when it is unavailable.
+
+    A TLS device only offers the alias-proxy clouds. A report-only server left
+    in the shared store (e.g. from an earlier E1/E3 report config) is not among
+    them, so the prefilled default must fall back to DEFAULT_CLOUD to stay a
+    valid choice for the ``vol.In`` validator.
+    """
+    monkeypatch.setitem(
+        config_flow.MIDEA_DEVICES,
+        0xAC,
+        {"name": "AC", "entities": {}},
+    )
+    entry = SimpleNamespace(
+        data={
+            CONF_TYPE: 0xAC,
+            CONF_DEVICE_ID: DEVICE_ID,
+            CONF_MODEL: "MODEL",
+            CONF_SUBTYPE: 1,
+            CONF_IP_ADDRESS: "192.0.2.1",
+            CONF_TLS: True,
+        },
+        options={},
+    )
+    handler = MideaLanOptionsFlowHandler(entry)
+    handler.hass = SimpleNamespace(
+        data={},
+        async_add_executor_job=AsyncMock(
+            return_value={
+                CONF_ACCOUNT: "stored@example.com",
+                CONF_PASSWORD: "stored-pass",
+                CONF_SERVER: "NetHome Plus",
+            },
+        ),
+    )
+    result = await handler.async_step_init()
+    defaults = result["data_schema"](
+        {CONF_IP_ADDRESS: "192.0.2.1", CONF_REFRESH_INTERVAL: 30},
+    )
+    assert defaults[CONF_SERVER] == DEFAULT_CLOUD

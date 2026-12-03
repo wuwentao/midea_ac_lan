@@ -136,14 +136,12 @@ def lift_account_credentials(
 
 def resolve_cloud_credentials(
     hass: HomeAssistant,
-    config_entry: ConfigEntry,
 ) -> tuple[str | None, str | None, str]:
-    """Resolve the cloud credentials for an entry without blocking the loop.
+    """Resolve the shared cloud credentials without blocking the loop.
 
-    Reads the shared store cached in ``hass.data`` at setup first, then falls
-    back to the entry options for an entry whose credentials have not been
-    lifted into the shared store yet. The server defaults to the report-capable
-    ``DEFAULT_CLOUD`` when nothing is stored.
+    Reads the shared store cached in ``hass.data`` at entry setup (loaded from
+    ``account.json``, the single source of truth). The server defaults to the
+    report-capable ``DEFAULT_CLOUD`` when nothing is stored.
 
     Returns
     -------
@@ -156,10 +154,9 @@ def resolve_cloud_credentials(
         cached = domain_data.get(CLOUD_CREDENTIALS)
         if isinstance(cached, Mapping):
             stored = cached
-    options = config_entry.options
-    account = stored.get(CONF_ACCOUNT) or options.get(CONF_ACCOUNT)
-    password = stored.get(CONF_PASSWORD) or options.get(CONF_PASSWORD)
-    server = stored.get(CONF_SERVER) or options.get(CONF_SERVER) or DEFAULT_CLOUD
+    account = stored.get(CONF_ACCOUNT)
+    password = stored.get(CONF_PASSWORD)
+    server = stored.get(CONF_SERVER) or DEFAULT_CLOUD
     return account, password, server
 
 
@@ -245,13 +242,12 @@ def create_cloud_coordinator(
         options.
 
     """
-    # Shared store first (cached in hass.data at setup), entry options as a
-    # fallback for an entry not yet lifted into the shared store. DEFAULT_CLOUD
-    # is report-capable; an unknown stored server makes E3CloudClient raise
+    # Read the shared store cached in hass.data at setup. DEFAULT_CLOUD is
+    # report-capable; an unknown stored server makes E3CloudClient raise
     # CloudError below (logged, sensors skipped), a known but report-incapable
     # one fails later in the coordinator fetch and leaves the sensors
     # unavailable.
-    account, password, server = resolve_cloud_credentials(hass, config_entry)
+    account, password, server = resolve_cloud_credentials(hass)
     if not account or not password:
         return None
     try:
@@ -292,7 +288,7 @@ def create_filter_wash_time_coordinator(
         or the configured cloud cannot provide signed proxy requests.
 
     """
-    account, password, server = resolve_cloud_credentials(hass, config_entry)
+    account, password, server = resolve_cloud_credentials(hass)
     if not account or not password:
         return None
     try:
@@ -446,12 +442,12 @@ def build_cloud_sender(
         return None
     if not config_entry.options.get(CONF_CLOUD_CONTROL):
         return None
-    account, password, server = resolve_cloud_credentials(hass, config_entry)
+    account, password, server = resolve_cloud_credentials(hass)
     if not account or not password:
         _LOGGER.error(
             "Cloud control is enabled for device %s but no Midea cloud account "
-            "is stored; re-add the device while logged in, or set the account "
-            "in the device options",
+            "is stored; re-add the device while logged in, or enter the Midea "
+            "cloud account in any device's options to populate the shared store",
             device_id,
         )
         return None

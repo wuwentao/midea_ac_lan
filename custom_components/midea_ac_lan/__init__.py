@@ -25,6 +25,7 @@ from homeassistant.const import (
     CONF_DEVICE_ID,
     CONF_IP_ADDRESS,
     CONF_NAME,
+    CONF_PASSWORD,
     CONF_PORT,
     CONF_PROTOCOL,
     CONF_SWITCHES,
@@ -40,7 +41,12 @@ from midealan.device import DeviceType, MideaDevice, ProtocolVersion
 from midealan.devices import device_selector
 from midealan.discover import discover
 
-from .cloud import CloudSendFactory, build_cloud_sender, lift_account_credentials
+from .cloud import (
+    CloudSendFactory,
+    build_cloud_sender,
+    lift_account_credentials,
+    load_account_credentials,
+)
 from .const import (
     ALL_PLATFORM,
     CLOUD_CREDENTIALS,
@@ -51,6 +57,7 @@ from .const import (
     CONF_MANUFACTURER_CODE,
     CONF_MODEL,
     CONF_REFRESH_INTERVAL,
+    CONF_SERVER,
     CONF_SN,
     CONF_SN8,
     CONF_SUBTYPE,
@@ -277,9 +284,10 @@ async def _prepare_cloud_control(
 ) -> tuple[CloudSendFactory | None, bool]:
     """Cache the shared cloud credentials and build the dead-LAN cloud sender.
 
-    Load the shared cloud credentials once per setup (seeding them from a legacy
-    E1/E3 entry's options on first run) and cache them so the on-loop report
-    coordinators can read them without blocking on file I/O.
+    Load the shared ``account.json`` credentials once per setup and cache them
+    so the on-loop report coordinators can read them without blocking on file
+    I/O. Legacy per-entry credentials are lifted into the shared store earlier,
+    by the 2.3 -> 2.4 entry migration, so here the store is simply read.
 
     Returns
     -------
@@ -291,9 +299,8 @@ async def _prepare_cloud_control(
 
     """
     credentials = await hass.async_add_executor_job(
-        lift_account_credentials,
+        load_account_credentials,
         hass,
-        config_entry,
     )
     hass.data.setdefault(DOMAIN, {})[CLOUD_CREDENTIALS] = credentials
     factory = build_cloud_sender(hass, config_entry, device_id)
@@ -524,6 +531,17 @@ async def async_migrate_entry(hass: HomeAssistant, config_entry: ConfigEntry) ->
         and migration_minor_version == entry_minor_version_2
     ):
         _migrate_function_num(hass, config_entry, advance_version=True)
+        migration_minor_version = 3
+
+    # 2.3 -> 2.4: lift legacy per-entry cloud credentials into the shared
+    # account.json store and drop them from the entry options, so the whole
+    # install sources one Midea account from a single file.
+    entry_minor_version_3 = 3
+    if (
+        config_entry.version == entry_version_2
+        and migration_minor_version == entry_minor_version_3
+    ):
+        await _migrate_cloud_credentials(hass, config_entry)
 
     return True
 
@@ -583,6 +601,38 @@ def _migrate_function_num(
         update["minor_version"] = 3
     if update:
         hass.config_entries.async_update_entry(config_entry, **update)
+
+
+async def _migrate_cloud_credentials(
+    hass: HomeAssistant,
+    config_entry: ConfigEntry,
+) -> None:
+    """Lift legacy per-entry cloud credentials into the shared store.
+
+    Pre-2.4 entries kept the Midea cloud account in ``config_entry.options``
+    (written by the old E1/E3 options flow). Seed the shared ``account.json``
+    from the first entry that carries both an account and a password -- the
+    loader keeps the first non-empty record, so this is idempotent and
+    collision-safe across the per-entry migrations Home Assistant runs at
+    startup -- then drop the three credential keys from the entry options so the
+    account lives in exactly one place.
+    """
+    options = config_entry.options
+    if options.get(CONF_ACCOUNT) and options.get(CONF_PASSWORD):
+        await hass.async_add_executor_job(
+            lift_account_credentials,
+            hass,
+            config_entry,
+        )
+    pruned = {
+        key: value
+        for key, value in options.items()
+        if key not in {CONF_ACCOUNT, CONF_PASSWORD, CONF_SERVER}
+    }
+    update: dict[str, Any] = {"minor_version": 4}
+    if pruned != dict(options):
+        update["options"] = pruned
+    hass.config_entries.async_update_entry(config_entry, **update)
 
 
 async def _async_backfill_mac_and_sn(
