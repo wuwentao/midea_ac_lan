@@ -1,123 +1,157 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="936" viewBox="0 0 960 936" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
-<rect width="960" height="936" fill="#1a1a19"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1202" viewBox="0 0 960 1202" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+<rect width="960" height="1202" fill="#1a1a19"/>
 <text x="28" y="34" fill="#ffffff" font-size="19" font-weight="600">GitHub release downloads by version</text>
-<text x="28" y="54" fill="#c3c2b7" font-size="13">480,148 downloads across 37 releases</text>
-<line x1="108.0" y1="78" x2="108.0" y2="892" stroke="#2c2c2a" stroke-width="1"/>
-<text x="108.0" y="912" fill="#c3c2b7" font-size="12" text-anchor="middle">0</text>
-<line x1="360.0" y1="78" x2="360.0" y2="892" stroke="#2c2c2a" stroke-width="1"/>
-<text x="360.0" y="912" fill="#c3c2b7" font-size="12" text-anchor="middle">20,000</text>
-<line x1="612.0" y1="78" x2="612.0" y2="892" stroke="#2c2c2a" stroke-width="1"/>
-<text x="612.0" y="912" fill="#c3c2b7" font-size="12" text-anchor="middle">40,000</text>
-<line x1="864.0" y1="78" x2="864.0" y2="892" stroke="#2c2c2a" stroke-width="1"/>
-<text x="864.0" y="912" fill="#c3c2b7" font-size="12" text-anchor="middle">60,000</text>
-<text x="100" y="93.0" fill="#c3c2b7" font-size="12" text-anchor="end">v2026.11.0</text>
-<rect x="108" y="82.5" width="391.3" height="13" rx="3" fill="#3987e5"/>
-<text x="505.3" y="93.0" fill="#ffffff" font-size="12" text-anchor="start">31,056</text>
-<text x="100" y="115.0" fill="#c3c2b7" font-size="12" text-anchor="end">v2026.10.0</text>
-<rect x="108" y="104.5" width="732.0" height="13" rx="3" fill="#3987e5"/>
-<text x="846.0" y="115.0" fill="#ffffff" font-size="12" text-anchor="start">58,098</text>
-<text x="100" y="137.0" fill="#c3c2b7" font-size="12" text-anchor="end">v2026.9.2</text>
-<rect x="108" y="126.5" width="467.0" height="13" rx="3" fill="#3987e5"/>
-<text x="581.0" y="137.0" fill="#ffffff" font-size="12" text-anchor="start">37,066</text>
-<text x="100" y="159.0" fill="#c3c2b7" font-size="12" text-anchor="end">v2026.9.1</text>
-<rect x="108" y="148.5" width="401.5" height="13" rx="3" fill="#3987e5"/>
-<text x="515.5" y="159.0" fill="#ffffff" font-size="12" text-anchor="start">31,863</text>
-<text x="100" y="181.0" fill="#c3c2b7" font-size="12" text-anchor="end">v2026.9.0</text>
-<rect x="108" y="170.5" width="262.0" height="13" rx="3" fill="#3987e5"/>
-<text x="376.0" y="181.0" fill="#ffffff" font-size="12" text-anchor="start">20,795</text>
-<text x="100" y="203.0" fill="#c3c2b7" font-size="12" text-anchor="end">v2026.8.0</text>
-<rect x="108" y="192.5" width="449.6" height="13" rx="3" fill="#3987e5"/>
-<text x="563.6" y="203.0" fill="#ffffff" font-size="12" text-anchor="start">35,680</text>
-<text x="100" y="225.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.7.1</text>
-<rect x="108" y="214.5" width="363.5" height="13" rx="3" fill="#3987e5"/>
-<text x="477.5" y="225.0" fill="#ffffff" font-size="12" text-anchor="start">28,852</text>
-<text x="100" y="247.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.7.0</text>
-<rect x="108" y="236.5" width="193.3" height="13" rx="3" fill="#3987e5"/>
-<text x="307.3" y="247.0" fill="#ffffff" font-size="12" text-anchor="start">15,345</text>
-<text x="100" y="269.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.6.12</text>
-<rect x="108" y="258.5" width="528.1" height="13" rx="3" fill="#3987e5"/>
-<text x="642.1" y="269.0" fill="#ffffff" font-size="12" text-anchor="start">41,916</text>
-<text x="100" y="291.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.6.11</text>
-<rect x="108" y="280.5" width="466.1" height="13" rx="3" fill="#3987e5"/>
-<text x="580.1" y="291.0" fill="#ffffff" font-size="12" text-anchor="start">36,995</text>
-<text x="100" y="313.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.6.10</text>
-<rect x="108" y="302.5" width="611.4" height="13" rx="3" fill="#3987e5"/>
-<text x="725.4" y="313.0" fill="#ffffff" font-size="12" text-anchor="start">48,526</text>
-<text x="100" y="335.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.6.9</text>
-<rect x="108" y="324.5" width="327.8" height="13" rx="3" fill="#3987e5"/>
-<text x="441.8" y="335.0" fill="#ffffff" font-size="12" text-anchor="start">26,012</text>
-<text x="100" y="357.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.6.8</text>
-<rect x="108" y="346.5" width="361.7" height="13" rx="3" fill="#3987e5"/>
-<text x="475.7" y="357.0" fill="#ffffff" font-size="12" text-anchor="start">28,703</text>
-<text x="100" y="379.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.6.7</text>
-<rect x="108" y="368.5" width="139.3" height="13" rx="3" fill="#3987e5"/>
-<text x="253.3" y="379.0" fill="#ffffff" font-size="12" text-anchor="start">11,059</text>
-<text x="100" y="401.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.6.6</text>
-<rect x="108" y="390.5" width="137.5" height="13" rx="3" fill="#3987e5"/>
-<text x="251.5" y="401.0" fill="#ffffff" font-size="12" text-anchor="start">10,916</text>
-<text x="100" y="423.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.6.5</text>
-<rect x="108" y="412.5" width="87.5" height="13" rx="3" fill="#3987e5"/>
-<text x="201.5" y="423.0" fill="#ffffff" font-size="12" text-anchor="start">6,947</text>
-<text x="100" y="445.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.6.4</text>
-<rect x="108" y="434.5" width="11.0" height="13" rx="3" fill="#3987e5"/>
-<text x="125.0" y="445.0" fill="#ffffff" font-size="12" text-anchor="start">876</text>
-<text x="100" y="467.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.6.3</text>
-<rect x="108" y="456.5" width="5.2" height="13" rx="3" fill="#3987e5"/>
-<text x="119.2" y="467.0" fill="#ffffff" font-size="12" text-anchor="start">409</text>
-<text x="100" y="489.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.6.2</text>
-<rect x="108" y="478.5" width="4.2" height="13" rx="3" fill="#3987e5"/>
-<text x="118.2" y="489.0" fill="#ffffff" font-size="12" text-anchor="start">336</text>
-<text x="100" y="511.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.6.1</text>
-<rect x="108" y="500.5" width="6.0" height="13" rx="3" fill="#3987e5"/>
-<text x="120.0" y="511.0" fill="#ffffff" font-size="12" text-anchor="start">480</text>
-<text x="100" y="533.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.6.0</text>
-<rect x="108" y="522.5" width="8.7" height="13" rx="3" fill="#3987e5"/>
-<text x="122.7" y="533.0" fill="#ffffff" font-size="12" text-anchor="start">688</text>
-<text x="100" y="555.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.5.9</text>
-<rect x="108" y="544.5" width="13.6" height="13" rx="3" fill="#3987e5"/>
-<text x="127.6" y="555.0" fill="#ffffff" font-size="12" text-anchor="start">1,079</text>
-<text x="100" y="577.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.5.8</text>
-<rect x="108" y="566.5" width="4.2" height="13" rx="3" fill="#3987e5"/>
-<text x="118.2" y="577.0" fill="#ffffff" font-size="12" text-anchor="start">333</text>
-<text x="100" y="599.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.5.7</text>
-<rect x="108" y="588.5" width="18.6" height="13" rx="3" fill="#3987e5"/>
-<text x="132.6" y="599.0" fill="#ffffff" font-size="12" text-anchor="start">1,478</text>
-<text x="100" y="621.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.5.6</text>
-<rect x="108" y="610.5" width="2.5" height="13" rx="3" fill="#3987e5"/>
-<text x="116.5" y="621.0" fill="#ffffff" font-size="12" text-anchor="start">195</text>
-<text x="100" y="643.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.5.5</text>
-<rect x="108" y="632.5" width="7.1" height="13" rx="3" fill="#3987e5"/>
-<text x="121.1" y="643.0" fill="#ffffff" font-size="12" text-anchor="start">566</text>
-<text x="100" y="665.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.5.4</text>
-<rect x="108" y="654.5" width="10.6" height="13" rx="3" fill="#3987e5"/>
-<text x="124.6" y="665.0" fill="#ffffff" font-size="12" text-anchor="start">843</text>
-<text x="100" y="687.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.5.3</text>
-<rect x="108" y="676.5" width="5.2" height="13" rx="3" fill="#3987e5"/>
-<text x="119.2" y="687.0" fill="#ffffff" font-size="12" text-anchor="start">412</text>
-<text x="100" y="709.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.5.2</text>
-<rect x="108" y="698.5" width="3.3" height="13" rx="3" fill="#3987e5"/>
-<text x="117.3" y="709.0" fill="#ffffff" font-size="12" text-anchor="start">260</text>
-<text x="100" y="731.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.5.1</text>
-<rect x="108" y="720.5" width="1.0" height="13" rx="3" fill="#3987e5"/>
-<text x="115.0" y="731.0" fill="#ffffff" font-size="12" text-anchor="start">81</text>
-<text x="100" y="753.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.5.0</text>
-<rect x="108" y="742.5" width="3.0" height="13" rx="3" fill="#3987e5"/>
-<text x="117.0" y="753.0" fill="#ffffff" font-size="12" text-anchor="start">237</text>
-<text x="100" y="775.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.4.3</text>
-<rect x="108" y="764.5" width="6.4" height="13" rx="3" fill="#3987e5"/>
-<text x="120.4" y="775.0" fill="#ffffff" font-size="12" text-anchor="start">506</text>
-<text x="100" y="797.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.4.2</text>
-<rect x="108" y="786.5" width="6.6" height="13" rx="3" fill="#3987e5"/>
-<text x="120.6" y="797.0" fill="#ffffff" font-size="12" text-anchor="start">523</text>
-<text x="100" y="819.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.4.1</text>
-<rect x="108" y="808.5" width="6.0" height="13" rx="3" fill="#3987e5"/>
-<text x="120.0" y="819.0" fill="#ffffff" font-size="12" text-anchor="start">473</text>
-<text x="100" y="841.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.4.0</text>
-<rect x="108" y="830.5" width="2.6" height="13" rx="3" fill="#3987e5"/>
-<text x="116.6" y="841.0" fill="#ffffff" font-size="12" text-anchor="start">206</text>
-<text x="100" y="863.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.4.0-alpha</text>
-<text x="114.0" y="863.0" fill="#ffffff" font-size="12" text-anchor="start">0</text>
-<text x="100" y="885.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.3.23</text>
-<rect x="108" y="874.5" width="4.3" height="13" rx="3" fill="#3987e5"/>
-<text x="118.3" y="885.0" fill="#ffffff" font-size="12" text-anchor="start">338</text>
+<text x="28" y="54" fill="#c3c2b7" font-size="13">480,556 downloads across 36 releases</text>
+<line x1="108.0" y1="78" x2="108.0" y2="1158" stroke="#2c2c2a" stroke-width="1"/>
+<text x="108.0" y="1178" fill="#c3c2b7" font-size="12" text-anchor="middle">0</text>
+<line x1="360.0" y1="78" x2="360.0" y2="1158" stroke="#2c2c2a" stroke-width="1"/>
+<text x="360.0" y="1178" fill="#c3c2b7" font-size="12" text-anchor="middle">20,000</text>
+<line x1="612.0" y1="78" x2="612.0" y2="1158" stroke="#2c2c2a" stroke-width="1"/>
+<text x="612.0" y="1178" fill="#c3c2b7" font-size="12" text-anchor="middle">40,000</text>
+<line x1="864.0" y1="78" x2="864.0" y2="1158" stroke="#2c2c2a" stroke-width="1"/>
+<text x="864.0" y="1178" fill="#c3c2b7" font-size="12" text-anchor="middle">60,000</text>
+<text x="100" y="90.0" fill="#c3c2b7" font-size="12" text-anchor="end">v2026.11.0</text>
+<text x="100" y="104.0" fill="#c3c2b7" font-size="11" text-anchor="end">2026-11-20</text>
+<rect x="108" y="86.5" width="396.4" height="13" rx="3" fill="#3987e5"/>
+<text x="510.4" y="97.0" fill="#ffffff" font-size="12" text-anchor="start">31,459</text>
+<text x="100" y="120.0" fill="#c3c2b7" font-size="12" text-anchor="end">v2026.10.0</text>
+<text x="100" y="134.0" fill="#c3c2b7" font-size="11" text-anchor="end">2026-10-23</text>
+<rect x="108" y="116.5" width="732.1" height="13" rx="3" fill="#3987e5"/>
+<text x="846.1" y="127.0" fill="#ffffff" font-size="12" text-anchor="start">58,100</text>
+<text x="100" y="150.0" fill="#c3c2b7" font-size="12" text-anchor="end">v2026.9.2</text>
+<text x="100" y="164.0" fill="#c3c2b7" font-size="11" text-anchor="end">2026-09-28</text>
+<rect x="108" y="146.5" width="467.1" height="13" rx="3" fill="#3987e5"/>
+<text x="581.1" y="157.0" fill="#ffffff" font-size="12" text-anchor="start">37,069</text>
+<text x="100" y="180.0" fill="#c3c2b7" font-size="12" text-anchor="end">v2026.9.1</text>
+<text x="100" y="194.0" fill="#c3c2b7" font-size="11" text-anchor="end">2026-09-09</text>
+<rect x="108" y="176.5" width="401.5" height="13" rx="3" fill="#3987e5"/>
+<text x="515.5" y="187.0" fill="#ffffff" font-size="12" text-anchor="start">31,863</text>
+<text x="100" y="210.0" fill="#c3c2b7" font-size="12" text-anchor="end">v2026.9.0</text>
+<text x="100" y="224.0" fill="#c3c2b7" font-size="11" text-anchor="end">2026-09-03</text>
+<rect x="108" y="206.5" width="262.0" height="13" rx="3" fill="#3987e5"/>
+<text x="376.0" y="217.0" fill="#ffffff" font-size="12" text-anchor="start">20,795</text>
+<text x="100" y="240.0" fill="#c3c2b7" font-size="12" text-anchor="end">v2026.8.0</text>
+<text x="100" y="254.0" fill="#c3c2b7" font-size="11" text-anchor="end">2026-08-12</text>
+<rect x="108" y="236.5" width="449.6" height="13" rx="3" fill="#3987e5"/>
+<text x="563.6" y="247.0" fill="#ffffff" font-size="12" text-anchor="start">35,680</text>
+<text x="100" y="270.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.7.1</text>
+<text x="100" y="284.0" fill="#c3c2b7" font-size="11" text-anchor="end">2026-07-27</text>
+<rect x="108" y="266.5" width="363.5" height="13" rx="3" fill="#3987e5"/>
+<text x="477.5" y="277.0" fill="#ffffff" font-size="12" text-anchor="start">28,852</text>
+<text x="100" y="300.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.7.0</text>
+<text x="100" y="314.0" fill="#c3c2b7" font-size="11" text-anchor="end">2026-07-24</text>
+<rect x="108" y="296.5" width="193.3" height="13" rx="3" fill="#3987e5"/>
+<text x="307.3" y="307.0" fill="#ffffff" font-size="12" text-anchor="start">15,345</text>
+<text x="100" y="330.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.6.12</text>
+<text x="100" y="344.0" fill="#c3c2b7" font-size="11" text-anchor="end">2026-06-17</text>
+<rect x="108" y="326.5" width="528.1" height="13" rx="3" fill="#3987e5"/>
+<text x="642.1" y="337.0" fill="#ffffff" font-size="12" text-anchor="start">41,916</text>
+<text x="100" y="360.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.6.11</text>
+<text x="100" y="374.0" fill="#c3c2b7" font-size="11" text-anchor="end">2026-03-21</text>
+<rect x="108" y="356.5" width="466.1" height="13" rx="3" fill="#3987e5"/>
+<text x="580.1" y="367.0" fill="#ffffff" font-size="12" text-anchor="start">36,995</text>
+<text x="100" y="390.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.6.10</text>
+<text x="100" y="404.0" fill="#c3c2b7" font-size="11" text-anchor="end">2025-09-30</text>
+<rect x="108" y="386.5" width="611.4" height="13" rx="3" fill="#3987e5"/>
+<text x="725.4" y="397.0" fill="#ffffff" font-size="12" text-anchor="start">48,526</text>
+<text x="100" y="420.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.6.9</text>
+<text x="100" y="434.0" fill="#c3c2b7" font-size="11" text-anchor="end">2025-08-07</text>
+<rect x="108" y="416.5" width="327.8" height="13" rx="3" fill="#3987e5"/>
+<text x="441.8" y="427.0" fill="#ffffff" font-size="12" text-anchor="start">26,012</text>
+<text x="100" y="450.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.6.8</text>
+<text x="100" y="464.0" fill="#c3c2b7" font-size="11" text-anchor="end">2025-05-19</text>
+<rect x="108" y="446.5" width="361.7" height="13" rx="3" fill="#3987e5"/>
+<text x="475.7" y="457.0" fill="#ffffff" font-size="12" text-anchor="start">28,703</text>
+<text x="100" y="480.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.6.7</text>
+<text x="100" y="494.0" fill="#c3c2b7" font-size="11" text-anchor="end">2025-03-25</text>
+<rect x="108" y="476.5" width="139.3" height="13" rx="3" fill="#3987e5"/>
+<text x="253.3" y="487.0" fill="#ffffff" font-size="12" text-anchor="start">11,059</text>
+<text x="100" y="510.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.6.6</text>
+<text x="100" y="524.0" fill="#c3c2b7" font-size="11" text-anchor="end">2025-01-16</text>
+<rect x="108" y="506.5" width="137.5" height="13" rx="3" fill="#3987e5"/>
+<text x="251.5" y="517.0" fill="#ffffff" font-size="12" text-anchor="start">10,916</text>
+<text x="100" y="540.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.6.5</text>
+<text x="100" y="554.0" fill="#c3c2b7" font-size="11" text-anchor="end">2024-10-15</text>
+<rect x="108" y="536.5" width="87.5" height="13" rx="3" fill="#3987e5"/>
+<text x="201.5" y="547.0" fill="#ffffff" font-size="12" text-anchor="start">6,947</text>
+<text x="100" y="570.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.6.4</text>
+<text x="100" y="584.0" fill="#c3c2b7" font-size="11" text-anchor="end">2024-10-10</text>
+<rect x="108" y="566.5" width="11.0" height="13" rx="3" fill="#3987e5"/>
+<text x="125.0" y="577.0" fill="#ffffff" font-size="12" text-anchor="start">876</text>
+<text x="100" y="600.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.6.3</text>
+<text x="100" y="614.0" fill="#c3c2b7" font-size="11" text-anchor="end">2024-10-09</text>
+<rect x="108" y="596.5" width="5.2" height="13" rx="3" fill="#3987e5"/>
+<text x="119.2" y="607.0" fill="#ffffff" font-size="12" text-anchor="start">409</text>
+<text x="100" y="630.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.6.2</text>
+<text x="100" y="644.0" fill="#c3c2b7" font-size="11" text-anchor="end">2024-10-08</text>
+<rect x="108" y="626.5" width="4.2" height="13" rx="3" fill="#3987e5"/>
+<text x="118.2" y="637.0" fill="#ffffff" font-size="12" text-anchor="start">336</text>
+<text x="100" y="660.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.6.1</text>
+<text x="100" y="674.0" fill="#c3c2b7" font-size="11" text-anchor="end">2024-10-06</text>
+<rect x="108" y="656.5" width="6.0" height="13" rx="3" fill="#3987e5"/>
+<text x="120.0" y="667.0" fill="#ffffff" font-size="12" text-anchor="start">480</text>
+<text x="100" y="690.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.6.0</text>
+<text x="100" y="704.0" fill="#c3c2b7" font-size="11" text-anchor="end">2024-10-02</text>
+<rect x="108" y="686.5" width="8.7" height="13" rx="3" fill="#3987e5"/>
+<text x="122.7" y="697.0" fill="#ffffff" font-size="12" text-anchor="start">688</text>
+<text x="100" y="720.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.5.9</text>
+<text x="100" y="734.0" fill="#c3c2b7" font-size="11" text-anchor="end">2024-09-22</text>
+<rect x="108" y="716.5" width="13.6" height="13" rx="3" fill="#3987e5"/>
+<text x="127.6" y="727.0" fill="#ffffff" font-size="12" text-anchor="start">1,079</text>
+<text x="100" y="750.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.5.8</text>
+<text x="100" y="764.0" fill="#c3c2b7" font-size="11" text-anchor="end">2024-09-20</text>
+<rect x="108" y="746.5" width="4.2" height="13" rx="3" fill="#3987e5"/>
+<text x="118.2" y="757.0" fill="#ffffff" font-size="12" text-anchor="start">333</text>
+<text x="100" y="780.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.5.7</text>
+<text x="100" y="794.0" fill="#c3c2b7" font-size="11" text-anchor="end">2024-08-15</text>
+<rect x="108" y="776.5" width="18.6" height="13" rx="3" fill="#3987e5"/>
+<text x="132.6" y="787.0" fill="#ffffff" font-size="12" text-anchor="start">1,478</text>
+<text x="100" y="810.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.5.6</text>
+<text x="100" y="824.0" fill="#c3c2b7" font-size="11" text-anchor="end">2024-08-14</text>
+<rect x="108" y="806.5" width="2.5" height="13" rx="3" fill="#3987e5"/>
+<text x="116.5" y="817.0" fill="#ffffff" font-size="12" text-anchor="start">195</text>
+<text x="100" y="840.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.5.5</text>
+<text x="100" y="854.0" fill="#c3c2b7" font-size="11" text-anchor="end">2024-08-07</text>
+<rect x="108" y="836.5" width="7.1" height="13" rx="3" fill="#3987e5"/>
+<text x="121.1" y="847.0" fill="#ffffff" font-size="12" text-anchor="start">566</text>
+<text x="100" y="870.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.5.4</text>
+<text x="100" y="884.0" fill="#c3c2b7" font-size="11" text-anchor="end">2024-07-16</text>
+<rect x="108" y="866.5" width="10.6" height="13" rx="3" fill="#3987e5"/>
+<text x="124.6" y="877.0" fill="#ffffff" font-size="12" text-anchor="start">843</text>
+<text x="100" y="900.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.5.3</text>
+<text x="100" y="914.0" fill="#c3c2b7" font-size="11" text-anchor="end">2024-07-12</text>
+<rect x="108" y="896.5" width="5.2" height="13" rx="3" fill="#3987e5"/>
+<text x="119.2" y="907.0" fill="#ffffff" font-size="12" text-anchor="start">412</text>
+<text x="100" y="930.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.5.2</text>
+<text x="100" y="944.0" fill="#c3c2b7" font-size="11" text-anchor="end">2024-07-10</text>
+<rect x="108" y="926.5" width="3.3" height="13" rx="3" fill="#3987e5"/>
+<text x="117.3" y="937.0" fill="#ffffff" font-size="12" text-anchor="start">260</text>
+<text x="100" y="960.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.5.1</text>
+<text x="100" y="974.0" fill="#c3c2b7" font-size="11" text-anchor="end">2024-07-10</text>
+<rect x="108" y="956.5" width="1.0" height="13" rx="3" fill="#3987e5"/>
+<text x="115.0" y="967.0" fill="#ffffff" font-size="12" text-anchor="start">81</text>
+<text x="100" y="990.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.5.0</text>
+<text x="100" y="1004.0" fill="#c3c2b7" font-size="11" text-anchor="end">2024-07-09</text>
+<rect x="108" y="986.5" width="3.0" height="13" rx="3" fill="#3987e5"/>
+<text x="117.0" y="997.0" fill="#ffffff" font-size="12" text-anchor="start">237</text>
+<text x="100" y="1020.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.4.3</text>
+<text x="100" y="1034.0" fill="#c3c2b7" font-size="11" text-anchor="end">2024-07-02</text>
+<rect x="108" y="1016.5" width="6.4" height="13" rx="3" fill="#3987e5"/>
+<text x="120.4" y="1027.0" fill="#ffffff" font-size="12" text-anchor="start">506</text>
+<text x="100" y="1050.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.4.2</text>
+<text x="100" y="1064.0" fill="#c3c2b7" font-size="11" text-anchor="end">2024-06-21</text>
+<rect x="108" y="1046.5" width="6.6" height="13" rx="3" fill="#3987e5"/>
+<text x="120.6" y="1057.0" fill="#ffffff" font-size="12" text-anchor="start">523</text>
+<text x="100" y="1080.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.4.1</text>
+<text x="100" y="1094.0" fill="#c3c2b7" font-size="11" text-anchor="end">2024-06-02</text>
+<rect x="108" y="1076.5" width="6.0" height="13" rx="3" fill="#3987e5"/>
+<text x="120.0" y="1087.0" fill="#ffffff" font-size="12" text-anchor="start">473</text>
+<text x="100" y="1110.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.4.0</text>
+<text x="100" y="1124.0" fill="#c3c2b7" font-size="11" text-anchor="end">2024-05-28</text>
+<rect x="108" y="1106.5" width="2.6" height="13" rx="3" fill="#3987e5"/>
+<text x="116.6" y="1117.0" fill="#ffffff" font-size="12" text-anchor="start">206</text>
+<text x="100" y="1140.0" fill="#c3c2b7" font-size="12" text-anchor="end">v0.3.23</text>
+<text x="100" y="1154.0" fill="#c3c2b7" font-size="11" text-anchor="end">2024-05-13</text>
+<rect x="108" y="1136.5" width="4.3" height="13" rx="3" fill="#3987e5"/>
+<text x="118.3" y="1147.0" fill="#ffffff" font-size="12" text-anchor="start">338</text>
 </svg>
