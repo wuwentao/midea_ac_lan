@@ -32,11 +32,16 @@ if TYPE_CHECKING:
 # family that contains a space with single quotes so the value is valid inside a
 # double-quoted SVG attribute.
 FONT_FAMILY = "system-ui, -apple-system, 'Segoe UI', sans-serif"
+# Monospace for figures (release dates and download counts) so digits read as a
+# tidy tabular column and stand apart from the sans-serif version label.
+MONO_FONT_FAMILY = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
 
 # Theme palette validated with the dataviz skill's validate_palette.js against
 # the light surface #fcfcfb and the dark surface #1a1a19: downloads use
 # categorical slot 1 (blue), stars use slot 2 (orange); chrome/ink roles are the
-# reference palette's chart-chrome values for each surface.
+# reference palette's chart-chrome values for each surface. "muted" is the
+# reference palette's axis/label ink (#898781 on both surfaces) used for the
+# de-emphasised release date.
 
 
 @dataclass(frozen=True)
@@ -47,6 +52,7 @@ class Theme:
     surface: str
     ink: str
     secondary: str
+    muted: str
     grid: str
     baseline: str
     downloads: str
@@ -58,6 +64,7 @@ LIGHT_THEME = Theme(
     surface="#fcfcfb",
     ink="#0b0b0b",
     secondary="#52514e",
+    muted="#898781",
     grid="#e1e0d9",
     baseline="#c3c2b7",
     downloads="#2a78d6",
@@ -68,6 +75,7 @@ DARK_THEME = Theme(
     surface="#1a1a19",
     ink="#ffffff",
     secondary="#c3c2b7",
+    muted="#898781",
     grid="#2c2c2a",
     baseline="#383835",
     downloads="#3987e5",
@@ -82,7 +90,9 @@ TITLE_FONT_SIZE = 19
 SUBTITLE_FONT_SIZE = 13
 AXIS_FONT_SIZE = 12
 LABEL_FONT_SIZE = 12
-DATE_FONT_SIZE = 11
+# Release date sits one step below the value/label size so it reads as a
+# secondary reference.
+DATE_FONT_SIZE = 10
 AXIS_LABEL_DY = 20
 LABEL_BASELINE_DY = 4
 Y_TICK_COUNT = 5
@@ -101,20 +111,20 @@ MARKER_RADIUS = 4.5
 MARKER_LABEL_DX = 8
 MARKER_LABEL_DY = 10
 
-# Horizontal bar chart (downloads per release version). Rows are tall enough for
-# a two-line y label: the version tag above its release date.
+# Horizontal bar chart (downloads per release version). The y label is one line:
+# the version tag followed by its release date in parentheses, so the wide left
+# margin leaves room for "vYYYY.MM.P (YYYY-MM-DD)".
 BAR_WIDTH = 960
-BAR_ROW_HEIGHT = 30
+BAR_ROW_HEIGHT = 22
 BAR_THICKNESS = 13
 BAR_MARGIN_TOP = 78
 BAR_MARGIN_BOTTOM = 44
-BAR_MARGIN_LEFT = 108
+BAR_MARGIN_LEFT = 176
 BAR_MARGIN_RIGHT = 96
 BAR_CORNER = 3
 BAR_LABEL_GAP = 6
 TAG_LABEL_GAP = 8
-TAG_LABEL_DY = 3
-DATE_LABEL_DY = 11
+DATE_LABEL_DX = 4
 Y_LABEL_GAP = 10
 
 ISO_DATE_LENGTH = 10
@@ -180,12 +190,8 @@ class BarChart:
 def _downloads_by_version(path: Path) -> list[VersionDownloads]:
     """Read releases JSON and total each tag's release-asset downloads.
 
-    A release whose assets total zero downloads (for example a pre-release that
-    ships no ``midea_ac_lan.zip``) is dropped so it does not render as an empty
-    bar.
-
     Returns:
-        Version totals with at least one download, newest release first.
+        One ``VersionDownloads`` per release, newest release first.
 
     """
     releases = json.loads(path.read_text(encoding="utf-8"))
@@ -193,8 +199,6 @@ def _downloads_by_version(path: Path) -> list[VersionDownloads]:
     for release in releases:
         assets = release.get("assets") or []
         downloads = sum(int(asset.get("download_count", 0)) for asset in assets)
-        if downloads <= 0:
-            continue
         versions.append(
             VersionDownloads(
                 tag=str(release.get("tag_name", "")),
@@ -653,6 +657,48 @@ def _bar_axis(
     return marks
 
 
+def _bar_label(
+    box: PlotBox,
+    theme: Theme,
+    bar: VersionDownloads,
+    center_y: float,
+) -> str:
+    """Build the y-axis label: the version tag then its release date.
+
+    The release date renders on the same line as a smaller reference in
+    parentheses, e.g. ``v2026.11.0 (2026-11-20)``, right-aligned just left of
+    the bar. The tag uses the primary-ink sans-serif font while the date uses
+    the muted-ink monospace font, so version and date read as clearly distinct
+    and the fixed-width ``(YYYY-MM-DD)`` dates line up into a tidy column.
+
+    Returns:
+        One SVG ``<text>`` element for the row label.
+
+    """
+    attrs = {
+        "x": box.left - TAG_LABEL_GAP,
+        "y": center_y + LABEL_BASELINE_DY,
+        "fill": theme.ink,
+        "font-size": LABEL_FONT_SIZE,
+        "text-anchor": "end",
+    }
+    head = " ".join(f'{key}="{_attr(value)}"' for key, value in attrs.items())
+    content = _escape(bar.tag)
+    release_date = bar.published_at[:ISO_DATE_LENGTH]
+    if release_date:
+        content += _tag(
+            "tspan",
+            {
+                "dx": DATE_LABEL_DX,
+                "fill": theme.muted,
+                "font-family": MONO_FONT_FAMILY,
+                "font-size": DATE_FONT_SIZE,
+            },
+            f"({release_date})",
+        )
+    return f"<text {head}>{content}</text>"
+
+
 def _bar_rows(
     box: PlotBox,
     theme: Theme,
@@ -669,35 +715,7 @@ def _bar_rows(
     for index, bar in enumerate(bars):
         center_y = box.top + index * BAR_ROW_HEIGHT + BAR_ROW_HEIGHT / 2
         width = box.width * (bar.downloads / top_value)
-        rows.append(
-            _tag(
-                "text",
-                {
-                    "x": box.left - TAG_LABEL_GAP,
-                    "y": center_y - TAG_LABEL_DY,
-                    "fill": theme.secondary,
-                    "font-size": LABEL_FONT_SIZE,
-                    "text-anchor": "end",
-                },
-                bar.tag,
-            ),
-        )
-        # Release date (YYYY-MM-DD) under the tag, as a smaller muted reference.
-        release_date = bar.published_at[:ISO_DATE_LENGTH]
-        if release_date:
-            rows.append(
-                _tag(
-                    "text",
-                    {
-                        "x": box.left - TAG_LABEL_GAP,
-                        "y": center_y + DATE_LABEL_DY,
-                        "fill": theme.secondary,
-                        "font-size": DATE_FONT_SIZE,
-                        "text-anchor": "end",
-                    },
-                    release_date,
-                ),
-            )
+        rows.append(_bar_label(box, theme, bar, center_y))
         if width:
             rows.append(
                 _tag(
@@ -712,6 +730,8 @@ def _bar_rows(
                     },
                 ),
             )
+        # The download count is the measure: primary ink, semibold, monospace so
+        # the figures read crisply and apart from the sans-serif version label.
         rows.append(
             _tag(
                 "text",
@@ -719,7 +739,9 @@ def _bar_rows(
                     "x": box.left + width + BAR_LABEL_GAP,
                     "y": center_y + LABEL_BASELINE_DY,
                     "fill": theme.ink,
+                    "font-family": MONO_FONT_FAMILY,
                     "font-size": LABEL_FONT_SIZE,
+                    "font-weight": 600,
                     "text-anchor": "start",
                 },
                 _format_count(bar.downloads),
