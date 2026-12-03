@@ -99,7 +99,10 @@ async def test_filter_sensor_opt_in_and_configured_cloud(
             },
         )
         assert result["type"] is FlowResultType.CREATE_ENTRY
-        assert result["data"][CONF_SERVER] == "SmartHome"
+        # Cloud credentials move to the shared account.json, not the entry
+        # options; the client args asserted below prove they round-tripped.
+        assert CONF_SERVER not in result["data"]
+        assert CONF_ACCOUNT not in result["data"]
         await hass.async_block_till_done()
 
         try:

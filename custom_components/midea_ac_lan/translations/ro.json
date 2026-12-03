@@ -5070,9 +5070,10 @@
           "sensors": "Senzori suplimentari",
           "switches": "Comenzi suplimentare",
           "customize": "Personalizare",
-          "account": "Cont cloud Midea (pentru senzorii de statistici de utilizare)",
-          "password": "Parolă cont cloud Midea (pentru senzorii de statistici de utilizare)",
-          "server": "Server cloud Midea al contului (pentru senzorii de statistici de utilizare)"
+          "cloud_control": "Controlează acest dispozitiv prin cloudul Midea (pentru dispozitive fără control prin LAN; trimite tot traficul prin serverele Midea)",
+          "account": "Cont cloud Midea (pentru senzorii de statistici de utilizare și controlul prin cloud)",
+          "password": "Parola contului cloud Midea (pentru senzorii de statistici de utilizare și controlul prin cloud)",
+          "server": "Serverul cloud Midea al contului (pentru senzorii de statistici de utilizare și controlul prin cloud)"
         },
         "title": "Configurare"
       }

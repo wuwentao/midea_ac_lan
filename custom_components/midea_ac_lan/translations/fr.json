@@ -4918,7 +4918,11 @@
           "refresh_interval": "Refresh interval (0 means not refreshing actively)",
           "sensors": "Capteurs supplémentaire",
           "switches": "Contrôles supplémentaire",
-          "customize": "Personnaliser"
+          "customize": "Personnaliser",
+          "cloud_control": "Contrôler cet appareil via le cloud Midea (pour les appareils sans contrôle LAN ; tout le trafic transite par les serveurs de Midea)",
+          "account": "Compte cloud Midea (pour les capteurs de statistiques d'utilisation et le contrôle via le cloud)",
+          "password": "Mot de passe du compte cloud Midea (pour les capteurs de statistiques d'utilisation et le contrôle via le cloud)",
+          "server": "Serveur cloud Midea du compte (pour les capteurs de statistiques d'utilisation et le contrôle via le cloud)"
         },
         "title": "Configurer"
       }

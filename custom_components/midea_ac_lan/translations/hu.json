@@ -4918,7 +4918,11 @@
           "refresh_interval": "Frissítési intervallum (0 azt jelenti, hogy nincs aktív frissítés)",
           "sensors": "Extra érzékelők",
           "switches": "Extra vezérlők",
-          "customize": "Személyre szabás"
+          "customize": "Személyre szabás",
+          "cloud_control": "Az eszköz vezérlése a Midea-felhőn keresztül (LAN-vezérlés nélküli eszközökhöz; minden forgalmat a Midea szerverein keresztül küld)",
+          "account": "Midea-felhőfiók (a használati statisztika érzékelőihez és a felhővezérléshez)",
+          "password": "A Midea-felhőfiók jelszava (a használati statisztika érzékelőihez és a felhővezérléshez)",
+          "server": "A fiók Midea-felhőkiszolgálója (a használati statisztika érzékelőihez és a felhővezérléshez)"
         },
         "title": "Konfigurálás"
       }

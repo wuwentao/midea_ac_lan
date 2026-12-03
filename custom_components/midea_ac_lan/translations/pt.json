@@ -5070,9 +5070,10 @@
           "sensors": "Sensores adicionais",
           "switches": "Controlos adicionais",
           "customize": "Personalizar",
-          "account": "Conta da nuvem Midea (para os sensores de estatísticas de utilização)",
-          "password": "Palavra-passe da conta da nuvem Midea (para os sensores de estatísticas de utilização)",
-          "server": "Servidor da nuvem Midea da conta (para os sensores de estatísticas de utilização)"
+          "cloud_control": "Controlar este dispositivo através da cloud da Midea (para dispositivos sem controlo por LAN; envia todo o tráfego através dos servidores da Midea)",
+          "account": "Conta da cloud Midea (para os sensores de estatísticas de utilização e o controlo pela cloud)",
+          "password": "Palavra-passe da conta da cloud Midea (para os sensores de estatísticas de utilização e o controlo pela cloud)",
+          "server": "Servidor da cloud Midea da conta (para os sensores de estatísticas de utilização e o controlo pela cloud)"
         },
         "title": "Configurar"
       }

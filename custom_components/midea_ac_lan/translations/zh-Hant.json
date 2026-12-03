@@ -5070,9 +5070,10 @@
           "sensors": "額外感測器",
           "switches": "額外控制項",
           "customize": "自訂",
-          "account": "Midea 雲端帳號（用於使用量統計感測器）",
-          "password": "Midea 雲端帳號密碼（用於使用量統計感測器）",
-          "server": "帳號所屬的 Midea 雲端伺服器（用於使用量統計感測器）"
+          "cloud_control": "透過 Midea 雲端控制此裝置（用於不支援區域網路控制的裝置；所有流量將經過 Midea 伺服器）",
+          "account": "Midea 雲端帳號（用於使用量統計感測器與雲端控制）",
+          "password": "Midea 雲端帳號密碼（用於使用量統計感測器與雲端控制）",
+          "server": "帳號所屬的 Midea 雲端伺服器（用於使用量統計感測器與雲端控制）"
         },
         "title": "設定"
       }

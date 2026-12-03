@@ -25,6 +25,7 @@ from homeassistant.const import (
     CONF_DEVICE_ID,
     CONF_IP_ADDRESS,
     CONF_NAME,
+    CONF_PASSWORD,
     CONF_PORT,
     CONF_PROTOCOL,
     CONF_SWITCHES,
@@ -40,8 +41,15 @@ from midealan.device import DeviceType, MideaDevice, ProtocolVersion
 from midealan.devices import device_selector
 from midealan.discover import discover
 
+from .cloud import (
+    CloudSendFactory,
+    build_cloud_sender,
+    lift_account_credentials,
+    load_account_credentials,
+)
 from .const import (
     ALL_PLATFORM,
+    CLOUD_CREDENTIALS,
     CONF_ACCOUNT,
     CONF_CLOUD_NAME,
     CONF_KEY,
@@ -49,6 +57,7 @@ from .const import (
     CONF_MANUFACTURER_CODE,
     CONF_MODEL,
     CONF_REFRESH_INTERVAL,
+    CONF_SERVER,
     CONF_SN,
     CONF_SN8,
     CONF_SUBTYPE,
@@ -268,6 +277,56 @@ def _load_tls_cert(hass: HomeAssistant, device_id: int) -> "CertBundle | None":
     return cert_bundle_from_storage(stored)
 
 
+async def _prepare_cloud_control(
+    hass: HomeAssistant,
+    config_entry: ConfigEntry,
+    device_id: int,
+) -> tuple[CloudSendFactory | None, bool]:
+    """Cache the shared cloud credentials and build the dead-LAN cloud sender.
+
+    Load the shared ``account.json`` credentials once per setup and cache them
+    so the on-loop report coordinators can read them without blocking on file
+    I/O. Legacy per-entry credentials are lifted into the shared store earlier,
+    by the 2.3 -> 2.4 entry migration, so here the store is simply read.
+
+    Returns
+    -------
+    tuple[CloudSendFactory | None, bool]
+        The transparent-send factory and the cloud-only flag. A dead-LAN TLS
+        device with cloud control enabled gets a factory and runs entirely over
+        the cloud; every other device gets ``(None, False)`` and stays on its
+        normal LAN path.
+
+    """
+    credentials = await hass.async_add_executor_job(
+        load_account_credentials,
+        hass,
+    )
+    domain_data = hass.data.setdefault(DOMAIN, {})
+    cached = domain_data.get(CLOUD_CREDENTIALS)
+    # Entries are set up concurrently: don't let one that read account.json
+    # before another entry seeded it overwrite an already-populated cache with
+    # its stale empty snapshot (build_cloud_sender and the report coordinators
+    # read this cache through resolve_cloud_credentials).
+    if credentials.get(CONF_ACCOUNT) or not (
+        isinstance(cached, Mapping) and cached.get(CONF_ACCOUNT)
+    ):
+        domain_data[CLOUD_CREDENTIALS] = credentials
+    factory = build_cloud_sender(hass, config_entry, device_id)
+    if factory is not None:
+        # Mark in the HA log that this device is driven entirely over the Midea
+        # cloud (not the LAN). The library emits a matching "[cloud] cloud-only
+        # run mode started" line once its supervisor runs; together they make
+        # the run mode unmistakable in a debug log, since cloud control has a
+        # very different latency and failure model than the LAN path.
+        _LOGGER.debug(
+            "[%s] cloud-only control mode enabled; driving device over the "
+            "Midea cloud instead of the LAN",
+            device_id,
+        )
+    return factory, factory is not None
+
+
 async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> bool:  # ruff: ignore[too-many-locals]
     """Set up platform for current integration.
 
@@ -326,6 +385,14 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> b
     elif protocol == ProtocolVersion.V3 and (key == "" or token == ""):
         _LOGGER.error("For V3 devices, the key and the token is required")
         return False
+    # A dead-LAN TLS device with cloud control enabled is driven entirely over
+    # the cloud transparent channel; otherwise this returns (None, False) and
+    # the device stays on its normal LAN path.
+    cloud_send_factory, cloud_only = await _prepare_cloud_control(
+        hass,
+        config_entry,
+        device_id,
+    )
     # device_selector in `midealan/devices/__init__.py`
     device = await hass.async_add_import_executor_job(
         device_selector,
@@ -346,6 +413,8 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> b
         config_entry.data.get(CONF_MANUFACTURER_CODE),
         config_entry.data.get(CONF_CLOUD_NAME),
         cert_bundle,
+        cloud_send_factory,
+        cloud_only,
     )
     if device:
         if refresh_interval is not None:
@@ -461,6 +530,14 @@ async def async_migrate_entry(hass: HomeAssistant, config_entry: ConfigEntry) ->
             # The attribute rename is independent and idempotent. Apply it now,
             # but retain 2.1 so identity discovery is retried next startup.
             _migrate_function_num(hass, config_entry, advance_version=False)
+            # Lift cloud credentials too, independently of the deferred mac/sn
+            # backfill, so they are never left orphaned in options; keep 2.1 so
+            # the backfill is retried next start.
+            await _migrate_cloud_credentials(
+                hass,
+                config_entry,
+                advance_version=False,
+            )
             return True
 
     # 2.2 -> 2.3: rename the E7/EB function number attribute without losing an
@@ -471,6 +548,17 @@ async def async_migrate_entry(hass: HomeAssistant, config_entry: ConfigEntry) ->
         and migration_minor_version == entry_minor_version_2
     ):
         _migrate_function_num(hass, config_entry, advance_version=True)
+        migration_minor_version = 3
+
+    # 2.3 -> 2.4: lift legacy per-entry cloud credentials into the shared
+    # account.json store and drop them from the entry options, so the whole
+    # install sources one Midea account from a single file.
+    entry_minor_version_3 = 3
+    if (
+        config_entry.version == entry_version_2
+        and migration_minor_version == entry_minor_version_3
+    ):
+        await _migrate_cloud_credentials(hass, config_entry, advance_version=True)
 
     return True
 
@@ -528,6 +616,49 @@ def _migrate_function_num(
         update["options"] = options
     if advance_version:
         update["minor_version"] = 3
+    if update:
+        hass.config_entries.async_update_entry(config_entry, **update)
+
+
+async def _migrate_cloud_credentials(
+    hass: HomeAssistant,
+    config_entry: ConfigEntry,
+    *,
+    advance_version: bool,
+) -> None:
+    """Lift legacy per-entry cloud credentials into the shared store.
+
+    Pre-2.4 entries kept the Midea cloud account in ``config_entry.options``
+    (written by the old E1/E3 options flow). Seed the shared ``account.json``
+    from the first entry that carries both an account and a password -- the
+    loader keeps the first non-empty record, so this is idempotent and
+    collision-safe across the per-entry migrations Home Assistant runs at
+    startup -- then drop the three credential keys from the entry options so the
+    account lives in exactly one place.
+
+    ``advance_version`` bumps the entry to minor version 4. The 2.1 -> 2.2
+    mac/serial backfill can defer and keep the entry at 2.1 for a later retry;
+    the credential lift still runs there with ``advance_version=False`` so the
+    legacy keys are never orphaned in options that ``resolve_cloud_credentials``
+    no longer reads, while the version bump waits for the deferred chain.
+    """
+    options = config_entry.options
+    if options.get(CONF_ACCOUNT) and options.get(CONF_PASSWORD):
+        await hass.async_add_executor_job(
+            lift_account_credentials,
+            hass,
+            config_entry,
+        )
+    pruned = {
+        key: value
+        for key, value in options.items()
+        if key not in {CONF_ACCOUNT, CONF_PASSWORD, CONF_SERVER}
+    }
+    update: dict[str, Any] = {}
+    if advance_version:
+        update["minor_version"] = 4
+    if pruned != dict(options):
+        update["options"] = pruned
     if update:
         hass.config_entries.async_update_entry(config_entry, **update)
 

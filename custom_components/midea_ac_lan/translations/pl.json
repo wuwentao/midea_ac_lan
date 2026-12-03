@@ -5070,9 +5070,10 @@
           "sensors": "Dodatkowe czujniki",
           "switches": "Dodatkowe elementy sterujące",
           "customize": "Dostosuj",
-          "account": "Konto w chmurze Midea (dla czujników statystyk użycia)",
-          "password": "Hasło konta w chmurze Midea (dla czujników statystyk użycia)",
-          "server": "Serwer chmury Midea dla konta (dla czujników statystyk użycia)"
+          "cloud_control": "Steruj tym urządzeniem przez chmurę Midea (dla urządzeń bez sterowania przez sieć LAN; cały ruch przechodzi przez serwery Midea)",
+          "account": "Konto w chmurze Midea (dla czujników statystyk użycia i sterowania w chmurze)",
+          "password": "Hasło do konta w chmurze Midea (dla czujników statystyk użycia i sterowania w chmurze)",
+          "server": "Serwer chmury Midea dla konta (dla czujników statystyk użycia i sterowania w chmurze)"
         },
         "title": "Konfiguruj"
       }
