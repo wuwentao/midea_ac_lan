@@ -5017,9 +5017,10 @@
           "sensors": "Dodatni senzorji",
           "switches": "Dodatni krmilniki",
           "customize": "Prilagodi",
-          "account": "Oblačni račun Midea (za senzorje statistike porabe)",
-          "password": "Geslo oblačnega računa Midea (za senzorje statistike porabe)",
-          "server": "Oblačni strežnik računa Midea (za senzorje statistike porabe)"
+          "cloud_control": "Upravljanje te naprave prek oblaka Midea (za naprave brez upravljanja prek omrežja LAN; ves promet poteka prek Mideinih strežnikov)",
+          "account": "Račun oblaka Midea (za senzorje statistike uporabe in upravljanje prek oblaka)",
+          "password": "Geslo računa oblaka Midea (za senzorje statistike uporabe in upravljanje prek oblaka)",
+          "server": "Strežnik oblaka Midea za račun (za senzorje statistike uporabe in upravljanje prek oblaka)"
         },
         "title": "Konfiguriraj"
       }

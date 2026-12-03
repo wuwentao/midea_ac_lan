@@ -5017,9 +5017,10 @@
           "sensors": "Sentsore gehigarriak",
           "switches": "Kontrol gehigarriak",
           "customize": "Pertsonalizatu",
-          "account": "Midea hodeiko kontua (erabilera-estatistiken sentsoreetarako)",
-          "password": "Midea hodeiko kontuaren pasahitza (erabilera-estatistiken sentsoreetarako)",
-          "server": "Kontuaren Midea hodeiko zerbitzaria (erabilera-estatistiken sentsoreetarako)"
+          "cloud_control": "Kontrolatu gailu hau Midea hodeiaren bidez (LAN bidezko kontrolik gabeko gailuentzat; trafiko guztia Midearen zerbitzarien bidez bidaltzen du)",
+          "account": "Midea hodeiko kontua (erabilera-estatistiken sentsoreetarako eta hodei bidezko kontrolerako)",
+          "password": "Midea hodeiko kontuaren pasahitza (erabilera-estatistiken sentsoreetarako eta hodei bidezko kontrolerako)",
+          "server": "Kontuaren Midea hodeiko zerbitzaria (erabilera-estatistiken sentsoreetarako eta hodei bidezko kontrolerako)"
         },
         "title": "Konfiguratu"
       }

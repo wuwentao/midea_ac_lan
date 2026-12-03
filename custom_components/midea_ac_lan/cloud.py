@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Any
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_PASSWORD, MAJOR_VERSION, MINOR_VERSION
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.json import save_json
 from homeassistant.helpers.update_coordinator import (
@@ -71,7 +72,16 @@ def load_account_credentials(hass: HomeAssistant) -> dict[str, Any]:
     record_file = Path(account_store_path(hass))
     if not record_file.exists():
         return {}
-    stored = load_json(str(record_file), default={})
+    try:
+        stored = load_json(str(record_file), default={})
+    except HomeAssistantError:
+        # A hand edit, truncated restore or disk damage can leave the file
+        # present but unparsable. HA's load_json wraps both OSError and JSON
+        # decode errors as HomeAssistantError, so this one catch covers both;
+        # treat the file as absent so cloud setup degrades gracefully instead
+        # of raising out of the executor.
+        _LOGGER.warning("Ignoring unreadable cloud credential file %s", record_file)
+        return {}
     if not isinstance(stored, Mapping):
         return {}
     return {
@@ -90,6 +100,8 @@ def save_account_credentials(
     """Write the shared cloud credentials. Blocking; call in an executor."""
     storage_dir = Path(hass.config.path(STORAGE_PATH))
     storage_dir.mkdir(parents=True, exist_ok=True)
+    # The file holds the account password in plaintext, so restrict it to the
+    # owner (0o600) instead of save_json's default world-readable 0o644.
     save_json(
         account_store_path(hass),
         {
@@ -97,6 +109,7 @@ def save_account_credentials(
             CONF_PASSWORD: password,
             CONF_SERVER: server,
         },
+        private=True,
     )
 
 
@@ -404,7 +417,15 @@ class _CloudSender:
                     self._logged_in = await self._cloud.login()
         if not self._logged_in:
             return None
-        return await self._cloud.send_transparent(self._appliance_id, frame)
+        reply = await self._cloud.send_transparent(self._appliance_id, frame)
+        if reply is None:
+            # A None reply can mean the cloud rejected the session after login
+            # (send_transparent returns None on a nonzero error code), not just
+            # an async set with no synchronous answer. Drop the cached login so
+            # the next frame re-authenticates; a healthy session simply logs in
+            # once more, which is cheap next to the refresh cadence.
+            self._logged_in = False
+        return reply
 
 
 def _supports_transparent_send(server: str) -> bool:

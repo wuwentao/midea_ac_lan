@@ -4868,7 +4868,11 @@
           "refresh_interval": "Aktualisierungsintervall (0 bedeutet, dass nicht aktiv aktualisiert wird)",
           "sensors": "Zusätzliche Sensoren",
           "switches": "Zusätzliche Schalter",
-          "customize": "Anpassen"
+          "customize": "Anpassen",
+          "cloud_control": "Dieses Gerät über die Midea-Cloud steuern (für Geräte ohne LAN-Steuerung; sendet den gesamten Datenverkehr über die Server von Midea)",
+          "account": "Midea-Cloud-Konto (für die Nutzungsstatistik-Sensoren und die Cloud-Steuerung)",
+          "password": "Passwort des Midea-Cloud-Kontos (für die Nutzungsstatistik-Sensoren und die Cloud-Steuerung)",
+          "server": "Midea-Cloud-Server des Kontos (für die Nutzungsstatistik-Sensoren und die Cloud-Steuerung)"
         },
         "title": "Konfiguration"
       }

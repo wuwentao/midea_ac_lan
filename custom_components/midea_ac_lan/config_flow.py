@@ -1221,12 +1221,24 @@ class MideaLanOptionsFlowHandler(OptionsFlow):
         account = user_input.get(CONF_ACCOUNT)
         password = user_input.get(CONF_PASSWORD)
         if account and password:
+            stored = await self.hass.async_add_executor_job(
+                load_account_credentials,
+                self.hass,
+            )
+            sent = user_input.get(CONF_SERVER) or DEFAULT_CLOUD
+            kept = stored.get(CONF_SERVER)
+            same = account == stored.get(CONF_ACCOUNT)
+            # A TLS device's form only offers the alias= clouds, so a stored
+            # report-only server (e.g. one an E1/E3 usage sensor uses) is hidden
+            # and prefills as DEFAULT_CLOUD. Keep it rather than letting a save
+            # that did not change the account overwrite it with that fallback.
+            server = kept if same and kept and sent == DEFAULT_CLOUD else sent
             await self.hass.async_add_executor_job(
                 save_account_credentials,
                 self.hass,
                 account,
                 password,
-                user_input.get(CONF_SERVER) or DEFAULT_CLOUD,
+                server,
             )
         return {
             key: value

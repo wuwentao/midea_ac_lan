@@ -5017,9 +5017,10 @@
           "sensors": "Extra sensoren",
           "switches": "Extra bedieningselementen",
           "customize": "Aanpassen",
-          "account": "Midea cloud-account (voor de verbruiksstatistieksensoren)",
-          "password": "Wachtwoord Midea cloud-account (voor de verbruiksstatistieksensoren)",
-          "server": "Midea cloud-server van het account (voor de verbruiksstatistieksensoren)"
+          "cloud_control": "Dit apparaat via de Midea-cloud bedienen (voor apparaten zonder LAN-bediening; verzendt al het verkeer via de servers van Midea)",
+          "account": "Midea-cloudaccount (voor de gebruiksstatistieksensoren en cloudbediening)",
+          "password": "Wachtwoord van het Midea-cloudaccount (voor de gebruiksstatistieksensoren en cloudbediening)",
+          "server": "Midea-cloudserver van het account (voor de gebruiksstatistieksensoren en cloudbediening)"
         },
         "title": "Configureren"
       }

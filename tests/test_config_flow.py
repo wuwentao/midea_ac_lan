@@ -4,7 +4,7 @@
 
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import AsyncMock, Mock, patch
+from unittest.mock import AsyncMock, Mock, call, patch
 
 import pytest
 import voluptuous as vol
@@ -1039,7 +1039,9 @@ async def test_options_flow_submit_saves_account() -> None:
     handler = MideaLanOptionsFlowHandler(
         SimpleNamespace(data={CONF_TYPE: 0xAC}, options={}),
     )
-    handler.hass = SimpleNamespace(async_add_executor_job=AsyncMock())
+    handler.hass = SimpleNamespace(
+        async_add_executor_job=AsyncMock(return_value={}),
+    )
     result = await handler.async_step_init(
         {
             CONF_REFRESH_INTERVAL: 30,
@@ -1051,13 +1053,57 @@ async def test_options_flow_submit_saves_account() -> None:
     # The account lives only in the shared store; it is stripped from the entry
     # options so there is a single source of truth. Unrelated options stay.
     assert result["data"] == {CONF_REFRESH_INTERVAL: 30}
-    handler.hass.async_add_executor_job.assert_awaited_once_with(
-        config_flow.save_account_credentials,
-        handler.hass,
-        "user@example.com",
-        "secret",
-        "美的美居",
+    # The save reads the shared store first (to preserve a hidden report-only
+    # server), then writes the entered account; with an empty store the entered
+    # server is saved as-is.
+    assert handler.hass.async_add_executor_job.await_args_list == [
+        call(config_flow.load_account_credentials, handler.hass),
+        call(
+            config_flow.save_account_credentials,
+            handler.hass,
+            "user@example.com",
+            "secret",
+            "美的美居",
+        ),
+    ]
+
+
+async def test_options_flow_keeps_stored_report_server_on_default_resubmit() -> None:
+    """Keep a stored report-only server when the prefilled default is re-submitted."""
+    handler = MideaLanOptionsFlowHandler(
+        SimpleNamespace(data={CONF_TYPE: 0xAC}, options={}),
     )
+    handler.hass = SimpleNamespace(
+        async_add_executor_job=AsyncMock(
+            return_value={
+                CONF_ACCOUNT: "user@example.com",
+                CONF_PASSWORD: "stored-pass",
+                CONF_SERVER: "NetHome Plus",
+            },
+        ),
+    )
+    result = await handler.async_step_init(
+        {
+            CONF_REFRESH_INTERVAL: 30,
+            CONF_ACCOUNT: "user@example.com",
+            CONF_PASSWORD: "secret",
+            CONF_SERVER: DEFAULT_CLOUD,
+        },
+    )
+    assert result["data"] == {CONF_REFRESH_INTERVAL: 30}
+    # The account is unchanged and the form only resubmitted the prefilled
+    # DEFAULT_CLOUD, so the hidden report-only server is preserved rather than
+    # overwritten with the fallback.
+    assert handler.hass.async_add_executor_job.await_args_list == [
+        call(config_flow.load_account_credentials, handler.hass),
+        call(
+            config_flow.save_account_credentials,
+            handler.hass,
+            "user@example.com",
+            "secret",
+            "NetHome Plus",
+        ),
+    ]
 
 
 async def test_options_flow_tls_offers_cloud_control(

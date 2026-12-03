@@ -5017,9 +5017,10 @@
           "sensors": "Ekstra sensorer",
           "switches": "Ekstra kontroller",
           "customize": "Tilpass",
-          "account": "Midea-skykonto (for sensorene for bruksstatistikk)",
-          "password": "Passord for Midea-skykonto (for sensorene for bruksstatistikk)",
-          "server": "Midea-skyserver for kontoen (for sensorene for bruksstatistikk)"
+          "cloud_control": "Styr denne enheten via Midea-skyen (for enheter uten LAN-styring; sender all trafikk gjennom Mideas servere)",
+          "account": "Midea-skykonto (for sensorene for bruksstatistikk og skystyring)",
+          "password": "Passord for Midea-skykontoen (for sensorene for bruksstatistikk og skystyring)",
+          "server": "Midea-skyserver for kontoen (for sensorene for bruksstatistikk og skystyring)"
         },
         "title": "Konfigurer"
       }

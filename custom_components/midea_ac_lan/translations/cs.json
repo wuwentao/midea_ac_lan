@@ -5017,9 +5017,10 @@
           "sensors": "Další senzory",
           "switches": "Další ovládací prvky",
           "customize": "Přizpůsobit",
-          "account": "Cloudový účet Midea (pro senzory statistik využití)",
-          "password": "Heslo cloudového účtu Midea (pro senzory statistik využití)",
-          "server": "Cloudový server Midea pro účet (pro senzory statistik využití)"
+          "cloud_control": "Ovládat toto zařízení přes cloud Midea (pro zařízení bez ovládání po síti LAN; veškerý provoz prochází přes servery Midea)",
+          "account": "Účet cloudu Midea (pro senzory statistik využití a ovládání přes cloud)",
+          "password": "Heslo k účtu cloudu Midea (pro senzory statistik využití a ovládání přes cloud)",
+          "server": "Server cloudu Midea pro účet (pro senzory statistik využití a ovládání přes cloud)"
         },
         "title": "Konfigurovat"
       }

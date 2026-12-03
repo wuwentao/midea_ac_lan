@@ -5017,9 +5017,10 @@
           "sensors": "Sensors addicionals",
           "switches": "Controls addicionals",
           "customize": "Personalitza",
-          "account": "Compte del núvol de Midea (per als sensors d'estadístiques d'ús)",
-          "password": "Contrasenya del compte del núvol de Midea (per als sensors d'estadístiques d'ús)",
-          "server": "Servidor del núvol de Midea del compte (per als sensors d'estadístiques d'ús)"
+          "cloud_control": "Controla aquest dispositiu a través del núvol de Midea (per a dispositius sense control per LAN; envia tot el trànsit a través dels servidors de Midea)",
+          "account": "Compte del núvol de Midea (per als sensors d'estadístiques d'ús i el control pel núvol)",
+          "password": "Contrasenya del compte del núvol de Midea (per als sensors d'estadístiques d'ús i el control pel núvol)",
+          "server": "Servidor del núvol de Midea del compte (per als sensors d'estadístiques d'ús i el control pel núvol)"
         },
         "title": "Configura"
       }

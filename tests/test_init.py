@@ -249,7 +249,9 @@ def setup_hass(device: Mock | None) -> tuple[Mock, Mock, Mock]:
     hass = Mock()
     hass.data = {}
     hass.async_add_import_executor_job = AsyncMock(return_value=device)
-    hass.async_add_executor_job = AsyncMock()
+    # Default the executor to an empty shared credential store so the cloud-control
+    # preparation reads a real mapping; TLS tests override this with a passthrough.
+    hass.async_add_executor_job = AsyncMock(return_value={})
     hass.config_entries.async_forward_entry_setups = AsyncMock()
     hass.config_entries.async_unload_platforms = AsyncMock(return_value=True)
     remove_listener = Mock()
@@ -723,6 +725,43 @@ async def test_migrate_lifts_cloud_credentials_and_prunes_options() -> None:
     )
 
 
+async def test_deferred_backfill_still_lifts_cloud_credentials() -> None:
+    """Lift and prune cloud credentials even when the 2.1 backfill defers."""
+    hass = Mock()
+    hass.async_add_executor_job = AsyncMock()
+    entry = config_entry(
+        data=entry_data(**{CONF_TYPE: DeviceType.AC}),
+        options={
+            CONF_ACCOUNT: "user@example.com",
+            CONF_PASSWORD: "secret",
+            CONF_SERVER: "SmartHome",
+            CONF_SWITCHES: ["power"],
+        },
+    )
+    entry.minor_version = 1
+
+    with patch(
+        "custom_components.midea_ac_lan._async_backfill_mac_and_sn",
+        new_callable=AsyncMock,
+        return_value=False,
+    ):
+        assert await midea_ac_lan.async_migrate_entry(hass, entry)
+
+    # The credentials are lifted into account.json despite the deferred backfill.
+    hass.async_add_executor_job.assert_awaited_once_with(
+        midea_ac_lan.lift_account_credentials,
+        hass,
+        entry,
+    )
+    # They are pruned from the entry options without advancing the minor version,
+    # so the entry stays at 2.1 for the mac/sn backfill to retry next start.
+    hass.config_entries.async_update_entry.assert_called_once_with(
+        entry,
+        options={CONF_SWITCHES: ["power"]},
+    )
+    assert entry.minor_version == 1
+
+
 @pytest.mark.parametrize(
     "data",
     [
@@ -968,3 +1007,45 @@ async def test_async_setup_entry_tls_cloud_control_threads_factory(
     assert any(
         "cloud-only control mode enabled" in record.message for record in caplog.records
     )
+
+
+async def test_prepare_cloud_control_preserves_populated_cache() -> None:
+    """Keep a seeded credential cache when this entry's own read came back empty."""
+    hass = Mock()
+    populated = {CONF_ACCOUNT: "user@example.com", CONF_SERVER: "SmartHome"}
+    hass.data = {DOMAIN: {CLOUD_CREDENTIALS: populated}}
+    # This entry raced ahead of the one that seeds account.json, so it reads no
+    # account; the cache another entry already populated must survive.
+    hass.async_add_executor_job = AsyncMock(return_value={CONF_ACCOUNT: None})
+
+    with patch.object(midea_ac_lan, "build_cloud_sender", return_value=None):
+        factory, cloud_only = await midea_ac_lan._prepare_cloud_control(
+            hass,
+            config_entry(),
+            42,
+        )
+
+    assert factory is None
+    assert cloud_only is False
+    assert hass.data[DOMAIN][CLOUD_CREDENTIALS] is populated
+
+
+async def test_prepare_cloud_control_caches_when_no_prior_account() -> None:
+    """Seed the cache from an account-less read when nothing is cached yet."""
+    hass = Mock()
+    hass.data = {}
+    credentials = {CONF_ACCOUNT: None, CONF_PASSWORD: None, CONF_SERVER: None}
+    hass.async_add_executor_job = AsyncMock(return_value=credentials)
+
+    with patch.object(midea_ac_lan, "build_cloud_sender", return_value=None):
+        factory, cloud_only = await midea_ac_lan._prepare_cloud_control(
+            hass,
+            config_entry(),
+            42,
+        )
+
+    assert factory is None
+    assert cloud_only is False
+    # Even an account-less read is cached so resolve_cloud_credentials later finds
+    # a mapping instead of a missing key.
+    assert hass.data[DOMAIN][CLOUD_CREDENTIALS] is credentials

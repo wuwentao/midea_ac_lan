@@ -5017,9 +5017,10 @@
           "sensors": "추가 센서",
           "switches": "추가 제어",
           "customize": "사용자 지정",
-          "account": "Midea 클라우드 계정 (사용량 통계 센서용)",
-          "password": "Midea 클라우드 계정 비밀번호 (사용량 통계 센서용)",
-          "server": "계정의 Midea 클라우드 서버 (사용량 통계 센서용)"
+          "cloud_control": "이 기기를 Midea 클라우드를 통해 제어 (LAN 제어가 없는 기기용, 모든 트래픽이 Midea 서버를 거칩니다)",
+          "account": "Midea 클라우드 계정 (사용 통계 센서 및 클라우드 제어용)",
+          "password": "Midea 클라우드 계정 비밀번호 (사용 통계 센서 및 클라우드 제어용)",
+          "server": "계정의 Midea 클라우드 서버 (사용 통계 센서 및 클라우드 제어용)"
         },
         "title": "구성"
       }

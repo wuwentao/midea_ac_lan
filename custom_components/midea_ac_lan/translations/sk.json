@@ -4868,7 +4868,11 @@
           "refresh_interval": "Refresh interval (0 means not refreshing actively)",
           "sensors": "Extra Snímače",
           "switches": "Extra Ovládacie prvky",
-          "customize": "Voliteľné"
+          "customize": "Voliteľné",
+          "cloud_control": "Ovládať toto zariadenie cez cloud Midea (pre zariadenia bez ovládania cez sieť LAN; všetka komunikácia prechádza cez servery Midea)",
+          "account": "Účet cloudu Midea (pre senzory štatistík používania a ovládanie cez cloud)",
+          "password": "Heslo k účtu cloudu Midea (pre senzory štatistík používania a ovládanie cez cloud)",
+          "server": "Server cloudu Midea pre účet (pre senzory štatistík používania a ovládanie cez cloud)"
         },
         "title": "Konfigurovať"
       }

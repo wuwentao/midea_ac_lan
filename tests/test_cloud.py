@@ -231,12 +231,30 @@ def test_save_and_load_account_credentials_round_trip(tmp_path: Path) -> None:
     }
 
 
+def test_save_account_credentials_is_owner_only(tmp_path: Path) -> None:
+    """Keep the plaintext-password file off-limits to group and other users."""
+    hass = _storage_hass(tmp_path)
+    save_account_credentials(hass, "user@example.com", "secret", "SmartHome")
+    mode = Path(account_store_path(hass)).stat().st_mode
+    # private=True must drop the default 0o644 group/other read bits.
+    assert mode & 0o077 == 0
+
+
 def test_load_account_credentials_malformed(tmp_path: Path) -> None:
     """Ignore a credential file that is valid JSON but not a mapping."""
     hass = _storage_hass(tmp_path)
     record = Path(account_store_path(hass))
     record.parent.mkdir(parents=True, exist_ok=True)
     record.write_text("[1, 2, 3]", encoding="utf-8")
+    assert load_account_credentials(hass) == {}
+
+
+def test_load_account_credentials_unparsable(tmp_path: Path) -> None:
+    """Treat an unparsable credential file as absent instead of raising."""
+    hass = _storage_hass(tmp_path)
+    record = Path(account_store_path(hass))
+    record.parent.mkdir(parents=True, exist_ok=True)
+    record.write_text("{ not valid json", encoding="utf-8")
     assert load_account_credentials(hass) == {}
 
 
@@ -355,6 +373,20 @@ async def test_cloud_sender_returns_none_when_login_fails() -> None:
     assert await sender(b"frame") is None
     cloud.send_transparent.assert_not_awaited()
     assert cloud.login.await_count == 2
+
+
+async def test_cloud_sender_reauthenticates_after_none_reply() -> None:
+    """Drop a stale session when a send answers None and log in again next time."""
+    cloud = Mock()
+    cloud.login = AsyncMock(return_value=True)
+    cloud.send_transparent = AsyncMock(side_effect=[b"reply", None, b"reply-2"])
+    sender = cloud_module._CloudSender(cloud, 7)
+    assert await sender(b"frame-1") == b"reply"
+    # A None reply clears the cached login so the next frame re-authenticates.
+    assert await sender(b"frame-2") is None
+    assert await sender(b"frame-3") == b"reply-2"
+    assert cloud.login.await_count == 2
+    assert cloud.send_transparent.await_count == 3
 
 
 async def test_cloud_sender_double_checked_login_under_concurrency() -> None:

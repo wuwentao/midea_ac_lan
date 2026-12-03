@@ -302,7 +302,16 @@ async def _prepare_cloud_control(
         load_account_credentials,
         hass,
     )
-    hass.data.setdefault(DOMAIN, {})[CLOUD_CREDENTIALS] = credentials
+    domain_data = hass.data.setdefault(DOMAIN, {})
+    cached = domain_data.get(CLOUD_CREDENTIALS)
+    # Entries are set up concurrently: don't let one that read account.json
+    # before another entry seeded it overwrite an already-populated cache with
+    # its stale empty snapshot (build_cloud_sender and the report coordinators
+    # read this cache through resolve_cloud_credentials).
+    if credentials.get(CONF_ACCOUNT) or not (
+        isinstance(cached, Mapping) and cached.get(CONF_ACCOUNT)
+    ):
+        domain_data[CLOUD_CREDENTIALS] = credentials
     factory = build_cloud_sender(hass, config_entry, device_id)
     if factory is not None:
         # Mark in the HA log that this device is driven entirely over the Midea
@@ -521,6 +530,14 @@ async def async_migrate_entry(hass: HomeAssistant, config_entry: ConfigEntry) ->
             # The attribute rename is independent and idempotent. Apply it now,
             # but retain 2.1 so identity discovery is retried next startup.
             _migrate_function_num(hass, config_entry, advance_version=False)
+            # Lift cloud credentials too, independently of the deferred mac/sn
+            # backfill, so they are never left orphaned in options; keep 2.1 so
+            # the backfill is retried next start.
+            await _migrate_cloud_credentials(
+                hass,
+                config_entry,
+                advance_version=False,
+            )
             return True
 
     # 2.2 -> 2.3: rename the E7/EB function number attribute without losing an
@@ -541,7 +558,7 @@ async def async_migrate_entry(hass: HomeAssistant, config_entry: ConfigEntry) ->
         config_entry.version == entry_version_2
         and migration_minor_version == entry_minor_version_3
     ):
-        await _migrate_cloud_credentials(hass, config_entry)
+        await _migrate_cloud_credentials(hass, config_entry, advance_version=True)
 
     return True
 
@@ -606,6 +623,8 @@ def _migrate_function_num(
 async def _migrate_cloud_credentials(
     hass: HomeAssistant,
     config_entry: ConfigEntry,
+    *,
+    advance_version: bool,
 ) -> None:
     """Lift legacy per-entry cloud credentials into the shared store.
 
@@ -616,6 +635,12 @@ async def _migrate_cloud_credentials(
     collision-safe across the per-entry migrations Home Assistant runs at
     startup -- then drop the three credential keys from the entry options so the
     account lives in exactly one place.
+
+    ``advance_version`` bumps the entry to minor version 4. The 2.1 -> 2.2
+    mac/serial backfill can defer and keep the entry at 2.1 for a later retry;
+    the credential lift still runs there with ``advance_version=False`` so the
+    legacy keys are never orphaned in options that ``resolve_cloud_credentials``
+    no longer reads, while the version bump waits for the deferred chain.
     """
     options = config_entry.options
     if options.get(CONF_ACCOUNT) and options.get(CONF_PASSWORD):
@@ -629,10 +654,13 @@ async def _migrate_cloud_credentials(
         for key, value in options.items()
         if key not in {CONF_ACCOUNT, CONF_PASSWORD, CONF_SERVER}
     }
-    update: dict[str, Any] = {"minor_version": 4}
+    update: dict[str, Any] = {}
+    if advance_version:
+        update["minor_version"] = 4
     if pruned != dict(options):
         update["options"] = pruned
-    hass.config_entries.async_update_entry(config_entry, **update)
+    if update:
+        hass.config_entries.async_update_entry(config_entry, **update)
 
 
 async def _async_backfill_mac_and_sn(

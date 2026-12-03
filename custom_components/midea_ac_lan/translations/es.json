@@ -4979,7 +4979,11 @@
           "refresh_interval": "Intervalo de actualización (0 significa no actualizar activamente)",
           "sensors": "Sensores extra",
           "switches": "Controles extra",
-          "customize": "Personalizar"
+          "customize": "Personalizar",
+          "cloud_control": "Controlar este dispositivo a través de la nube de Midea (para dispositivos sin control por LAN; envía todo el tráfico a través de los servidores de Midea)",
+          "account": "Cuenta de la nube de Midea (para los sensores de estadísticas de uso y el control por la nube)",
+          "password": "Contraseña de la cuenta de la nube de Midea (para los sensores de estadísticas de uso y el control por la nube)",
+          "server": "Servidor de la nube de Midea de la cuenta (para los sensores de estadísticas de uso y el control por la nube)"
         },
         "title": "Configurar"
       }

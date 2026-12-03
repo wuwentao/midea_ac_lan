@@ -5017,9 +5017,10 @@
           "sensors": "Ek sensörler",
           "switches": "Ek denetimler",
           "customize": "Özelleştir",
-          "account": "Midea bulut hesabı (kullanım istatistiği sensörleri için)",
-          "password": "Midea bulut hesabı parolası (kullanım istatistiği sensörleri için)",
-          "server": "Hesabın Midea bulut sunucusu (kullanım istatistiği sensörleri için)"
+          "cloud_control": "Bu cihazı Midea bulutu üzerinden kontrol et (LAN kontrolü olmayan cihazlar için; tüm trafiği Midea'nın sunucuları üzerinden gönderir)",
+          "account": "Midea bulut hesabı (kullanım istatistiği sensörleri ve bulut kontrolü için)",
+          "password": "Midea bulut hesabının parolası (kullanım istatistiği sensörleri ve bulut kontrolü için)",
+          "server": "Hesabın Midea bulut sunucusu (kullanım istatistiği sensörleri ve bulut kontrolü için)"
         },
         "title": "Yapılandır"
       }
