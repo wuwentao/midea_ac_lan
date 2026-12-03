@@ -5,13 +5,11 @@ from unittest.mock import Mock
 import pytest
 from homeassistant.const import (
     CONF_SWITCHES,
-    CONF_TYPE,
     STATE_OFF,
     STATE_ON,
     STATE_UNAVAILABLE,
 )
 from homeassistant.core import HomeAssistant, State
-from midealan.device import DeviceType
 from midealan.devices.ac import DeviceAttributes as ACAttributes
 
 from tests.conftest import TEST_DEVICE_ID, setup_integration
@@ -86,38 +84,3 @@ async def test_ac_prompt_tone_preserves_default_without_change(
     state = hass.states.get(PROMPT_TONE_ENTITY_ID)
     assert state is not None
     assert state.state == STATE_ON
-
-
-@pytest.mark.parametrize(
-    ("device_type", "switch_key", "initial_value", "saved_state", "expected_state"),
-    [
-        (DeviceType.AC, ACAttributes.eco_mode.value, False, STATE_ON, STATE_OFF),
-        (DeviceType.A1, PROMPT_TONE, True, STATE_OFF, STATE_ON),
-    ],
-)
-async def test_other_switches_do_not_replay_saved_state(
-    hass: HomeAssistant,
-    config_entry: MockConfigEntry,
-    mock_device: Mock,
-    device_type: DeviceType,
-    switch_key: str,
-    initial_value: bool,
-    saved_state: str,
-    expected_state: str,
-) -> None:
-    """Do not replay saved state for other AC switches or non-AC prompt tones."""
-    entity_id = f"switch.{TEST_DEVICE_ID}_{switch_key}"
-    mock_device.device_type = device_type
-    mock_device.attributes[switch_key] = initial_value
-    mock_restore_cache(hass, [State(entity_id, saved_state)])
-    hass.config_entries.async_update_entry(
-        config_entry,
-        data={**config_entry.data, CONF_TYPE: device_type},
-        options={CONF_SWITCHES: [switch_key]},
-    )
-    await setup_integration(hass, config_entry)
-
-    mock_device.set_attribute.assert_not_called()
-    state = hass.states.get(entity_id)
-    assert state is not None
-    assert state.state == expected_state

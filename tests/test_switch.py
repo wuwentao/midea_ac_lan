@@ -2,8 +2,17 @@
 
 from unittest.mock import Mock, call
 
-from homeassistant.const import Platform
+import pytest
+from homeassistant.const import (
+    CONF_SWITCHES,
+    CONF_TYPE,
+    STATE_OFF,
+    STATE_ON,
+    Platform,
+)
+from homeassistant.core import HomeAssistant, State
 from midealan.device import DeviceType
+from midealan.devices.ac import DeviceAttributes as ACAttributes
 from midealan.devices.ed import DeviceAttributes as EDAttributes
 
 from custom_components.midea_ac_lan.switch import (
@@ -13,7 +22,14 @@ from custom_components.midea_ac_lan.switch import (
     async_setup_entry,
 )
 
+from .conftest import TEST_DEVICE_ID, setup_integration
+from .ha import MockConfigEntry
 from .helpers import DeviceFactory, InstallConfig, setup_context
+
+try:
+    from pytest_homeassistant.common import mock_restore_cache
+except ImportError:
+    from pytest_homeassistant_custom_component.common import mock_restore_cache
 
 
 async def test_async_setup_entry_filters_entities(
@@ -161,3 +177,43 @@ def test_tea_bar_switches(
         call(EDAttributes.child_lock, True),
         call(EDAttributes.child_lock, False),
     ]
+
+
+@pytest.mark.usefixtures(
+    "enable_integration",
+    "mock_device_selector",
+    "switch_platform",
+)
+@pytest.mark.parametrize(
+    ("device_type", "switch_key", "initial_value", "saved_state", "expected_state"),
+    [
+        (DeviceType.AC, ACAttributes.eco_mode.value, False, STATE_ON, STATE_OFF),
+        (DeviceType.A1, ACAttributes.prompt_tone.value, True, STATE_OFF, STATE_ON),
+    ],
+)
+async def test_other_switches_do_not_replay_saved_state(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    mock_device: Mock,
+    device_type: DeviceType,
+    switch_key: str,
+    initial_value: bool,
+    saved_state: str,
+    expected_state: str,
+) -> None:
+    """Do not replay saved state for other AC switches or non-AC prompt tones."""
+    entity_id = f"switch.{TEST_DEVICE_ID}_{switch_key}"
+    mock_device.device_type = device_type
+    mock_device.attributes[switch_key] = initial_value
+    mock_restore_cache(hass, [State(entity_id, saved_state)])
+    hass.config_entries.async_update_entry(
+        config_entry,
+        data={**config_entry.data, CONF_TYPE: device_type},
+        options={CONF_SWITCHES: [switch_key]},
+    )
+    await setup_integration(hass, config_entry)
+
+    mock_device.set_attribute.assert_not_called()
+    state = hass.states.get(entity_id)
+    assert state is not None
+    assert state.state == expected_state
