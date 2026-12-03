@@ -611,13 +611,13 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
             return {"error": "cloud_none"}
 
         # get device token/key from cloud
-        keys = await self.cloud.get_cloud_keys(appliance_id)
+        cloud_keys = await self.cloud.get_cloud_keys(appliance_id)
         default_keys = await MideaCloud.get_default_keys()
+        # Keep the cloud candidates first and try the built-in fallback last.
+        # The existing default_key flag controls whether that fallback is used.
+        keys = {**cloud_keys, **default_keys} if default_key else cloud_keys
         # use token/key to connect device and confirm token result
         for k, value in keys.items():
-            # skip default_key
-            if not default_key and k == next(iter(default_keys)):
-                continue
             dm = MideaDevice(
                 name="",
                 device_id=appliance_id,

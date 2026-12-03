@@ -531,20 +531,27 @@ async def test_cloud_key_helper() -> None:
         config_flow.MideaCloud,
         "get_default_keys",
         new_callable=AsyncMock,
-        return_value={1: {}},
+        return_value={99: {"token": "44", "key": "55"}},
     ):
         assert await flow._check_key_from_cloud(DEVICE_ID) == {
             "token": "22",
             "key": "33",
         }
 
-        flow._try_connect_device = AsyncMock(side_effect=[True])
+        # The built-in fallback is tried after every cloud candidate.
+        flow._try_connect_device = AsyncMock(side_effect=[False, False, True])
+        assert await flow._check_key_from_cloud(DEVICE_ID) == {
+            "token": "44",
+            "key": "55",
+        }
+
+        flow._try_connect_device = AsyncMock(side_effect=[False, True])
         assert await flow._check_key_from_cloud(
             DEVICE_ID,
             default_key=False,
         ) == {"token": "22", "key": "33"}
 
-        flow._try_connect_device = AsyncMock(side_effect=[False])
+        flow._try_connect_device = AsyncMock(side_effect=[False, False])
         assert await flow._check_key_from_cloud(
             DEVICE_ID,
             default_key=False,
