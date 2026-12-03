@@ -225,6 +225,11 @@ defrost value is known. While the device remains online, the last reported value
 can persist if subsequent Group 5 reports are missing or incomplete. The sensor
 does not expire that value automatically.
 
+The optional Prompt Tone switch controls whether outgoing commands play a tone
+on the air conditioner. Because the appliance does not report this setting, the
+switch defaults to on on first setup and restores its last Home Assistant state
+after Home Assistant restarts.
+
 ## Built-in fresh air system
 
 Some Midea appliance be named "Fresh Air Appliance", the protocol that actually uses the air conditioner. If your fresh air appliance is identified as an air conditioner, you should check the Fresh Air Fan entity in CONFIGURE, and use this fan entity to control your fresh air appliance.\*\*\*
