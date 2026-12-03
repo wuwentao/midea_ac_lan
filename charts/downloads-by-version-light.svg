@@ -10,112 +10,112 @@
 <text x="634.7" y="890" fill="#52514e" font-size="12" text-anchor="middle">40,000</text>
 <line x1="864.0" y1="78" x2="864.0" y2="870" stroke="#e1e0d9" stroke-width="1"/>
 <text x="864.0" y="890" fill="#52514e" font-size="12" text-anchor="middle">60,000</text>
-<text x="168" y="93.0" fill="#52514e" font-size="12" text-anchor="end">v2026.11.0<tspan dx="4" font-size="11">(2026-11-20)</tspan></text>
+<text x="168" y="93.0" fill="#0b0b0b" font-size="12" text-anchor="end">v2026.11.0<tspan dx="4" fill="#898781" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">(2026-11-20)</tspan></text>
 <rect x="176" y="82.5" width="360.8" height="13" rx="3" fill="#2a78d6"/>
-<text x="542.8" y="93.0" fill="#0b0b0b" font-size="12" text-anchor="start">31,468</text>
-<text x="168" y="115.0" fill="#52514e" font-size="12" text-anchor="end">v2026.10.0<tspan dx="4" font-size="11">(2026-10-23)</tspan></text>
+<text x="542.8" y="93.0" fill="#0b0b0b" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">31,468</text>
+<text x="168" y="115.0" fill="#0b0b0b" font-size="12" text-anchor="end">v2026.10.0<tspan dx="4" fill="#898781" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">(2026-10-23)</tspan></text>
 <rect x="176" y="104.5" width="666.2" height="13" rx="3" fill="#2a78d6"/>
-<text x="848.2" y="115.0" fill="#0b0b0b" font-size="12" text-anchor="start">58,101</text>
-<text x="168" y="137.0" fill="#52514e" font-size="12" text-anchor="end">v2026.9.2<tspan dx="4" font-size="11">(2026-09-28)</tspan></text>
+<text x="848.2" y="115.0" fill="#0b0b0b" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">58,101</text>
+<text x="168" y="137.0" fill="#0b0b0b" font-size="12" text-anchor="end">v2026.9.2<tspan dx="4" fill="#898781" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">(2026-09-28)</tspan></text>
 <rect x="176" y="126.5" width="425.1" height="13" rx="3" fill="#2a78d6"/>
-<text x="607.1" y="137.0" fill="#0b0b0b" font-size="12" text-anchor="start">37,069</text>
-<text x="168" y="159.0" fill="#52514e" font-size="12" text-anchor="end">v2026.9.1<tspan dx="4" font-size="11">(2026-09-09)</tspan></text>
+<text x="607.1" y="137.0" fill="#0b0b0b" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">37,069</text>
+<text x="168" y="159.0" fill="#0b0b0b" font-size="12" text-anchor="end">v2026.9.1<tspan dx="4" fill="#898781" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">(2026-09-09)</tspan></text>
 <rect x="176" y="148.5" width="365.4" height="13" rx="3" fill="#2a78d6"/>
-<text x="547.4" y="159.0" fill="#0b0b0b" font-size="12" text-anchor="start">31,863</text>
-<text x="168" y="181.0" fill="#52514e" font-size="12" text-anchor="end">v2026.9.0<tspan dx="4" font-size="11">(2026-09-03)</tspan></text>
+<text x="547.4" y="159.0" fill="#0b0b0b" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">31,863</text>
+<text x="168" y="181.0" fill="#0b0b0b" font-size="12" text-anchor="end">v2026.9.0<tspan dx="4" fill="#898781" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">(2026-09-03)</tspan></text>
 <rect x="176" y="170.5" width="238.4" height="13" rx="3" fill="#2a78d6"/>
-<text x="420.4" y="181.0" fill="#0b0b0b" font-size="12" text-anchor="start">20,795</text>
-<text x="168" y="203.0" fill="#52514e" font-size="12" text-anchor="end">v2026.8.0<tspan dx="4" font-size="11">(2026-08-12)</tspan></text>
+<text x="420.4" y="181.0" fill="#0b0b0b" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">20,795</text>
+<text x="168" y="203.0" fill="#0b0b0b" font-size="12" text-anchor="end">v2026.8.0<tspan dx="4" fill="#898781" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">(2026-08-12)</tspan></text>
 <rect x="176" y="192.5" width="409.1" height="13" rx="3" fill="#2a78d6"/>
-<text x="591.1" y="203.0" fill="#0b0b0b" font-size="12" text-anchor="start">35,680</text>
-<text x="168" y="225.0" fill="#52514e" font-size="12" text-anchor="end">v0.7.1<tspan dx="4" font-size="11">(2026-07-27)</tspan></text>
+<text x="591.1" y="203.0" fill="#0b0b0b" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">35,680</text>
+<text x="168" y="225.0" fill="#0b0b0b" font-size="12" text-anchor="end">v0.7.1<tspan dx="4" fill="#898781" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">(2026-07-27)</tspan></text>
 <rect x="176" y="214.5" width="330.8" height="13" rx="3" fill="#2a78d6"/>
-<text x="512.8" y="225.0" fill="#0b0b0b" font-size="12" text-anchor="start">28,852</text>
-<text x="168" y="247.0" fill="#52514e" font-size="12" text-anchor="end">v0.7.0<tspan dx="4" font-size="11">(2026-07-24)</tspan></text>
+<text x="512.8" y="225.0" fill="#0b0b0b" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">28,852</text>
+<text x="168" y="247.0" fill="#0b0b0b" font-size="12" text-anchor="end">v0.7.0<tspan dx="4" fill="#898781" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">(2026-07-24)</tspan></text>
 <rect x="176" y="236.5" width="176.0" height="13" rx="3" fill="#2a78d6"/>
-<text x="358.0" y="247.0" fill="#0b0b0b" font-size="12" text-anchor="start">15,345</text>
-<text x="168" y="269.0" fill="#52514e" font-size="12" text-anchor="end">v0.6.12<tspan dx="4" font-size="11">(2026-06-17)</tspan></text>
+<text x="358.0" y="247.0" fill="#0b0b0b" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">15,345</text>
+<text x="168" y="269.0" fill="#0b0b0b" font-size="12" text-anchor="end">v0.6.12<tspan dx="4" fill="#898781" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">(2026-06-17)</tspan></text>
 <rect x="176" y="258.5" width="480.6" height="13" rx="3" fill="#2a78d6"/>
-<text x="662.6" y="269.0" fill="#0b0b0b" font-size="12" text-anchor="start">41,916</text>
-<text x="168" y="291.0" fill="#52514e" font-size="12" text-anchor="end">v0.6.11<tspan dx="4" font-size="11">(2026-03-21)</tspan></text>
+<text x="662.6" y="269.0" fill="#0b0b0b" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">41,916</text>
+<text x="168" y="291.0" fill="#0b0b0b" font-size="12" text-anchor="end">v0.6.11<tspan dx="4" fill="#898781" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">(2026-03-21)</tspan></text>
 <rect x="176" y="280.5" width="424.2" height="13" rx="3" fill="#2a78d6"/>
-<text x="606.2" y="291.0" fill="#0b0b0b" font-size="12" text-anchor="start">36,996</text>
-<text x="168" y="313.0" fill="#52514e" font-size="12" text-anchor="end">v0.6.10<tspan dx="4" font-size="11">(2025-09-30)</tspan></text>
+<text x="606.2" y="291.0" fill="#0b0b0b" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">36,996</text>
+<text x="168" y="313.0" fill="#0b0b0b" font-size="12" text-anchor="end">v0.6.10<tspan dx="4" fill="#898781" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">(2025-09-30)</tspan></text>
 <rect x="176" y="302.5" width="556.4" height="13" rx="3" fill="#2a78d6"/>
-<text x="738.4" y="313.0" fill="#0b0b0b" font-size="12" text-anchor="start">48,526</text>
-<text x="168" y="335.0" fill="#52514e" font-size="12" text-anchor="end">v0.6.9<tspan dx="4" font-size="11">(2025-08-07)</tspan></text>
+<text x="738.4" y="313.0" fill="#0b0b0b" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">48,526</text>
+<text x="168" y="335.0" fill="#0b0b0b" font-size="12" text-anchor="end">v0.6.9<tspan dx="4" fill="#898781" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">(2025-08-07)</tspan></text>
 <rect x="176" y="324.5" width="298.3" height="13" rx="3" fill="#2a78d6"/>
-<text x="480.3" y="335.0" fill="#0b0b0b" font-size="12" text-anchor="start">26,012</text>
-<text x="168" y="357.0" fill="#52514e" font-size="12" text-anchor="end">v0.6.8<tspan dx="4" font-size="11">(2025-05-19)</tspan></text>
+<text x="480.3" y="335.0" fill="#0b0b0b" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">26,012</text>
+<text x="168" y="357.0" fill="#0b0b0b" font-size="12" text-anchor="end">v0.6.8<tspan dx="4" fill="#898781" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">(2025-05-19)</tspan></text>
 <rect x="176" y="346.5" width="329.1" height="13" rx="3" fill="#2a78d6"/>
-<text x="511.1" y="357.0" fill="#0b0b0b" font-size="12" text-anchor="start">28,703</text>
-<text x="168" y="379.0" fill="#52514e" font-size="12" text-anchor="end">v0.6.7<tspan dx="4" font-size="11">(2025-03-25)</tspan></text>
+<text x="511.1" y="357.0" fill="#0b0b0b" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">28,703</text>
+<text x="168" y="379.0" fill="#0b0b0b" font-size="12" text-anchor="end">v0.6.7<tspan dx="4" fill="#898781" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">(2025-03-25)</tspan></text>
 <rect x="176" y="368.5" width="126.8" height="13" rx="3" fill="#2a78d6"/>
-<text x="308.8" y="379.0" fill="#0b0b0b" font-size="12" text-anchor="start">11,059</text>
-<text x="168" y="401.0" fill="#52514e" font-size="12" text-anchor="end">v0.6.6<tspan dx="4" font-size="11">(2025-01-16)</tspan></text>
+<text x="308.8" y="379.0" fill="#0b0b0b" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">11,059</text>
+<text x="168" y="401.0" fill="#0b0b0b" font-size="12" text-anchor="end">v0.6.6<tspan dx="4" fill="#898781" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">(2025-01-16)</tspan></text>
 <rect x="176" y="390.5" width="125.2" height="13" rx="3" fill="#2a78d6"/>
-<text x="307.2" y="401.0" fill="#0b0b0b" font-size="12" text-anchor="start">10,916</text>
-<text x="168" y="423.0" fill="#52514e" font-size="12" text-anchor="end">v0.6.5<tspan dx="4" font-size="11">(2024-10-15)</tspan></text>
+<text x="307.2" y="401.0" fill="#0b0b0b" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">10,916</text>
+<text x="168" y="423.0" fill="#0b0b0b" font-size="12" text-anchor="end">v0.6.5<tspan dx="4" fill="#898781" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">(2024-10-15)</tspan></text>
 <rect x="176" y="412.5" width="79.7" height="13" rx="3" fill="#2a78d6"/>
-<text x="261.7" y="423.0" fill="#0b0b0b" font-size="12" text-anchor="start">6,947</text>
-<text x="168" y="445.0" fill="#52514e" font-size="12" text-anchor="end">v0.6.4<tspan dx="4" font-size="11">(2024-10-10)</tspan></text>
+<text x="261.7" y="423.0" fill="#0b0b0b" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">6,947</text>
+<text x="168" y="445.0" fill="#0b0b0b" font-size="12" text-anchor="end">v0.6.4<tspan dx="4" fill="#898781" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">(2024-10-10)</tspan></text>
 <rect x="176" y="434.5" width="10.0" height="13" rx="3" fill="#2a78d6"/>
-<text x="192.0" y="445.0" fill="#0b0b0b" font-size="12" text-anchor="start">876</text>
-<text x="168" y="467.0" fill="#52514e" font-size="12" text-anchor="end">v0.6.3<tspan dx="4" font-size="11">(2024-10-09)</tspan></text>
+<text x="192.0" y="445.0" fill="#0b0b0b" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">876</text>
+<text x="168" y="467.0" fill="#0b0b0b" font-size="12" text-anchor="end">v0.6.3<tspan dx="4" fill="#898781" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">(2024-10-09)</tspan></text>
 <rect x="176" y="456.5" width="4.7" height="13" rx="3" fill="#2a78d6"/>
-<text x="186.7" y="467.0" fill="#0b0b0b" font-size="12" text-anchor="start">409</text>
-<text x="168" y="489.0" fill="#52514e" font-size="12" text-anchor="end">v0.6.2<tspan dx="4" font-size="11">(2024-10-08)</tspan></text>
+<text x="186.7" y="467.0" fill="#0b0b0b" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">409</text>
+<text x="168" y="489.0" fill="#0b0b0b" font-size="12" text-anchor="end">v0.6.2<tspan dx="4" fill="#898781" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">(2024-10-08)</tspan></text>
 <rect x="176" y="478.5" width="3.9" height="13" rx="3" fill="#2a78d6"/>
-<text x="185.9" y="489.0" fill="#0b0b0b" font-size="12" text-anchor="start">336</text>
-<text x="168" y="511.0" fill="#52514e" font-size="12" text-anchor="end">v0.6.1<tspan dx="4" font-size="11">(2024-10-06)</tspan></text>
+<text x="185.9" y="489.0" fill="#0b0b0b" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">336</text>
+<text x="168" y="511.0" fill="#0b0b0b" font-size="12" text-anchor="end">v0.6.1<tspan dx="4" fill="#898781" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">(2024-10-06)</tspan></text>
 <rect x="176" y="500.5" width="5.5" height="13" rx="3" fill="#2a78d6"/>
-<text x="187.5" y="511.0" fill="#0b0b0b" font-size="12" text-anchor="start">480</text>
-<text x="168" y="533.0" fill="#52514e" font-size="12" text-anchor="end">v0.6.0<tspan dx="4" font-size="11">(2024-10-02)</tspan></text>
+<text x="187.5" y="511.0" fill="#0b0b0b" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">480</text>
+<text x="168" y="533.0" fill="#0b0b0b" font-size="12" text-anchor="end">v0.6.0<tspan dx="4" fill="#898781" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">(2024-10-02)</tspan></text>
 <rect x="176" y="522.5" width="7.9" height="13" rx="3" fill="#2a78d6"/>
-<text x="189.9" y="533.0" fill="#0b0b0b" font-size="12" text-anchor="start">688</text>
-<text x="168" y="555.0" fill="#52514e" font-size="12" text-anchor="end">v0.5.9<tspan dx="4" font-size="11">(2024-09-22)</tspan></text>
+<text x="189.9" y="533.0" fill="#0b0b0b" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">688</text>
+<text x="168" y="555.0" fill="#0b0b0b" font-size="12" text-anchor="end">v0.5.9<tspan dx="4" fill="#898781" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">(2024-09-22)</tspan></text>
 <rect x="176" y="544.5" width="12.4" height="13" rx="3" fill="#2a78d6"/>
-<text x="194.4" y="555.0" fill="#0b0b0b" font-size="12" text-anchor="start">1,079</text>
-<text x="168" y="577.0" fill="#52514e" font-size="12" text-anchor="end">v0.5.8<tspan dx="4" font-size="11">(2024-09-20)</tspan></text>
+<text x="194.4" y="555.0" fill="#0b0b0b" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">1,079</text>
+<text x="168" y="577.0" fill="#0b0b0b" font-size="12" text-anchor="end">v0.5.8<tspan dx="4" fill="#898781" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">(2024-09-20)</tspan></text>
 <rect x="176" y="566.5" width="3.8" height="13" rx="3" fill="#2a78d6"/>
-<text x="185.8" y="577.0" fill="#0b0b0b" font-size="12" text-anchor="start">333</text>
-<text x="168" y="599.0" fill="#52514e" font-size="12" text-anchor="end">v0.5.7<tspan dx="4" font-size="11">(2024-08-15)</tspan></text>
+<text x="185.8" y="577.0" fill="#0b0b0b" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">333</text>
+<text x="168" y="599.0" fill="#0b0b0b" font-size="12" text-anchor="end">v0.5.7<tspan dx="4" fill="#898781" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">(2024-08-15)</tspan></text>
 <rect x="176" y="588.5" width="16.9" height="13" rx="3" fill="#2a78d6"/>
-<text x="198.9" y="599.0" fill="#0b0b0b" font-size="12" text-anchor="start">1,478</text>
-<text x="168" y="621.0" fill="#52514e" font-size="12" text-anchor="end">v0.5.6<tspan dx="4" font-size="11">(2024-08-14)</tspan></text>
+<text x="198.9" y="599.0" fill="#0b0b0b" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">1,478</text>
+<text x="168" y="621.0" fill="#0b0b0b" font-size="12" text-anchor="end">v0.5.6<tspan dx="4" fill="#898781" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">(2024-08-14)</tspan></text>
 <rect x="176" y="610.5" width="2.2" height="13" rx="3" fill="#2a78d6"/>
-<text x="184.2" y="621.0" fill="#0b0b0b" font-size="12" text-anchor="start">195</text>
-<text x="168" y="643.0" fill="#52514e" font-size="12" text-anchor="end">v0.5.5<tspan dx="4" font-size="11">(2024-08-07)</tspan></text>
+<text x="184.2" y="621.0" fill="#0b0b0b" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">195</text>
+<text x="168" y="643.0" fill="#0b0b0b" font-size="12" text-anchor="end">v0.5.5<tspan dx="4" fill="#898781" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">(2024-08-07)</tspan></text>
 <rect x="176" y="632.5" width="6.5" height="13" rx="3" fill="#2a78d6"/>
-<text x="188.5" y="643.0" fill="#0b0b0b" font-size="12" text-anchor="start">566</text>
-<text x="168" y="665.0" fill="#52514e" font-size="12" text-anchor="end">v0.5.4<tspan dx="4" font-size="11">(2024-07-16)</tspan></text>
+<text x="188.5" y="643.0" fill="#0b0b0b" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">566</text>
+<text x="168" y="665.0" fill="#0b0b0b" font-size="12" text-anchor="end">v0.5.4<tspan dx="4" fill="#898781" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">(2024-07-16)</tspan></text>
 <rect x="176" y="654.5" width="9.7" height="13" rx="3" fill="#2a78d6"/>
-<text x="191.7" y="665.0" fill="#0b0b0b" font-size="12" text-anchor="start">843</text>
-<text x="168" y="687.0" fill="#52514e" font-size="12" text-anchor="end">v0.5.3<tspan dx="4" font-size="11">(2024-07-12)</tspan></text>
+<text x="191.7" y="665.0" fill="#0b0b0b" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">843</text>
+<text x="168" y="687.0" fill="#0b0b0b" font-size="12" text-anchor="end">v0.5.3<tspan dx="4" fill="#898781" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">(2024-07-12)</tspan></text>
 <rect x="176" y="676.5" width="4.7" height="13" rx="3" fill="#2a78d6"/>
-<text x="186.7" y="687.0" fill="#0b0b0b" font-size="12" text-anchor="start">412</text>
-<text x="168" y="709.0" fill="#52514e" font-size="12" text-anchor="end">v0.5.2<tspan dx="4" font-size="11">(2024-07-10)</tspan></text>
+<text x="186.7" y="687.0" fill="#0b0b0b" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">412</text>
+<text x="168" y="709.0" fill="#0b0b0b" font-size="12" text-anchor="end">v0.5.2<tspan dx="4" fill="#898781" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">(2024-07-10)</tspan></text>
 <rect x="176" y="698.5" width="3.0" height="13" rx="3" fill="#2a78d6"/>
-<text x="185.0" y="709.0" fill="#0b0b0b" font-size="12" text-anchor="start">260</text>
-<text x="168" y="731.0" fill="#52514e" font-size="12" text-anchor="end">v0.5.1<tspan dx="4" font-size="11">(2024-07-10)</tspan></text>
+<text x="185.0" y="709.0" fill="#0b0b0b" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">260</text>
+<text x="168" y="731.0" fill="#0b0b0b" font-size="12" text-anchor="end">v0.5.1<tspan dx="4" fill="#898781" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">(2024-07-10)</tspan></text>
 <rect x="176" y="720.5" width="0.9" height="13" rx="3" fill="#2a78d6"/>
-<text x="182.9" y="731.0" fill="#0b0b0b" font-size="12" text-anchor="start">81</text>
-<text x="168" y="753.0" fill="#52514e" font-size="12" text-anchor="end">v0.5.0<tspan dx="4" font-size="11">(2024-07-09)</tspan></text>
+<text x="182.9" y="731.0" fill="#0b0b0b" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">81</text>
+<text x="168" y="753.0" fill="#0b0b0b" font-size="12" text-anchor="end">v0.5.0<tspan dx="4" fill="#898781" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">(2024-07-09)</tspan></text>
 <rect x="176" y="742.5" width="2.7" height="13" rx="3" fill="#2a78d6"/>
-<text x="184.7" y="753.0" fill="#0b0b0b" font-size="12" text-anchor="start">237</text>
-<text x="168" y="775.0" fill="#52514e" font-size="12" text-anchor="end">v0.4.3<tspan dx="4" font-size="11">(2024-07-02)</tspan></text>
+<text x="184.7" y="753.0" fill="#0b0b0b" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">237</text>
+<text x="168" y="775.0" fill="#0b0b0b" font-size="12" text-anchor="end">v0.4.3<tspan dx="4" fill="#898781" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">(2024-07-02)</tspan></text>
 <rect x="176" y="764.5" width="5.8" height="13" rx="3" fill="#2a78d6"/>
-<text x="187.8" y="775.0" fill="#0b0b0b" font-size="12" text-anchor="start">506</text>
-<text x="168" y="797.0" fill="#52514e" font-size="12" text-anchor="end">v0.4.2<tspan dx="4" font-size="11">(2024-06-21)</tspan></text>
+<text x="187.8" y="775.0" fill="#0b0b0b" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">506</text>
+<text x="168" y="797.0" fill="#0b0b0b" font-size="12" text-anchor="end">v0.4.2<tspan dx="4" fill="#898781" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">(2024-06-21)</tspan></text>
 <rect x="176" y="786.5" width="6.0" height="13" rx="3" fill="#2a78d6"/>
-<text x="188.0" y="797.0" fill="#0b0b0b" font-size="12" text-anchor="start">523</text>
-<text x="168" y="819.0" fill="#52514e" font-size="12" text-anchor="end">v0.4.1<tspan dx="4" font-size="11">(2024-06-02)</tspan></text>
+<text x="188.0" y="797.0" fill="#0b0b0b" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">523</text>
+<text x="168" y="819.0" fill="#0b0b0b" font-size="12" text-anchor="end">v0.4.1<tspan dx="4" fill="#898781" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">(2024-06-02)</tspan></text>
 <rect x="176" y="808.5" width="5.4" height="13" rx="3" fill="#2a78d6"/>
-<text x="187.4" y="819.0" fill="#0b0b0b" font-size="12" text-anchor="start">473</text>
-<text x="168" y="841.0" fill="#52514e" font-size="12" text-anchor="end">v0.4.0<tspan dx="4" font-size="11">(2024-05-28)</tspan></text>
+<text x="187.4" y="819.0" fill="#0b0b0b" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">473</text>
+<text x="168" y="841.0" fill="#0b0b0b" font-size="12" text-anchor="end">v0.4.0<tspan dx="4" fill="#898781" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">(2024-05-28)</tspan></text>
 <rect x="176" y="830.5" width="2.4" height="13" rx="3" fill="#2a78d6"/>
-<text x="184.4" y="841.0" fill="#0b0b0b" font-size="12" text-anchor="start">206</text>
-<text x="168" y="863.0" fill="#52514e" font-size="12" text-anchor="end">v0.3.23<tspan dx="4" font-size="11">(2024-05-13)</tspan></text>
+<text x="184.4" y="841.0" fill="#0b0b0b" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">206</text>
+<text x="168" y="863.0" fill="#0b0b0b" font-size="12" text-anchor="end">v0.3.23<tspan dx="4" fill="#898781" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">(2024-05-13)</tspan></text>
 <rect x="176" y="852.5" width="3.9" height="13" rx="3" fill="#2a78d6"/>
-<text x="185.9" y="863.0" fill="#0b0b0b" font-size="12" text-anchor="start">338</text>
+<text x="185.9" y="863.0" fill="#0b0b0b" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">338</text>
 </svg>
