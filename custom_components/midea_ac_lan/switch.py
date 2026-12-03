@@ -15,7 +15,6 @@ from homeassistant.helpers.entity import ToggleEntity
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.restore_state import RestoreEntity
 from midealan.device import DeviceType, MideaDevice
-from midealan.devices.ac import DeviceAttributes as ACAttributes
 from midealan.devices.ed import DeviceAttributes as EDAttributes
 from midealan.devices.ed import MideaEDDevice
 
@@ -50,15 +49,12 @@ async def async_setup_entry(
             and required_attribute not in device.attributes
         ):
             continue
-        if (
-            device.device_type == DeviceType.AC
-            and entity_key == ACAttributes.prompt_tone
-        ):
-            dev: MideaSwitch = MideaACPromptToneSwitch(device, entity_key)
-        elif device.device_type == DeviceType.ED and entity_key == "tea_bar":
-            dev = MideaEDTeaBarBoilSwitch(device, entity_key)
+        if device.device_type == DeviceType.ED and entity_key == "tea_bar":
+            dev: MideaSwitch = MideaEDTeaBarBoilSwitch(device, entity_key)
         elif device.device_type == DeviceType.ED and entity_key == "tea_bar_child_lock":
             dev = MideaEDTeaBarChildLockSwitch(device, entity_key)
+        elif config.get("restore_last_value"):
+            dev = MideaRestoreSwitch(device, entity_key)
         else:
             dev = MideaSwitch(device, entity_key)
         switches.append(dev)
@@ -111,17 +107,18 @@ class MideaSwitch(MideaEntity, ToggleEntity):
                 self.schedule_update_if_running()
 
 
-class MideaACPromptToneSwitch(MideaSwitch, RestoreEntity):
-    """Restore the AC prompt tone preference across Home Assistant restarts.
+class MideaRestoreSwitch(MideaSwitch, RestoreEntity):
+    """Restore the last Home Assistant state for unreported switches.
 
-    Midea AC units do not report the prompt tone setting back to clients;
-    ``midea-lan`` initializes ``prompt_tone`` to ``True`` on each restart
-    and attaches it to subsequent commands. Restoring the last Home
-    Assistant state reapplies the saved preference on startup.
+    Some Midea devices do not report the state of certain switches back
+    to clients; ``midea-lan`` initializes those attributes with their
+    defaults on each restart and attaches them to subsequent commands.
+    Restoring the last Home Assistant state reapplies the saved
+    preference on startup.
     """
 
     async def async_added_to_hass(self) -> None:
-        """Register for device updates and restore the saved prompt tone."""
+        """Register for device updates and restore the saved state."""
         await super().async_added_to_hass()
         last_state = await self.async_get_last_state()
         if last_state is None or last_state.state not in {STATE_ON, STATE_OFF}:
