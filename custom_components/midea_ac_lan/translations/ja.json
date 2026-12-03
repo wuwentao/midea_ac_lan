@@ -926,6 +926,15 @@
       },
       "menu_mark": {
         "name": "メニューマーク"
+      },
+      "fan": {
+        "name": "ファン"
+      },
+      "light": {
+        "name": "照明"
+      },
+      "aux_load": {
+        "name": "補助負荷"
       }
     },
     "button": {
@@ -1237,6 +1246,9 @@
       },
       "right_temp_set": {
         "name": "右バーナー: 設定温度"
+      },
+      "target_temperature": {
+        "name": "目標温度"
       }
     },
     "select": {
@@ -1411,7 +1423,12 @@
           "furring_clean": "除石灰",
           "disinfect": "消毒",
           "vegetable": "野菜",
-          "chop": "刻み料理"
+          "chop": "刻み料理",
+          "none": "手動",
+          "red_wine": "赤ワイン",
+          "white_wine": "白ワイン",
+          "sparkling": "スパークリングワイン",
+          "beer": "ビール"
         }
       },
       "oscillation_angle": {
@@ -4641,6 +4658,42 @@
       },
       "tips_code": {
         "name": "通知コード"
+      },
+      "ambient_temperature": {
+        "name": "周囲温度"
+      },
+      "compressor_level": {
+        "name": "コンプレッサーレベル"
+      },
+      "compressor_energy": {
+        "name": "コンプレッサー電力量"
+      },
+      "estimated_total_energy": {
+        "name": "推定総電力量"
+      },
+      "uptime": {
+        "name": "稼働時間"
+      },
+      "defrost_time": {
+        "name": "霜取り時間"
+      },
+      "aux_load_time": {
+        "name": "補助負荷の動作時間"
+      },
+      "fan_time": {
+        "name": "ファン動作時間"
+      },
+      "light_time": {
+        "name": "照明点灯時間"
+      },
+      "cabinet_sensor_raw": {
+        "name": "庫内センサー（生値）"
+      },
+      "defrost_sensor_raw": {
+        "name": "霜取りセンサー（生値）"
+      },
+      "ambient_sensor_raw": {
+        "name": "周囲センサー（生値）"
       }
     },
     "switch": {

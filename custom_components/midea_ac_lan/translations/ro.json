@@ -926,6 +926,15 @@
       },
       "menu_mark": {
         "name": "Marcaj meniu"
+      },
+      "fan": {
+        "name": "Ventilator"
+      },
+      "light": {
+        "name": "Lumină"
+      },
+      "aux_load": {
+        "name": "Sarcină auxiliară"
       }
     },
     "button": {
@@ -1237,6 +1246,9 @@
       },
       "right_temp_set": {
         "name": "Arzător drept: Temperatură țintă"
+      },
+      "target_temperature": {
+        "name": "Temperatură țintă"
       }
     },
     "select": {
@@ -1411,7 +1423,12 @@
           "furring_clean": "Detartrare",
           "disinfect": "Dezinfectare",
           "vegetable": "Legume",
-          "chop": "Alimente tocate"
+          "chop": "Alimente tocate",
+          "none": "Manual",
+          "red_wine": "Vin roșu",
+          "white_wine": "Vin alb",
+          "sparkling": "Vin spumant",
+          "beer": "Bere"
         }
       },
       "oscillation_angle": {
@@ -4641,6 +4658,42 @@
       },
       "tips_code": {
         "name": "Cod informativ"
+      },
+      "ambient_temperature": {
+        "name": "Temperatură ambientală"
+      },
+      "compressor_level": {
+        "name": "Nivel compresor"
+      },
+      "compressor_energy": {
+        "name": "Energie compresor"
+      },
+      "estimated_total_energy": {
+        "name": "Energie totală estimată"
+      },
+      "uptime": {
+        "name": "Timp de funcționare"
+      },
+      "defrost_time": {
+        "name": "Timp de dezghețare"
+      },
+      "aux_load_time": {
+        "name": "Timp sarcină auxiliară"
+      },
+      "fan_time": {
+        "name": "Timp ventilator"
+      },
+      "light_time": {
+        "name": "Timp iluminare"
+      },
+      "cabinet_sensor_raw": {
+        "name": "Senzor incintă (brut)"
+      },
+      "defrost_sensor_raw": {
+        "name": "Senzor dezghețare (brut)"
+      },
+      "ambient_sensor_raw": {
+        "name": "Senzor ambiental (brut)"
       }
     },
     "switch": {

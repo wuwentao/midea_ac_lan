@@ -926,6 +926,15 @@
       },
       "menu_mark": {
         "name": "Značka ponuky"
+      },
+      "fan": {
+        "name": "Ventilátor"
+      },
+      "light": {
+        "name": "Osvetlenie"
+      },
+      "aux_load": {
+        "name": "Pomocná záťaž"
       }
     },
     "button": {
@@ -1221,6 +1230,9 @@
       },
       "right_temp_set": {
         "name": "Pravý horák: Nastavená teplota"
+      },
+      "target_temperature": {
+        "name": "Cieľová teplota"
       }
     },
     "select": {
@@ -1364,7 +1376,12 @@
           "furring_clean": "Odvápnenie",
           "disinfect": "Dezinfekcia",
           "vegetable": "Zelenina",
-          "chop": "Nasekané potraviny"
+          "chop": "Nasekané potraviny",
+          "none": "Ručný",
+          "red_wine": "Červené víno",
+          "white_wine": "Biele víno",
+          "sparkling": "Šumivé víno",
+          "beer": "Pivo"
         }
       },
       "oscillation_angle": {
@@ -4493,6 +4510,42 @@
       },
       "tips_code": {
         "name": "Kód upozornenia"
+      },
+      "ambient_temperature": {
+        "name": "Okolitá teplota"
+      },
+      "compressor_level": {
+        "name": "Úroveň kompresora"
+      },
+      "compressor_energy": {
+        "name": "Energia kompresora"
+      },
+      "estimated_total_energy": {
+        "name": "Odhadovaná celková energia"
+      },
+      "uptime": {
+        "name": "Doba prevádzky"
+      },
+      "defrost_time": {
+        "name": "Doba odmrazovania"
+      },
+      "aux_load_time": {
+        "name": "Doba pomocnej záťaže"
+      },
+      "fan_time": {
+        "name": "Doba ventilátora"
+      },
+      "light_time": {
+        "name": "Doba osvetlenia"
+      },
+      "cabinet_sensor_raw": {
+        "name": "Snímač vnútorného priestoru (surový)"
+      },
+      "defrost_sensor_raw": {
+        "name": "Snímač odmrazovania (surový)"
+      },
+      "ambient_sensor_raw": {
+        "name": "Okolitý snímač (surový)"
       }
     },
     "switch": {

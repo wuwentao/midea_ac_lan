@@ -120,6 +120,7 @@ Please check the document links below for the supported features and usage of ea
 | C1   | Electric Wall-hung Boiler       | [C1.md](doc/C1.md) |
 | C2   | Toilet                          | [C2.md](doc/C2.md) |
 | C3   | Heat Pump Wi-Fi Controller      | [C3.md](doc/C3.md) |
+| C8   | Beverage Cooler                 | [C8.md](doc/C8.md) |
 | CA   | Refrigerator                    | [CA.md](doc/CA.md) |
 | CC   | MDV Wi-Fi Controller            | [CC.md](doc/CC.md) |
 | CD   | Heat Pump Water Heater          | [CD.md](doc/CD.md) |

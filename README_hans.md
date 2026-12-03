@@ -119,6 +119,7 @@ Midea AC LAN 由三个职责不同的仓库共同组成：
 | C1   | 电壁挂炉                    | [C1_hans.md](doc/C1_hans.md) |
 | C2   | 智能马桶                    | [C2_hans.md](doc/C2_hans.md) |
 | C3   | 热泵空调Wi-Fi线控器         | [C3_hans.md](doc/C3_hans.md) |
+| C8   | 酒柜                        | [C8_hans.md](doc/C8_hans.md) |
 | CA   | 冰箱                        | [CA_hans.md](doc/CA_hans.md) |
 | CC   | 中央空调(风管机)Wi-Fi线控器 | [CC_hans.md](doc/CC_hans.md) |
 | CD   | 空气能热水器                | [CD_hans.md](doc/CD_hans.md) |

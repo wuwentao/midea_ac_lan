@@ -926,6 +926,15 @@
       },
       "menu_mark": {
         "name": "Menü işareti"
+      },
+      "fan": {
+        "name": "Fan"
+      },
+      "light": {
+        "name": "Işık"
+      },
+      "aux_load": {
+        "name": "Yardımcı Yük"
       }
     },
     "button": {
@@ -1237,6 +1246,9 @@
       },
       "right_temp_set": {
         "name": "Sağ brülör: Hedef sıcaklık"
+      },
+      "target_temperature": {
+        "name": "Hedef Sıcaklık"
       }
     },
     "select": {
@@ -1411,7 +1423,12 @@
           "furring_clean": "Kireç çözme",
           "disinfect": "Dezenfeksiyon",
           "vegetable": "Sebze",
-          "chop": "Doğranmış yiyecek"
+          "chop": "Doğranmış yiyecek",
+          "none": "Manuel",
+          "red_wine": "Kırmızı Şarap",
+          "white_wine": "Beyaz Şarap",
+          "sparkling": "Köpüklü Şarap",
+          "beer": "Bira"
         }
       },
       "oscillation_angle": {
@@ -4641,6 +4658,42 @@
       },
       "tips_code": {
         "name": "Bilgi kodu"
+      },
+      "ambient_temperature": {
+        "name": "Ortam Sıcaklığı"
+      },
+      "compressor_level": {
+        "name": "Kompresör Seviyesi"
+      },
+      "compressor_energy": {
+        "name": "Kompresör Enerjisi"
+      },
+      "estimated_total_energy": {
+        "name": "Tahmini Toplam Enerji"
+      },
+      "uptime": {
+        "name": "Çalışma Süresi"
+      },
+      "defrost_time": {
+        "name": "Buz Çözme Süresi"
+      },
+      "aux_load_time": {
+        "name": "Yardımcı Yük Süresi"
+      },
+      "fan_time": {
+        "name": "Fan Süresi"
+      },
+      "light_time": {
+        "name": "Işık Süresi"
+      },
+      "cabinet_sensor_raw": {
+        "name": "Kabin Sensörü (Ham)"
+      },
+      "defrost_sensor_raw": {
+        "name": "Buz Çözme Sensörü (Ham)"
+      },
+      "ambient_sensor_raw": {
+        "name": "Ortam Sensörü (Ham)"
       }
     },
     "switch": {

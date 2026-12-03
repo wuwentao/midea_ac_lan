@@ -926,6 +926,15 @@
       },
       "menu_mark": {
         "name": "메뉴 표시"
+      },
+      "fan": {
+        "name": "팬"
+      },
+      "light": {
+        "name": "조명"
+      },
+      "aux_load": {
+        "name": "보조 부하"
       }
     },
     "button": {
@@ -1237,6 +1246,9 @@
       },
       "right_temp_set": {
         "name": "오른쪽 버너: 설정 온도"
+      },
+      "target_temperature": {
+        "name": "목표 온도"
       }
     },
     "select": {
@@ -1411,7 +1423,12 @@
           "furring_clean": "석회질 제거",
           "disinfect": "살균",
           "vegetable": "채소",
-          "chop": "다진 음식"
+          "chop": "다진 음식",
+          "none": "수동",
+          "red_wine": "레드 와인",
+          "white_wine": "화이트 와인",
+          "sparkling": "스파클링 와인",
+          "beer": "맥주"
         }
       },
       "oscillation_angle": {
@@ -4641,6 +4658,42 @@
       },
       "tips_code": {
         "name": "알림 코드"
+      },
+      "ambient_temperature": {
+        "name": "주변 온도"
+      },
+      "compressor_level": {
+        "name": "압축기 단계"
+      },
+      "compressor_energy": {
+        "name": "압축기 에너지"
+      },
+      "estimated_total_energy": {
+        "name": "추정 총 에너지"
+      },
+      "uptime": {
+        "name": "가동 시간"
+      },
+      "defrost_time": {
+        "name": "제상 시간"
+      },
+      "aux_load_time": {
+        "name": "보조 부하 시간"
+      },
+      "fan_time": {
+        "name": "팬 작동 시간"
+      },
+      "light_time": {
+        "name": "조명 시간"
+      },
+      "cabinet_sensor_raw": {
+        "name": "내부 센서 (원시값)"
+      },
+      "defrost_sensor_raw": {
+        "name": "제상 센서 (원시값)"
+      },
+      "ambient_sensor_raw": {
+        "name": "주변 센서 (원시값)"
       }
     },
     "switch": {
