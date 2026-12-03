@@ -27,6 +27,7 @@ from homeassistant.const import (
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from midealan.device import DeviceType, ProtocolVersion
+from midealan.exceptions import CloudError
 
 from custom_components.midea_ac_lan import config_flow
 from custom_components.midea_ac_lan.config_flow import (
@@ -853,7 +854,7 @@ async def test_auto_v3_requires_device_bound_to_account(cloud_name: str) -> None
         },
     }
     flow.cloud = Mock()
-    flow.cloud.get_device_info = AsyncMock(return_value=None)
+    flow.cloud.get_account_device_info = AsyncMock(return_value=None)
     flow._check_key_from_cloud = AsyncMock()
     flow._check_cloud_login = AsyncMock()
 
@@ -867,6 +868,53 @@ async def test_auto_v3_requires_device_bound_to_account(cloud_name: str) -> None
     }
     flow._check_key_from_cloud.assert_not_awaited()
     flow._check_cloud_login.assert_not_awaited()
+
+
+@pytest.mark.parametrize("cloud_name", ["SmartHome", "美的美居"])
+async def test_auto_v3_reports_account_lookup_failure(cloud_name: str) -> None:
+    """Do not report a temporary cloud lookup failure as missing binding."""
+    flow = make_flow()
+    flow.available_device = {DEVICE_ID: "Device"}
+    flow.devices = {DEVICE_ID: discovered_device(protocol=ProtocolVersion.V3)}
+    flow.hass.async_add_executor_job.return_value = {}
+    flow.hass.data = {
+        DOMAIN: {
+            "login_data": {
+                CONF_SERVER: cloud_name,
+                CONF_ACCOUNT: "user",
+                CONF_PASSWORD: "password",
+            },
+            "login_mode": "input",
+        },
+    }
+    flow.cloud = Mock()
+    flow.cloud.get_account_device_info = AsyncMock(
+        side_effect=CloudError("lookup failed"),
+    )
+    flow._check_key_from_cloud = AsyncMock()
+
+    result = await flow.async_step_auto({CONF_DEVICE: DEVICE_ID})
+
+    assert result["errors"] == {
+        "base": (
+            "Unable to verify whether the appliance is added to this SmartHome "
+            "or Meiju account. Check the cloud connection and try again."
+        ),
+    }
+    flow._check_key_from_cloud.assert_not_awaited()
+
+
+async def test_cloud_device_info_without_cloud_returns_none() -> None:
+    """Skip optional device metadata lookup when no cloud is available."""
+    flow = make_flow()
+
+    assert (
+        await flow._get_cloud_device_info(
+            DEVICE_ID,
+            account_binding_required=False,
+        )
+        is None
+    )
 
 
 @pytest.mark.parametrize("cloud_name", ["SmartHome", "美的美居"])
@@ -889,7 +937,7 @@ async def test_auto_v3_bound_account_failure_skips_preset_fallback(
         },
     }
     flow.cloud = Mock()
-    flow.cloud.get_device_info = AsyncMock(return_value={"name": "Device"})
+    flow.cloud.get_account_device_info = AsyncMock(return_value={"name": "Device"})
     flow._check_key_from_cloud = AsyncMock(return_value={"error": "missing"})
     flow._check_cloud_login = AsyncMock()
 

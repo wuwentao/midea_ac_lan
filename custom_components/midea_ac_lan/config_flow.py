@@ -58,6 +58,7 @@ from midealan.cloud import (
 )
 from midealan.device import DeviceType, MideaDevice, ProtocolVersion
 from midealan.discover import discover
+from midealan.exceptions import CloudError
 
 if TYPE_CHECKING:
     from aiohttp import ClientSession
@@ -103,6 +104,10 @@ _ACCOUNT_BOUND_CLOUDS = ("SmartHome", "美的美居")
 _DEVICE_NOT_BOUND_ERROR = (
     "The appliance is not added to this SmartHome or Meiju account. "
     "Add it in the official app before setup."
+)
+_DEVICE_LOOKUP_ERROR = (
+    "Unable to verify whether the appliance is added to this SmartHome or "
+    "Meiju account. Check the cloud connection and try again."
 )
 _ACCOUNT_AUTH_ERROR = (
     "The appliance could not be authenticated using this account's cloud "
@@ -643,6 +648,25 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
         )
         return {"error": "connect_error"}
 
+    async def _get_cloud_device_info(
+        self,
+        device_id: int,
+        *,
+        account_binding_required: bool,
+    ) -> dict[str, Any] | None:
+        """Return cloud device metadata, with strict ownership lookup when needed.
+
+        Returns
+        -------
+        Device metadata, or ``None`` when the device is absent.
+
+        """
+        if self.cloud is None:
+            return None
+        if account_binding_required:
+            return await self.cloud.get_account_device_info(device_id)
+        return await self.cloud.get_device_info(device_id)
+
     @staticmethod
     async def _try_connect_device(dm: MideaDevice) -> bool:
         """Connect to a device, closing the socket afterwards.
@@ -842,19 +866,23 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
             # Get device information and verify account ownership before asking
             # SmartHome/Meiju for credentials that are scoped to that account.
             cloud_name = self._added_with_cloud_name()
-            device_info = (
-                await self.cloud.get_device_info(device_id)
-                if self.cloud is not None
-                else None
+            account_binding_required = _is_account_bound_cloud(cloud_name) and (
+                device.get(CONF_PROTOCOL) == ProtocolVersion.V3
+                or device.get("sn_encrypted")
             )
-            if (
-                _is_account_bound_cloud(cloud_name)
-                and (
-                    device.get(CONF_PROTOCOL) == ProtocolVersion.V3
-                    or device.get("sn_encrypted")
+            try:
+                device_info = await self._get_cloud_device_info(
+                    device_id,
+                    account_binding_required=account_binding_required,
                 )
-                and device_info is None
-            ):
+            except CloudError:
+                _LOGGER.exception(
+                    "Unable to verify whether the device is present in the "
+                    "authenticated %s account",
+                    cloud_name,
+                )
+                return await self.async_step_auto(error=_DEVICE_LOOKUP_ERROR)
+            if account_binding_required and device_info is None:
                 _LOGGER.error(
                     "Device is not present in the authenticated %s account; "
                     "SmartHome and Meiju require the appliance to be added "
