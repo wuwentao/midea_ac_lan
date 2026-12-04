@@ -3,10 +3,17 @@
 from typing import Any, cast
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import CONF_DEVICE_ID, CONF_SWITCHES, Platform
+from homeassistant.const import (
+    CONF_DEVICE_ID,
+    CONF_SWITCHES,
+    STATE_OFF,
+    STATE_ON,
+    Platform,
+)
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity import ToggleEntity
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.restore_state import RestoreEntity
 from midealan.device import DeviceType, MideaDevice
 from midealan.devices.ed import DeviceAttributes as EDAttributes
 from midealan.devices.ed import MideaEDDevice
@@ -43,9 +50,11 @@ async def async_setup_entry(
         ):
             continue
         if device.device_type == DeviceType.ED and entity_key == "tea_bar":
-            dev = MideaEDTeaBarBoilSwitch(device, entity_key)
+            dev: MideaSwitch = MideaEDTeaBarBoilSwitch(device, entity_key)
         elif device.device_type == DeviceType.ED and entity_key == "tea_bar_child_lock":
             dev = MideaEDTeaBarChildLockSwitch(device, entity_key)
+        elif config.get("restore_last_value"):
+            dev = MideaRestoreSwitch(device, entity_key)
         else:
             dev = MideaSwitch(device, entity_key)
         switches.append(dev)
@@ -96,6 +105,31 @@ class MideaSwitch(MideaEntity, ToggleEntity):
             self._optimistic_value = False
             if self.hass:
                 self.schedule_update_if_running()
+
+
+class MideaRestoreSwitch(MideaSwitch, RestoreEntity):
+    """Restore the last Home Assistant state for unreported switches.
+
+    Some Midea devices do not report the state of certain switches back
+    to clients; ``midea-lan`` initializes those attributes with their
+    defaults on each restart and attaches them to subsequent commands.
+    Restoring the last Home Assistant state reapplies the saved
+    preference on startup.
+    """
+
+    async def async_added_to_hass(self) -> None:
+        """Register for device updates and restore the saved state."""
+        await super().async_added_to_hass()
+        last_state = await self.async_get_last_state()
+        if last_state is None or last_state.state not in {STATE_ON, STATE_OFF}:
+            return
+        restored_on = last_state.state == STATE_ON
+        if restored_on == self.is_on:
+            return
+        if restored_on:
+            await self.async_turn_on()
+        else:
+            await self.async_turn_off()
 
 
 class MideaEDTeaBarBoilSwitch(MideaSwitch):
