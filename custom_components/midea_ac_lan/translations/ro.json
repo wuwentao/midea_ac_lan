@@ -2704,6 +2704,18 @@
       "compressor_voltage": {
         "name": "Tensiune compresor"
       },
+      "compressor_cumulative_hours": {
+        "name": "Durata cumulată de funcționare a compresorului"
+      },
+      "defrost_phase": {
+        "name": "Faza de dezghețare"
+      },
+      "outdoor_fan_target_speed": {
+        "name": "Turația țintă a ventilatorului exterior"
+      },
+      "compressor_current_runtime": {
+        "name": "Durata curentă de funcționare a compresorului (valoare raportată de dispozitiv)"
+      },
       "compressor_power": {
         "name": "Putere compresor"
       },

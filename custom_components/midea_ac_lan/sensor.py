@@ -3,8 +3,8 @@
 import logging
 import math
 import time
-from datetime import timedelta
-from typing import Any, cast
+from datetime import datetime, timedelta
+from typing import TYPE_CHECKING, Any, cast
 
 from homeassistant.components.sensor import (
     RestoreSensor,
@@ -16,7 +16,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_DEVICE_ID, CONF_SENSORS, Platform
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from homeassistant.helpers.event import async_track_time_interval
+from homeassistant.helpers.event import async_call_later, async_track_time_interval
 from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.helpers.typing import StateType
 from midealan.device import MideaDevice
@@ -24,9 +24,12 @@ from midealan.devices.e1 import MideaE1Device
 from midealan.devices.e3.cloud import E3DayReport
 
 from .cloud import MideaCloudCoordinator, create_cloud_report_coordinator
-from .const import DEVICES, DOMAIN, supports_device
+from .const import CONF_REFRESH_INTERVAL, DEVICES, DOMAIN, supports_device
 from .midea_devices import MIDEA_DEVICES
 from .midea_entity import MideaEntity
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -82,6 +85,15 @@ async def async_setup_entry(
                 continue
             sensors.append(
                 MideaCloudUsageSensor(device, entity_key, cloud_coordinator),
+            )
+        elif config.get("expire_transient_value"):
+            refresh_interval = config_entry.options.get(CONF_REFRESH_INTERVAL, 30)
+            sensors.append(
+                MideaTransientSensor(
+                    device,
+                    entity_key,
+                    max(30, 2 * refresh_interval),
+                ),
             )
         elif config.get("estimate"):
             sensor = MideaEstimatedUsageSensor(device, entity_key)
@@ -229,6 +241,55 @@ class MideaSensor(MideaEntity, SensorEntity):
     def _async_timer_update(self, _now: Any) -> None:  # ruff:ignore[any-type]
         """Update timer state every second."""
         self.schedule_update_ha_state()
+
+
+class MideaTransientSensor(MideaSensor):
+    """Expire transient diagnostic telemetry if full reports stop."""
+
+    def __init__(self, device: MideaDevice, entity_key: str, timeout: int) -> None:
+        """Hold only a fresh value from this subscription."""
+        super().__init__(device, entity_key)
+        self._timeout = timeout
+        self._reported_value: StateType = None
+        self._cancel_expiry: Callable[[], None] | None = None
+
+    @property
+    def native_value(self) -> StateType:
+        """Last value received within the freshness window."""
+        return self._reported_value
+
+    async def async_will_remove_from_hass(self) -> None:
+        """Cancel the pending expiry when the sensor is removed."""
+        self._cancel_value_expiry()
+        await super().async_will_remove_from_hass()
+
+    def _cancel_value_expiry(self) -> None:
+        if self._cancel_expiry is not None:
+            self._cancel_expiry()
+            self._cancel_expiry = None
+
+    @callback
+    def update_state(self, status: Any) -> None:  # ruff:ignore[any-type]
+        """Refresh the deadline on every complete report."""
+        if status.get("available") is False or self._entity_key in status:
+            self._cancel_value_expiry()
+            self._reported_value = (
+                None if status.get("available") is False else status[self._entity_key]
+            )
+            if self._reported_value is not None:
+                self._cancel_expiry = async_call_later(
+                    self.hass,
+                    self._timeout,
+                    self._async_expire_transient_value,
+                )
+        super().update_state(status)
+
+    @callback
+    def _async_expire_transient_value(self, _now: datetime) -> None:
+        """Publish unknown when the value expires while connected."""
+        self._cancel_expiry = None
+        self._reported_value = None
+        self.schedule_update_if_running()
 
 
 class MideaCloudUsageSensor(MideaSensor):

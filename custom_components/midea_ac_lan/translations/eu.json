@@ -2704,6 +2704,18 @@
       "compressor_voltage": {
         "name": "Konpresorearen tentsioa"
       },
+      "compressor_cumulative_hours": {
+        "name": "Konpresorearen funtzionamendu-denbora metatua"
+      },
+      "defrost_phase": {
+        "name": "Desizozte-fasea"
+      },
+      "outdoor_fan_target_speed": {
+        "name": "Kanpoko haizagailuaren helburuko abiadura"
+      },
+      "compressor_current_runtime": {
+        "name": "Konpresorearen uneko funtzionamendu-denbora (gailuaren balioa)"
+      },
       "compressor_power": {
         "name": "Konpresorearen potentzia"
       },

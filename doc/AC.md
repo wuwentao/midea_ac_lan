@@ -230,6 +230,20 @@ on the air conditioner. Because the appliance does not report this setting, the
 switch defaults to on on first setup and restores its last Home Assistant state
 after Home Assistant restarts.
 
+### Optional C1 group 5 diagnostics
+
+The sensor selector offers these diagnostics on devices whose library exposes the
+corresponding attributes:
+
+- Defrost Phase reports 0 (inactive), 1 (starting), 2 (active), or 3 (ending).
+- Cumulative Compressor Runtime reports the appliance counter in hours.
+- Current Compressor Runtime reports the device counter in 64-second steps.
+  It wraps to zero after 16,384 seconds. A decrease alone does not indicate
+  a compressor stop.
+- Outdoor Fan Target Speed reports the commanded speed in rpm.
+
+Phase, current runtime, and target speed expire when no fresh report arrives.
+
 ## Built-in fresh air system
 
 Some Midea appliance be named "Fresh Air Appliance", the protocol that actually uses the air conditioner. If your fresh air appliance is identified as an air conditioner, you should check the Fresh Air Fan entity in CONFIGURE, and use this fan entity to control your fresh air appliance.\*\*\*

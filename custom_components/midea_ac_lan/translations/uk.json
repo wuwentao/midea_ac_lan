@@ -2704,6 +2704,18 @@
       "compressor_voltage": {
         "name": "Напруга компресора"
       },
+      "compressor_cumulative_hours": {
+        "name": "Сумарний час роботи компресора"
+      },
+      "defrost_phase": {
+        "name": "Фаза розморожування"
+      },
+      "outdoor_fan_target_speed": {
+        "name": "Цільова швидкість зовнішнього вентилятора"
+      },
+      "compressor_current_runtime": {
+        "name": "Поточний час роботи компресора (значення пристрою)"
+      },
       "compressor_power": {
         "name": "Потужність компресора"
       },

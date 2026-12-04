@@ -2704,6 +2704,18 @@
       "compressor_voltage": {
         "name": "Napon kompresora"
       },
+      "compressor_cumulative_hours": {
+        "name": "Ukupno vrijeme rada kompresora"
+      },
+      "defrost_phase": {
+        "name": "Faza odmrzavanja"
+      },
+      "outdoor_fan_target_speed": {
+        "name": "Ciljna brzina vanjskog ventilatora"
+      },
+      "compressor_current_runtime": {
+        "name": "Trenutačno vrijeme rada kompresora (vrijednost uređaja)"
+      },
       "compressor_power": {
         "name": "Snaga kompresora"
       },

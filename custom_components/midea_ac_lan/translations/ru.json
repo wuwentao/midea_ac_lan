@@ -2684,6 +2684,18 @@
       "compressor_voltage": {
         "name": "Напряжение компрессора"
       },
+      "compressor_cumulative_hours": {
+        "name": "Накопленное время работы компрессора"
+      },
+      "defrost_phase": {
+        "name": "Фаза оттайки"
+      },
+      "outdoor_fan_target_speed": {
+        "name": "Целевая скорость наружного вентилятора"
+      },
+      "compressor_current_runtime": {
+        "name": "Текущее время работы компрессора (значение устройства)"
+      },
       "compressor_power": {
         "name": "Мощность компрессора"
       },

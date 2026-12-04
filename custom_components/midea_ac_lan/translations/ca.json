@@ -2704,6 +2704,18 @@
       "compressor_voltage": {
         "name": "Tensió del compressor"
       },
+      "compressor_cumulative_hours": {
+        "name": "Temps acumulat de funcionament del compressor"
+      },
+      "defrost_phase": {
+        "name": "Fase de desglaç"
+      },
+      "outdoor_fan_target_speed": {
+        "name": "Velocitat objectiu del ventilador exterior"
+      },
+      "compressor_current_runtime": {
+        "name": "Temps de funcionament actual del compressor (valor del dispositiu)"
+      },
       "compressor_power": {
         "name": "Potència del compressor"
       },

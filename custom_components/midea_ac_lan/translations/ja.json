@@ -2704,6 +2704,18 @@
       "compressor_voltage": {
         "name": "コンプレッサー電圧"
       },
+      "compressor_cumulative_hours": {
+        "name": "圧縮機の累積運転時間"
+      },
+      "defrost_phase": {
+        "name": "霜取り段階"
+      },
+      "outdoor_fan_target_speed": {
+        "name": "室外機ファンの目標回転数"
+      },
+      "compressor_current_runtime": {
+        "name": "圧縮機の現在の運転時間（機器報告値）"
+      },
       "compressor_power": {
         "name": "コンプレッサー出力"
       },

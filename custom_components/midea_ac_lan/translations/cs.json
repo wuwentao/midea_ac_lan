@@ -2704,6 +2704,18 @@
       "compressor_voltage": {
         "name": "Napětí kompresoru"
       },
+      "compressor_cumulative_hours": {
+        "name": "Celková doba chodu kompresoru"
+      },
+      "defrost_phase": {
+        "name": "Fáze odmrazování"
+      },
+      "outdoor_fan_target_speed": {
+        "name": "Cílové otáčky venkovního ventilátoru"
+      },
+      "compressor_current_runtime": {
+        "name": "Aktuální doba chodu kompresoru (hodnota zařízení)"
+      },
       "compressor_power": {
         "name": "Příkon kompresoru"
       },

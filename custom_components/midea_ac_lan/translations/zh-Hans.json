@@ -2701,6 +2701,18 @@
       "compressor_voltage": {
         "name": "压缩机电压"
       },
+      "compressor_cumulative_hours": {
+        "name": "压缩机累计运行时间"
+      },
+      "defrost_phase": {
+        "name": "化霜阶段"
+      },
+      "outdoor_fan_target_speed": {
+        "name": "室外机风扇目标转速"
+      },
+      "compressor_current_runtime": {
+        "name": "压缩机当前运行时间（设备值）"
+      },
       "compressor_power": {
         "name": "压缩机功率"
       },

@@ -2704,6 +2704,18 @@
       "compressor_voltage": {
         "name": "압축기 전압"
       },
+      "compressor_cumulative_hours": {
+        "name": "압축기 누적 운전 시간"
+      },
+      "defrost_phase": {
+        "name": "제상 단계"
+      },
+      "outdoor_fan_target_speed": {
+        "name": "실외기 팬 목표 회전 속도"
+      },
+      "compressor_current_runtime": {
+        "name": "현재 압축기 운전 시간(기기 보고값)"
+      },
       "compressor_power": {
         "name": "압축기 전력"
       },

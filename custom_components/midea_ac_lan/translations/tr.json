@@ -2704,6 +2704,18 @@
       "compressor_voltage": {
         "name": "Kompresör Voltajı"
       },
+      "compressor_cumulative_hours": {
+        "name": "Kompresörün birikimli çalışma süresi"
+      },
+      "defrost_phase": {
+        "name": "Buz çözme aşaması"
+      },
+      "outdoor_fan_target_speed": {
+        "name": "Dış ünite fanı hedef devri"
+      },
+      "compressor_current_runtime": {
+        "name": "Mevcut kompresör çalışma süresi (cihaz değeri)"
+      },
       "compressor_power": {
         "name": "Kompresör Gücü"
       },

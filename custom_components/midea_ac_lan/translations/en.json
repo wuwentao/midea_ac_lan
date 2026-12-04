@@ -2701,6 +2701,18 @@
       "compressor_voltage": {
         "name": "Compressor Voltage"
       },
+      "compressor_cumulative_hours": {
+        "name": "Cumulative compressor runtime"
+      },
+      "defrost_phase": {
+        "name": "Defrost phase"
+      },
+      "outdoor_fan_target_speed": {
+        "name": "Outdoor fan target speed"
+      },
+      "compressor_current_runtime": {
+        "name": "Current compressor runtime (device value)"
+      },
       "compressor_power": {
         "name": "Compressor Power"
       },

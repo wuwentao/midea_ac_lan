@@ -2704,6 +2704,18 @@
       "compressor_voltage": {
         "name": "Napięcie sprężarki"
       },
+      "compressor_cumulative_hours": {
+        "name": "Łączny czas pracy sprężarki"
+      },
+      "defrost_phase": {
+        "name": "Faza odszraniania"
+      },
+      "outdoor_fan_target_speed": {
+        "name": "Docelowa prędkość wentylatora jednostki zewnętrznej"
+      },
+      "compressor_current_runtime": {
+        "name": "Bieżący czas pracy sprężarki (wartość z urządzenia)"
+      },
       "compressor_power": {
         "name": "Moc sprężarki"
       },
