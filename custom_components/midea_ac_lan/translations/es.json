@@ -1290,7 +1290,7 @@
           "single_disinfect": "Solo desinfección",
           "high_temp_wash": "Alta temperatura",
           "wash_dry": "Lavado y secado",
-          "anion1": "Ion Dishfresh"
+          "anion1": "Desodorización iónica"
         }
       },
       "load": {
@@ -1470,7 +1470,7 @@
           "single_disinfect": "Solo desinfección",
           "high_temp_wash": "Alta temperatura",
           "wash_dry": "Lavado y secado",
-          "anion1": "Ion Dishfresh"
+          "anion1": "Desodorización iónica"
         }
       },
       "water_level_set": {
@@ -1898,7 +1898,7 @@
           "single_disinfect": "Solo desinfección",
           "high_temp_wash": "Alta temperatura",
           "wash_dry": "Lavado y secado",
-          "anion1": "Ion Dishfresh"
+          "anion1": "Desodorización iónica"
         }
       },
       "dishwasher_status": {

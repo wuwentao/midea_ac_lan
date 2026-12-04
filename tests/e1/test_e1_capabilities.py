@@ -22,6 +22,34 @@ STATE_ENTITIES = (
     ("sensor", "dishwasher_progress"),
     ("sensor", "operator"),
 )
+EXPECTED_LOCALES = {
+    "bg",
+    "ca",
+    "cs",
+    "de",
+    "en",
+    "es",
+    "eu",
+    "fr",
+    "hr",
+    "hu",
+    "it",
+    "ja",
+    "ko",
+    "mk",
+    "nb",
+    "nl",
+    "pl",
+    "pt",
+    "ro",
+    "ru",
+    "sk",
+    "sl",
+    "tr",
+    "uk",
+    "zh-Hans",
+    "zh-Hant",
+}
 
 
 def _device(model: str) -> MideaE1Device:
@@ -69,26 +97,44 @@ def test_program_selection_uses_model_codes(entity_key: str) -> None:
 
 
 def test_state_translations_cover_every_locale() -> None:
-    """Keep E1 program and cycle-state labels complete in every locale."""
+    """Keep all E1 entity names and states complete in every locale."""
     english = json.loads(
         (TRANSLATIONS_DIR / "en.json").read_text(encoding="utf-8"),
     )["entity"]
-    for translation_file in TRANSLATIONS_DIR.glob("*.json"):
+    translation_files = {
+        translation_file.stem: translation_file
+        for translation_file in TRANSLATIONS_DIR.glob("*.json")
+    }
+    assert translation_files.keys() == EXPECTED_LOCALES
+
+    for locale, translation_file in translation_files.items():
         translated = json.loads(translation_file.read_text(encoding="utf-8"))["entity"]
         for platform, translation_key in STATE_ENTITIES:
-            expected_states = english[platform][translation_key]["state"]
-            translated_states = translated[platform][translation_key]["state"]
-            assert expected_states.keys() <= translated_states.keys()
-            assert all(translated_states[state].strip() for state in expected_states)
+            expected_entity = english[platform][translation_key]
+            translated_entity = translated[platform][translation_key]
+            assert translated_entity["name"].strip(), locale
+            assert (
+                translated_entity["state"].keys() == expected_entity["state"].keys()
+            ), (
+                locale,
+                platform,
+                translation_key,
+            )
+            assert all(
+                value.strip() for value in translated_entity["state"].values()
+            ), (
+                locale,
+                platform,
+                translation_key,
+            )
 
         program_states = translated["select"]["program"]["state"]
         select_states = translated["select"]["wash_mode"]["state"]
         sensor_states = translated["sensor"]["dishwasher_mode"]["state"]
-        assert all(
-            value == select_states[state] == sensor_states[state]
-            for state, value in program_states.items()
-            if state in english["select"]["program"]["state"]
-        )
+        assert select_states == sensor_states, locale
+        assert program_states == {
+            state: select_states[state] for state in program_states
+        }, locale
 
 
 @pytest.mark.parametrize(

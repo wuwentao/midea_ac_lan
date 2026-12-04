@@ -1290,7 +1290,7 @@
           "single_disinfect": "Только дезинфекция",
           "high_temp_wash": "Высокая температура",
           "wash_dry": "Мойка и сушка",
-          "anion1": "Ion Dishfresh"
+          "anion1": "Ионное освежение"
         }
       },
       "load": {
@@ -1470,7 +1470,7 @@
           "single_disinfect": "Только дезинфекция",
           "high_temp_wash": "Высокая температура",
           "wash_dry": "Мойка и сушка",
-          "anion1": "Ion Dishfresh"
+          "anion1": "Ионное освежение"
         }
       },
       "water_level_set": {
@@ -1898,7 +1898,7 @@
           "single_disinfect": "Только дезинфекция",
           "high_temp_wash": "Высокая температура",
           "wash_dry": "Мойка и сушка",
-          "anion1": "Ion Dishfresh"
+          "anion1": "Ионное освежение"
         }
       },
       "dishwasher_status": {

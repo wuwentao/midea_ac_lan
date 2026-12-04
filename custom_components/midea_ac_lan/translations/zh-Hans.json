@@ -1289,7 +1289,6 @@
       "program": {
         "name": "程序",
         "state": {
-          "neutral_gear": "无",
           "auto_wash": "自动洗",
           "strong_wash": "强力洗",
           "standard_wash": "标准洗",
