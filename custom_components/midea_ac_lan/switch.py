@@ -115,6 +115,32 @@ class MideaSwitch(MideaEntity, ToggleEntity):
             if self.hass:
                 self.schedule_update_if_running()
 
+    async def async_turn_on(
+        self,
+        **kwargs: Any,  # noqa: ARG002
+    ) -> None:
+        """Turn on a CA switch through its awaited device transaction."""
+        if self._device.device_type == DeviceType.CA:
+            await self._device.async_set_attribute(
+                attr=self._attribute_key,
+                value=self._config.get("on_value", True),
+            )
+            return
+        await self.hass.async_add_executor_job(self.turn_on)
+
+    async def async_turn_off(
+        self,
+        **kwargs: Any,  # noqa: ARG002
+    ) -> None:
+        """Turn off a CA switch through its awaited device transaction."""
+        if self._device.device_type == DeviceType.CA:
+            await self._device.async_set_attribute(
+                attr=self._attribute_key,
+                value=self._config.get("off_value", False),
+            )
+            return
+        await self.hass.async_add_executor_job(self.turn_off)
+
 
 class MideaRestoreSwitch(MideaSwitch, RestoreEntity):
     """Restore the last Home Assistant state for unreported switches.

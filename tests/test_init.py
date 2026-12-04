@@ -189,7 +189,7 @@ async def test_async_setup_registers_and_runs_services(
     device.device_type = 1
     hass.data[DOMAIN][DEVICES] = {7: device}
 
-    set_attribute(
+    await set_attribute(
         SimpleNamespace(data={"device_id": 7, "attribute": "mapped", "value": 3}),
     )
     device.set_attribute.assert_called_once_with(attr="target", value=3)
@@ -197,32 +197,32 @@ async def test_async_setup_registers_and_runs_services(
     legacy_service_data = set_attribute_schema(
         {"device_id": 7, "attribute": "legacy_mapped", "value": 4},
     )
-    set_attribute(SimpleNamespace(data=legacy_service_data))
+    await set_attribute(SimpleNamespace(data=legacy_service_data))
     device.set_attribute.assert_called_once_with(attr="target", value=4)
     device.set_attribute.reset_mock()
-    set_attribute(
+    await set_attribute(
         SimpleNamespace(data={"device_id": 7, "attribute": "sensor", "value": 3}),
     )
     device.set_attribute.assert_not_called()
 
     device.device_type = DeviceType.AC
-    set_attribute(
+    await set_attribute(
         SimpleNamespace(
             data={"device_id": 7, "attribute": "fan_speed", "value": "auto"},
         ),
     )
     device.set_attribute.assert_called_once_with(attr="fan_speed", value=102)
     device.set_attribute.reset_mock()
-    set_attribute(
+    await set_attribute(
         SimpleNamespace(data={"device_id": 7, "attribute": "fan_speed", "value": 102}),
     )
     device.set_attribute.assert_called_once_with(attr="fan_speed", value=102)
     device.set_attribute.reset_mock()
-    set_attribute(
+    await set_attribute(
         SimpleNamespace(data={"device_id": 7, "attribute": "fan_speed", "value": 103}),
     )
     device.set_attribute.assert_not_called()
-    set_attribute(
+    await set_attribute(
         SimpleNamespace(data={"device_id": 999, "attribute": "mapped", "value": 1}),
     )
 
@@ -237,6 +237,38 @@ async def test_async_setup_registers_and_runs_services(
     send_command(
         SimpleNamespace(data={"device_id": 999, "cmd_type": 2, "cmd_body": "01"}),
     )
+
+
+async def test_set_attribute_service_awaits_ca_transaction(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Route CA mode service requests through the awaited device API."""
+    hass = Mock()
+    hass.data = {}
+    hass.services.async_register = Mock()
+    monkeypatch.setattr(
+        midea_ac_lan,
+        "MIDEA_DEVICES",
+        {DeviceType.CA: {"entities": {"holiday_mode": {"type": Platform.SWITCH}}}},
+    )
+    assert await midea_ac_lan.async_setup(hass, {})
+    set_attribute = hass.services.async_register.call_args_list[0].args[2]
+    device = Mock()
+    device.device_type = DeviceType.CA
+    device.async_set_attribute = AsyncMock()
+    hass.data[DOMAIN][DEVICES] = {7: device}
+
+    await set_attribute(
+        SimpleNamespace(
+            data={"device_id": 7, "attribute": "holiday_mode", "value": True},
+        ),
+    )
+
+    device.async_set_attribute.assert_awaited_once_with(
+        attr="holiday_mode",
+        value=True,
+    )
+    device.set_attribute.assert_not_called()
 
 
 def entry_data(**overrides: object) -> dict[str, object]:

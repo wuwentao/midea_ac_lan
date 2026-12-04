@@ -186,7 +186,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:  # ruff:
             if legacy_attribute not in attributes:
                 attributes.append(legacy_attribute)
 
-    def service_set_attribute(service: Any) -> None:  # ruff:ignore[any-type]
+    async def service_set_attribute(service: Any) -> None:  # ruff:ignore[any-type]
         """Set service attribute func."""
         device_id: int = service.data["device_id"]
         requested_attr = service.data["attribute"]
@@ -203,7 +203,13 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:  # ruff:
             if dev_ := MIDEA_DEVICES.get(dev.device_type):
                 item = cast("dict", dev_["entities"]).get(attr)
             if item is not None and item.get("type") in EXTRA_SWITCH:
-                dev.set_attribute(attr=item.get("attribute", attr), value=value)
+                if dev.device_type == DeviceType.CA:
+                    await dev.async_set_attribute(
+                        attr=item.get("attribute", attr),
+                        value=value,
+                    )
+                else:
+                    dev.set_attribute(attr=item.get("attribute", attr), value=value)
             elif (
                 dev.device_type == DeviceType.AC
                 and attr == "fan_speed"
