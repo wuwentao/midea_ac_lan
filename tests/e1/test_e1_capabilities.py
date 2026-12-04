@@ -1,5 +1,7 @@
 """E1 selectors and usage sensors consume the library's model capabilities."""
 
+import json
+from pathlib import Path
 from unittest.mock import Mock, patch
 
 import pytest
@@ -8,6 +10,18 @@ from midealan.devices.e1 import DeviceAttributes, MideaE1Device
 
 from custom_components.midea_ac_lan.select import MideaSelect
 from custom_components.midea_ac_lan.sensor import MideaEstimatedUsageSensor
+
+TRANSLATIONS_DIR = (
+    Path(__file__).parents[2] / "custom_components" / "midea_ac_lan" / "translations"
+)
+STATE_ENTITIES = (
+    ("select", "program"),
+    ("select", "wash_mode"),
+    ("sensor", "dishwasher_mode"),
+    ("sensor", "dishwasher_status"),
+    ("sensor", "dishwasher_progress"),
+    ("sensor", "operator"),
+)
 
 
 def _device(model: str) -> MideaE1Device:
@@ -52,6 +66,29 @@ def test_program_selection_uses_model_codes(entity_key: str) -> None:
             assert selector.current_option == "self_clean"
             device.set_attribute(DeviceAttributes.status, "work")
     assert send.call_args.args[0].mode == 0x10
+
+
+def test_state_translations_cover_every_locale() -> None:
+    """Keep E1 program and cycle-state labels complete in every locale."""
+    english = json.loads(
+        (TRANSLATIONS_DIR / "en.json").read_text(encoding="utf-8"),
+    )["entity"]
+    for translation_file in TRANSLATIONS_DIR.glob("*.json"):
+        translated = json.loads(translation_file.read_text(encoding="utf-8"))["entity"]
+        for platform, translation_key in STATE_ENTITIES:
+            expected_states = english[platform][translation_key]["state"]
+            translated_states = translated[platform][translation_key]["state"]
+            assert expected_states.keys() <= translated_states.keys()
+            assert all(translated_states[state].strip() for state in expected_states)
+
+        program_states = translated["select"]["program"]["state"]
+        select_states = translated["select"]["wash_mode"]["state"]
+        sensor_states = translated["sensor"]["dishwasher_mode"]["state"]
+        assert all(
+            value == select_states[state] == sensor_states[state]
+            for state, value in program_states.items()
+            if state in english["select"]["program"]["state"]
+        )
 
 
 @pytest.mark.parametrize(
