@@ -938,6 +938,9 @@
       }
     },
     "button": {
+      "filter_reset": {
+        "name": "Filterherinnering resetten"
+      },
       "start_delayed": {
         "name": "Uitgesteld starten"
       },

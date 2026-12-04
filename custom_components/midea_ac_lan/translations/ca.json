@@ -938,6 +938,9 @@
       }
     },
     "button": {
+      "filter_reset": {
+        "name": "Restableix el recordatori del filtre"
+      },
       "start_delayed": {
         "name": "Inici endarrerit"
       },

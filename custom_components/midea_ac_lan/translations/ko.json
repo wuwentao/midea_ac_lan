@@ -938,6 +938,9 @@
       }
     },
     "button": {
+      "filter_reset": {
+        "name": "필터 알림 초기화"
+      },
       "start_delayed": {
         "name": "예약 시작"
       },

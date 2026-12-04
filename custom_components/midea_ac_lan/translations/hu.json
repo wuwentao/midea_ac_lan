@@ -938,6 +938,9 @@
       }
     },
     "button": {
+      "filter_reset": {
+        "name": "Szűrőemlékeztető visszaállítása"
+      },
       "start_delayed": {
         "name": "Késleltetett indítás"
       },

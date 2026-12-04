@@ -938,6 +938,9 @@
       }
     },
     "button": {
+      "filter_reset": {
+        "name": "重置滤网清洁提醒"
+      },
       "start_delayed": {
         "name": "预约启动"
       },

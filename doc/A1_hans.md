@@ -35,6 +35,7 @@
 | switch.{DEVICEID}\_pump                   | switch        | Water Pump             | 水泵开关         |
 | select.{DEVICEID}\_fan_speed              | select        | Fan Speed              | 风速设定         |
 | select.{DEVICEID}\_water_level_set        | select        | Water Level Setting    | 水位设定         |
+| button.{DEVICEID}\_filter_reset           | button        | Reset Filter Reminder  | 重置滤网清洁提醒 |
 
 ## 服务
 

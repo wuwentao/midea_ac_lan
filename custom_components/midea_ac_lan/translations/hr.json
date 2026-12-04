@@ -938,6 +938,9 @@
       }
     },
     "button": {
+      "filter_reset": {
+        "name": "Poništi podsjetnik za filtar"
+      },
       "start_delayed": {
         "name": "Odgođeno pokretanje"
       },

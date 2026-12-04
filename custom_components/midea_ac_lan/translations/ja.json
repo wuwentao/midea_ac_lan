@@ -938,6 +938,9 @@
       }
     },
     "button": {
+      "filter_reset": {
+        "name": "フィルター通知をリセット"
+      },
       "start_delayed": {
         "name": "予約開始"
       },

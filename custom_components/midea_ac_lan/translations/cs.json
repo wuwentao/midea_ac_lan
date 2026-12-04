@@ -938,6 +938,9 @@
       }
     },
     "button": {
+      "filter_reset": {
+        "name": "Resetovat připomínku filtru"
+      },
       "start_delayed": {
         "name": "Zpožděný start"
       },

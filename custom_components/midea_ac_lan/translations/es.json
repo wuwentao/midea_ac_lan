@@ -938,6 +938,9 @@
       }
     },
     "button": {
+      "filter_reset": {
+        "name": "Restablecer recordatorio del filtro"
+      },
       "start_delayed": {
         "name": "Inicio diferido"
       },

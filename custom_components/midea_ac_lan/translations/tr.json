@@ -938,6 +938,9 @@
       }
     },
     "button": {
+      "filter_reset": {
+        "name": "Filtre hatırlatıcısını sıfırla"
+      },
       "start_delayed": {
         "name": "Gecikmeli Başlat"
       },

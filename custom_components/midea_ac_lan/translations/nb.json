@@ -938,6 +938,9 @@
       }
     },
     "button": {
+      "filter_reset": {
+        "name": "Tilbakestill filterpåminnelse"
+      },
       "start_delayed": {
         "name": "Forsinket start"
       },

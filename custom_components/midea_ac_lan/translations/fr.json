@@ -938,6 +938,9 @@
       }
     },
     "button": {
+      "filter_reset": {
+        "name": "Réinitialiser le rappel du filtre"
+      },
       "start_delayed": {
         "name": "Départ différé"
       },
