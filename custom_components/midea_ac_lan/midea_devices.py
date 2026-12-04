@@ -4028,6 +4028,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
             },
             A1Attributes.prompt_tone: {
                 "type": Platform.SWITCH,
+                "restore_last_value": True,
                 "translation_key": "prompt_tone",
                 "name": "Prompt Tone",
                 "icon": "mdi:bell",
@@ -12078,6 +12079,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
             },
             FCAttributes.prompt_tone: {
                 "type": Platform.SWITCH,
+                "restore_last_value": True,
                 "translation_key": "prompt_tone",
                 "name": "Prompt Tone",
                 "icon": "mdi:bell",

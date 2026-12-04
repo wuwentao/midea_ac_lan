@@ -197,6 +197,8 @@
 | switch.{DEVICEID}\_rate_select                 | select        | Power Rate Limit                          | 功率限制                     |
 | switch.{DEVICEID}\_fan_speed                   | number        | Fan Speed Percent                         | 风速百分比                   |
 
+> **注意：** 设备不会上报提示音（蜂鸣器）设置，该设置由集成在本地保存，并随每条控制指令一起发送。仅在已启用可选的提示音开关且保存状态为 on/off 时，Home Assistant 重启或集成重新加载后才会恢复；其他状态不会恢复。
+
 服务诊断实体为可选实体。如果设备不返回相应的美的分组数据，这些实体可能保持未知状态。
 
 可选的除霜传感器会在设备通过第 5 组数据报告有效的除霜状态后出现在集成选项中，

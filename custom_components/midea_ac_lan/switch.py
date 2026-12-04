@@ -1,5 +1,6 @@
 """Switch for Midea Lan."""
 
+from dataclasses import dataclass
 from typing import Any, cast
 
 from homeassistant.config_entries import ConfigEntry
@@ -13,7 +14,7 @@ from homeassistant.const import (
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity import ToggleEntity
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from homeassistant.helpers.restore_state import RestoreEntity
+from homeassistant.helpers.restore_state import ExtraStoredData, RestoreEntity
 from midealan.device import DeviceType, MideaDevice
 from midealan.devices.ed import DeviceAttributes as EDAttributes
 from midealan.devices.ed import MideaEDDevice
@@ -152,13 +153,40 @@ class MideaRestoreSwitch(MideaSwitch, RestoreEntity):
     preference on startup.
     """
 
+    @dataclass
+    class RestoreData(ExtraStoredData):
+        """Keep the local setting even when HA stores the entity as unavailable."""
+
+        is_on: bool
+
+        def as_dict(self) -> dict[str, Any]:
+            """Serialize the switch preference.
+
+            Returns
+            -------
+            Serialized on/off preference.
+
+            """
+            return {"is_on": self.is_on}
+
+    @property
+    def extra_restore_state_data(self) -> ExtraStoredData:
+        """Persist the local preference independently from entity availability."""
+        return self.RestoreData(is_on=bool(self.is_on))
+
     async def async_added_to_hass(self) -> None:
         """Register for device updates and restore the saved state."""
         await super().async_added_to_hass()
         last_state = await self.async_get_last_state()
-        if last_state is None or last_state.state not in {STATE_ON, STATE_OFF}:
+        restored_on: bool | None = None
+        if last_state is not None and last_state.state in {STATE_ON, STATE_OFF}:
+            restored_on = last_state.state == STATE_ON
+        else:
+            extra_data = await self.async_get_last_extra_data()
+            if extra_data is not None:
+                restored_on = extra_data.as_dict().get("is_on")
+        if not isinstance(restored_on, bool):
             return
-        restored_on = last_state.state == STATE_ON
         if restored_on == self.is_on:
             return
         if restored_on:
