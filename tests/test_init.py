@@ -417,7 +417,7 @@ async def test_async_setup_entry_backfills_ca_manufacturer_before_platforms() ->
     device.manufacturer_code = "0008"
     hass, _, _ = setup_hass(device)
     hass.async_add_executor_job = AsyncMock(
-        return_value={42: {CONF_MANUFACTURER_CODE: 8}},
+        side_effect=lambda target, *args: target(*args),
     )
     entry = config_entry(
         data=entry_data(
@@ -439,12 +439,17 @@ async def test_async_setup_entry_backfills_ca_manufacturer_before_platforms() ->
             "MIDEA_DEVICES",
             {DeviceType.CA: {"entities": {}}},
         ),
+        patch.object(
+            midea_ac_lan,
+            "discover",
+            return_value={42: {CONF_MANUFACTURER_CODE: 8}},
+        ),
         patch.object(midea_ac_lan, "_remove_unsupported_entities"),
     ):
         assert await midea_ac_lan.async_setup_entry(hass, entry)
 
     selector_args = hass.async_add_import_executor_job.await_args.args
-    assert selector_args[-2] == "0008"
+    assert selector_args[-5] == "0008"
     hass.config_entries.async_forward_entry_setups.assert_awaited_once()
 
 
