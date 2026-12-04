@@ -1275,6 +1275,7 @@
           "self_clean": "Limpieza automática",
           "fruit_wash": "Fruta",
           "self_define": "Personalizado",
+          "germ": "Gérmenes",
           "whisper_wash": "Susurro",
           "bowl_wash": "Cuencos",
           "kill_germ": "Higiene",
@@ -1289,7 +1290,7 @@
           "single_disinfect": "Solo desinfección",
           "high_temp_wash": "Alta temperatura",
           "wash_dry": "Lavado y secado",
-          "anion1": "Ion Dishfresh"
+          "anion1": "Desodorización iónica"
         }
       },
       "load": {
@@ -1454,6 +1455,7 @@
           "self_clean": "Limpieza automática",
           "fruit_wash": "Fruta",
           "self_define": "Personalizado",
+          "germ": "Gérmenes",
           "whisper_wash": "Susurro",
           "bowl_wash": "Cuencos",
           "kill_germ": "Higiene",
@@ -1468,7 +1470,7 @@
           "single_disinfect": "Solo desinfección",
           "high_temp_wash": "Alta temperatura",
           "wash_dry": "Lavado y secado",
-          "anion1": "Ion Dishfresh"
+          "anion1": "Desodorización iónica"
         }
       },
       "water_level_set": {
@@ -1881,6 +1883,7 @@
           "self_clean": "Limpieza automática",
           "fruit_wash": "Fruta",
           "self_define": "Personalizado",
+          "germ": "Gérmenes",
           "whisper_wash": "Susurro",
           "bowl_wash": "Cuencos",
           "kill_germ": "Higiene",
@@ -1895,7 +1898,7 @@
           "single_disinfect": "Solo desinfección",
           "high_temp_wash": "Alta temperatura",
           "wash_dry": "Lavado y secado",
-          "anion1": "Ion Dishfresh"
+          "anion1": "Desodorización iónica"
         }
       },
       "dishwasher_status": {

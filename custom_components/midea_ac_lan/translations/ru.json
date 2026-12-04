@@ -1262,7 +1262,6 @@
       "program": {
         "name": "Программа",
         "state": {
-          "neutral_gear": "Нет",
           "auto_wash": "Авто",
           "strong_wash": "Интенсивная",
           "standard_wash": "Стандартная",
@@ -1274,10 +1273,24 @@
           "soak_wash": "Замачивание",
           "90min": "90 мин",
           "self_clean": "Самоочистка",
+          "fruit_wash": "Фрукты",
+          "self_define": "Пользовательская",
           "germ": "Обеззараживание",
           "whisper_wash": "Ночная",
+          "bowl_wash": "Посуда",
           "kill_germ": "Гигиена",
-          "anion1": "Ion Dishfresh"
+          "sea_food_wash": "Морепродукты",
+          "hot_pot_wash": "Горячая кастрюля",
+          "quiet_night_wash": "Тихая ночь",
+          "less_wash": "Лёгкая",
+          "max_rapid_wash": "Максимально быстрая",
+          "oil_net_wash": "Жировой фильтр",
+          "cloud_wash": "Облачная программа",
+          "single_dry": "Только сушка",
+          "single_disinfect": "Только дезинфекция",
+          "high_temp_wash": "Высокая температура",
+          "wash_dry": "Мойка и сушка",
+          "anion1": "Ионное освежение"
         }
       },
       "load": {
@@ -1440,10 +1453,24 @@
           "soak_wash": "Замачивание",
           "90min": "90 мин",
           "self_clean": "Самоочистка",
+          "fruit_wash": "Фрукты",
+          "self_define": "Пользовательская",
           "germ": "Обеззараживание",
           "whisper_wash": "Ночная",
+          "bowl_wash": "Посуда",
           "kill_germ": "Гигиена",
-          "anion1": "Ion Dishfresh"
+          "sea_food_wash": "Морепродукты",
+          "hot_pot_wash": "Горячая кастрюля",
+          "quiet_night_wash": "Тихая ночь",
+          "less_wash": "Лёгкая",
+          "max_rapid_wash": "Максимально быстрая",
+          "oil_net_wash": "Жировой фильтр",
+          "cloud_wash": "Облачная программа",
+          "single_dry": "Только сушка",
+          "single_disinfect": "Только дезинфекция",
+          "high_temp_wash": "Высокая температура",
+          "wash_dry": "Мойка и сушка",
+          "anion1": "Ионное освежение"
         }
       },
       "water_level_set": {
@@ -1854,20 +1881,53 @@
           "soak_wash": "Замачивание",
           "90min": "90 мин",
           "self_clean": "Самоочистка",
+          "fruit_wash": "Фрукты",
+          "self_define": "Пользовательская",
           "germ": "Обеззараживание",
           "whisper_wash": "Ночная",
+          "bowl_wash": "Посуда",
           "kill_germ": "Гигиена",
-          "anion1": "Ion Dishfresh"
+          "sea_food_wash": "Морепродукты",
+          "hot_pot_wash": "Горячая кастрюля",
+          "quiet_night_wash": "Тихая ночь",
+          "less_wash": "Лёгкая",
+          "max_rapid_wash": "Максимально быстрая",
+          "oil_net_wash": "Жировой фильтр",
+          "cloud_wash": "Облачная программа",
+          "single_dry": "Только сушка",
+          "single_disinfect": "Только дезинфекция",
+          "high_temp_wash": "Высокая температура",
+          "wash_dry": "Мойка и сушка",
+          "anion1": "Ионное освежение"
         }
       },
       "dishwasher_status": {
-        "name": "Статус"
+        "name": "Статус",
+        "state": {
+          "power_off": "Выключено",
+          "cancel": "Ожидание",
+          "delay": "Отложенный старт",
+          "running": "Работает",
+          "error": "Ошибка"
+        }
       },
       "dishwasher_progress": {
-        "name": "Этап"
+        "name": "Этап",
+        "state": {
+          "idle": "Ожидание",
+          "pre_wash": "Предварительная мойка",
+          "wash": "Мойка",
+          "rinse": "Полоскание",
+          "dry": "Сушка",
+          "complete": "Завершено"
+        }
       },
       "operator": {
-        "name": "Состояние работы"
+        "name": "Состояние работы",
+        "state": {
+          "start": "Работает",
+          "pause": "Пауза"
+        }
       },
       "wrong_operation": {
         "name": "Неверная операция"

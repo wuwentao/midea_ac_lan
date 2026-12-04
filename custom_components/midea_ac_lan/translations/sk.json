@@ -1260,7 +1260,38 @@
         }
       },
       "program": {
-        "name": "Program"
+        "name": "Program",
+        "state": {
+          "auto_wash": "Automaticky",
+          "strong_wash": "Intenzívny",
+          "standard_wash": "Štandardný",
+          "universal_wash": "Univerzálny",
+          "eco_wash": "ECO",
+          "glass_wash": "Sklo",
+          "hour_wash": "1 hodina",
+          "fast_wash": "Rýchly",
+          "soak_wash": "Namáčanie",
+          "90min": "90 min",
+          "self_clean": "Samočistenie",
+          "fruit_wash": "Ovocie",
+          "self_define": "Vlastný",
+          "germ": "Mikróby",
+          "whisper_wash": "Tichý",
+          "bowl_wash": "Miska",
+          "kill_germ": "Hygiena",
+          "sea_food_wash": "Morské plody",
+          "hot_pot_wash": "Horúci hrniec",
+          "quiet_night_wash": "Tichá noc",
+          "less_wash": "Jemný",
+          "max_rapid_wash": "Maximálne rýchly",
+          "oil_net_wash": "Olejový filter",
+          "cloud_wash": "Cloudový program",
+          "single_dry": "Iba sušenie",
+          "single_disinfect": "Iba dezinfekcia",
+          "high_temp_wash": "Vysoká teplota",
+          "wash_dry": "Umývanie a sušenie",
+          "anion1": "Iónové osvieženie"
+        }
       },
       "load": {
         "name": "Náplň",
@@ -1408,7 +1439,39 @@
         "name": "Tilting Angle"
       },
       "wash_mode": {
-        "name": "Režim prania"
+        "name": "Režim prania",
+        "state": {
+          "neutral_gear": "Žiadny",
+          "auto_wash": "Automaticky",
+          "strong_wash": "Intenzívny",
+          "standard_wash": "Štandardný",
+          "universal_wash": "Univerzálny",
+          "eco_wash": "ECO",
+          "glass_wash": "Sklo",
+          "hour_wash": "1 hodina",
+          "fast_wash": "Rýchly",
+          "soak_wash": "Namáčanie",
+          "90min": "90 min",
+          "self_clean": "Samočistenie",
+          "fruit_wash": "Ovocie",
+          "self_define": "Vlastný",
+          "germ": "Mikróby",
+          "whisper_wash": "Tichý",
+          "bowl_wash": "Miska",
+          "kill_germ": "Hygiena",
+          "sea_food_wash": "Morské plody",
+          "hot_pot_wash": "Horúci hrniec",
+          "quiet_night_wash": "Tichá noc",
+          "less_wash": "Jemný",
+          "max_rapid_wash": "Maximálne rýchly",
+          "oil_net_wash": "Olejový filter",
+          "cloud_wash": "Cloudový program",
+          "single_dry": "Iba sušenie",
+          "single_disinfect": "Iba dezinfekcia",
+          "high_temp_wash": "Vysoká teplota",
+          "wash_dry": "Umývanie a sušenie",
+          "anion1": "Iónové osvieženie"
+        }
       },
       "water_level_set": {
         "name": "Water Level Setting"
@@ -1804,16 +1867,67 @@
         "name": "Spotreba energie sušičky"
       },
       "dishwasher_mode": {
-        "name": "Mode"
+        "name": "Režim",
+        "state": {
+          "neutral_gear": "Žiadny",
+          "auto_wash": "Automaticky",
+          "strong_wash": "Intenzívny",
+          "standard_wash": "Štandardný",
+          "universal_wash": "Univerzálny",
+          "eco_wash": "ECO",
+          "glass_wash": "Sklo",
+          "hour_wash": "1 hodina",
+          "fast_wash": "Rýchly",
+          "soak_wash": "Namáčanie",
+          "90min": "90 min",
+          "self_clean": "Samočistenie",
+          "fruit_wash": "Ovocie",
+          "self_define": "Vlastný",
+          "germ": "Mikróby",
+          "whisper_wash": "Tichý",
+          "bowl_wash": "Miska",
+          "kill_germ": "Hygiena",
+          "sea_food_wash": "Morské plody",
+          "hot_pot_wash": "Horúci hrniec",
+          "quiet_night_wash": "Tichá noc",
+          "less_wash": "Jemný",
+          "max_rapid_wash": "Maximálne rýchly",
+          "oil_net_wash": "Olejový filter",
+          "cloud_wash": "Cloudový program",
+          "single_dry": "Iba sušenie",
+          "single_disinfect": "Iba dezinfekcia",
+          "high_temp_wash": "Vysoká teplota",
+          "wash_dry": "Umývanie a sušenie",
+          "anion1": "Iónové osvieženie"
+        }
       },
       "dishwasher_status": {
-        "name": "Status"
+        "name": "Stav",
+        "state": {
+          "power_off": "Vypnuté",
+          "cancel": "Nečinné",
+          "delay": "Odložený štart",
+          "running": "V prevádzke",
+          "error": "Chyba"
+        }
       },
       "dishwasher_progress": {
-        "name": "Progress"
+        "name": "Priebeh",
+        "state": {
+          "idle": "Nečinné",
+          "pre_wash": "Predumytie",
+          "wash": "Umývanie",
+          "rinse": "Oplachovanie",
+          "dry": "Sušenie",
+          "complete": "Dokončené"
+        }
       },
       "operator": {
-        "name": "Stav chodu"
+        "name": "Stav chodu",
+        "state": {
+          "start": "V prevádzke",
+          "pause": "Pozastavené"
+        }
       },
       "wrong_operation": {
         "name": "Nesprávna operácia"

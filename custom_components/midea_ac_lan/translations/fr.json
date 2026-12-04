@@ -1260,7 +1260,38 @@
         }
       },
       "program": {
-        "name": "Programme"
+        "name": "Programme",
+        "state": {
+          "auto_wash": "Automatique",
+          "strong_wash": "Intensif",
+          "standard_wash": "Standard",
+          "universal_wash": "Universel",
+          "eco_wash": "ÉCO",
+          "glass_wash": "Verres",
+          "hour_wash": "1 heure",
+          "fast_wash": "Rapide",
+          "soak_wash": "Trempage",
+          "90min": "90 min",
+          "self_clean": "Auto-nettoyage",
+          "fruit_wash": "Fruits",
+          "self_define": "Personnalisé",
+          "germ": "Antibactérien",
+          "whisper_wash": "Silencieux",
+          "bowl_wash": "Bols",
+          "kill_germ": "Hygiène",
+          "sea_food_wash": "Fruits de mer",
+          "hot_pot_wash": "Fondue chinoise",
+          "quiet_night_wash": "Nuit silencieuse",
+          "less_wash": "Léger",
+          "max_rapid_wash": "Rapide max",
+          "oil_net_wash": "Filtre à graisse",
+          "cloud_wash": "Programme cloud",
+          "single_dry": "Séchage seul",
+          "single_disinfect": "Désinfection seule",
+          "high_temp_wash": "Haute température",
+          "wash_dry": "Lavage et séchage",
+          "anion1": "Désodorisation ionique"
+        }
       },
       "load": {
         "name": "Charge",
@@ -1408,7 +1439,39 @@
         "name": "Tilting Angle"
       },
       "wash_mode": {
-        "name": "Mode de lavage"
+        "name": "Mode de lavage",
+        "state": {
+          "neutral_gear": "Aucun",
+          "auto_wash": "Automatique",
+          "strong_wash": "Intensif",
+          "standard_wash": "Standard",
+          "universal_wash": "Universel",
+          "eco_wash": "ÉCO",
+          "glass_wash": "Verres",
+          "hour_wash": "1 heure",
+          "fast_wash": "Rapide",
+          "soak_wash": "Trempage",
+          "90min": "90 min",
+          "self_clean": "Auto-nettoyage",
+          "fruit_wash": "Fruits",
+          "self_define": "Personnalisé",
+          "germ": "Antibactérien",
+          "whisper_wash": "Silencieux",
+          "bowl_wash": "Bols",
+          "kill_germ": "Hygiène",
+          "sea_food_wash": "Fruits de mer",
+          "hot_pot_wash": "Fondue chinoise",
+          "quiet_night_wash": "Nuit silencieuse",
+          "less_wash": "Léger",
+          "max_rapid_wash": "Rapide max",
+          "oil_net_wash": "Filtre à graisse",
+          "cloud_wash": "Programme cloud",
+          "single_dry": "Séchage seul",
+          "single_disinfect": "Désinfection seule",
+          "high_temp_wash": "Haute température",
+          "wash_dry": "Lavage et séchage",
+          "anion1": "Désodorisation ionique"
+        }
       },
       "water_level_set": {
         "name": "Water Level Setting"
@@ -1804,16 +1867,67 @@
         "name": "Consommation d'énergie du sèche-linge"
       },
       "dishwasher_mode": {
-        "name": "Mode"
+        "name": "Mode",
+        "state": {
+          "neutral_gear": "Aucun",
+          "auto_wash": "Automatique",
+          "strong_wash": "Intensif",
+          "standard_wash": "Standard",
+          "universal_wash": "Universel",
+          "eco_wash": "ÉCO",
+          "glass_wash": "Verres",
+          "hour_wash": "1 heure",
+          "fast_wash": "Rapide",
+          "soak_wash": "Trempage",
+          "90min": "90 min",
+          "self_clean": "Auto-nettoyage",
+          "fruit_wash": "Fruits",
+          "self_define": "Personnalisé",
+          "germ": "Antibactérien",
+          "whisper_wash": "Silencieux",
+          "bowl_wash": "Bols",
+          "kill_germ": "Hygiène",
+          "sea_food_wash": "Fruits de mer",
+          "hot_pot_wash": "Fondue chinoise",
+          "quiet_night_wash": "Nuit silencieuse",
+          "less_wash": "Léger",
+          "max_rapid_wash": "Rapide max",
+          "oil_net_wash": "Filtre à graisse",
+          "cloud_wash": "Programme cloud",
+          "single_dry": "Séchage seul",
+          "single_disinfect": "Désinfection seule",
+          "high_temp_wash": "Haute température",
+          "wash_dry": "Lavage et séchage",
+          "anion1": "Désodorisation ionique"
+        }
       },
       "dishwasher_status": {
-        "name": "Status"
+        "name": "État",
+        "state": {
+          "power_off": "Éteint",
+          "cancel": "Inactif",
+          "delay": "Départ différé",
+          "running": "En fonctionnement",
+          "error": "Erreur"
+        }
       },
       "dishwasher_progress": {
-        "name": "Progress"
+        "name": "Progression",
+        "state": {
+          "idle": "Inactif",
+          "pre_wash": "Prélavage",
+          "wash": "Lavage",
+          "rinse": "Rinçage",
+          "dry": "Séchage",
+          "complete": "Terminé"
+        }
       },
       "operator": {
-        "name": "État de fonctionnement"
+        "name": "État de fonctionnement",
+        "state": {
+          "start": "En fonctionnement",
+          "pause": "En pause"
+        }
       },
       "wrong_operation": {
         "name": "Opération incorrecte"

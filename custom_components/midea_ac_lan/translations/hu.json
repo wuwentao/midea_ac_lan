@@ -1260,7 +1260,38 @@
         }
       },
       "program": {
-        "name": "Program"
+        "name": "Program",
+        "state": {
+          "auto_wash": "Automatikus",
+          "strong_wash": "Intenzív",
+          "standard_wash": "Normál",
+          "universal_wash": "Univerzális",
+          "eco_wash": "ECO",
+          "glass_wash": "Üveg",
+          "hour_wash": "1 óra",
+          "fast_wash": "Gyors",
+          "soak_wash": "Áztatás",
+          "90min": "90 perc",
+          "self_clean": "Öntisztítás",
+          "fruit_wash": "Gyümölcs",
+          "self_define": "Egyéni",
+          "germ": "Csírátlanítás",
+          "whisper_wash": "Csendes",
+          "bowl_wash": "Tálak",
+          "kill_germ": "Higiénia",
+          "sea_food_wash": "Tenger gyümölcsei",
+          "hot_pot_wash": "Hot pot",
+          "quiet_night_wash": "Csendes éjszaka",
+          "less_wash": "Kímélő",
+          "max_rapid_wash": "Ultragyors",
+          "oil_net_wash": "Zsírszűrő",
+          "cloud_wash": "Felhőprogram",
+          "single_dry": "Csak szárítás",
+          "single_disinfect": "Csak fertőtlenítés",
+          "high_temp_wash": "Magas hőmérséklet",
+          "wash_dry": "Mosás és szárítás",
+          "anion1": "Ionos frissítés"
+        }
       },
       "load": {
         "name": "Töltet",
@@ -1408,7 +1439,39 @@
         "name": "Tilting Angle"
       },
       "wash_mode": {
-        "name": "Mosási mód"
+        "name": "Mosási mód",
+        "state": {
+          "neutral_gear": "Nincs",
+          "auto_wash": "Automatikus",
+          "strong_wash": "Intenzív",
+          "standard_wash": "Normál",
+          "universal_wash": "Univerzális",
+          "eco_wash": "ECO",
+          "glass_wash": "Üveg",
+          "hour_wash": "1 óra",
+          "fast_wash": "Gyors",
+          "soak_wash": "Áztatás",
+          "90min": "90 perc",
+          "self_clean": "Öntisztítás",
+          "fruit_wash": "Gyümölcs",
+          "self_define": "Egyéni",
+          "germ": "Csírátlanítás",
+          "whisper_wash": "Csendes",
+          "bowl_wash": "Tálak",
+          "kill_germ": "Higiénia",
+          "sea_food_wash": "Tenger gyümölcsei",
+          "hot_pot_wash": "Hot pot",
+          "quiet_night_wash": "Csendes éjszaka",
+          "less_wash": "Kímélő",
+          "max_rapid_wash": "Ultragyors",
+          "oil_net_wash": "Zsírszűrő",
+          "cloud_wash": "Felhőprogram",
+          "single_dry": "Csak szárítás",
+          "single_disinfect": "Csak fertőtlenítés",
+          "high_temp_wash": "Magas hőmérséklet",
+          "wash_dry": "Mosás és szárítás",
+          "anion1": "Ionos frissítés"
+        }
       },
       "water_level_set": {
         "name": "Water Level Setting"
@@ -1804,16 +1867,67 @@
         "name": "Szárítógép energiafogyasztás"
       },
       "dishwasher_mode": {
-        "name": "Mode"
+        "name": "Mód",
+        "state": {
+          "neutral_gear": "Nincs",
+          "auto_wash": "Automatikus",
+          "strong_wash": "Intenzív",
+          "standard_wash": "Normál",
+          "universal_wash": "Univerzális",
+          "eco_wash": "ECO",
+          "glass_wash": "Üveg",
+          "hour_wash": "1 óra",
+          "fast_wash": "Gyors",
+          "soak_wash": "Áztatás",
+          "90min": "90 perc",
+          "self_clean": "Öntisztítás",
+          "fruit_wash": "Gyümölcs",
+          "self_define": "Egyéni",
+          "germ": "Csírátlanítás",
+          "whisper_wash": "Csendes",
+          "bowl_wash": "Tálak",
+          "kill_germ": "Higiénia",
+          "sea_food_wash": "Tenger gyümölcsei",
+          "hot_pot_wash": "Hot pot",
+          "quiet_night_wash": "Csendes éjszaka",
+          "less_wash": "Kímélő",
+          "max_rapid_wash": "Ultragyors",
+          "oil_net_wash": "Zsírszűrő",
+          "cloud_wash": "Felhőprogram",
+          "single_dry": "Csak szárítás",
+          "single_disinfect": "Csak fertőtlenítés",
+          "high_temp_wash": "Magas hőmérséklet",
+          "wash_dry": "Mosás és szárítás",
+          "anion1": "Ionos frissítés"
+        }
       },
       "dishwasher_status": {
-        "name": "Status"
+        "name": "Állapot",
+        "state": {
+          "power_off": "Kikapcsolva",
+          "cancel": "Tétlen",
+          "delay": "Késleltetett indítás",
+          "running": "Működik",
+          "error": "Hiba"
+        }
       },
       "dishwasher_progress": {
-        "name": "Progress"
+        "name": "Folyamat",
+        "state": {
+          "idle": "Tétlen",
+          "pre_wash": "Előmosás",
+          "wash": "Mosás",
+          "rinse": "Öblítés",
+          "dry": "Szárítás",
+          "complete": "Befejezve"
+        }
       },
       "operator": {
-        "name": "Futási állapot"
+        "name": "Futási állapot",
+        "state": {
+          "start": "Működik",
+          "pause": "Szüneteltetve"
+        }
       },
       "wrong_operation": {
         "name": "Hibás művelet"
