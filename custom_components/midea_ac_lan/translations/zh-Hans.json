@@ -1301,9 +1301,23 @@
           "soak_wash": "浸泡洗",
           "90min": "90 分钟",
           "self_clean": "自清洁",
+          "fruit_wash": "水果洗",
+          "self_define": "自定义",
           "germ": "除菌",
           "whisper_wash": "静音洗",
+          "bowl_wash": "碗具洗",
           "kill_germ": "高温除菌",
+          "sea_food_wash": "海鲜洗",
+          "hot_pot_wash": "火锅洗",
+          "quiet_night_wash": "夜间静音洗",
+          "less_wash": "轻洗",
+          "max_rapid_wash": "极速洗",
+          "oil_net_wash": "油网洗",
+          "cloud_wash": "云程序",
+          "single_dry": "单独烘干",
+          "single_disinfect": "单独消毒",
+          "high_temp_wash": "高温洗",
+          "wash_dry": "洗烘",
           "anion1": "离子除味"
         }
       },
@@ -1456,9 +1470,23 @@
           "soak_wash": "浸泡洗",
           "90min": "90 分钟",
           "self_clean": "自清洁",
+          "fruit_wash": "水果洗",
+          "self_define": "自定义",
           "germ": "除菌",
           "whisper_wash": "静音洗",
+          "bowl_wash": "碗具洗",
           "kill_germ": "高温除菌",
+          "sea_food_wash": "海鲜洗",
+          "hot_pot_wash": "火锅洗",
+          "quiet_night_wash": "夜间静音洗",
+          "less_wash": "轻洗",
+          "max_rapid_wash": "极速洗",
+          "oil_net_wash": "油网洗",
+          "cloud_wash": "云程序",
+          "single_dry": "单独烘干",
+          "single_disinfect": "单独消毒",
+          "high_temp_wash": "高温洗",
+          "wash_dry": "洗烘",
           "anion1": "离子除味"
         }
       },
@@ -1870,20 +1898,53 @@
           "soak_wash": "浸泡洗",
           "90min": "90 分钟",
           "self_clean": "自清洁",
+          "fruit_wash": "水果洗",
+          "self_define": "自定义",
           "germ": "除菌",
           "whisper_wash": "静音洗",
+          "bowl_wash": "碗具洗",
           "kill_germ": "高温除菌",
+          "sea_food_wash": "海鲜洗",
+          "hot_pot_wash": "火锅洗",
+          "quiet_night_wash": "夜间静音洗",
+          "less_wash": "轻洗",
+          "max_rapid_wash": "极速洗",
+          "oil_net_wash": "油网洗",
+          "cloud_wash": "云程序",
+          "single_dry": "单独烘干",
+          "single_disinfect": "单独消毒",
+          "high_temp_wash": "高温洗",
+          "wash_dry": "洗烘",
           "anion1": "离子除味"
         }
       },
       "dishwasher_status": {
-        "name": "状态"
+        "name": "状态",
+        "state": {
+          "power_off": "关机",
+          "cancel": "空闲",
+          "delay": "预约启动",
+          "running": "运行中",
+          "error": "故障"
+        }
       },
       "dishwasher_progress": {
-        "name": "当前程序"
+        "name": "当前程序",
+        "state": {
+          "idle": "空闲",
+          "pre_wash": "预洗",
+          "wash": "主洗",
+          "rinse": "漂洗",
+          "dry": "烘干",
+          "complete": "完成"
+        }
       },
       "operator": {
-        "name": "运行状态"
+        "name": "运行状态",
+        "state": {
+          "start": "运行中",
+          "pause": "已暂停"
+        }
       },
       "wrong_operation": {
         "name": "误操作"
