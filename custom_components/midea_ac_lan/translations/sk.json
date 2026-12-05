@@ -20,7 +20,8 @@
       "login": {
         "data": {
           "account": "Account",
-          "password": "Password"
+          "password": "Password",
+          "country_code": "Región účtu (Automaticky alebo krajina)"
         },
         "description": "Prihláste sa a získajte token zariadenia.\n\n\nAktuálne môžu Tokeny zariadení získať iba osobné účty SmartHome a Meiju. Podrobnosti nájdete v dokumentácii README.",
         "title": "Login"

@@ -20,7 +20,8 @@
       "login": {
         "data": {
           "account": "Hesap",
-          "password": "Parola"
+          "password": "Parola",
+          "country_code": "Hesap bölgesi (Otomatik veya ülke)"
         },
         "description": "Giriş yapın ve cihaz Token'ını alın.\n\n\nŞu anda yalnızca kişisel SmartHome ve Meiju hesapları cihaz Token'larını alabilir. Ayrıntılar için README belgesine bakın.",
         "title": "Giriş yap"

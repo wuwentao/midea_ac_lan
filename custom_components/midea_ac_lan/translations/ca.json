@@ -20,7 +20,8 @@
       "login": {
         "data": {
           "account": "Compte",
-          "password": "Contrasenya"
+          "password": "Contrasenya",
+          "country_code": "Regió del compte (Automàtic o país)"
         },
         "description": "Inicieu la sessió i obteniu el token de l'electrodomèstic.\n\n\nActualment, només els comptes personals de SmartHome i Meiju poden recuperar els Token dels electrodomèstics. Consulteu el document README per a més detalls.",
         "title": "Inicia la sessió"

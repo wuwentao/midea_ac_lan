@@ -4,7 +4,7 @@ from enum import IntEnum
 from typing import Any, cast
 
 from homeassistant.const import Platform
-from midealan.cloud import SUPPORTED_CLOUDS
+from midealan.cloud import COUNTRY_CODES, SUPPORTED_CLOUDS
 
 DOMAIN = "midea_ac_lan"
 COMPONENT = "component"
@@ -20,6 +20,14 @@ CONF_SN8 = "sn8"
 CONF_MANUFACTURER_CODE = "manufacturer_code"
 CONF_CLOUD_NAME = "cloud_name"
 CONF_COUNTRY_CODE = "country_code"
+
+# The empty value keeps the normal account/legacy routing path (Auto). The
+# remaining options are the country-router choices shared by SmartHome-family
+# cloud accounts.
+COUNTRY_CODE_OPTIONS = [{"value": "", "label": "Auto"}]
+COUNTRY_CODE_OPTIONS.extend(
+    {"value": code, "label": f"{name} ({code})"} for code, name in COUNTRY_CODES
+)
 CONF_REFRESH_INTERVAL = "refresh_interval"
 CONF_MAC = "mac"
 # Marks an entry for a udp_version >= 4 ("TLS") device. These devices use a

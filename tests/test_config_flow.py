@@ -48,12 +48,20 @@ from custom_components.midea_ac_lan.const import (
     CONF_SN8,
     CONF_SUBTYPE,
     CONF_TLS,
+    COUNTRY_CODE_OPTIONS,
     DEFAULT_CLOUD,
     DEVICES,
     DOMAIN,
 )
 
 DEVICE_ID = 123456
+
+
+def test_country_selector_contains_auto_and_all_supported_regions() -> None:
+    """Expose every library country choice with Auto as the default option."""
+    assert COUNTRY_CODE_OPTIONS[0] == {"value": "", "label": "Auto"}
+    assert len(COUNTRY_CODE_OPTIONS) == 149
+    assert {"value": "TR", "label": "Turkey (TR)"} in COUNTRY_CODE_OPTIONS
 
 
 @pytest.mark.usefixtures(

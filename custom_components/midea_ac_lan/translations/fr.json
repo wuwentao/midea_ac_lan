@@ -20,7 +20,8 @@
       "login": {
         "data": {
           "account": "Account",
-          "password": "Password"
+          "password": "Password",
+          "country_code": "Région du compte (Automatique ou pays)"
         },
         "description": "Connectez-vous et récupérez le token de l'appareil.\n\n\nActuellement, seuls les comptes personnels SmartHome et Meiju peuvent récupérer les Tokens des appareils. Consultez la documentation README pour plus de détails.",
         "title": "Login"

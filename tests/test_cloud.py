@@ -21,6 +21,7 @@ from custom_components.midea_ac_lan.cloud import (
     lift_account_credentials,
     load_account_credentials,
     resolve_cloud_credentials,
+    resolve_country_code,
     save_account_credentials,
 )
 from custom_components.midea_ac_lan.const import (
@@ -28,6 +29,7 @@ from custom_components.midea_ac_lan.const import (
     CLOUD_CREDENTIALS,
     CONF_ACCOUNT,
     CONF_CLOUD_CONTROL,
+    CONF_COUNTRY_CODE,
     CONF_SERVER,
     CONF_TLS,
     DEFAULT_CLOUD,
@@ -223,11 +225,18 @@ def test_load_account_credentials_absent(tmp_path: Path) -> None:
 def test_save_and_load_account_credentials_round_trip(tmp_path: Path) -> None:
     """Persist credentials and read them back verbatim."""
     hass = _storage_hass(tmp_path)
-    save_account_credentials(hass, "user@example.com", "secret", "SmartHome")
+    save_account_credentials(
+        hass,
+        "user@example.com",
+        "secret",
+        "SmartHome",
+        "TR",
+    )
     assert load_account_credentials(hass) == {
         CONF_ACCOUNT: "user@example.com",
         CONF_PASSWORD: "secret",
         CONF_SERVER: "SmartHome",
+        CONF_COUNTRY_CODE: "TR",
     }
 
 
@@ -277,12 +286,14 @@ def test_lift_account_credentials_seeds_from_options(tmp_path: Path) -> None:
             CONF_ACCOUNT: "opt@example.com",
             CONF_PASSWORD: "opt-pass",
             CONF_SERVER: "美的美居",
+            CONF_COUNTRY_CODE: "TR",
         },
     )
     assert lift_account_credentials(hass, entry) == {
         CONF_ACCOUNT: "opt@example.com",
         CONF_PASSWORD: "opt-pass",
         CONF_SERVER: "美的美居",
+        CONF_COUNTRY_CODE: "TR",
     }
     # The lifted credentials are persisted for later setups.
     assert load_account_credentials(hass)[CONF_ACCOUNT] == "opt@example.com"
@@ -343,6 +354,25 @@ def test_resolve_cloud_credentials_defaults_everything() -> None:
         None,
         DEFAULT_CLOUD,
     )
+
+
+@pytest.mark.parametrize(
+    ("cached", "expected"),
+    [
+        ({CONF_COUNTRY_CODE: "tr"}, "TR"),
+        ({CONF_COUNTRY_CODE: "not-a-country"}, None),
+        ("garbage", None),
+        (None, None),
+    ],
+)
+def test_resolve_country_code_normalizes_and_rejects_stale_values(
+    cached: object,
+    expected: str | None,
+) -> None:
+    """Normalize valid cached values and ignore legacy free-form values."""
+    hass = Mock()
+    hass.data = {DOMAIN: {CLOUD_CREDENTIALS: cached}}
+    assert resolve_country_code(hass) == expected
 
 
 # --- Cloud transparent sender ----------------------------------------------
@@ -471,6 +501,26 @@ def test_build_cloud_sender_builds_sender_for_alias_cloud() -> None:
     assert sender._cloud is cloud
     assert sender._appliance_id == 7
     assert get_cloud.call_args.args[0] == DEFAULT_CLOUD
+
+
+def test_build_cloud_sender_passes_country_code() -> None:
+    """Forward the selected account region to cloud-control sessions."""
+    hass = Mock()
+    _cache_credentials(hass, server=DEFAULT_CLOUD)
+    hass.data[DOMAIN][CLOUD_CREDENTIALS][CONF_COUNTRY_CODE] = "TR"
+    entry = Mock(data={CONF_TLS: True}, options={CONF_CLOUD_CONTROL: True})
+    with (
+        patch(
+            "custom_components.midea_ac_lan.cloud.async_get_clientsession",
+            return_value=object(),
+        ),
+        patch(
+            "custom_components.midea_ac_lan.cloud.get_midea_cloud",
+            return_value=Mock(),
+        ) as get_cloud,
+    ):
+        assert build_cloud_sender(hass, entry, 7) is not None
+    assert get_cloud.call_args.kwargs["country_code"] == "TR"
 
 
 def test_build_cloud_sender_falls_back_to_default_cloud() -> None:

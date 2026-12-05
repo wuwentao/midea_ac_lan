@@ -19,7 +19,12 @@ from homeassistant.helpers.update_coordinator import (
     UpdateFailed,
 )
 from homeassistant.util.json import load_json
-from midealan.cloud import SUPPORTED_CLOUDS, MideaCloud, get_midea_cloud
+from midealan.cloud import (
+    SUPPORTED_CLOUDS,
+    MideaCloud,
+    get_midea_cloud,
+    normalize_country_code,
+)
 from midealan.devices.e1.cloud import E1CloudClient
 from midealan.devices.e3.cloud import E3CloudClient, E3DayReport
 from midealan.exceptions import CloudError, ElementMissing
@@ -29,6 +34,7 @@ from .const import (
     CLOUD_CREDENTIALS,
     CONF_ACCOUNT,
     CONF_CLOUD_CONTROL,
+    CONF_COUNTRY_CODE,
     CONF_SERVER,
     CONF_TLS,
     DEFAULT_CLOUD,
@@ -84,11 +90,14 @@ def load_account_credentials(hass: HomeAssistant) -> dict[str, Any]:
         return {}
     if not isinstance(stored, Mapping):
         return {}
-    return {
+    credentials = {
         CONF_ACCOUNT: stored.get(CONF_ACCOUNT),
         CONF_PASSWORD: stored.get(CONF_PASSWORD),
         CONF_SERVER: stored.get(CONF_SERVER),
     }
+    if stored.get(CONF_COUNTRY_CODE):
+        credentials[CONF_COUNTRY_CODE] = stored[CONF_COUNTRY_CODE]
+    return credentials
 
 
 def save_account_credentials(
@@ -96,19 +105,23 @@ def save_account_credentials(
     account: str,
     password: str,
     server: str,
+    country_code: str | None = None,
 ) -> None:
     """Write the shared cloud credentials. Blocking; call in an executor."""
     storage_dir = Path(hass.config.path(STORAGE_PATH))
     storage_dir.mkdir(parents=True, exist_ok=True)
     # The file holds the account password in plaintext, so restrict it to the
     # owner (0o600) instead of save_json's default world-readable 0o644.
+    credentials = {
+        CONF_ACCOUNT: account,
+        CONF_PASSWORD: password,
+        CONF_SERVER: server,
+    }
+    if country_code:
+        credentials[CONF_COUNTRY_CODE] = country_code
     save_json(
         account_store_path(hass),
-        {
-            CONF_ACCOUNT: account,
-            CONF_PASSWORD: password,
-            CONF_SERVER: server,
-        },
+        credentials,
         private=True,
     )
 
@@ -138,12 +151,16 @@ def lift_account_credentials(
     password = config_entry.options.get(CONF_PASSWORD)
     if account and password:
         server = config_entry.options.get(CONF_SERVER) or DEFAULT_CLOUD
-        save_account_credentials(hass, account, password, server)
-        return {
+        country_code = config_entry.options.get(CONF_COUNTRY_CODE)
+        save_account_credentials(hass, account, password, server, country_code)
+        result = {
             CONF_ACCOUNT: account,
             CONF_PASSWORD: password,
             CONF_SERVER: server,
         }
+        if country_code:
+            result[CONF_COUNTRY_CODE] = country_code
+        return result
     return stored
 
 
@@ -171,6 +188,31 @@ def resolve_cloud_credentials(
     password = stored.get(CONF_PASSWORD)
     server = stored.get(CONF_SERVER) or DEFAULT_CLOUD
     return account, password, server
+
+
+def resolve_country_code(hass: HomeAssistant) -> str | None:
+    """Return the optional country-router choice cached at startup.
+
+    Returns
+    -------
+    The normalized supported code, or ``None`` for Auto or stale storage.
+
+    """
+    domain_data = hass.data.get(DOMAIN)
+    if isinstance(domain_data, Mapping):
+        cached = domain_data.get(CLOUD_CREDENTIALS)
+        if isinstance(cached, Mapping):
+            country_code = cached.get(CONF_COUNTRY_CODE)
+            if country_code:
+                try:
+                    return normalize_country_code(str(country_code))
+                except ValueError:
+                    _LOGGER.warning(
+                        "Ignoring unsupported stored country code %r; "
+                        "select a supported account region when logging in again",
+                        country_code,
+                    )
+    return None
 
 
 if TYPE_CHECKING:
@@ -464,6 +506,7 @@ def build_cloud_sender(
     if not config_entry.options.get(CONF_CLOUD_CONTROL):
         return None
     account, password, server = resolve_cloud_credentials(hass)
+    country_code = resolve_country_code(hass)
     if not account or not password:
         _LOGGER.error(
             "Cloud control is enabled for device %s but no Midea cloud account "
@@ -489,6 +532,7 @@ def build_cloud_sender(
             async_get_clientsession(hass),
             str(account),
             str(password),
+            country_code=country_code,
         )
     except (CloudError, ElementMissing):
         _LOGGER.exception(

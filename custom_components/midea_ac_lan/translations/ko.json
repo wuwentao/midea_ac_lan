@@ -20,7 +20,8 @@
       "login": {
         "data": {
           "account": "계정",
-          "password": "비밀번호"
+          "password": "비밀번호",
+          "country_code": "계정 지역 (자동 또는 국가)"
         },
         "description": "로그인하여 기기 Token을 가져옵니다.\n\n\n현재 개인 SmartHome 및 Meiju 계정만 기기 Token을 가져올 수 있습니다. 자세한 내용은 README 문서를 참고하세요.",
         "title": "로그인"

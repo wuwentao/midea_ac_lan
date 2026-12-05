@@ -20,7 +20,8 @@
       "login": {
         "data": {
           "account": "Conta",
-          "password": "Palavra-passe"
+          "password": "Palavra-passe",
+          "country_code": "Região da conta (Automático ou país)"
         },
         "description": "Inicie sessão e obtenha o Token do aparelho.\n\n\nAtualmente, apenas contas pessoais SmartHome e Meiju conseguem obter os Tokens dos aparelhos. Consulte o documento README para mais detalhes.",
         "title": "Iniciar sessão"
