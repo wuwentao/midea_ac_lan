@@ -1,5 +1,6 @@
 """Replay C1 group 5 into the Home Assistant diagnostic sensors."""
 
+import asyncio
 from datetime import UTC, datetime
 from unittest.mock import Mock, patch
 
@@ -327,27 +328,35 @@ async def test_group5_executor_callback(
     hass.loop.set_debug(True)
     try:
         await hass.async_add_executor_job(mock_device.notify_update, {key: 1})
-        await hass.async_block_till_done()
-        await hass.async_block_till_done()
-        assert hass.states.get(entity_id).state == "1"
+        await _wait_for_group5_state(hass, entity_id, "1")
 
         await hass.async_add_executor_job(
             mock_device.notify_update,
             {"available": False},
         )
-        await hass.async_block_till_done()
-        await hass.async_block_till_done()
-        assert hass.states.get(entity_id).state == STATE_UNAVAILABLE
+        await _wait_for_group5_state(hass, entity_id, STATE_UNAVAILABLE)
 
         await hass.async_add_executor_job(
             mock_device.notify_update,
             {"available": True},
         )
-        await hass.async_block_till_done()
-        await hass.async_block_till_done()
-        assert hass.states.get(entity_id).state == STATE_UNKNOWN
+        await _wait_for_group5_state(hass, entity_id, STATE_UNKNOWN)
     finally:
         hass.loop.set_debug(previous_debug)
+
+
+async def _wait_for_group5_state(
+    hass: HomeAssistant,
+    entity_id: str,
+    expected: str,
+) -> None:
+    """Allow a thread-safe device callback to reach the HA state machine."""
+    for _ in range(20):
+        await hass.async_block_till_done()
+        if hass.states.get(entity_id).state == expected:
+            return
+        await asyncio.sleep(0.01)
+    assert hass.states.get(entity_id).state == expected
 
 
 async def test_group5_queued_update_after_removal(
