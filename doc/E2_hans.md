@@ -40,6 +40,17 @@
 { "heating_power_multiplier": 0.75 }
 ```
 
+- 为型号 `510003BJ`、子类型 `255` 报告的固件状态问题提供 workaround。
+  启用后，设备从关闭切换到开启时，会发送与插件一致的开机命令，将目标温度调整一个步长后再恢复原值。默认关闭，且只对该型号/子类型的新协议实际开机生效；其他 E2 设备及重复开机不会触发。
+  SmartHome 插件将此型号映射到 `ed3` 配置，温度范围为 30--75 °C，步长为 1 °C。
+
+```json
+{ "old_protocol": false, "power_on_temperature_refresh": true }
+```
+
+这是针对 [midea_ac_lan issue 1292](https://github.com/wuwentao/midea_ac_lan/issues/1292) 的可选 workaround。
+SmartHome 官方插件本身没有实现自动刷新；仅在设备出现该问题时启用。
+
 ## 生成实体
 
 ### 默认生成实体
