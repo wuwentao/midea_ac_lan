@@ -9,6 +9,11 @@ from typing import Any
 from unittest.mock import Mock, patch
 
 import pytest
+
+try:
+    from pytest_homeassistant_custom_component import plugins as ha_test_plugins
+except ModuleNotFoundError:
+    ha_test_plugins = None
 from homeassistant.const import (
     CONF_DEVICE_ID,
     CONF_IP_ADDRESS,
@@ -20,7 +25,6 @@ from homeassistant.const import (
 )
 from homeassistant.core import HomeAssistant
 from midealan.device import DeviceType, MideaDevice, ProtocolVersion
-from pytest_homeassistant_custom_component import plugins as ha_test_plugins
 
 from custom_components.midea_ac_lan.const import (
     ACCOUNT_STORE_FILE,
@@ -43,8 +47,12 @@ TEST_SN = "00000000000000000000000000000000"
 
 # The HA 2026.3 test harness predates Python 3.14's removal of the implicit
 # current event loop. Use pytest-asyncio's runner while retaining its cleanup.
-if sys.version_info >= (3, 14) and not inspect.iscoroutinefunction(
-    ha_test_plugins.enable_event_loop_debug.__wrapped__,
+if (
+    ha_test_plugins is not None
+    and sys.version_info >= (3, 14)
+    and not inspect.iscoroutinefunction(
+        ha_test_plugins.enable_event_loop_debug.__wrapped__,
+    )
 ):
 
     @pytest.fixture(autouse=True)
