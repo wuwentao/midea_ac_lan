@@ -14,7 +14,7 @@
     "midealan"
   ],
   "requirements": [
-    "midea-lan@git+https://github.com/mattes1984/midea-lan.git@6dc53797cdebe8643d6dd186d7ae0ad8eb72c70c"
+    "midea-lan@git+https://github.com/mattes1984/midea-lan.git@87a70495c95904566265e8dcfa41d4d0a3fc680a"
   ],
   "version": "2026.11.0"
 }

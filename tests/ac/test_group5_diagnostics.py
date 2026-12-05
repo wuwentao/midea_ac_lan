@@ -21,8 +21,10 @@ from homeassistant.const import (
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity import EntityCategory
+from midealan.crc8 import calculate
 from midealan.device import ProtocolVersion
 from midealan.devices.ac import MideaACDevice
+from midealan.message import MessageBase
 
 from tests.conftest import TEST_DEVICE_ID, setup_integration
 from tests.ha import MockConfigEntry
@@ -63,30 +65,36 @@ async def test_group5_options_and_required_attributes(
 ) -> None:
     """Offer initialized fields before the first report, but skip absent keys."""
     if present:
-        mock_device.attributes.update({HOURS: None, PHASE: None, FAN: None})
+        mock_device.attributes.update(
+            {HOURS: None, PHASE: None, FAN: None, RUNTIME: None},
+        )
     await setup_integration(hass, config_entry)
     for entity_id in (HOURS_ENTITY, PHASE_ENTITY, FAN_ENTITY, RUNTIME_ENTITY):
         assert hass.states.get(entity_id) is None
 
     result = await hass.config_entries.options.async_init(config_entry.entry_id)
     if present:
-        assert result["data_schema"]({CONF_SENSORS: [HOURS, PHASE, FAN]})[
+        assert result["data_schema"]({CONF_SENSORS: [HOURS, PHASE, FAN, RUNTIME]})[
             CONF_SENSORS
         ] == [
             HOURS,
             PHASE,
             FAN,
+            RUNTIME,
         ]
     else:
         with pytest.raises(vol.Invalid):
-            result["data_schema"]({CONF_SENSORS: [HOURS, PHASE, FAN]})
+            result["data_schema"]({CONF_SENSORS: [HOURS, PHASE, FAN, RUNTIME]})
 
-    mock_device.notify_update({HOURS: 4759, PHASE: 0, FAN: 0})
+    mock_device.notify_update({HOURS: 4759, PHASE: 0, FAN: 0, RUNTIME: 0})
     result = await hass.config_entries.options.async_init(config_entry.entry_id)
-    assert result["data_schema"]({CONF_SENSORS: [HOURS, PHASE, FAN]})[CONF_SENSORS] == [
+    assert result["data_schema"]({CONF_SENSORS: [HOURS, PHASE, FAN, RUNTIME]})[
+        CONF_SENSORS
+    ] == [
         HOURS,
         PHASE,
         FAN,
+        RUNTIME,
     ]
     for entity_id in (HOURS_ENTITY, PHASE_ENTITY, FAN_ENTITY, RUNTIME_ENTITY):
         assert hass.states.get(entity_id) is None
@@ -99,15 +107,17 @@ async def test_group5_selection_on_older_library(
     """Skip saved selections if the installed library exposes neither field."""
     hass.config_entries.async_update_entry(
         config_entry,
-        options={CONF_SENSORS: [HOURS, PHASE, FAN]},
+        options={CONF_SENSORS: [HOURS, PHASE, FAN, RUNTIME]},
     )
     await setup_integration(hass, config_entry)
     registry = er.async_get(hass)
     assert registry.async_get(HOURS_ENTITY) is None
     assert registry.async_get(PHASE_ENTITY) is None
     assert registry.async_get(FAN_ENTITY) is None
+    assert registry.async_get(RUNTIME_ENTITY) is None
 
 
+@pytest.mark.parametrize("model", ["00000Q11", "00000Q13", "unknown"])
 @pytest.mark.parametrize(
     ("subtype", "initial_hours", "running_hours", "frames"),
     [
@@ -139,6 +149,7 @@ async def test_group5_original_frame_updates(  # ruff: ignore[too-many-statement
     hass: HomeAssistant,
     config_entry: MockConfigEntry,
     mock_device: Mock,
+    model: str,
     subtype: int,
     initial_hours: int,
     running_hours: int,
@@ -151,7 +162,7 @@ async def test_group5_original_frame_updates(  # ruff: ignore[too-many-statement
         ip_address="192.0.2.10",
         port=6444,
         device_protocol=ProtocolVersion.V2,
-        model="00000Q11",
+        model=model,
         subtype=subtype,
         customize="{}",
         key="",
@@ -217,6 +228,8 @@ async def test_group5_original_frame_updates(  # ruff: ignore[too-many-statement
     unknown[20] = 0xFF
     unknown[23] = 0xFF
     unknown[24:26] = b"\xff\xff"
+    unknown[-2] = calculate(unknown[10:-2])
+    unknown[-1] = MessageBase.checksum(unknown[1:-1])
     mock_device.notify_update(decoder.process_message(bytes(unknown)))
     await hass.async_block_till_done()
     assert hass.states.get(HOURS_ENTITY).state == STATE_UNKNOWN

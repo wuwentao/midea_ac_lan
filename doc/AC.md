@@ -244,6 +244,12 @@ corresponding attributes:
 
 Phase, current runtime, and target speed expire when no fresh report arrives.
 
+These options have no model or subtype restriction. Values require a matching
+compact C1 group 5 reply; devices that do not return that format remain unknown.
+Hardware verification currently covers Q11 units. Other models may use different
+field meanings even with the same reply format, so disable any sensor that your
+device does not support or reports incorrectly.
+
 ## Built-in fresh air system
 
 Some Midea appliance be named "Fresh Air Appliance", the protocol that actually uses the air conditioner. If your fresh air appliance is identified as an air conditioner, you should check the Fresh Air Fan entity in CONFIGURE, and use this fan entity to control your fresh air appliance.\*\*\*
