@@ -117,7 +117,7 @@ class MideaSwitch(MideaEntity, ToggleEntity):
 
     async def async_turn_on(
         self,
-        **kwargs: Any,  # noqa: ARG002
+        **kwargs: Any,  # ruff: ignore[any-type, unused-method-argument]
     ) -> None:
         """Turn on a CA switch through its awaited device transaction."""
         if self._device.device_type == DeviceType.CA:
@@ -130,7 +130,7 @@ class MideaSwitch(MideaEntity, ToggleEntity):
 
     async def async_turn_off(
         self,
-        **kwargs: Any,  # noqa: ARG002
+        **kwargs: Any,  # ruff: ignore[any-type, unused-method-argument]
     ) -> None:
         """Turn off a CA switch through its awaited device transaction."""
         if self._device.device_type == DeviceType.CA:

@@ -339,7 +339,7 @@ async def _prepare_cloud_control(
     return factory, factory is not None
 
 
-async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> bool:  # ruff: ignore[too-many-locals]
+async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> bool:  # ruff: ignore[too-many-locals, too-many-statements]
     """Set up platform for current integration.
 
     Returns
