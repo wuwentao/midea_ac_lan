@@ -20,7 +20,8 @@
       "login": {
         "data": {
           "account": "Account",
-          "password": "Password"
+          "password": "Password",
+          "country_code": "Account country code (optional, for example TR or US)"
         },
         "description": "Login and get the appliance token.\n\n\nCurrently, only personal SmartHome and Meiju accounts can retrieve appliance Tokens. See README doc for details.",
         "title": "Login"

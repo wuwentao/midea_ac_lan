@@ -37,6 +37,7 @@ from custom_components.midea_ac_lan.const import (
     CONF_ACCOUNT,
     CONF_CLOUD_CONTROL,
     CONF_CLOUD_NAME,
+    CONF_COUNTRY_CODE,
     CONF_KEY,
     CONF_MAC,
     CONF_MANUFACTURER_CODE,
@@ -308,6 +309,7 @@ async def test_login_form_and_input_paths() -> None:
             cloud_name=DEFAULT_CLOUD,
             account=flow.preset_account,
             password=flow.preset_password,
+            country_code=None,
             force_login=True,
         )
         assert flow.hass.data[DOMAIN]["login_mode"] == "preset"
@@ -316,13 +318,19 @@ async def test_login_form_and_input_paths() -> None:
         flow.hass.data = {}
         flow._check_cloud_login.reset_mock()
         result = await flow.async_step_login(
-            {CONF_SERVER: 2, CONF_ACCOUNT: "user", CONF_PASSWORD: "password"},
+            {
+                CONF_SERVER: 2,
+                CONF_ACCOUNT: "user",
+                CONF_PASSWORD: "password",
+                CONF_COUNTRY_CODE: "TR",
+            },
         )
         assert result == "auto"
         flow._check_cloud_login.assert_awaited_once_with(
             cloud_name="OtherCloud",
             account="user",
             password="password",  # ruff: ignore[hardcoded-password-func-arg]
+            country_code="TR",
             force_login=True,
         )
         assert flow.hass.data[DOMAIN]["login_mode"] == "input"

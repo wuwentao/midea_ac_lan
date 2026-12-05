@@ -19,6 +19,7 @@ CONF_SN = "sn"
 CONF_SN8 = "sn8"
 CONF_MANUFACTURER_CODE = "manufacturer_code"
 CONF_CLOUD_NAME = "cloud_name"
+CONF_COUNTRY_CODE = "country_code"
 CONF_REFRESH_INTERVAL = "refresh_interval"
 CONF_MAC = "mac"
 # Marks an entry for a udp_version >= 4 ("TLS") device. These devices use a

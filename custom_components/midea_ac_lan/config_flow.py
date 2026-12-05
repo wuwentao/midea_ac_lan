@@ -71,6 +71,7 @@ from .const import (
     CONF_ACCOUNT,
     CONF_CLOUD_CONTROL,
     CONF_CLOUD_NAME,
+    CONF_COUNTRY_CODE,
     CONF_KEY,
     CONF_MAC,
     CONF_MANUFACTURER_CODE,
@@ -375,6 +376,7 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                 cloud_name=cloud_server,
                 account=account,
                 password=password,
+                country_code=user_input.get(CONF_COUNTRY_CODE),
                 force_login=True,
             ):
                 # save passed account to cache, available before HA reboot
@@ -382,6 +384,7 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                     CONF_ACCOUNT: account,
                     CONF_PASSWORD: password,
                     CONF_SERVER: cloud_server,
+                    CONF_COUNTRY_CODE: user_input.get(CONF_COUNTRY_CODE, ""),
                 }
                 # Persist a real user login to the shared credential store so
                 # the cloud features (E1/E3 reports and TLS cloud control)
@@ -412,6 +415,7 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                 {
                     vol.Required(CONF_ACCOUNT): str,
                     vol.Required(CONF_PASSWORD): str,
+                    vol.Optional(CONF_COUNTRY_CODE, default=""): str,
                     vol.Required(CONF_SERVER, default=1): vol.In(cloud_servers),
                 },
             ),
@@ -540,6 +544,7 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
         cloud_name: str | None = None,
         account: str | None = None,
         password: str | None = None,
+        country_code: str | None = None,
         force_login: bool = False,
     ) -> bool:
         """Check cloud login.
@@ -565,6 +570,7 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                 self.session,
                 account,
                 password,
+                country_code=country_code,
             )
         # check cloud login after self.cloud exist
         if await self.cloud.login():
