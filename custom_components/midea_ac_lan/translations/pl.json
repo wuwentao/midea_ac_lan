@@ -2708,7 +2708,13 @@
         "name": "Łączny czas pracy sprężarki"
       },
       "defrost_phase": {
-        "name": "Faza odszraniania"
+        "name": "Faza odszraniania",
+        "state": {
+          "inactive": "Nieaktywne",
+          "starting": "Uruchamianie",
+          "active": "Aktywne",
+          "ending": "Kończenie"
+        }
       },
       "outdoor_fan_target_speed": {
         "name": "Docelowa prędkość wentylatora jednostki zewnętrznej"

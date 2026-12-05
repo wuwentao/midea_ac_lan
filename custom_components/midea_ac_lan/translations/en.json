@@ -2705,7 +2705,13 @@
         "name": "Cumulative compressor runtime"
       },
       "defrost_phase": {
-        "name": "Defrost phase"
+        "name": "Defrost phase",
+        "state": {
+          "inactive": "Inactive",
+          "starting": "Starting",
+          "active": "Active",
+          "ending": "Ending"
+        }
       },
       "outdoor_fan_target_speed": {
         "name": "Outdoor fan target speed"

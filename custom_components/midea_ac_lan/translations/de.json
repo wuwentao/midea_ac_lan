@@ -2688,7 +2688,13 @@
         "name": "Kumulierte Verdichterlaufzeit"
       },
       "defrost_phase": {
-        "name": "Abtauphase"
+        "name": "Abtauphase",
+        "state": {
+          "inactive": "Inaktiv",
+          "starting": "Startend",
+          "active": "Aktiv",
+          "ending": "Beendend"
+        }
       },
       "outdoor_fan_target_speed": {
         "name": "Soll-Drehzahl des Außengerätelüfters"

@@ -2708,7 +2708,13 @@
         "name": "압축기 누적 운전 시간"
       },
       "defrost_phase": {
-        "name": "제상 단계"
+        "name": "제상 단계",
+        "state": {
+          "inactive": "비활성",
+          "starting": "시작 중",
+          "active": "활성",
+          "ending": "종료 중"
+        }
       },
       "outdoor_fan_target_speed": {
         "name": "실외기 팬 목표 회전 속도"

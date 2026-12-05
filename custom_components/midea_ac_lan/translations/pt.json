@@ -2708,7 +2708,13 @@
         "name": "Tempo acumulado de funcionamento do compressor"
       },
       "defrost_phase": {
-        "name": "Fase de descongelação"
+        "name": "Fase de descongelação",
+        "state": {
+          "inactive": "Inativo",
+          "starting": "Iniciando",
+          "active": "Ativo",
+          "ending": "Finalizando"
+        }
       },
       "outdoor_fan_target_speed": {
         "name": "Velocidade alvo do ventilador exterior"

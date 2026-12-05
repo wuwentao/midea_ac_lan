@@ -258,6 +258,9 @@ class MideaTransientSensor(MideaSensor):
     @property
     def native_value(self) -> StateType:
         """Last value received within the freshness window."""
+        options = self._config.get("options")
+        if options is not None and isinstance(self._reported_value, int | str):
+            return cast("StateType", options.get(self._reported_value))
         return self._reported_value
 
     async def async_will_remove_from_hass(self) -> None:

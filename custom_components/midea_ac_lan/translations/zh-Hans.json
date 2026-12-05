@@ -2705,7 +2705,13 @@
         "name": "压缩机累计运行时间"
       },
       "defrost_phase": {
-        "name": "化霜阶段"
+        "name": "化霜阶段",
+        "state": {
+          "inactive": "未运行",
+          "starting": "启动中",
+          "active": "运行中",
+          "ending": "结束中"
+        }
       },
       "outdoor_fan_target_speed": {
         "name": "室外机风扇目标转速"

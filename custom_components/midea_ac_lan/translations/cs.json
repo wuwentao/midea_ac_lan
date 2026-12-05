@@ -2708,7 +2708,13 @@
         "name": "Celková doba chodu kompresoru"
       },
       "defrost_phase": {
-        "name": "Fáze odmrazování"
+        "name": "Fáze odmrazování",
+        "state": {
+          "inactive": "Neaktivní",
+          "starting": "Spouštění",
+          "active": "Aktivní",
+          "ending": "Ukončování"
+        }
       },
       "outdoor_fan_target_speed": {
         "name": "Cílové otáčky venkovního ventilátoru"

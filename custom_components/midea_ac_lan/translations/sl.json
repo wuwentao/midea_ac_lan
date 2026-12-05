@@ -2708,7 +2708,13 @@
         "name": "Skupni čas delovanja kompresorja"
       },
       "defrost_phase": {
-        "name": "Faza odtaljevanja"
+        "name": "Faza odtaljevanja",
+        "state": {
+          "inactive": "Neaktivno",
+          "starting": "Začetek",
+          "active": "Aktivno",
+          "ending": "Končanje"
+        }
       },
       "outdoor_fan_target_speed": {
         "name": "Ciljna hitrost zunanjega ventilatorja"

@@ -2679,7 +2679,13 @@
         "name": "Tempo di funzionamento cumulativo del compressore"
       },
       "defrost_phase": {
-        "name": "Fase di sbrinamento"
+        "name": "Fase di sbrinamento",
+        "state": {
+          "inactive": "Inattivo",
+          "starting": "Avvio",
+          "active": "Attivo",
+          "ending": "Fine"
+        }
       },
       "outdoor_fan_target_speed": {
         "name": "Velocità obiettivo del ventilatore esterno"

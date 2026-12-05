@@ -2708,7 +2708,13 @@
         "name": "Cumulatieve bedrijfsduur van de compressor"
       },
       "defrost_phase": {
-        "name": "Ontdooifase"
+        "name": "Ontdooifase",
+        "state": {
+          "inactive": "Inactief",
+          "starting": "Starten",
+          "active": "Actief",
+          "ending": "Beëindigen"
+        }
       },
       "outdoor_fan_target_speed": {
         "name": "Doeltoerental van de buitenventilator"

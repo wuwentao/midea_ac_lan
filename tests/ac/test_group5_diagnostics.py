@@ -203,7 +203,14 @@ async def test_group5_original_frame_updates(  # ruff: ignore[too-many-statement
         assert hours_state.attributes[ATTR_UNIT_OF_MEASUREMENT] == UnitOfTime.HOURS
         assert hours_state.attributes[ATTR_DEVICE_CLASS] == SensorDeviceClass.DURATION
         assert ATTR_STATE_CLASS not in hours_state.attributes
-        assert phase_state.state == str(phase)
+        assert phase_state.state == ("inactive", "starting", "active", "ending")[phase]
+        assert phase_state.attributes[ATTR_DEVICE_CLASS] == SensorDeviceClass.ENUM
+        assert phase_state.attributes["options"] == [
+            "inactive",
+            "starting",
+            "active",
+            "ending",
+        ]
         assert ATTR_STATE_CLASS not in phase_state.attributes
         assert ATTR_UNIT_OF_MEASUREMENT not in phase_state.attributes
         assert hass.states.get(DEFROST_ENTITY).state == (
@@ -220,7 +227,7 @@ async def test_group5_original_frame_updates(  # ruff: ignore[too-many-statement
     mock_device.notify_update(short_report)
     await hass.async_block_till_done()
     assert hass.states.get(HOURS_ENTITY).state == str(running_hours)
-    assert hass.states.get(PHASE_ENTITY).state == "3"
+    assert hass.states.get(PHASE_ENTITY).state == "ending"
     assert hass.states.get(FAN_ENTITY).state == "800"
     assert hass.states.get(RUNTIME_ENTITY).state == "0"
     assert hass.states.get(DEFROST_ENTITY).state == STATE_OFF
@@ -247,7 +254,7 @@ async def test_group5_original_frame_updates(  # ruff: ignore[too-many-statement
     mock_device.notify_update({"available": True, **decoder.process_message(on_wire)})
     await hass.async_block_till_done()
     assert hass.states.get(HOURS_ENTITY).state == str(initial_hours)
-    assert hass.states.get(PHASE_ENTITY).state == "0"
+    assert hass.states.get(PHASE_ENTITY).state == "inactive"
     assert hass.states.get(DEFROST_ENTITY).state == STATE_OFF
 
 
@@ -275,7 +282,9 @@ async def test_group5_transient_value_expiry_and_recovery(
     with patch("custom_components.midea_ac_lan.sensor.async_call_later") as arm:
         mock_device.notify_update({key: 2})
         await hass.async_block_till_done()
-        assert hass.states.get(entity_id).state == "2"
+        assert hass.states.get(entity_id).state == (
+            "active" if entity_id == PHASE_ENTITY else "2"
+        )
         assert arm.call_args.args[:2] == (hass, 80)
 
         mock_device.notify_update({key: 2})
@@ -290,7 +299,9 @@ async def test_group5_transient_value_expiry_and_recovery(
 
         mock_device.notify_update({key: 0})
         await hass.async_block_till_done()
-        assert hass.states.get(entity_id).state == "0"
+        assert hass.states.get(entity_id).state == (
+            "inactive" if entity_id == PHASE_ENTITY else "0"
+        )
         mock_device.notify_update({key: None})
         await hass.async_block_till_done()
         assert hass.states.get(entity_id).state == STATE_UNKNOWN
@@ -328,7 +339,11 @@ async def test_group5_executor_callback(
     hass.loop.set_debug(True)
     try:
         await hass.async_add_executor_job(mock_device.notify_update, {key: 1})
-        await _wait_for_group5_state(hass, entity_id, "1")
+        await _wait_for_group5_state(
+            hass,
+            entity_id,
+            "starting" if entity_id == PHASE_ENTITY else "1",
+        )
 
         await hass.async_add_executor_job(
             mock_device.notify_update,

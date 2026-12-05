@@ -2708,7 +2708,13 @@
         "name": "壓縮機累計運轉時間"
       },
       "defrost_phase": {
-        "name": "除霜階段"
+        "name": "除霜階段",
+        "state": {
+          "inactive": "未運行",
+          "starting": "啟動中",
+          "active": "運行中",
+          "ending": "結束中"
+        }
       },
       "outdoor_fan_target_speed": {
         "name": "室外機風扇目標轉速"

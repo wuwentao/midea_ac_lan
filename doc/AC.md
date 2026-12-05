@@ -235,7 +235,8 @@ after Home Assistant restarts.
 The sensor selector offers these diagnostics on devices whose library exposes the
 corresponding attributes:
 
-- Defrost Phase reports 0 (inactive), 1 (starting), 2 (active), or 3 (ending).
+- Defrost Phase reports Inactive, Starting, Active, or Ending. The raw protocol
+  values are 0, 1, 2, and 3 respectively.
 - Cumulative Compressor Runtime reports the appliance counter in hours.
 - Current Compressor Runtime reports the device counter in 64-second steps.
   It wraps to zero after 16,384 seconds. A decrease alone does not indicate

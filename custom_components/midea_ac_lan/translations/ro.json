@@ -2708,7 +2708,13 @@
         "name": "Durata cumulată de funcționare a compresorului"
       },
       "defrost_phase": {
-        "name": "Faza de dezghețare"
+        "name": "Faza de dezghețare",
+        "state": {
+          "inactive": "Inactiv",
+          "starting": "Pornire",
+          "active": "Activ",
+          "ending": "Finalizare"
+        }
       },
       "outdoor_fan_target_speed": {
         "name": "Turația țintă a ventilatorului exterior"

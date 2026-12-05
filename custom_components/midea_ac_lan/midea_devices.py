@@ -4534,6 +4534,13 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "offer_before_value": True,
                 "translation_key": "defrost_phase",
                 "expire_transient_value": True,
+                "device_class": SensorDeviceClass.ENUM,
+                "options": {
+                    0: "inactive",
+                    1: "starting",
+                    2: "active",
+                    3: "ending",
+                },
                 "name": "Defrost Phase",
                 "entity_category": EntityCategory.DIAGNOSTIC,
             },

@@ -2688,7 +2688,13 @@
         "name": "A kompresszor összesített üzemideje"
       },
       "defrost_phase": {
-        "name": "Leolvasztási fázis"
+        "name": "Leolvasztási fázis",
+        "state": {
+          "inactive": "Inaktív",
+          "starting": "Indítás",
+          "active": "Aktív",
+          "ending": "Befejezés"
+        }
       },
       "outdoor_fan_target_speed": {
         "name": "A kültéri ventilátor célfordulatszáma"

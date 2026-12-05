@@ -2688,7 +2688,13 @@
         "name": "Tiempo acumulado de funcionamiento del compresor"
       },
       "defrost_phase": {
-        "name": "Fase de desescarche"
+        "name": "Fase de desescarche",
+        "state": {
+          "inactive": "Inactivo",
+          "starting": "Iniciando",
+          "active": "Activo",
+          "ending": "Finalizando"
+        }
       },
       "outdoor_fan_target_speed": {
         "name": "Velocidad objetivo del ventilador exterior"

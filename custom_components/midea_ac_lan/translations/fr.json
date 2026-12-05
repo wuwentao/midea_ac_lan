@@ -2688,7 +2688,13 @@
         "name": "Durée de fonctionnement cumulée du compresseur"
       },
       "defrost_phase": {
-        "name": "Phase de dégivrage"
+        "name": "Phase de dégivrage",
+        "state": {
+          "inactive": "Inactive",
+          "starting": "Démarrage",
+          "active": "Active",
+          "ending": "Fin"
+        }
       },
       "outdoor_fan_target_speed": {
         "name": "Vitesse cible du ventilateur extérieur"
