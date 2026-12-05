@@ -49,6 +49,13 @@ RUNTIME_ENTITY = f"sensor.{TEST_DEVICE_ID}_{RUNTIME}"
 DEFROST_ENTITY = f"binary_sensor.{TEST_DEVICE_ID}_{DEFROST}"
 
 
+def _reported_value(key: str, raw: int) -> int | str:
+    """Return the public library value for a diagnostic register."""
+    if key == PHASE:
+        return ("inactive", "starting", "active", "ending")[raw]
+    return raw
+
+
 @pytest.fixture
 def group5_platforms(monkeypatch: pytest.MonkeyPatch) -> None:
     """Load only the two platforms involved in C1 group 5."""
@@ -88,7 +95,9 @@ async def test_group5_options_and_required_attributes(
         with pytest.raises(vol.Invalid):
             result["data_schema"]({CONF_SENSORS: [HOURS, PHASE, FAN, RUNTIME]})
 
-    mock_device.notify_update({HOURS: 4759, PHASE: 0, FAN: 0, RUNTIME: 0})
+    mock_device.notify_update(
+        {HOURS: 4759, PHASE: "inactive", FAN: 0, RUNTIME: 0},
+    )
     result = await hass.config_entries.options.async_init(config_entry.entry_id)
     assert result["data_schema"]({CONF_SENSORS: [HOURS, PHASE, FAN, RUNTIME]})[
         CONF_SENSORS
@@ -270,7 +279,7 @@ async def test_group5_transient_value_expiry_and_recovery(
     entity_id: str,
 ) -> None:
     """Expire the selected transient value despite unrelated reports."""
-    mock_device.attributes.update({HOURS: 4759, key: 2})
+    mock_device.attributes.update({HOURS: 4759, key: _reported_value(key, 2)})
     hass.config_entries.async_update_entry(
         config_entry,
         options={CONF_SENSORS: [HOURS, key], "refresh_interval": 40},
@@ -280,14 +289,14 @@ async def test_group5_transient_value_expiry_and_recovery(
     assert hass.states.get(HOURS_ENTITY).state == "4759"
 
     with patch("custom_components.midea_ac_lan.sensor.async_call_later") as arm:
-        mock_device.notify_update({key: 2})
+        mock_device.notify_update({key: _reported_value(key, 2)})
         await hass.async_block_till_done()
         assert hass.states.get(entity_id).state == (
             "active" if entity_id == PHASE_ENTITY else "2"
         )
         assert arm.call_args.args[:2] == (hass, 80)
 
-        mock_device.notify_update({key: 2})
+        mock_device.notify_update({key: _reported_value(key, 2)})
         arm.return_value.assert_called_once_with()
         mock_device.notify_update({DEFROST: True})
         assert arm.call_count == 2
@@ -297,7 +306,7 @@ async def test_group5_transient_value_expiry_and_recovery(
         assert hass.states.get(entity_id).state == STATE_UNKNOWN
         assert hass.states.get(HOURS_ENTITY).state == "4759"
 
-        mock_device.notify_update({key: 0})
+        mock_device.notify_update({key: _reported_value(key, 0)})
         await hass.async_block_till_done()
         assert hass.states.get(entity_id).state == (
             "inactive" if entity_id == PHASE_ENTITY else "0"
@@ -305,14 +314,14 @@ async def test_group5_transient_value_expiry_and_recovery(
         mock_device.notify_update({key: None})
         await hass.async_block_till_done()
         assert hass.states.get(entity_id).state == STATE_UNKNOWN
-        mock_device.notify_update({key: 0})
+        mock_device.notify_update({key: _reported_value(key, 0)})
         mock_device.notify_update({"available": False})
         mock_device.notify_update({"available": True})
         await hass.async_block_till_done()
         assert hass.states.get(entity_id).state == STATE_UNKNOWN
         assert hass.states.get(HOURS_ENTITY).state == "4759"
 
-        mock_device.notify_update({key: 1})
+        mock_device.notify_update({key: _reported_value(key, 1)})
         assert await hass.config_entries.async_unload(config_entry.entry_id)
         assert arm.return_value.call_count == 4
 
@@ -338,7 +347,10 @@ async def test_group5_executor_callback(
     previous_debug = hass.loop.get_debug()
     hass.loop.set_debug(True)
     try:
-        await hass.async_add_executor_job(mock_device.notify_update, {key: 1})
+        await hass.async_add_executor_job(
+            mock_device.notify_update,
+            {key: _reported_value(key, 1)},
+        )
         await _wait_for_group5_state(
             hass,
             entity_id,
@@ -380,12 +392,12 @@ async def test_group5_queued_update_after_removal(
 ) -> None:
     """Do not rearm a removed entity from a report already queued to HA."""
     sensor = MideaTransientSensor(mock_device, PHASE, 60)
-    sensor.update_state({PHASE: 1})
+    sensor.update_state({PHASE: "starting"})
     sensor.hass = hass
     sensor._active = True
     sensor.schedule_update_ha_state = Mock()
     with patch("custom_components.midea_ac_lan.sensor.async_call_later") as arm:
-        hass.add_job(sensor._async_update_state, {PHASE: 1})
+        hass.add_job(sensor._async_update_state, {PHASE: "starting"})
         sensor._active = False
         await hass.async_block_till_done()
         arm.assert_not_called()
