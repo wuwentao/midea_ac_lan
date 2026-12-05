@@ -20,7 +20,8 @@
       "login": {
         "data": {
           "account": "Konto",
-          "password": "Hasło"
+          "password": "Hasło",
+          "country_code": "Region konta (Automatycznie lub kraj)"
         },
         "description": "Zaloguj się i pobierz token urządzenia.\n\n\nObecnie tokeny urządzeń można pobrać tylko dla osobistych kont SmartHome i Meiju. Szczegóły znajdziesz w dokumentacji README.",
         "title": "Zaloguj się"

@@ -20,7 +20,8 @@
       "login": {
         "data": {
           "account": "账号",
-          "password": "密码"
+          "password": "密码",
+          "country_code": "账号区域（自动或选择国家/地区）"
         },
         "description": "登录并获取设备 Token。\n\n\n目前仅个人 SmartHome 和 Meiju 账号可获取设备 Token。详情请参考 README 文档。",
         "title": "登录"

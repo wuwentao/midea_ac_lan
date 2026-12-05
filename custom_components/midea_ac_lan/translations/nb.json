@@ -20,7 +20,8 @@
       "login": {
         "data": {
           "account": "Konto",
-          "password": "Passord"
+          "password": "Passord",
+          "country_code": "Kontoregion (Automatisk eller land)"
         },
         "description": "Logg inn og hent apparatets token.\n\n\nFor øyeblikket kan bare personlige SmartHome- og Meiju-kontoer hente apparatets Token. Se README-dokumentet for detaljer.",
         "title": "Logg inn"

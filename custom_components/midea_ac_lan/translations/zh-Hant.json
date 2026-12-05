@@ -20,7 +20,8 @@
       "login": {
         "data": {
           "account": "帳號",
-          "password": "密碼"
+          "password": "密碼",
+          "country_code": "帳號區域（自動或選擇國家/地區）"
         },
         "description": "登入並取得家電 Token。\n\n\n目前僅限個人 SmartHome 與 Meiju 帳號可取得家電 Token。詳情請參閱 README 文件。",
         "title": "登入"

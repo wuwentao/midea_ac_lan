@@ -20,7 +20,8 @@
       "login": {
         "data": {
           "account": "Račun",
-          "password": "Lozinka"
+          "password": "Lozinka",
+          "country_code": "Regija računa (Automatski ili država)"
         },
         "description": "Prijavite se i dohvatite Token uređaja.\n\n\nTrenutačno samo osobni SmartHome i Meiju računi mogu dohvatiti Tokene uređaja. Pojedinosti potražite u README dokumentu.",
         "title": "Prijava"

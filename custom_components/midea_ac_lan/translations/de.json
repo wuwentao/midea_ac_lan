@@ -20,7 +20,8 @@
       "login": {
         "data": {
           "account": "Konto",
-          "password": "Passwort"
+          "password": "Passwort",
+          "country_code": "Kontoregion (Automatisch oder Land)"
         },
         "description": "Melden Sie sich an und rufen Sie das Geräte-Token ab.\n\n\nDerzeit können nur persönliche SmartHome- und Meiju-Konten Geräte-Tokens abrufen. Details finden Sie in der README-Dokumentation.",
         "title": "Login"

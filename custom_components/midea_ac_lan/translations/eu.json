@@ -20,7 +20,8 @@
       "login": {
         "data": {
           "account": "Kontua",
-          "password": "Pasahitza"
+          "password": "Pasahitza",
+          "country_code": "Kontuaren eskualdea (Automatikoa edo herrialdea)"
         },
         "description": "Hasi saioa eta eskuratu gailuaren Tokena.\n\n\nGaur egun, SmartHome eta Meiju kontu pertsonalek bakarrik eskura ditzakete gailuen Tokenak. Xehetasunetarako, ikusi README dokumentua.",
         "title": "Hasi saioa"

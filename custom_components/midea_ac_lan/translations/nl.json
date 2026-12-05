@@ -20,7 +20,8 @@
       "login": {
         "data": {
           "account": "Account",
-          "password": "Wachtwoord"
+          "password": "Wachtwoord",
+          "country_code": "Accountregio (Automatisch of land)"
         },
         "description": "Log in en haal de Token van het apparaat op.\n\n\nMomenteel kunnen alleen persoonlijke SmartHome- en Meiju-accounts apparaat-Tokens ophalen. Zie het README-document voor details.",
         "title": "Inloggen"
