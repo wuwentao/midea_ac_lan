@@ -612,12 +612,19 @@ async def test_auto_login_and_v2_paths() -> None:
                 CONF_SERVER: DEFAULT_CLOUD,
                 CONF_ACCOUNT: "user",
                 CONF_PASSWORD: "password",
+                CONF_COUNTRY_CODE: "TR",
             },
             "login_mode": "input",
         },
     }
     flow._check_cloud_login = AsyncMock(return_value=False)
     assert await flow.async_step_auto({CONF_DEVICE: DEVICE_ID}) == "login"
+    flow._check_cloud_login.assert_awaited_once_with(
+        cloud_name=DEFAULT_CLOUD,
+        account="user",
+        password="password",  # ruff: ignore[hardcoded-password-func-arg]
+        country_code="TR",
+    )
     assert flow.hass.data[DOMAIN] == {}
 
     cloud = Mock()

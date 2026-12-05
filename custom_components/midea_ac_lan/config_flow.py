@@ -830,6 +830,9 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                 cloud_name=self.hass.data[DOMAIN]["login_data"][CONF_SERVER],
                 account=self.hass.data[DOMAIN]["login_data"][CONF_ACCOUNT],
                 password=self.hass.data[DOMAIN]["login_data"][CONF_PASSWORD],
+                country_code=self.hass.data[DOMAIN]["login_data"].get(
+                    CONF_COUNTRY_CODE,
+                ),
             ):
                 # print error in debug log and show login web
                 _LOGGER.debug(
