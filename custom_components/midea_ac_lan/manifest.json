@@ -14,7 +14,7 @@
     "midealan"
   ],
   "requirements": [
-    "midea-lan@git+https://github.com/wuwentao/midea-lan.git@main"
+    "midea-lan@git+https://github.com/wuwentao/midea-lan.git@codex/issue1292-power-on"
   ],
   "version": "2026.11.0"
 }
