@@ -26,6 +26,7 @@ from midealan.device import ProtocolVersion
 from midealan.devices.ac import MideaACDevice
 from midealan.message import MessageBase
 
+from custom_components.midea_ac_lan.sensor import MideaTransientSensor
 from tests.conftest import TEST_DEVICE_ID, setup_integration
 from tests.ha import MockConfigEntry
 
@@ -302,3 +303,63 @@ async def test_group5_transient_value_expiry_and_recovery(
         mock_device.notify_update({key: 1})
         assert await hass.config_entries.async_unload(config_entry.entry_id)
         assert arm.return_value.call_count == 4
+
+
+@pytest.mark.parametrize(
+    ("key", "entity_id"),
+    [(PHASE, PHASE_ENTITY), (FAN, FAN_ENTITY), (RUNTIME, RUNTIME_ENTITY)],
+)
+async def test_group5_executor_callback(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    mock_device: Mock,
+    key: str,
+    entity_id: str,
+) -> None:
+    """Keep timer creation and cancellation on HA's loop for off-loop updates."""
+    mock_device.attributes[key] = None
+    hass.config_entries.async_update_entry(
+        config_entry,
+        options={CONF_SENSORS: [key]},
+    )
+    await setup_integration(hass, config_entry)
+    previous_debug = hass.loop.get_debug()
+    hass.loop.set_debug(True)
+    try:
+        await hass.async_add_executor_job(mock_device.notify_update, {key: 1})
+        await hass.async_block_till_done()
+        assert hass.states.get(entity_id).state == "1"
+
+        await hass.async_add_executor_job(
+            mock_device.notify_update,
+            {"available": False},
+        )
+        await hass.async_block_till_done()
+        assert hass.states.get(entity_id).state == STATE_UNAVAILABLE
+
+        await hass.async_add_executor_job(
+            mock_device.notify_update,
+            {"available": True},
+        )
+        await hass.async_block_till_done()
+        assert hass.states.get(entity_id).state == STATE_UNKNOWN
+    finally:
+        hass.loop.set_debug(previous_debug)
+
+
+async def test_group5_queued_update_after_removal(
+    hass: HomeAssistant,
+    mock_device: Mock,
+) -> None:
+    """Do not rearm a removed entity from a report already queued to HA."""
+    sensor = MideaTransientSensor(mock_device, PHASE, 60)
+    sensor.update_state({PHASE: 1})
+    sensor.hass = hass
+    sensor._active = True
+    sensor.schedule_update_ha_state = Mock()
+    with patch("custom_components.midea_ac_lan.sensor.async_call_later") as arm:
+        hass.add_job(sensor._async_update_state, {PHASE: 1})
+        sensor._active = False
+        await hass.async_block_till_done()
+        arm.assert_not_called()
+    assert sensor.native_value is None

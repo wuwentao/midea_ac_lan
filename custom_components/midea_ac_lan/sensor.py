@@ -1,5 +1,6 @@
 """Sensor for Midea Lan."""
 
+import asyncio
 import logging
 import math
 import time
@@ -252,6 +253,7 @@ class MideaTransientSensor(MideaSensor):
         self._timeout = timeout
         self._reported_value: StateType = None
         self._cancel_expiry: Callable[[], None] | None = None
+        self._active = False
 
     @property
     def native_value(self) -> StateType:
@@ -260,8 +262,14 @@ class MideaTransientSensor(MideaSensor):
 
     async def async_will_remove_from_hass(self) -> None:
         """Cancel the pending expiry when the sensor is removed."""
+        self._active = False
         self._cancel_value_expiry()
         await super().async_will_remove_from_hass()
+
+    async def async_added_to_hass(self) -> None:
+        """Subscribe before accepting updates from the device thread."""
+        self._active = True
+        await super().async_added_to_hass()
 
     def _cancel_value_expiry(self) -> None:
         if self._cancel_expiry is not None:
@@ -270,7 +278,23 @@ class MideaTransientSensor(MideaSensor):
 
     @callback
     def update_state(self, status: Any) -> None:  # ruff:ignore[any-type]
+        """Dispatch device updates onto Home Assistant's event loop."""
+        if self.hass is None:
+            return
+        try:
+            loop = asyncio.get_running_loop()
+        except RuntimeError:
+            loop = None
+        if loop is self.hass.loop:
+            self._async_update_state(status)
+        else:
+            self.hass.add_job(self._async_update_state, status)
+
+    @callback
+    def _async_update_state(self, status: Any) -> None:  # ruff:ignore[any-type]
         """Refresh the deadline on every complete report."""
+        if not self._active:
+            return
         if status.get("available") is False or self._entity_key in status:
             self._cancel_value_expiry()
             self._reported_value = (
