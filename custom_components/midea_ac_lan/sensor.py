@@ -278,8 +278,15 @@ class MideaTransientSensor(MideaSensor):
 
     @callback
     def update_state(self, status: Any) -> None:  # ruff:ignore[any-type]
-        """Dispatch device updates onto Home Assistant's event loop."""
+        """Dispatch device updates onto Home Assistant's event loop.
+
+        Raises:
+            RuntimeError: If dispatch fails while the event loop remains open.
+
+        """
         if self.hass is None:
+            return
+        if self.hass.is_stopping or self.hass.loop.is_closed():
             return
         try:
             loop = asyncio.get_running_loop()
@@ -288,7 +295,12 @@ class MideaTransientSensor(MideaSensor):
         if loop is self.hass.loop:
             self._async_update_state(status)
         else:
-            self.hass.add_job(self._async_update_state, status)
+            try:
+                self.hass.add_job(self._async_update_state, status)
+            except RuntimeError:
+                # The device thread can race with the loop closing on shutdown.
+                if not self.hass.loop.is_closed():
+                    raise
 
     @callback
     def _async_update_state(self, status: Any) -> None:  # ruff:ignore[any-type]
