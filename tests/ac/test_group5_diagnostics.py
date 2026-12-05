@@ -328,6 +328,7 @@ async def test_group5_executor_callback(
     try:
         await hass.async_add_executor_job(mock_device.notify_update, {key: 1})
         await hass.async_block_till_done()
+        await hass.async_block_till_done()
         assert hass.states.get(entity_id).state == "1"
 
         await hass.async_add_executor_job(
@@ -335,12 +336,14 @@ async def test_group5_executor_callback(
             {"available": False},
         )
         await hass.async_block_till_done()
+        await hass.async_block_till_done()
         assert hass.states.get(entity_id).state == STATE_UNAVAILABLE
 
         await hass.async_add_executor_job(
             mock_device.notify_update,
             {"available": True},
         )
+        await hass.async_block_till_done()
         await hass.async_block_till_done()
         assert hass.states.get(entity_id).state == STATE_UNKNOWN
     finally:
