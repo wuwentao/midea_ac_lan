@@ -4718,6 +4718,13 @@
       }
     },
     "switch": {
+      "storage_mode": {
+        "name": "Brzo hlađenje"
+      },
+      "freezing_mode": {
+        "name": "Brzo zamrzavanje"
+      },
+
       "db_power": {
         "name": "Snaga perilice"
       },

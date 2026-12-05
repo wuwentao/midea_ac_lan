@@ -1,6 +1,6 @@
 """Tests for Midea switch entities."""
 
-from unittest.mock import Mock, call
+from unittest.mock import AsyncMock, Mock, call
 
 import pytest
 from homeassistant.const import (
@@ -114,6 +114,36 @@ def test_switch_state_and_commands(
         call(attr="write_mode", value="enabled"),
         call(attr="write_mode", value="disabled"),
     ]
+
+
+async def test_ca_switch_awaits_device_transaction(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """CA controls await the library transaction instead of executor writes."""
+    install_config(
+        {
+            "holiday_mode": {
+                "type": Platform.SWITCH,
+                "attribute": "holiday_mode",
+                "on_value": True,
+                "off_value": False,
+            },
+        },
+        DeviceType.CA,
+    )
+    device, _ = device_factory(device_type=DeviceType.CA)
+    device.async_set_attribute = AsyncMock()
+    entity = MideaSwitch(device, "holiday_mode")
+
+    await entity.async_turn_on()
+    await entity.async_turn_off()
+
+    assert device.async_set_attribute.await_args_list == [
+        call(attr="holiday_mode", value=True),
+        call(attr="holiday_mode", value=False),
+    ]
+    device.set_attribute.assert_not_called()
 
 
 def test_optimistic_switch_state(

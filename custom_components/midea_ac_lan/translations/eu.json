@@ -4718,6 +4718,13 @@
       }
     },
     "switch": {
+      "storage_mode": {
+        "name": "Hozte azkarra"
+      },
+      "freezing_mode": {
+        "name": "Izozte azkarra"
+      },
+
       "db_power": {
         "name": "Garbigailuaren potentzia"
       },

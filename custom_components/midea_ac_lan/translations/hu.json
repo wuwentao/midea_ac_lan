@@ -4684,6 +4684,13 @@
       }
     },
     "switch": {
+      "storage_mode": {
+        "name": "Gyors hűtés"
+      },
+      "freezing_mode": {
+        "name": "Gyorsfagyasztás"
+      },
+
       "db_power": {
         "name": "Mosógép bekapcsolás"
       },

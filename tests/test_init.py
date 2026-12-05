@@ -105,6 +105,44 @@ def test_remove_unsupported_entities() -> None:
     ]
 
 
+def test_remove_toshiba_ca_mode_entities() -> None:
+    """Remove previously created CA controls once Toshiba identity is known."""
+    device = Mock(spec=MideaDevice)
+    device.device_type = DeviceType.CA
+    device.device_id = 42
+    device.model = "MODEL"
+    device.subtype = 1
+    device.manufacturer_code = "0008"
+    registry = Mock()
+    registry.async_get_entity_id.side_effect = [
+        "switch.fast_cool",
+        "switch.fast_freeze",
+        "switch.holiday",
+    ]
+    configs = {
+        key: {
+            "type": Platform.SWITCH,
+            "excluded_manufacturer_codes": ["0008"],
+        }
+        for key in ("storage_mode", "freezing_mode", "holiday_mode")
+    }
+    with (
+        patch.object(
+            midea_ac_lan,
+            "MIDEA_DEVICES",
+            {DeviceType.CA: {"entities": configs}},
+        ),
+        patch("custom_components.midea_ac_lan.er.async_get", return_value=registry),
+    ):
+        midea_ac_lan._remove_unsupported_entities(Mock(), device)
+
+    assert registry.async_remove.call_args_list == [
+        call("switch.fast_cool"),
+        call("switch.fast_freeze"),
+        call("switch.holiday"),
+    ]
+
+
 async def test_update_listener_reloads_entry() -> None:
     """Reload the changed config entry."""
     hass = Mock()
@@ -151,7 +189,7 @@ async def test_async_setup_registers_and_runs_services(
     device.device_type = 1
     hass.data[DOMAIN][DEVICES] = {7: device}
 
-    set_attribute(
+    await set_attribute(
         SimpleNamespace(data={"device_id": 7, "attribute": "mapped", "value": 3}),
     )
     device.set_attribute.assert_called_once_with(attr="target", value=3)
@@ -159,32 +197,32 @@ async def test_async_setup_registers_and_runs_services(
     legacy_service_data = set_attribute_schema(
         {"device_id": 7, "attribute": "legacy_mapped", "value": 4},
     )
-    set_attribute(SimpleNamespace(data=legacy_service_data))
+    await set_attribute(SimpleNamespace(data=legacy_service_data))
     device.set_attribute.assert_called_once_with(attr="target", value=4)
     device.set_attribute.reset_mock()
-    set_attribute(
+    await set_attribute(
         SimpleNamespace(data={"device_id": 7, "attribute": "sensor", "value": 3}),
     )
     device.set_attribute.assert_not_called()
 
     device.device_type = DeviceType.AC
-    set_attribute(
+    await set_attribute(
         SimpleNamespace(
             data={"device_id": 7, "attribute": "fan_speed", "value": "auto"},
         ),
     )
     device.set_attribute.assert_called_once_with(attr="fan_speed", value=102)
     device.set_attribute.reset_mock()
-    set_attribute(
+    await set_attribute(
         SimpleNamespace(data={"device_id": 7, "attribute": "fan_speed", "value": 102}),
     )
     device.set_attribute.assert_called_once_with(attr="fan_speed", value=102)
     device.set_attribute.reset_mock()
-    set_attribute(
+    await set_attribute(
         SimpleNamespace(data={"device_id": 7, "attribute": "fan_speed", "value": 103}),
     )
     device.set_attribute.assert_not_called()
-    set_attribute(
+    await set_attribute(
         SimpleNamespace(data={"device_id": 999, "attribute": "mapped", "value": 1}),
     )
 
@@ -199,6 +237,38 @@ async def test_async_setup_registers_and_runs_services(
     send_command(
         SimpleNamespace(data={"device_id": 999, "cmd_type": 2, "cmd_body": "01"}),
     )
+
+
+async def test_set_attribute_service_awaits_ca_transaction(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Route CA mode service requests through the awaited device API."""
+    hass = Mock()
+    hass.data = {}
+    hass.services.async_register = Mock()
+    monkeypatch.setattr(
+        midea_ac_lan,
+        "MIDEA_DEVICES",
+        {DeviceType.CA: {"entities": {"holiday_mode": {"type": Platform.SWITCH}}}},
+    )
+    assert await midea_ac_lan.async_setup(hass, {})
+    set_attribute = hass.services.async_register.call_args_list[0].args[2]
+    device = Mock()
+    device.device_type = DeviceType.CA
+    device.async_set_attribute = AsyncMock()
+    hass.data[DOMAIN][DEVICES] = {7: device}
+
+    await set_attribute(
+        SimpleNamespace(
+            data={"device_id": 7, "attribute": "holiday_mode", "value": True},
+        ),
+    )
+
+    device.async_set_attribute.assert_awaited_once_with(
+        attr="holiday_mode",
+        value=True,
+    )
+    device.set_attribute.assert_not_called()
 
 
 def entry_data(**overrides: object) -> dict[str, object]:
@@ -335,6 +405,52 @@ async def test_async_setup_entry_success_and_stop_cleanup() -> None:
         call(entry.add_update_listener.return_value),
     ]
     entry.add_update_listener.assert_called_once_with(midea_ac_lan.update_listener)
+
+
+async def test_async_setup_entry_backfills_ca_manufacturer_before_platforms() -> None:
+    """Use LAN identity to gate existing Toshiba entries during initial setup."""
+    device = Mock()
+    device.device_type = DeviceType.CA
+    device.device_id = 42
+    device.model = "TOSHIBA"
+    device.subtype = 1
+    device.manufacturer_code = "0008"
+    hass, _, _ = setup_hass(device)
+    hass.async_add_executor_job = AsyncMock(
+        side_effect=lambda target, *args: target(*args),
+    )
+    entry = config_entry(
+        data=entry_data(
+            **{
+                CONF_TYPE: DeviceType.CA,
+                CONF_MANUFACTURER_CODE: None,
+            },
+        ),
+    )
+
+    def update_entry(updated_entry: Mock, **changes: object) -> None:
+        for key, value in changes.items():
+            setattr(updated_entry, key, value)
+
+    hass.config_entries.async_update_entry.side_effect = update_entry
+    with (
+        patch.object(
+            midea_ac_lan,
+            "MIDEA_DEVICES",
+            {DeviceType.CA: {"entities": {}}},
+        ),
+        patch.object(
+            midea_ac_lan,
+            "discover",
+            return_value={42: {CONF_MANUFACTURER_CODE: 8}},
+        ),
+        patch.object(midea_ac_lan, "_remove_unsupported_entities"),
+    ):
+        assert await midea_ac_lan.async_setup_entry(hass, entry)
+
+    selector_args = hass.async_add_import_executor_job.await_args.args
+    assert selector_args[-5] == "0008"
+    hass.config_entries.async_forward_entry_setups.assert_awaited_once()
 
 
 @pytest.mark.parametrize("error", [RuntimeError("forward"), asyncio.CancelledError()])
@@ -822,6 +938,99 @@ async def test_backfill_executes_discovery_callable() -> None:
         assert await midea_ac_lan._async_backfill_mac_and_sn(hass, entry)
 
     discover_mock.assert_called_once_with(ip_address="192.0.2.1")
+
+
+async def test_backfill_manufacturer_code_from_lan_discovery() -> None:
+    """Persist integer LAN identity so existing Toshiba entries are gated."""
+    data = {
+        CONF_TYPE: DeviceType.CA,
+        CONF_DEVICE_ID: 42,
+        CONF_IP_ADDRESS: "192.0.2.1",
+    }
+    entry = config_entry(data=data, options={CONF_IP_ADDRESS: "192.0.2.2"})
+    hass = Mock()
+    hass.async_add_executor_job = AsyncMock(
+        return_value={42: {CONF_MANUFACTURER_CODE: 8}},
+    )
+
+    assert await midea_ac_lan._async_backfill_manufacturer_code(hass, entry)
+    hass.config_entries.async_update_entry.assert_called_once_with(
+        entry,
+        data={**data, CONF_MANUFACTURER_CODE: "0008"},
+    )
+
+    hass.async_add_executor_job.return_value = {42: {}}
+    assert not await midea_ac_lan._async_backfill_manufacturer_code(hass, entry)
+
+    hass.async_add_executor_job.return_value = {}
+    assert not await midea_ac_lan._async_backfill_manufacturer_code(hass, entry)
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        {CONF_DEVICE_ID: 42},
+        {CONF_IP_ADDRESS: "192.0.2.1"},
+    ],
+)
+async def test_backfill_manufacturer_code_unavailable(
+    data: dict[str, object],
+) -> None:
+    """Leave identity unknown when lookup inputs or discovery are unavailable."""
+    hass = Mock()
+    entry = config_entry(data=data)
+    assert not await midea_ac_lan._async_backfill_manufacturer_code(hass, entry)
+
+    entry = config_entry(
+        data={CONF_DEVICE_ID: 42, CONF_IP_ADDRESS: "192.0.2.1"},
+    )
+    hass.async_add_executor_job = AsyncMock(side_effect=OSError("offline"))
+    assert not await midea_ac_lan._async_backfill_manufacturer_code(hass, entry)
+
+
+@pytest.mark.parametrize(
+    ("raw_code", "canonical_code", "needs_backfill"),
+    [
+        (None, None, True),
+        ("", None, True),
+        ("0008", "0008", False),
+        ("8", "0008", False),
+        (8, "0008", False),
+    ],
+)
+async def test_prepare_manufacturer_code(
+    raw_code: object,
+    canonical_code: str | None,
+    needs_backfill: bool,
+) -> None:
+    """Normalize legacy identities and discover only genuinely unknown ones."""
+    data = {
+        CONF_DEVICE_ID: 42,
+        CONF_IP_ADDRESS: "192.0.2.1",
+        CONF_MANUFACTURER_CODE: raw_code,
+    }
+    entry = config_entry(data=data)
+    hass = Mock()
+    with patch.object(
+        midea_ac_lan,
+        "_async_backfill_manufacturer_code",
+        new_callable=AsyncMock,
+        return_value=True,
+    ) as backfill:
+        assert await midea_ac_lan._async_prepare_manufacturer_code(hass, entry)
+
+    if needs_backfill:
+        backfill.assert_awaited_once_with(hass, entry)
+        hass.config_entries.async_update_entry.assert_not_called()
+    else:
+        backfill.assert_not_awaited()
+        if raw_code == canonical_code:
+            hass.config_entries.async_update_entry.assert_not_called()
+        else:
+            hass.config_entries.async_update_entry.assert_called_once_with(
+                entry,
+                data={**data, CONF_MANUFACTURER_CODE: canonical_code},
+            )
 
 
 async def test_migrate_device_identifiers() -> None:

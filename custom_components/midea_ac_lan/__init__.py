@@ -66,6 +66,7 @@ from .const import (
     DOMAIN,
     EXTRA_SWITCH,
     STORAGE_PATH,
+    normalize_manufacturer_code,
     supports_device,
 )
 from .midea_devices import MIDEA_DEVICES
@@ -115,7 +116,12 @@ def _remove_unsupported_entities(
         MIDEA_DEVICES[device.device_type]["entities"],
     )
     for entity_key, config in entities.items():
-        if supports_device(device.model, device.subtype, config):
+        if supports_device(
+            device.model,
+            device.subtype,
+            config,
+            device.manufacturer_code,
+        ):
             continue
         unique_id = f"{DOMAIN}.{device.device_id}_{entity_key}"
         entity_domain = cast("str", config["type"].value)
@@ -179,7 +185,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:  # ruff:
             if legacy_attribute not in attributes:
                 attributes.append(legacy_attribute)
 
-    def service_set_attribute(service: Any) -> None:  # ruff:ignore[any-type]
+    async def service_set_attribute(service: Any) -> None:  # ruff:ignore[any-type]
         """Set service attribute func."""
         device_id: int = service.data["device_id"]
         requested_attr = service.data["attribute"]
@@ -196,7 +202,13 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:  # ruff:
             if dev_ := MIDEA_DEVICES.get(dev.device_type):
                 item = cast("dict", dev_["entities"]).get(attr)
             if item is not None and item.get("type") in EXTRA_SWITCH:
-                dev.set_attribute(attr=item.get("attribute", attr), value=value)
+                if dev.device_type == DeviceType.CA:
+                    await dev.async_set_attribute(
+                        attr=item.get("attribute", attr),
+                        value=value,
+                    )
+                else:
+                    dev.set_attribute(attr=item.get("attribute", attr), value=value)
             elif (
                 dev.device_type == DeviceType.AC
                 and attr == "fan_speed"
@@ -327,7 +339,7 @@ async def _prepare_cloud_control(
     return factory, factory is not None
 
 
-async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> bool:  # ruff: ignore[too-many-locals]
+async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> bool:  # ruff: ignore[too-many-locals, too-many-statements]
     """Set up platform for current integration.
 
     Returns
@@ -343,6 +355,8 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> b
     device_type = config_entry.data.get(CONF_TYPE)
     if device_type == CONF_ACCOUNT:
         return True
+    if device_type == DeviceType.CA:
+        await _async_prepare_manufacturer_code(hass, config_entry)
     name = config_entry.data.get(CONF_NAME)
     device_id: int = config_entry.data[CONF_DEVICE_ID]
     if name is None:
@@ -714,6 +728,70 @@ async def _async_backfill_mac_and_sn(
             CONF_SN: device.get(CONF_SN),
         },
     )
+    return True
+
+
+async def _async_backfill_manufacturer_code(
+    hass: HomeAssistant,
+    config_entry: ConfigEntry,
+) -> bool:
+    """Best-effort LAN identity backfill for existing and local-only entries.
+
+    Returns
+    -------
+    True when discovery supplied a manufacturer code and it was persisted.
+
+    """
+    ip_address = config_entry.options.get(CONF_IP_ADDRESS)
+    if ip_address is None:
+        ip_address = config_entry.data.get(CONF_IP_ADDRESS)
+    device_id = config_entry.data.get(CONF_DEVICE_ID)
+    if ip_address is None or device_id is None:
+        return False
+    try:
+        found_devices = await hass.async_add_executor_job(
+            lambda: discover(ip_address=ip_address),
+        )
+    except Exception:
+        _LOGGER.debug(
+            "Discovery for device %s failed; manufacturer identity remains unknown",
+            device_id,
+            exc_info=True,
+        )
+        return False
+    device = found_devices.get(int(device_id))
+    code = normalize_manufacturer_code(
+        device.get(CONF_MANUFACTURER_CODE) if device is not None else None,
+    )
+    if code is None:
+        return False
+    hass.config_entries.async_update_entry(
+        config_entry,
+        data={**config_entry.data, CONF_MANUFACTURER_CODE: code},
+    )
+    return True
+
+
+async def _async_prepare_manufacturer_code(
+    hass: HomeAssistant,
+    config_entry: ConfigEntry,
+) -> bool:
+    """Normalize a stored identity or backfill it through LAN discovery.
+
+    Returns
+    -------
+    True when the entry has a canonical manufacturer code after this call.
+
+    """
+    raw_code = config_entry.data.get(CONF_MANUFACTURER_CODE)
+    code = normalize_manufacturer_code(raw_code)
+    if code is None:
+        return await _async_backfill_manufacturer_code(hass, config_entry)
+    if code != raw_code:
+        hass.config_entries.async_update_entry(
+            config_entry,
+            data={**config_entry.data, CONF_MANUFACTURER_CODE: code},
+        )
     return True
 
 

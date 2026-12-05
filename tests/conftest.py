@@ -1,11 +1,19 @@
 """Home Assistant fixtures with only the external Midea device mocked."""
 
+import asyncio
+import inspect
+import sys
 from collections.abc import Callable, Generator
 from pathlib import Path
 from typing import Any
 from unittest.mock import Mock, patch
 
 import pytest
+
+try:
+    from pytest_homeassistant_custom_component import plugins as ha_test_plugins
+except ModuleNotFoundError:
+    ha_test_plugins = None
 from homeassistant.const import (
     CONF_DEVICE_ID,
     CONF_IP_ADDRESS,
@@ -35,6 +43,33 @@ pytest_plugins = ["tests.helpers"]
 TEST_DEVICE_ID = 123456
 TEST_MAC = "02:00:00:00:00:01"
 TEST_SN = "00000000000000000000000000000000"
+
+
+# The HA 2026.3 test harness predates Python 3.14's removal of the implicit
+# current event loop. Use pytest-asyncio's runner while retaining its cleanup.
+if (
+    ha_test_plugins is not None
+    and sys.version_info >= (3, 14)
+    and not inspect.iscoroutinefunction(
+        ha_test_plugins.enable_event_loop_debug.__wrapped__,
+    )
+):
+
+    @pytest.fixture(autouse=True)
+    async def enable_event_loop_debug() -> None:
+        """Enable debug mode on pytest-asyncio's active event loop."""
+        asyncio.get_running_loop().set_debug(True)
+
+    @pytest.fixture(autouse=True)
+    def verify_cleanup(
+        expected_lingering_tasks: bool,
+        expected_lingering_timers: bool,
+    ) -> Generator[None]:
+        """Run the legacy HA cleanup fixture with an active event loop."""
+        yield from ha_test_plugins.verify_cleanup.__wrapped__(
+            expected_lingering_tasks,
+            expected_lingering_timers,
+        )
 
 
 @pytest.fixture(autouse=True)

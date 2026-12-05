@@ -4718,6 +4718,13 @@
       }
     },
     "switch": {
+      "storage_mode": {
+        "name": "Hızlı Soğutma"
+      },
+      "freezing_mode": {
+        "name": "Hızlı Dondurma"
+      },
+
       "db_power": {
         "name": "Çamaşır makinesi gücü"
       },

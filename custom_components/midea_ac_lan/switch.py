@@ -18,7 +18,7 @@ from midealan.device import DeviceType, MideaDevice
 from midealan.devices.ed import DeviceAttributes as EDAttributes
 from midealan.devices.ed import MideaEDDevice
 
-from .const import DEVICES, DOMAIN, supports_device
+from .const import DEVICES, DOMAIN, normalize_entity_options, supports_device
 from .midea_devices import MIDEA_DEVICES
 from .midea_entity import MideaEntity
 
@@ -31,15 +31,24 @@ async def async_setup_entry(
     """Set up switches for device."""
     device_id = config_entry.data.get(CONF_DEVICE_ID)
     device = hass.data[DOMAIN][DEVICES].get(device_id)
-    extra_switches = config_entry.options.get(CONF_SWITCHES, [])
-    switches = []
-    for entity_key, config in cast(
+    entity_configs = cast(
         "dict",
         MIDEA_DEVICES[device.device_type]["entities"],
-    ).items():
+    )
+    extra_switches = normalize_entity_options(
+        set(config_entry.options.get(CONF_SWITCHES, [])),
+        entity_configs,
+    )
+    switches = []
+    for entity_key, config in entity_configs.items():
         if (
             config["type"] != Platform.SWITCH
-            or not supports_device(device.model, device.subtype, config)
+            or not supports_device(
+                device.model,
+                device.subtype,
+                config,
+                device.manufacturer_code,
+            )
             or (not config.get("default") and entity_key not in extra_switches)
         ):
             continue
@@ -105,6 +114,32 @@ class MideaSwitch(MideaEntity, ToggleEntity):
             self._optimistic_value = False
             if self.hass:
                 self.schedule_update_if_running()
+
+    async def async_turn_on(
+        self,
+        **kwargs: Any,  # ruff: ignore[any-type, unused-method-argument]
+    ) -> None:
+        """Turn on a CA switch through its awaited device transaction."""
+        if self._device.device_type == DeviceType.CA:
+            await self._device.async_set_attribute(
+                attr=self._attribute_key,
+                value=self._config.get("on_value", True),
+            )
+            return
+        await self.hass.async_add_executor_job(self.turn_on)
+
+    async def async_turn_off(
+        self,
+        **kwargs: Any,  # ruff: ignore[any-type, unused-method-argument]
+    ) -> None:
+        """Turn off a CA switch through its awaited device transaction."""
+        if self._device.device_type == DeviceType.CA:
+            await self._device.async_set_attribute(
+                attr=self._attribute_key,
+                value=self._config.get("off_value", False),
+            )
+            return
+        await self.hass.async_add_executor_job(self.turn_off)
 
 
 class MideaRestoreSwitch(MideaSwitch, RestoreEntity):

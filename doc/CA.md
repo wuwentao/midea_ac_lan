@@ -31,6 +31,23 @@ No default entity.
 | sensor.{DEVICEID}\_right_flex_zone_setting_temp      | sensor        | Right Flex-zone Setting Temperature |
 | sensor.{DEVICEID}\_humidity                          | sensor        | Humidity                            |
 | sensor.{DEVICEID}\_variable_mode                     | sensor        | Variable Mode                       |
+| switch.{DEVICEID}\_storage_mode                      | switch        | Fast Cool                           |
+| switch.{DEVICEID}\_freezing_mode                     | switch        | Fast Freeze                         |
+| switch.{DEVICEID}\_holiday_mode                      | switch        | Holiday Mode                        |
+
+### Midea refrigerator modes
+
+Enable the optional Fast Cool, Fast Freeze, and Holiday Mode switches to control
+the corresponding modes on standard Midea CA refrigerators. The available
+Midea `0000` CA Lua revisions all define these modes in the same X00 mode byte;
+the library preserves each appliance's reported X00 body length when writing.
+Toshiba `0008` CA refrigerators use a different protocol and remain read-only.
+
+Model `310Z999Z`, subtype `56`, has completed physical ON/OFF verification for
+all three modes. Other standard Midea CA models are protocol-backed but should
+be hardware-tested before relying on the controls. The canonical entity keys
+shown in the table keep unique IDs stable; legacy preview option names are
+recognized automatically.
 
 ### 310A2111 flex-zone mode
 
