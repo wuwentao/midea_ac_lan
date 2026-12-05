@@ -2684,6 +2684,24 @@
       "compressor_voltage": {
         "name": "Kompressorspannung"
       },
+      "compressor_cumulative_hours": {
+        "name": "Kumulierte Verdichterlaufzeit"
+      },
+      "defrost_phase": {
+        "name": "Abtauphase",
+        "state": {
+          "inactive": "Inaktiv",
+          "starting": "Startend",
+          "active": "Aktiv",
+          "ending": "Beendend"
+        }
+      },
+      "outdoor_fan_target_speed": {
+        "name": "Soll-Drehzahl des Außengerätelüfters"
+      },
+      "compressor_current_runtime": {
+        "name": "Aktuelle Verdichterlaufzeit (Gerätewert)"
+      },
       "compressor_power": {
         "name": "Kompressorleistung"
       },

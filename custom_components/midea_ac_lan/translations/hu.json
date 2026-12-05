@@ -2684,6 +2684,24 @@
       "compressor_voltage": {
         "name": "Kompresszor feszültség"
       },
+      "compressor_cumulative_hours": {
+        "name": "A kompresszor összesített üzemideje"
+      },
+      "defrost_phase": {
+        "name": "Leolvasztási fázis",
+        "state": {
+          "inactive": "Inaktív",
+          "starting": "Indítás",
+          "active": "Aktív",
+          "ending": "Befejezés"
+        }
+      },
+      "outdoor_fan_target_speed": {
+        "name": "A kültéri ventilátor célfordulatszáma"
+      },
+      "compressor_current_runtime": {
+        "name": "A kompresszor aktuális üzemideje (készülékérték)"
+      },
       "compressor_power": {
         "name": "Kompresszor teljesítmény"
       },

@@ -2704,6 +2704,24 @@
       "compressor_voltage": {
         "name": "Compressorspanning"
       },
+      "compressor_cumulative_hours": {
+        "name": "Cumulatieve bedrijfsduur van de compressor"
+      },
+      "defrost_phase": {
+        "name": "Ontdooifase",
+        "state": {
+          "inactive": "Inactief",
+          "starting": "Starten",
+          "active": "Actief",
+          "ending": "Beëindigen"
+        }
+      },
+      "outdoor_fan_target_speed": {
+        "name": "Doeltoerental van de buitenventilator"
+      },
+      "compressor_current_runtime": {
+        "name": "Huidige bedrijfsduur van de compressor (apparaatwaarde)"
+      },
       "compressor_power": {
         "name": "Compressorvermogen"
       },

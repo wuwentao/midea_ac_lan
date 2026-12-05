@@ -19,6 +19,7 @@ from custom_components.midea_ac_lan.sensor import (
     MideaLastValueSensor,
     MideaMinuteDurationSensor,
     MideaSensor,
+    MideaTransientSensor,
     async_setup_entry,
 )
 
@@ -28,6 +29,51 @@ from .helpers import (
     InstallConfig,
     setup_context,
 )
+
+
+@pytest.mark.parametrize(("stopping", "closed"), [(True, False), (False, True)])
+def test_transient_sensor_ignores_shutdown_updates(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+    stopping: bool,
+    closed: bool,
+) -> None:
+    """Avoid dispatching device callbacks after HA has started shutting down."""
+    install_config({"value": {"type": Platform.SENSOR}})
+    device, _ = device_factory()
+    sensor = MideaTransientSensor(device, "value", 60)
+    sensor.hass = Mock(is_stopping=stopping)
+    sensor.hass.loop.is_closed.return_value = closed
+
+    sensor.update_state({"value": 1})
+
+    sensor.hass.add_job.assert_not_called()
+    assert sensor.native_value is None
+
+
+@pytest.mark.parametrize("closed_after_dispatch", [True, False])
+def test_transient_sensor_dispatch_shutdown_race(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+    closed_after_dispatch: bool,
+) -> None:
+    """Swallow only a loop-close race, preserving unrelated dispatch failures."""
+    install_config({"value": {"type": Platform.SENSOR}})
+    device, _ = device_factory()
+    sensor = MideaTransientSensor(device, "value", 60)
+    sensor.hass = Mock(is_stopping=False)
+    sensor.hass.loop.is_closed.side_effect = [False, closed_after_dispatch]
+    sensor.hass.add_job.side_effect = RuntimeError("dispatch failed")
+
+    if closed_after_dispatch:
+        sensor.update_state({"value": 1})
+    else:
+        with pytest.raises(RuntimeError, match="dispatch failed"):
+            sensor.update_state({"value": 1})
+    sensor.hass.add_job.assert_called_once_with(
+        sensor._async_update_state,
+        {"value": 1},
+    )
 
 
 async def test_async_setup_entry_builds_all_sensor_types(

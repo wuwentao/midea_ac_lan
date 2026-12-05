@@ -2704,6 +2704,24 @@
       "compressor_voltage": {
         "name": "Kompressorspenning"
       },
+      "compressor_cumulative_hours": {
+        "name": "Akkumulert driftstid for kompressoren"
+      },
+      "defrost_phase": {
+        "name": "Avrimingsfase",
+        "state": {
+          "inactive": "Inaktiv",
+          "starting": "Starter",
+          "active": "Aktiv",
+          "ending": "Avslutter"
+        }
+      },
+      "outdoor_fan_target_speed": {
+        "name": "Målhastighet for utendørsviften"
+      },
+      "compressor_current_runtime": {
+        "name": "Gjeldende driftstid for kompressoren (enhetsverdi)"
+      },
       "compressor_power": {
         "name": "Kompressoreffekt"
       },

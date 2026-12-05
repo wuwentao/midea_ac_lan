@@ -2704,6 +2704,24 @@
       "compressor_voltage": {
         "name": "Напрежение на компресора"
       },
+      "compressor_cumulative_hours": {
+        "name": "Натрупано време на работа на компресора"
+      },
+      "defrost_phase": {
+        "name": "Фаза на размразяване",
+        "state": {
+          "inactive": "Неактивно",
+          "starting": "Започване",
+          "active": "Активно",
+          "ending": "Приключване"
+        }
+      },
+      "outdoor_fan_target_speed": {
+        "name": "Зададена скорост на външния вентилатор"
+      },
+      "compressor_current_runtime": {
+        "name": "Текущо време на работа на компресора (стойност от устройството)"
+      },
       "compressor_power": {
         "name": "Мощност на компресора"
       },

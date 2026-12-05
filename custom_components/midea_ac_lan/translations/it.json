@@ -2675,6 +2675,24 @@
       "compressor_voltage": {
         "name": "Tensione Compressore"
       },
+      "compressor_cumulative_hours": {
+        "name": "Tempo di funzionamento cumulativo del compressore"
+      },
+      "defrost_phase": {
+        "name": "Fase di sbrinamento",
+        "state": {
+          "inactive": "Inattivo",
+          "starting": "Avvio",
+          "active": "Attivo",
+          "ending": "Fine"
+        }
+      },
+      "outdoor_fan_target_speed": {
+        "name": "Velocità obiettivo del ventilatore esterno"
+      },
+      "compressor_current_runtime": {
+        "name": "Tempo di funzionamento attuale del compressore (valore del dispositivo)"
+      },
       "compressor_power": {
         "name": "Potenza Compressore"
       },

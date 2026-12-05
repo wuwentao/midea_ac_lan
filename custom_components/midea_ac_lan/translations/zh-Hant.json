@@ -2704,6 +2704,24 @@
       "compressor_voltage": {
         "name": "壓縮機電壓"
       },
+      "compressor_cumulative_hours": {
+        "name": "壓縮機累計運轉時間"
+      },
+      "defrost_phase": {
+        "name": "除霜階段",
+        "state": {
+          "inactive": "未運行",
+          "starting": "啟動中",
+          "active": "運行中",
+          "ending": "結束中"
+        }
+      },
+      "outdoor_fan_target_speed": {
+        "name": "室外機風扇目標轉速"
+      },
+      "compressor_current_runtime": {
+        "name": "壓縮機目前運轉時間（裝置值）"
+      },
       "compressor_power": {
         "name": "壓縮機功率"
       },
