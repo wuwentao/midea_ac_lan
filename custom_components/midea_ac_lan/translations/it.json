@@ -938,6 +938,9 @@
       }
     },
     "button": {
+      "filter_reset": {
+        "name": "Azzera promemoria filtro"
+      },
       "start_delayed": {
         "name": "Partenza ritardata"
       },

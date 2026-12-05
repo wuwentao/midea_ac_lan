@@ -4109,6 +4109,15 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "icon": "mdi:alert-circle",
                 "device_class": BinarySensorDeviceClass.PROBLEM,
             },
+            # Write-only one-shot command (Lua "filter_value", byte 9 bit 7).
+            # The reminder state itself is read by filter_cleaning_reminder.
+            A1Attributes.filter_reset: {
+                "type": Platform.BUTTON,
+                "translation_key": "filter_reset",
+                "name": "Reset Filter Reminder",
+                "icon": "mdi:air-filter",
+                "press_value": True,
+            },
             A1Attributes.compressor: {
                 "type": Platform.BINARY_SENSOR,
                 "required_attribute": A1Attributes.compressor,

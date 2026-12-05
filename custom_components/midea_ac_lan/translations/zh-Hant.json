@@ -938,6 +938,9 @@
       }
     },
     "button": {
+      "filter_reset": {
+        "name": "重設濾網清潔提醒"
+      },
       "start_delayed": {
         "name": "延遲啟動"
       },

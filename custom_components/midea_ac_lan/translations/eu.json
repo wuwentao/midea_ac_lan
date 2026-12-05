@@ -938,6 +938,9 @@
       }
     },
     "button": {
+      "filter_reset": {
+        "name": "Berrezarri iragazkiaren gogorarazpena"
+      },
       "start_delayed": {
         "name": "Hasiera atzeratua"
       },
