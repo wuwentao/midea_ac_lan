@@ -10,10 +10,11 @@ Home Assistant 的 [recorder](https://www.home-assistant.io/integrations/recorde
 
 每当实体的状态**或**属性发生变化时，recorder 都会写入一条新记录。
 
-- **控制实体**（climate、water heater、fan、light、humidifier）只在其真正的控制
-  状态变化时才记录一条记录——目标温度、模式、风速、开关等。它们不会把家电的实时
-  遥测数据（室内/室外温度、压缩机、功率、电量……）复制到自己的属性里，因此单纯的
-  一次遥测刷新不再为控制实体写入记录。
+- **控制实体**（climate、water heater、fan、light、humidifier）不再把家电完整的
+  遥测数据块（室外温度、压缩机、功率、电量……）复制到自己的属性里，因此大多数后台
+  刷新不再写入记录。它们仍会把少数实时读数作为状态属性暴露出来——例如 climate 的
+  `current_temperature`、humidifier 的 `current_humidity` 和 `tank`——因此其中任一
+  变化仍会为该实体写入一条记录，只是频率低得多、每条记录也小得多。
 - **传感器实体**是现在的主要增长来源。频繁变化的数值传感器——功率（W/kW）、电流、
   电压、温度和电量计数——本来就会经常变化，而每一次变化就是一条记录。启用的这类
   传感器越多，数据库增长得越快。
@@ -32,22 +33,24 @@ recorder:
   purge_keep_days: 10
   commit_interval: 30
   exclude:
-    entity_globs:
-      - sensor.*_power
-      - sensor.*_current
-      - sensor.*_voltage
+    # 请把下面的示例换成你自己的美的传感器实体 ID（开发者工具 → 状态）。
+    # 只列出你想停止记录的实体。
     entities:
+      - sensor.living_room_ac_power
+      - sensor.living_room_ac_current
+      - sensor.living_room_ac_voltage
       - sensor.living_room_ac_outdoor_temperature
 ```
 
 说明：
 
 - `purge_keep_days` 是历史保留的天数（默认 `10`）。数值越小，数据库越小。
-- `commit_interval` 批量写入的间隔（默认 `1` 秒）。数值越大，写入频率和磁盘磨损越
+- `commit_interval` 批量写入的间隔（默认 `5` 秒）。数值越大，写入频率和磁盘磨损越
   低，代价是磁盘上的历史会稍微旧一点。
-- `exclude` 配合 `entity_globs` 可用一个模式匹配许多实体；`entities` 则列出精确的
-  实体 ID。只有当你想用一个白名单、把**其它所有内容**都丢弃时，才改用 `include`
-  ——那样严格得多，也更容易出错。
+- `exclude` 配合 `entities` 列出精确的实体 ID（最安全）。`entity_globs` 会按模式
+  匹配**所有**集成的实体，因此像 `sensor.*_power` 这样宽泛的模式也会把无关实体一并
+  丢弃——任何通配模式都要收窄范围。只有当你想用一个白名单、把**其它所有内容**都
+  丢弃时，才改用 `include`——那样严格得多，也更容易出错。
 - 请把示例中的实体 ID 换成你自己的。打开 **开发者工具 → 状态**（Developer Tools →
   States）可以查到你家电的确切实体 ID。
 
@@ -64,8 +67,13 @@ recorder:
 SQLite 不会自动收缩数据库文件。在安装新版本或修改过滤规则之后，用内置的 recorder
 操作来回收空间。
 
-> **请先备份。** 清除会永久删除历史记录。运行这些操作之前，请先做一次 Home
-> Assistant 备份（或复制 `home-assistant_v2.db`）。
+> **请先备份。** 清除会永久删除历史记录。运行这些操作之前，请先做一次完整的 Home
+> Assistant 备份。不要只在 Home Assistant 运行时复制 `home-assistant_v2.db`，因为
+> 已提交的更改可能仍保存在它的 `-wal` 文件里。
+
+如果你修改过 `configuration.yaml` 中的 `recorder` 过滤规则，请**先重启 Home
+Assistant**，让新的过滤规则生效。`apply_filter: true` 使用的是当前已加载的过滤
+规则，因此在重启之前运行会按旧规则清除。
 
 从 **开发者工具 → 操作**（Developer Tools → Actions，在较旧的 Home Assistant 版本中
 称为 **服务 / Services**）运行以下操作。
@@ -85,13 +93,16 @@ data:
 - `apply_filter: true` 还会删除你刚刚加入 `recorder` `exclude` 列表的那些实体的
   历史记录。
 
-立即删除指定的吵闹实体的历史记录：
+立即删除指定的吵闹实体的历史记录。请列出你确实想清除的实体——这里不要用宽泛的
+`entity_globs` 模式，因为 `keep_days: 0` 会永久删除**所有**匹配的历史记录，包括
+恰好匹配该模式的无关实体：
 
 ```yaml
 action: recorder.purge_entities
+target:
+  entity_id:
+    - sensor.living_room_ac_power
 data:
-  entity_globs:
-    - sensor.*_power
   keep_days: 0
 ```
 
@@ -100,8 +111,10 @@ data:
 在 **设置 → 系统 → 存储**（Settings → System → Storage）查看当前数据库大小，或者
 查看磁盘上的 `/config/home-assistant_v2.db`（以及 `-wal` 和 `-shm` 两个辅助文件）。
 
-要查看哪些实体写入的记录最多，用 `sqlite3` 运行一个只读查询。请对数据库的**副本**
-运行，或在 Home Assistant 停止时运行，以免锁定正在使用的数据库：
+要查看哪些实体写入的记录最多，用 `sqlite3` 运行一个只读查询。请先停止 Home
+Assistant，或对一份完整备份运行，而不要只复制正在运行的 `home-assistant_v2.db`
+——在 Home Assistant 运行时复制可能会锁定正在使用的数据库，或遗漏仍保存在 `-wal`
+文件里的已提交更改：
 
 ```sql
 SELECT sm.entity_id, COUNT(*) AS rows

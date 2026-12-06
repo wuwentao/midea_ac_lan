@@ -12,12 +12,13 @@ that has already been used.
 The recorder writes a new row every time an entity's state **or** its attributes
 change.
 
-- **Control entities** (climate, water heater, fan, light, humidifier) only
-  record a row when their actual control state changes — target temperature,
-  mode, fan speed, on/off, and so on. They do not copy the appliance's live
-  telemetry (indoor/outdoor temperature, compressor, power, energy, ...) into
-  their attributes, so a telemetry refresh alone no longer writes a row for the
-  control entity.
+- **Control entities** (climate, water heater, fan, light, humidifier) no longer
+  copy the appliance's full telemetry block (outdoor temperature, compressor,
+  power, energy, ...) into their attributes, so most background refreshes no
+  longer write a row. They still expose a few live readings as state attributes —
+  for example climate `current_temperature` and humidifier `current_humidity` and
+  `tank` — so a change in one of those still writes a row for that entity, though
+  far less often and with much smaller rows than before.
 - **Sensor entities** are the main driver now. Frequently changing numeric
   sensors — power (W/kW), current, voltage, temperature, and energy counters —
   legitimately change often, and every change is one row. The more such sensors
@@ -38,11 +39,12 @@ recorder:
   purge_keep_days: 10
   commit_interval: 30
   exclude:
-    entity_globs:
-      - sensor.*_power
-      - sensor.*_current
-      - sensor.*_voltage
+    # Replace these with your own Midea sensor entity IDs (Developer Tools →
+    # States). List only the entities you want to stop recording.
     entities:
+      - sensor.living_room_ac_power
+      - sensor.living_room_ac_current
+      - sensor.living_room_ac_voltage
       - sensor.living_room_ac_outdoor_temperature
 ```
 
@@ -50,12 +52,13 @@ Notes:
 
 - `purge_keep_days` is how long history is kept (default `10`). A smaller value
   means a smaller database.
-- `commit_interval` batches writes (default `1` second). A larger value reduces
+- `commit_interval` batches writes (default `5` seconds). A larger value reduces
   write frequency and disk wear at the cost of slightly older history on disk.
-- `exclude` with `entity_globs` matches many entities with a pattern;
-  `entities` lists exact entity IDs. Use `include` instead of `exclude` only if
-  you want an allow-list where **everything else** is dropped — that is much
-  stricter and easy to get wrong.
+- `exclude` with `entities` lists exact entity IDs (safest). `entity_globs`
+  matches by pattern across **every** integration, so a broad pattern such as
+  `sensor.*_power` also drops unrelated entities — scope any glob narrowly. Use
+  `include` instead of `exclude` only if you want an allow-list where
+  **everything else** is dropped — that is much stricter and easy to get wrong.
 - Replace the example entity IDs with your own. Open **Developer Tools →
   States** to find the exact entity IDs for your appliances.
 
@@ -75,8 +78,15 @@ stay until they are purged, and SQLite does not shrink the database file on its
 own. After installing a new version or editing the filters, reclaim space with
 the built-in recorder actions.
 
-> **Back up first.** Purging permanently deletes history. Take a Home Assistant
-> backup (or copy `home-assistant_v2.db`) before running these actions.
+> **Back up first.** Purging permanently deletes history. Take a full Home
+> Assistant backup before running these actions. Do not rely on copying only
+> `home-assistant_v2.db` while Home Assistant is running, because committed
+> changes can still be held in its `-wal` file.
+
+If you changed the `recorder` filters in `configuration.yaml`, **restart Home
+Assistant first** so the new filter is loaded. `apply_filter: true` applies the
+filter that is currently active, so running it before the restart would purge
+against the old filter.
 
 Run these from **Developer Tools → Actions** (called **Services** on older Home
 Assistant versions).
@@ -97,13 +107,17 @@ data:
 - `apply_filter: true` also deletes history for entities you have just added to
   the `recorder` `exclude` list.
 
-Drop the history of specific noisy entities immediately:
+Drop the history of specific noisy entities immediately. List the exact entities
+you want to clear — avoid broad `entity_globs` patterns here, because
+`keep_days: 0` permanently deletes **all** matching history, including unrelated
+entities that happen to match the pattern:
 
 ```yaml
 action: recorder.purge_entities
+target:
+  entity_id:
+    - sensor.living_room_ac_power
 data:
-  entity_globs:
-    - sensor.*_power
   keep_days: 0
 ```
 
@@ -113,8 +127,9 @@ Check the current database size in **Settings → System → Storage**, or inspe
 `/config/home-assistant_v2.db` (plus the `-wal` and `-shm` side files) on disk.
 
 To see which entities write the most rows, run a read-only query with `sqlite3`.
-Do this against a **copy** of the database, or with Home Assistant stopped, so
-you do not lock the live database:
+Stop Home Assistant first, or query a full backup, rather than copying only the
+running `home-assistant_v2.db` — a copy taken while Home Assistant is running can
+lock the live database or miss committed changes still held in its `-wal` file:
 
 ```sql
 SELECT sm.entity_id, COUNT(*) AS rows
