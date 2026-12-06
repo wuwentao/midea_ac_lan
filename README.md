@@ -301,6 +301,8 @@ When enabled, the integration sends commands and reads status through your Midea
 
 For getting debug logs or modifying source code, please refer to [Debug and Test](doc/debug.md).
 
+If your Home Assistant database grows quickly, see [Recorder database size and performance](doc/recorder.md) for how to limit recording and reclaim space.
+
 ## 10. Contributing Guide
 
 Development uses [uv](https://docs.astral.sh/uv/) (no Docker required). Install uv, then:

@@ -297,6 +297,8 @@ wget -O - https://github.com/wuwentao/midea_ac_lan/raw/main/scripts/install.sh |
 
 如需取得偵錯記錄或修改原始碼，請參閱[偵錯與測試](doc/debug.md)。
 
+如果你的 Home Assistant 資料庫增長很快，請參閱[Recorder 資料庫大小與效能](doc/recorder.md)，瞭解如何減少記錄並回收空間。
+
 ## 10. 貢獻指南
 
 開發使用 [uv](https://docs.astral.sh/uv/)（不需要 Docker）。安裝 uv 之後：
