@@ -107,8 +107,15 @@ class MideaWaterHeater(NativeTemperatureCompat, MideaEntity, WaterHeaterEntity):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        """Midea Water Heater extra state attributes."""
-        attrs: dict[str, Any] = self._device.attributes
+        """Midea Water Heater extra state attributes.
+
+        Only the non-native target-temperature step hint is exposed. Returning
+        the whole device attribute dict rewrote this control entity's recorder
+        row whenever any telemetry value drifted, even while the water heater
+        state was unchanged; that telemetry is already available through the
+        dedicated sensor entities.
+        """
+        attrs: dict[str, Any] = {}
         if hasattr(self._device, "temperature_step"):
             attrs["target_temperature_step"] = self._device.temperature_step
         return attrs
