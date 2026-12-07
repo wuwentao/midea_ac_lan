@@ -168,6 +168,7 @@ def test_eplus_switch_config() -> None:
                 "name": "Fast Heating",
                 "icon": "mdi:water-boiler",
                 "device_class": BinarySensorDeviceClass.RUNNING,
+                "excluded_models": ["5100077J"],
             },
         ),
         (
@@ -212,6 +213,7 @@ def test_eplus_switch_config() -> None:
                 "device_class": SensorDeviceClass.WATER,
                 "unit": UnitOfVolume.LITERS,
                 "state_class": SensorStateClass.TOTAL_INCREASING,
+                "excluded_models": ["5100077J"],
             },
         ),
         (
@@ -224,6 +226,7 @@ def test_eplus_switch_config() -> None:
                 "device_class": SensorDeviceClass.WATER,
                 "unit": UnitOfVolume.LITERS,
                 "state_class": SensorStateClass.TOTAL_INCREASING,
+                "excluded_models": ["5100077J"],
             },
         ),
         (
@@ -271,3 +274,25 @@ def test_extended_e2_entity_config(
     )
 
     assert entities[attribute] == expected
+
+
+@pytest.mark.parametrize(
+    "attribute",
+    [
+        E2Attributes.fast_hot_power,
+        E2Attributes.water_consumption,
+        E2Attributes.day_water_consumption,
+    ],
+)
+def test_5100077j_excludes_unsupported_telemetry(
+    attribute: E2Attributes,
+) -> None:
+    """Hide telemetry that remained unavailable during full hardware testing."""
+    entities = cast(
+        "dict[E2Attributes, dict[str, object]]",
+        MIDEA_DEVICES[DeviceType.E2]["entities"],
+    )
+
+    assert not supports_device("5100077J", 0, entities[attribute])
+    assert not supports_device("5100077J", 255, entities[attribute])
+    assert supports_device("OTHER", 0, entities[attribute])
