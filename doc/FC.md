@@ -33,7 +33,7 @@ No default entity.
 | select.{DEVICEID}\_fan_speed      | select | Fan Speed          |
 | select.{DEVICEID}\_screen_display | select | Screen Display     |
 
-> **Note:** The appliance does not report the Prompt Tone (buzzer) setting; the integration keeps it locally and sends it with each command. Its last on/off state is restored after a Home Assistant restart or an integration reload only while the optional Prompt Tone switch is enabled. Other saved states are not restored.
+> **Note:** The appliance does not report the Prompt Tone (buzzer) setting; the integration keeps it locally and sends it with each command. Its last on/off state is restored after a Home Assistant restart or an integration reload only while the optional Prompt Tone switch is enabled. If the saved entity state is unavailable, a saved boolean preference in the restore data can still be used; other saved states are not restored.
 
 ## Service
 
