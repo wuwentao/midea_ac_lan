@@ -141,57 +141,63 @@
 
 ### 额外生成实体
 
-| EntityID                                       | 类型          | 名称                             | 描述              |
-| ---------------------------------------------- | ------------- | -------------------------------- | ----------------- |
-| sensor.{DEVICEID}\_full_dust                   | binary_sensor | Full of Dust                     | 尘满              |
-| sensor.{DEVICEID}\_indoor_humidity             | sensor        | Indoor humidity                  | 湿度              |
-| binary_sensor.{DEVICEID}\_humidify             | binary_sensor | Humidify                         | 加湿              |
-| sensor.{DEVICEID}\_target_humidity             | sensor        | Target Humidity                  | 目标湿度          |
-| sensor.{DEVICEID}\_indoor_temperature          | sensor        | Indoor Temperature               | 室内温度          |
-| sensor.{DEVICEID}\_outdoor_temperature         | sensor        | Outdoor Temperature              | 室外机温度        |
-| sensor.{DEVICEID}\_total_energy_consumption    | sensor        | Total Energy Consumption         | 总能耗            |
-| sensor.{DEVICEID}\_current_energy_consumption  | sensor        | Current Energy Consumption       | 当前能耗          |
-| sensor.{DEVICEID}\_realtime_power              | sensor        | Realtime Power                   | 实时功率          |
-| sensor.{DEVICEID}\_compressor_frequency        | sensor        | Compressor Frequency             | 压缩机频率        |
-| sensor.{DEVICEID}\_target_compressor_frequency | sensor        | Target Compressor Frequency      | 压缩机目标频率    |
-| sensor.{DEVICEID}\_compressor_current          | sensor        | Compressor Current               | 压缩机电流        |
-| sensor.{DEVICEID}\_compressor_voltage          | sensor        | Compressor Voltage               | 压缩机电压        |
-| sensor.{DEVICEID}\_compressor_power            | sensor        | Compressor Power                 | 压缩机实时功率    |
-| sensor.{DEVICEID}\_indoor_ambient_temperature  | sensor        | Indoor Ambient Temperature (T1)  | 室内环境温度 (T1) |
-| sensor.{DEVICEID}\_indoor_coil_temperature     | sensor        | Indoor Coil Temperature (T2)     | 室内盘管温度 (T2) |
-| sensor.{DEVICEID}\_outdoor_coil_temperature    | sensor        | Outdoor Coil Temperature (T3)    | 室外盘管温度 (T3) |
-| sensor.{DEVICEID}\_outdoor_ambient_temperature | sensor        | Outdoor Ambient Temperature (T4) | 室外环境温度 (T4) |
-| sensor.{DEVICEID}\_discharge_pipe_temperature  | sensor        | Discharge Pipe Temperature (TP)  | 排气管温度 (TP)   |
-| sensor.{DEVICEID}\_indoor_fan_speed            | sensor        | Indoor Fan Speed                 | 内风机转速        |
-| sensor.{DEVICEID}\_target_indoor_fan_speed     | sensor        | Target Indoor Fan Speed          | 内风机目标转速    |
-| sensor.{DEVICEID}\_water_pump_running          | binary_sensor | Water Pump Running               | 水泵运行          |
-| binary_sensor.{DEVICEID}\_defrosting           | binary_sensor | Defrosting                       | 除霜              |
-| fan.{DEVICEID}\_fresh_air                      | fan           | Fresh Air                        | 新风              |
-| fan.{DEVICEID}\_fresh_air_exhaust              | fan           | Fresh Air Exhaust                | 排风              |
-| select.{DEVICEID}\_fresh_air_mode              | select        | Fresh Air Speed                  | 新风风速          |
-| select.{DEVICEID}\_fresh_air_exhaust_mode      | select        | Fresh Air Exhaust Speed          | 排风风速          |
-| select.{DEVICEID}\_aux_heat_mode               | select        | Aux Heat Mode                    | 电辅热模式        |
-| switch.{DEVICEID}\_aux_heating                 | switch        | Aux Heating                      | 电辅热            |
-| switch.{DEVICEID}\_boost_mode                  | switch        | Boost Mode                       | 强劲模式          |
-| switch.{DEVICEID}\_breezeless                  | switch        | Breezeless                       | 无风感            |
-| switch.{DEVICEID}\_comfort_mode                | switch        | Comfort Mode                     | 舒省模式          |
-| switch.{DEVICEID}\_degerming                   | switch        | Degerming                        | 除菌              |
-| switch.{DEVICEID}\_dry                         | switch        | Dry                              | 干燥              |
-| switch.{DEVICEID}\_eco_mode                    | switch        | ECO Mode                         | ECO模式           |
-| switch.{DEVICEID}\_ieco                        | switch        | iECO                             | iECO 节能         |
-| switch.{DEVICEID}\_indirect_wind               | switch        | Indirect Wind                    | 防直吹            |
-| switch.{DEVICEID}\_natural_wind                | switch        | Natural Wind                     | 自然风            |
-| switch.{DEVICEID}\_prompt_tone                 | switch        | Prompt Tone                      | 提示音            |
-| switch.{DEVICEID}\_power                       | switch        | Power                            | 电源开关          |
-| switch.{DEVICEID}\_screen_display              | switch        | Screen Display                   | 屏幕显示          |
-| switch.{DEVICEID}\_screen_display_alternate    | switch        | Screen Display Alternate         | 屏幕显示备用开关  |
-| switch.{DEVICEID}\_smart_eye                   | switch        | Smart Eye                        | 智慧眼            |
-| switch.{DEVICEID}\_swing_horizontal            | switch        | Swing Horizontal                 | 水平摆风          |
-| switch.{DEVICEID}\_swing_vertical              | switch        | Swing Vertical                   | 垂直摆风          |
-| switch.{DEVICEID}\_wind_lr_angle               | select        | Airflow Horizontal               | 水平出风          |
-| switch.{DEVICEID}\_wind_ud_angle               | select        | Airflow Vertical                 | 垂直出风          |
-| switch.{DEVICEID}\_rate_select                 | select        | Power Rate Limit                 | 功率限制          |
-| switch.{DEVICEID}\_fan_speed                   | number        | Fan Speed Percent                | 风速百分比        |
+| EntityID                                       | 类型          | 名称                                      | 描述                         |
+| ---------------------------------------------- | ------------- | ----------------------------------------- | ---------------------------- |
+| sensor.{DEVICEID}\_full_dust                   | binary_sensor | Full of Dust                              | 尘满                         |
+| sensor.{DEVICEID}\_indoor_humidity             | sensor        | Indoor humidity                           | 湿度                         |
+| binary_sensor.{DEVICEID}\_humidify             | binary_sensor | Humidify                                  | 加湿                         |
+| sensor.{DEVICEID}\_target_humidity             | sensor        | Target Humidity                           | 目标湿度                     |
+| sensor.{DEVICEID}\_indoor_temperature          | sensor        | Indoor Temperature                        | 室内温度                     |
+| sensor.{DEVICEID}\_outdoor_temperature         | sensor        | Outdoor Temperature                       | 室外机温度                   |
+| sensor.{DEVICEID}\_total_energy_consumption    | sensor        | Total Energy Consumption                  | 总能耗                       |
+| sensor.{DEVICEID}\_current_energy_consumption  | sensor        | Current Energy Consumption                | 当前能耗                     |
+| sensor.{DEVICEID}\_realtime_power              | sensor        | Realtime Power                            | 实时功率                     |
+| sensor.{DEVICEID}\_compressor_frequency        | sensor        | Compressor Frequency                      | 压缩机频率                   |
+| sensor.{DEVICEID}\_target_compressor_frequency | sensor        | Target Compressor Frequency               | 压缩机目标频率               |
+| sensor.{DEVICEID}\_compressor_current          | sensor        | Compressor Current                        | 压缩机电流                   |
+| sensor.{DEVICEID}\_compressor_voltage          | sensor        | Compressor Voltage                        | 压缩机电压                   |
+| sensor.{DEVICEID}\_compressor_power            | sensor        | Compressor Power                          | 压缩机实时功率               |
+| sensor.{DEVICEID}\_indoor_ambient_temperature  | sensor        | Indoor Ambient Temperature (T1)           | 室内环境温度 (T1)            |
+| sensor.{DEVICEID}\_indoor_coil_temperature     | sensor        | Indoor Coil Temperature (T2)              | 室内盘管温度 (T2)            |
+| sensor.{DEVICEID}\_outdoor_coil_temperature    | sensor        | Outdoor Coil Temperature (T3)             | 室外盘管温度 (T3)            |
+| sensor.{DEVICEID}\_outdoor_ambient_temperature | sensor        | Outdoor Ambient Temperature (T4)          | 室外环境温度 (T4)            |
+| sensor.{DEVICEID}\_discharge_pipe_temperature  | sensor        | Discharge Pipe Temperature (TP)           | 排气管温度 (TP)              |
+| sensor.{DEVICEID}\_indoor_fan_speed            | sensor        | Indoor Fan Speed                          | 内风机转速                   |
+| sensor.{DEVICEID}\_target_indoor_fan_speed     | sensor        | Target Indoor Fan Speed                   | 内风机目标转速               |
+| sensor.{DEVICEID}\_water_pump_running          | binary_sensor | Water Pump Running                        | 水泵运行                     |
+| binary_sensor.{DEVICEID}\_defrosting           | binary_sensor | Defrosting                                | 除霜                         |
+| sensor.{DEVICEID}\_defrost_phase               | sensor        | Defrost Phase                             | 化霜阶段                     |
+| sensor.{DEVICEID}\_compressor_cumulative_hours | sensor        | Cumulative Compressor Runtime             | 压缩机累计运行时间           |
+| sensor.{DEVICEID}\_outdoor_fan_target_speed    | sensor        | Outdoor Fan Target Speed                  | 室外风机目标转速             |
+| sensor.{DEVICEID}\_compressor_current_runtime  | sensor        | Current Compressor Runtime (Device Value) | 压缩机当前运行时间（设备值） |
+| fan.{DEVICEID}\_fresh_air                      | fan           | Fresh Air                                 | 新风                         |
+| fan.{DEVICEID}\_fresh_air_exhaust              | fan           | Fresh Air Exhaust                         | 排风                         |
+| select.{DEVICEID}\_fresh_air_mode              | select        | Fresh Air Speed                           | 新风风速                     |
+| select.{DEVICEID}\_fresh_air_exhaust_mode      | select        | Fresh Air Exhaust Speed                   | 排风风速                     |
+| select.{DEVICEID}\_aux_heat_mode               | select        | Aux Heat Mode                             | 电辅热模式                   |
+| switch.{DEVICEID}\_aux_heating                 | switch        | Aux Heating                               | 电辅热                       |
+| switch.{DEVICEID}\_boost_mode                  | switch        | Boost Mode                                | 强劲模式                     |
+| switch.{DEVICEID}\_breezeless                  | switch        | Breezeless                                | 无风感                       |
+| switch.{DEVICEID}\_comfort_mode                | switch        | Comfort Mode                              | 舒省模式                     |
+| switch.{DEVICEID}\_degerming                   | switch        | Degerming                                 | 除菌                         |
+| switch.{DEVICEID}\_dry                         | switch        | Dry                                       | 干燥                         |
+| switch.{DEVICEID}\_eco_mode                    | switch        | ECO Mode                                  | ECO模式                      |
+| switch.{DEVICEID}\_ieco                        | switch        | iECO                                      | iECO 节能                    |
+| switch.{DEVICEID}\_indirect_wind               | switch        | Indirect Wind                             | 防直吹                       |
+| switch.{DEVICEID}\_natural_wind                | switch        | Natural Wind                              | 自然风                       |
+| switch.{DEVICEID}\_prompt_tone                 | switch        | Prompt Tone                               | 提示音                       |
+| switch.{DEVICEID}\_power                       | switch        | Power                                     | 电源开关                     |
+| switch.{DEVICEID}\_screen_display              | switch        | Screen Display                            | 屏幕显示                     |
+| switch.{DEVICEID}\_screen_display_alternate    | switch        | Screen Display Alternate                  | 屏幕显示备用开关             |
+| switch.{DEVICEID}\_smart_eye                   | switch        | Smart Eye                                 | 智慧眼                       |
+| switch.{DEVICEID}\_swing_horizontal            | switch        | Swing Horizontal                          | 水平摆风                     |
+| switch.{DEVICEID}\_swing_vertical              | switch        | Swing Vertical                            | 垂直摆风                     |
+| switch.{DEVICEID}\_wind_lr_angle               | select        | Airflow Horizontal                        | 水平出风                     |
+| switch.{DEVICEID}\_wind_ud_angle               | select        | Airflow Vertical                          | 垂直出风                     |
+| switch.{DEVICEID}\_rate_select                 | select        | Power Rate Limit                          | 功率限制                     |
+| switch.{DEVICEID}\_fan_speed                   | number        | Fan Speed Percent                         | 风速百分比                   |
+
+> **注意：** 设备不会上报提示音（蜂鸣器）设置，该设置由集成在本地保存，并在支持该设置的空调控制指令中发送。BB 新风风机指令不包含此设置。仅在已启用可选的提示音开关时，Home Assistant 重启或集成重新加载后才会恢复最后的 on/off 状态；如果保存的实体状态为 unavailable 或其他非 on/off 状态，则使用恢复数据中的布尔 `is_on` 偏好作为备用值；其他保存数据不会恢复。
 
 服务诊断实体为可选实体。如果设备不返回相应的美的分组数据，这些实体可能保持未知状态。
 
@@ -199,6 +205,22 @@
 包括设备报告未在除霜时。启用后，如果设备离线或尚未获得除霜状态，传感器将显示为不可用。
 设备在线时，如果后续第 5 组数据缺失或不完整，传感器可能保留上一次报告的状态，
 该状态不会自动过期。
+
+### 可选 C1 第 5 组诊断传感器
+
+在设备库提供相应属性时，可在传感器选项中启用以下诊断：
+
+- 化霜阶段显示为未运行、启动中、运行中或结束中；对应的协议原始值分别为 0、1、2 和 3。
+- 压缩机累计运行时间：设备计数值，单位为小时。
+- 当前压缩机运行时间：每步 64 秒，16,384 秒后回绕到零。计数下降本身不表示压缩机停机。
+- 室外风机目标转速：单位为转/分钟。
+
+未收到新数据时，化霜阶段、当前运行时间和目标转速会过期。
+
+这些选项不限制型号或子类型。数值需要设备返回匹配的紧凑型 C1 第 5 组响应；
+不返回该格式的设备将保持未知状态。目前仅在 Q11 设备上完成了硬件验证。
+其他型号即使返回相同格式，字段含义仍可能不同；如果设备不支持某个传感器
+或报告的数值不正确，请在选项中禁用该传感器。
 
 ## 内置新风系统
 

@@ -927,14 +927,17 @@
       "menu_mark": {
         "name": "Marca de menu"
       },
+      "fan": {
+        "name": "Ventoinha"
+      },
+      "light": {
+        "name": "Luz"
+      },
+      "aux_load": {
+        "name": "Carga auxiliar"
+      },
       "half_heat": {
         "name": "Aquecimento de meio depósito"
-      },
-      "bottom_heat": {
-        "name": "Aquecimento inferior do depósito"
-      },
-      "top_heat": {
-        "name": "Aquecimento superior do depósito"
       },
       "fast_hot_power": {
         "name": "Aquecimento rápido"
@@ -944,6 +947,9 @@
       }
     },
     "button": {
+      "filter_reset": {
+        "name": "Repor lembrete do filtro"
+      },
       "start_delayed": {
         "name": "Início adiado"
       },
@@ -1048,6 +1054,9 @@
       },
       "curtain_position": {
         "name": "Posição"
+      },
+      "storage_set_time": {
+        "name": "Duração do armazenamento"
       },
       "delay_minutes": {
         "name": "Atraso"
@@ -1249,6 +1258,9 @@
       },
       "right_temp_set": {
         "name": "Queimador direito: Temperatura alvo"
+      },
+      "target_temperature": {
+        "name": "Temperatura alvo"
       }
     },
     "select": {
@@ -1423,7 +1435,12 @@
           "furring_clean": "Descalcificar",
           "disinfect": "Desinfetar",
           "vegetable": "Legumes",
-          "chop": "Alimentos picados"
+          "chop": "Alimentos picados",
+          "none": "Manual",
+          "red_wine": "Vinho tinto",
+          "white_wine": "Vinho branco",
+          "sparkling": "Espumante",
+          "beer": "Cerveja"
         }
       },
       "oscillation_angle": {
@@ -1942,6 +1959,9 @@
       },
       "wrong_operation": {
         "name": "Operação errada"
+      },
+      "filter_wash_time": {
+        "name": "Tempo acumulado de lavagem desde a limpeza do filtro"
       },
       "dry_set_min": {
         "name": "Tempo definido de secagem"
@@ -2695,6 +2715,24 @@
       },
       "compressor_voltage": {
         "name": "Tensão do compressor"
+      },
+      "compressor_cumulative_hours": {
+        "name": "Tempo acumulado de funcionamento do compressor"
+      },
+      "defrost_phase": {
+        "name": "Fase de descongelação",
+        "state": {
+          "inactive": "Inativo",
+          "starting": "Iniciando",
+          "active": "Ativo",
+          "ending": "Finalizando"
+        }
+      },
+      "outdoor_fan_target_speed": {
+        "name": "Velocidade alvo do ventilador exterior"
+      },
+      "compressor_current_runtime": {
+        "name": "Tempo de funcionamento atual do compressor (valor do dispositivo)"
       },
       "compressor_power": {
         "name": "Potência do compressor"
@@ -4651,6 +4689,42 @@
       "tips_code": {
         "name": "Código de aviso"
       },
+      "ambient_temperature": {
+        "name": "Temperatura ambiente"
+      },
+      "compressor_level": {
+        "name": "Nível do compressor"
+      },
+      "compressor_energy": {
+        "name": "Energia do compressor"
+      },
+      "estimated_total_energy": {
+        "name": "Energia total estimada"
+      },
+      "uptime": {
+        "name": "Tempo ligado"
+      },
+      "defrost_time": {
+        "name": "Tempo de descongelação"
+      },
+      "aux_load_time": {
+        "name": "Tempo da carga auxiliar"
+      },
+      "fan_time": {
+        "name": "Tempo da ventoinha"
+      },
+      "light_time": {
+        "name": "Tempo da luz"
+      },
+      "cabinet_sensor_raw": {
+        "name": "Sensor interior (bruto)"
+      },
+      "defrost_sensor_raw": {
+        "name": "Sensor de descongelação (bruto)"
+      },
+      "ambient_sensor_raw": {
+        "name": "Sensor ambiente (bruto)"
+      },
       "heat_water_level": {
         "name": "Nível de água quente"
       },
@@ -4668,6 +4742,13 @@
       }
     },
     "switch": {
+      "storage_mode": {
+        "name": "Refrigeração Rápida"
+      },
+      "freezing_mode": {
+        "name": "Congelamento Rápido"
+      },
+
       "db_power": {
         "name": "Potência da máquina de lavar"
       },
@@ -4760,9 +4841,6 @@
       },
       "memory": {
         "name": "Memo U"
-      },
-      "eplus": {
-        "name": "Capacidade extra"
       },
       "fast_dhw": {
         "name": "AQS rápida"
@@ -4859,6 +4937,12 @@
       },
       "sterilization": {
         "name": "Esterilização"
+      },
+      "dry_setting": {
+        "name": "Interruptor de secagem"
+      },
+      "dry_setting_7600644c": {
+        "name": "Desinfeção e secagem"
       },
       "storage": {
         "name": "Armazenamento"
@@ -5016,6 +5100,9 @@
       "b7_lock": {
         "name": "Bloqueio do painel"
       },
+      "eplus": {
+        "name": "Capacidade extra"
+      },
       "efficient": {
         "name": "Poupança de energia inteligente"
       }
@@ -5041,9 +5128,10 @@
           "sensors": "Sensores adicionais",
           "switches": "Controlos adicionais",
           "customize": "Personalizar",
-          "account": "Conta da nuvem Midea (para os sensores de estatísticas de utilização)",
-          "password": "Palavra-passe da conta da nuvem Midea (para os sensores de estatísticas de utilização)",
-          "server": "Servidor da nuvem Midea da conta (para os sensores de estatísticas de utilização)"
+          "cloud_control": "Controlar este dispositivo através da cloud da Midea (para dispositivos sem controlo por LAN; envia todo o tráfego através dos servidores da Midea)",
+          "account": "Conta da cloud Midea (para os sensores de estatísticas de utilização e o controlo pela cloud)",
+          "password": "Palavra-passe da conta da cloud Midea (para os sensores de estatísticas de utilização e o controlo pela cloud)",
+          "server": "Servidor da cloud Midea da conta (para os sensores de estatísticas de utilização e o controlo pela cloud)"
         },
         "title": "Configurar"
       }

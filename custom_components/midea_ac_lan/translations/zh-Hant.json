@@ -927,14 +927,17 @@
       "menu_mark": {
         "name": "菜譜標記"
       },
+      "fan": {
+        "name": "風扇"
+      },
+      "light": {
+        "name": "照明"
+      },
+      "aux_load": {
+        "name": "輔助負載"
+      },
       "half_heat": {
         "name": "半膽加熱"
-      },
-      "bottom_heat": {
-        "name": "下膽加熱"
-      },
-      "top_heat": {
-        "name": "上膽加熱"
       },
       "fast_hot_power": {
         "name": "快速加熱"
@@ -944,6 +947,9 @@
       }
     },
     "button": {
+      "filter_reset": {
+        "name": "重設濾網清潔提醒"
+      },
       "start_delayed": {
         "name": "延遲啟動"
       },
@@ -1048,6 +1054,9 @@
       },
       "curtain_position": {
         "name": "位置"
+      },
+      "storage_set_time": {
+        "name": "儲存時長"
       },
       "delay_minutes": {
         "name": "延遲"
@@ -1249,6 +1258,9 @@
       },
       "right_temp_set": {
         "name": "右側爐頭: 設定溫度"
+      },
+      "target_temperature": {
+        "name": "目標溫度"
       }
     },
     "select": {
@@ -1423,7 +1435,12 @@
           "furring_clean": "除垢",
           "disinfect": "消毒",
           "vegetable": "蔬菜",
-          "chop": "切碎食物"
+          "chop": "切碎食物",
+          "none": "手動",
+          "red_wine": "紅葡萄酒",
+          "white_wine": "白葡萄酒",
+          "sparkling": "氣泡酒",
+          "beer": "啤酒"
         }
       },
       "oscillation_angle": {
@@ -1942,6 +1959,9 @@
       },
       "wrong_operation": {
         "name": "操作錯誤"
+      },
+      "filter_wash_time": {
+        "name": "濾網累計洗滌時長"
       },
       "dry_set_min": {
         "name": "乾燥設定時間"
@@ -2695,6 +2715,24 @@
       },
       "compressor_voltage": {
         "name": "壓縮機電壓"
+      },
+      "compressor_cumulative_hours": {
+        "name": "壓縮機累計運轉時間"
+      },
+      "defrost_phase": {
+        "name": "除霜階段",
+        "state": {
+          "inactive": "未運行",
+          "starting": "啟動中",
+          "active": "運行中",
+          "ending": "結束中"
+        }
+      },
+      "outdoor_fan_target_speed": {
+        "name": "室外機風扇目標轉速"
+      },
+      "compressor_current_runtime": {
+        "name": "壓縮機目前運轉時間（裝置值）"
       },
       "compressor_power": {
         "name": "壓縮機功率"
@@ -4651,6 +4689,42 @@
       "tips_code": {
         "name": "提示代碼"
       },
+      "ambient_temperature": {
+        "name": "環境溫度"
+      },
+      "compressor_level": {
+        "name": "壓縮機檔位"
+      },
+      "compressor_energy": {
+        "name": "壓縮機耗電量"
+      },
+      "estimated_total_energy": {
+        "name": "估算總耗電量"
+      },
+      "uptime": {
+        "name": "運轉時間"
+      },
+      "defrost_time": {
+        "name": "除霜時間"
+      },
+      "aux_load_time": {
+        "name": "輔助負載運轉時間"
+      },
+      "fan_time": {
+        "name": "風扇運轉時間"
+      },
+      "light_time": {
+        "name": "照明時間"
+      },
+      "cabinet_sensor_raw": {
+        "name": "櫃內感測器（原始值）"
+      },
+      "defrost_sensor_raw": {
+        "name": "除霜感測器（原始值）"
+      },
+      "ambient_sensor_raw": {
+        "name": "環境感測器（原始值）"
+      },
       "heat_water_level": {
         "name": "熱水量"
       },
@@ -4668,6 +4742,13 @@
       }
     },
     "switch": {
+      "storage_mode": {
+        "name": "快速冷藏"
+      },
+      "freezing_mode": {
+        "name": "快速冷凍"
+      },
+
       "db_power": {
         "name": "洗衣機功率"
       },
@@ -4760,9 +4841,6 @@
       },
       "memory": {
         "name": "記憶 U"
-      },
-      "eplus": {
-        "name": "增容"
       },
       "fast_dhw": {
         "name": "快速熱水"
@@ -4859,6 +4937,12 @@
       },
       "sterilization": {
         "name": "殺菌"
+      },
+      "dry_setting": {
+        "name": "烘乾開關"
+      },
+      "dry_setting_7600644c": {
+        "name": "消毒烘乾"
       },
       "storage": {
         "name": "儲存"
@@ -5016,6 +5100,9 @@
       "b7_lock": {
         "name": "面板鎖"
       },
+      "eplus": {
+        "name": "增容"
+      },
       "efficient": {
         "name": "智慧省電"
       }
@@ -5041,9 +5128,10 @@
           "sensors": "額外感測器",
           "switches": "額外控制項",
           "customize": "自訂",
-          "account": "Midea 雲端帳號（用於使用量統計感測器）",
-          "password": "Midea 雲端帳號密碼（用於使用量統計感測器）",
-          "server": "帳號所屬的 Midea 雲端伺服器（用於使用量統計感測器）"
+          "cloud_control": "透過 Midea 雲端控制此裝置（用於不支援區域網路控制的裝置；所有流量將經過 Midea 伺服器）",
+          "account": "Midea 雲端帳號（用於使用量統計感測器與雲端控制）",
+          "password": "Midea 雲端帳號密碼（用於使用量統計感測器與雲端控制）",
+          "server": "帳號所屬的 Midea 雲端伺服器（用於使用量統計感測器與雲端控制）"
         },
         "title": "設定"
       }

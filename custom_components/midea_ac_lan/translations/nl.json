@@ -927,14 +927,17 @@
       "menu_mark": {
         "name": "Menumarkering"
       },
+      "fan": {
+        "name": "Ventilator"
+      },
+      "light": {
+        "name": "Verlichting"
+      },
+      "aux_load": {
+        "name": "Hulpbelasting"
+      },
       "half_heat": {
         "name": "Halve tank verwarmen"
-      },
-      "bottom_heat": {
-        "name": "Onderste tankverwarming"
-      },
-      "top_heat": {
-        "name": "Bovenste tankverwarming"
       },
       "fast_hot_power": {
         "name": "Snel verwarmen"
@@ -944,6 +947,9 @@
       }
     },
     "button": {
+      "filter_reset": {
+        "name": "Filterherinnering resetten"
+      },
       "start_delayed": {
         "name": "Uitgesteld starten"
       },
@@ -1048,6 +1054,9 @@
       },
       "curtain_position": {
         "name": "Positie"
+      },
+      "storage_set_time": {
+        "name": "Opslagduur"
       },
       "delay_minutes": {
         "name": "Vertraging"
@@ -1249,6 +1258,9 @@
       },
       "right_temp_set": {
         "name": "Rechter brander: Doeltemperatuur"
+      },
+      "target_temperature": {
+        "name": "Doeltemperatuur"
       }
     },
     "select": {
@@ -1423,7 +1435,12 @@
           "furring_clean": "Ontkalken",
           "disinfect": "Desinfecteren",
           "vegetable": "Groenten",
-          "chop": "Gesneden voedsel"
+          "chop": "Gesneden voedsel",
+          "none": "Handmatig",
+          "red_wine": "Rode wijn",
+          "white_wine": "Witte wijn",
+          "sparkling": "Mousserende wijn",
+          "beer": "Bier"
         }
       },
       "oscillation_angle": {
@@ -1942,6 +1959,9 @@
       },
       "wrong_operation": {
         "name": "Verkeerde bediening"
+      },
+      "filter_wash_time": {
+        "name": "Cumulatieve wastijd sinds filterreiniging"
       },
       "dry_set_min": {
         "name": "Ingestelde droogtijd"
@@ -2695,6 +2715,24 @@
       },
       "compressor_voltage": {
         "name": "Compressorspanning"
+      },
+      "compressor_cumulative_hours": {
+        "name": "Cumulatieve bedrijfsduur van de compressor"
+      },
+      "defrost_phase": {
+        "name": "Ontdooifase",
+        "state": {
+          "inactive": "Inactief",
+          "starting": "Starten",
+          "active": "Actief",
+          "ending": "Beëindigen"
+        }
+      },
+      "outdoor_fan_target_speed": {
+        "name": "Doeltoerental van de buitenventilator"
+      },
+      "compressor_current_runtime": {
+        "name": "Huidige bedrijfsduur van de compressor (apparaatwaarde)"
       },
       "compressor_power": {
         "name": "Compressorvermogen"
@@ -4651,6 +4689,42 @@
       "tips_code": {
         "name": "Meldingscode"
       },
+      "ambient_temperature": {
+        "name": "Omgevingstemperatuur"
+      },
+      "compressor_level": {
+        "name": "Compressorniveau"
+      },
+      "compressor_energy": {
+        "name": "Energie van de compressor"
+      },
+      "estimated_total_energy": {
+        "name": "Geschatte totale energie"
+      },
+      "uptime": {
+        "name": "Bedrijfstijd"
+      },
+      "defrost_time": {
+        "name": "Ontdooitijd"
+      },
+      "aux_load_time": {
+        "name": "Tijd van de hulpbelasting"
+      },
+      "fan_time": {
+        "name": "Ventilatortijd"
+      },
+      "light_time": {
+        "name": "Verlichtingstijd"
+      },
+      "cabinet_sensor_raw": {
+        "name": "Kastsensor (ruw)"
+      },
+      "defrost_sensor_raw": {
+        "name": "Ontdooisensor (ruw)"
+      },
+      "ambient_sensor_raw": {
+        "name": "Omgevingssensor (ruw)"
+      },
       "heat_water_level": {
         "name": "Warmwaterniveau"
       },
@@ -4668,6 +4742,13 @@
       }
     },
     "switch": {
+      "storage_mode": {
+        "name": "Snel koelen"
+      },
+      "freezing_mode": {
+        "name": "Snelvriezen"
+      },
+
       "db_power": {
         "name": "Wasmachinevermogen"
       },
@@ -4760,9 +4841,6 @@
       },
       "memory": {
         "name": "Memo U"
-      },
-      "eplus": {
-        "name": "Extra capaciteit"
       },
       "fast_dhw": {
         "name": "Snel DHW"
@@ -4859,6 +4937,12 @@
       },
       "sterilization": {
         "name": "Sterilisatie"
+      },
+      "dry_setting": {
+        "name": "Droogschakelaar"
+      },
+      "dry_setting_7600644c": {
+        "name": "Desinfecteren en drogen"
       },
       "storage": {
         "name": "Opslag"
@@ -5016,6 +5100,9 @@
       "b7_lock": {
         "name": "Paneelvergrendeling"
       },
+      "eplus": {
+        "name": "Extra capaciteit"
+      },
       "efficient": {
         "name": "Slimme energiebesparing"
       }
@@ -5041,9 +5128,10 @@
           "sensors": "Extra sensoren",
           "switches": "Extra bedieningselementen",
           "customize": "Aanpassen",
-          "account": "Midea cloud-account (voor de verbruiksstatistieksensoren)",
-          "password": "Wachtwoord Midea cloud-account (voor de verbruiksstatistieksensoren)",
-          "server": "Midea cloud-server van het account (voor de verbruiksstatistieksensoren)"
+          "cloud_control": "Dit apparaat via de Midea-cloud bedienen (voor apparaten zonder LAN-bediening; verzendt al het verkeer via de servers van Midea)",
+          "account": "Midea-cloudaccount (voor de gebruiksstatistieksensoren en cloudbediening)",
+          "password": "Wachtwoord van het Midea-cloudaccount (voor de gebruiksstatistieksensoren en cloudbediening)",
+          "server": "Midea-cloudserver van het account (voor de gebruiksstatistieksensoren en cloudbediening)"
         },
         "title": "Configureren"
       }

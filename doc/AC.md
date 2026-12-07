@@ -157,63 +157,69 @@ Known settings:
 
 ### Extra entities
 
-| EntityID                                       | Class         | Description                      |
-| ---------------------------------------------- | ------------- | -------------------------------- |
-| sensor.{DEVICEID}\_full_dust                   | binary_sensor | Full of Dust                     |
-| sensor.{DEVICEID}\_self_clean_active           | binary_sensor | Self Clean Active                |
-| sensor.{DEVICEID}\_indoor_humidity             | sensor        | Indoor humidity                  |
-| binary_sensor.{DEVICEID}\_humidify             | binary_sensor | Humidify                         |
-| sensor.{DEVICEID}\_target_humidity             | sensor        | Target Humidity                  |
-| sensor.{DEVICEID}\_indoor_temperature          | sensor        | Indoor Temperature               |
-| sensor.{DEVICEID}\_outdoor_temperature         | sensor        | Outdoor Temperature              |
-| sensor.{DEVICEID}\_total_energy_consumption    | sensor        | Total Energy Consumption         |
-| sensor.{DEVICEID}\_current_energy_consumption  | sensor        | Current Energy Consumption       |
-| sensor.{DEVICEID}\_realtime_power              | sensor        | Realtime Power                   |
-| sensor.{DEVICEID}\_pmv                         | sensor        | PMV (Predicted Mean Vote)        |
-| sensor.{DEVICEID}\_error_code                  | sensor        | Error Code                       |
-| sensor.{DEVICEID}\_compressor_frequency        | sensor        | Compressor Frequency             |
-| sensor.{DEVICEID}\_target_compressor_frequency | sensor        | Target Compressor Frequency      |
-| sensor.{DEVICEID}\_compressor_current          | sensor        | Compressor Current               |
-| sensor.{DEVICEID}\_compressor_voltage          | sensor        | Compressor Voltage               |
-| sensor.{DEVICEID}\_compressor_power            | sensor        | Compressor Power                 |
-| sensor.{DEVICEID}\_indoor_ambient_temperature  | sensor        | Indoor Ambient Temperature (T1)  |
-| sensor.{DEVICEID}\_indoor_coil_temperature     | sensor        | Indoor Coil Temperature (T2)     |
-| sensor.{DEVICEID}\_outdoor_coil_temperature    | sensor        | Outdoor Coil Temperature (T3)    |
-| sensor.{DEVICEID}\_outdoor_ambient_temperature | sensor        | Outdoor Ambient Temperature (T4) |
-| sensor.{DEVICEID}\_discharge_pipe_temperature  | sensor        | Discharge Pipe Temperature (TP)  |
-| sensor.{DEVICEID}\_indoor_fan_speed            | sensor        | Indoor Fan Speed                 |
-| sensor.{DEVICEID}\_target_indoor_fan_speed     | sensor        | Target Indoor Fan Speed          |
-| sensor.{DEVICEID}\_water_pump_running          | binary_sensor | Water Pump Running               |
-| binary_sensor.{DEVICEID}\_defrosting           | binary_sensor | Defrosting                       |
-| fan.{DEVICEID}\_fresh_air                      | fan           | Fresh Air Fan                    |
-| fan.{DEVICEID}\_fresh_air_exhaust              | fan           | Fresh Air Exhaust                |
-| select.{DEVICEID}\_fresh_air_mode              | select        | Fresh Air Speed                  |
-| select.{DEVICEID}\_fresh_air_exhaust_mode      | select        | Fresh Air Exhaust Speed          |
-| select.{DEVICEID}\_aux_heat_mode               | select        | Aux Heat Mode                    |
-| switch.{DEVICEID}\_anion                       | switch        | Anion (Ionizer)                  |
-| switch.{DEVICEID}\_aux_heating                 | switch        | Aux Heating                      |
-| switch.{DEVICEID}\_boost_mode                  | switch        | Boost Mode                       |
-| switch.{DEVICEID}\_breezeless                  | switch        | Breezeless                       |
-| switch.{DEVICEID}\_comfort_mode                | switch        | Comfort Mode                     |
-| switch.{DEVICEID}\_degerming                   | switch        | Degerming                        |
-| switch.{DEVICEID}\_dry                         | switch        | Dry                              |
-| switch.{DEVICEID}\_eco_mode                    | switch        | ECO Mode                         |
-| switch.{DEVICEID}\_ieco                        | switch        | iECO                             |
-| switch.{DEVICEID}\_indirect_wind               | switch        | Indirect Wind                    |
-| switch.{DEVICEID}\_natural_wind                | switch        | Natural Wind                     |
-| switch.{DEVICEID}\_prompt_tone                 | switch        | Prompt Tone                      |
-| switch.{DEVICEID}\_power                       | switch        | Power                            |
-| switch.{DEVICEID}\_screen_display              | switch        | Screen Display                   |
-| switch.{DEVICEID}\_screen_display_alternate    | switch        | Screen Display Alternate         |
-| switch.{DEVICEID}\_self_clean                  | switch        | Self Clean                       |
-| switch.{DEVICEID}\_smart_eye                   | switch        | Smart Eye                        |
-| switch.{DEVICEID}\_sound                       | switch        | Sound                            |
-| switch.{DEVICEID}\_swing_horizontal            | switch        | Swing Horizontal                 |
-| switch.{DEVICEID}\_swing_vertical              | switch        | Swing Vertical                   |
-| switch.{DEVICEID}\_wind_lr_angle               | select        | Airflow Horizontal               |
-| switch.{DEVICEID}\_wind_ud_angle               | select        | Airflow Vertical                 |
-| switch.{DEVICEID}\_rate_select                 | select        | Power Rate Limit                 |
-| switch.{DEVICEID}\_fan_speed                   | number        | Fan Speed Percent                |
+| EntityID                                       | Class         | Description                               |
+| ---------------------------------------------- | ------------- | ----------------------------------------- |
+| sensor.{DEVICEID}\_full_dust                   | binary_sensor | Full of Dust                              |
+| sensor.{DEVICEID}\_self_clean_active           | binary_sensor | Self Clean Active                         |
+| sensor.{DEVICEID}\_indoor_humidity             | sensor        | Indoor humidity                           |
+| binary_sensor.{DEVICEID}\_humidify             | binary_sensor | Humidify                                  |
+| sensor.{DEVICEID}\_target_humidity             | sensor        | Target Humidity                           |
+| sensor.{DEVICEID}\_indoor_temperature          | sensor        | Indoor Temperature                        |
+| sensor.{DEVICEID}\_outdoor_temperature         | sensor        | Outdoor Temperature                       |
+| sensor.{DEVICEID}\_total_energy_consumption    | sensor        | Total Energy Consumption                  |
+| sensor.{DEVICEID}\_current_energy_consumption  | sensor        | Current Energy Consumption                |
+| sensor.{DEVICEID}\_realtime_power              | sensor        | Realtime Power                            |
+| sensor.{DEVICEID}\_pmv                         | sensor        | PMV (Predicted Mean Vote)                 |
+| sensor.{DEVICEID}\_error_code                  | sensor        | Error Code                                |
+| sensor.{DEVICEID}\_compressor_frequency        | sensor        | Compressor Frequency                      |
+| sensor.{DEVICEID}\_target_compressor_frequency | sensor        | Target Compressor Frequency               |
+| sensor.{DEVICEID}\_compressor_current          | sensor        | Compressor Current                        |
+| sensor.{DEVICEID}\_compressor_voltage          | sensor        | Compressor Voltage                        |
+| sensor.{DEVICEID}\_compressor_power            | sensor        | Compressor Power                          |
+| sensor.{DEVICEID}\_indoor_ambient_temperature  | sensor        | Indoor Ambient Temperature (T1)           |
+| sensor.{DEVICEID}\_indoor_coil_temperature     | sensor        | Indoor Coil Temperature (T2)              |
+| sensor.{DEVICEID}\_outdoor_coil_temperature    | sensor        | Outdoor Coil Temperature (T3)             |
+| sensor.{DEVICEID}\_outdoor_ambient_temperature | sensor        | Outdoor Ambient Temperature (T4)          |
+| sensor.{DEVICEID}\_discharge_pipe_temperature  | sensor        | Discharge Pipe Temperature (TP)           |
+| sensor.{DEVICEID}\_indoor_fan_speed            | sensor        | Indoor Fan Speed                          |
+| sensor.{DEVICEID}\_target_indoor_fan_speed     | sensor        | Target Indoor Fan Speed                   |
+| sensor.{DEVICEID}\_water_pump_running          | binary_sensor | Water Pump Running                        |
+| binary_sensor.{DEVICEID}\_defrosting           | binary_sensor | Defrosting                                |
+| sensor.{DEVICEID}\_defrost_phase               | sensor        | Defrost Phase                             |
+| sensor.{DEVICEID}\_compressor_cumulative_hours | sensor        | Cumulative Compressor Runtime             |
+| sensor.{DEVICEID}\_outdoor_fan_target_speed    | sensor        | Outdoor Fan Target Speed                  |
+| sensor.{DEVICEID}\_compressor_current_runtime  | sensor        | Current Compressor Runtime (Device Value) |
+| fan.{DEVICEID}\_fresh_air                      | fan           | Fresh Air Fan                             |
+| fan.{DEVICEID}\_fresh_air_exhaust              | fan           | Fresh Air Exhaust                         |
+| select.{DEVICEID}\_fresh_air_mode              | select        | Fresh Air Speed                           |
+| select.{DEVICEID}\_fresh_air_exhaust_mode      | select        | Fresh Air Exhaust Speed                   |
+| select.{DEVICEID}\_aux_heat_mode               | select        | Aux Heat Mode                             |
+| switch.{DEVICEID}\_anion                       | switch        | Anion (Ionizer)                           |
+| switch.{DEVICEID}\_aux_heating                 | switch        | Aux Heating                               |
+| switch.{DEVICEID}\_boost_mode                  | switch        | Boost Mode                                |
+| switch.{DEVICEID}\_breezeless                  | switch        | Breezeless                                |
+| switch.{DEVICEID}\_comfort_mode                | switch        | Comfort Mode                              |
+| switch.{DEVICEID}\_degerming                   | switch        | Degerming                                 |
+| switch.{DEVICEID}\_dry                         | switch        | Dry                                       |
+| switch.{DEVICEID}\_eco_mode                    | switch        | ECO Mode                                  |
+| switch.{DEVICEID}\_ieco                        | switch        | iECO                                      |
+| switch.{DEVICEID}\_indirect_wind               | switch        | Indirect Wind                             |
+| switch.{DEVICEID}\_natural_wind                | switch        | Natural Wind                              |
+| switch.{DEVICEID}\_prompt_tone                 | switch        | Prompt Tone                               |
+| switch.{DEVICEID}\_power                       | switch        | Power                                     |
+| switch.{DEVICEID}\_screen_display              | switch        | Screen Display                            |
+| switch.{DEVICEID}\_screen_display_alternate    | switch        | Screen Display Alternate                  |
+| switch.{DEVICEID}\_self_clean                  | switch        | Self Clean                                |
+| switch.{DEVICEID}\_smart_eye                   | switch        | Smart Eye                                 |
+| switch.{DEVICEID}\_sound                       | switch        | Sound                                     |
+| switch.{DEVICEID}\_swing_horizontal            | switch        | Swing Horizontal                          |
+| switch.{DEVICEID}\_swing_vertical              | switch        | Swing Vertical                            |
+| switch.{DEVICEID}\_wind_lr_angle               | select        | Airflow Horizontal                        |
+| switch.{DEVICEID}\_wind_ud_angle               | select        | Airflow Vertical                          |
+| switch.{DEVICEID}\_rate_select                 | select        | Power Rate Limit                          |
+| switch.{DEVICEID}\_fan_speed                   | number        | Fan Speed Percent                         |
+
+> **Note:** The appliance does not report the Prompt Tone (buzzer) setting; the integration keeps it locally and includes it in AC control commands that support the setting. BB fresh-air fan commands do not carry this setting. Its last on/off state is restored after a Home Assistant restart or an integration reload only while the optional Prompt Tone switch is enabled. If the saved entity state is unavailable or otherwise not on/off, a saved boolean `is_on` preference in the restore data is used as a fallback; other saved data is not restored.
 
 Service diagnostic entities are optional. Devices that do not return the
 corresponding Midea group data may leave these entities in an unknown state.
@@ -224,6 +230,27 @@ Once enabled, the sensor is unavailable when the device is offline or no
 defrost value is known. While the device remains online, the last reported value
 can persist if subsequent Group 5 reports are missing or incomplete. The sensor
 does not expire that value automatically.
+
+### Optional C1 group 5 diagnostics
+
+The sensor selector offers these diagnostics on devices whose library exposes the
+corresponding attributes:
+
+- Defrost Phase reports Inactive, Starting, Active, or Ending. The raw protocol
+  values are 0, 1, 2, and 3 respectively.
+- Cumulative Compressor Runtime reports the appliance counter in hours.
+- Current Compressor Runtime reports the device counter in 64-second steps.
+  It wraps to zero after 16,384 seconds. A decrease alone does not indicate
+  a compressor stop.
+- Outdoor Fan Target Speed reports the commanded speed in rpm.
+
+Phase, current runtime, and target speed expire when no fresh report arrives.
+
+These options have no model or subtype restriction. Values require a matching
+compact C1 group 5 reply; devices that do not return that format remain unknown.
+Hardware verification currently covers Q11 units. Other models may use different
+field meanings even with the same reply format, so disable any sensor that your
+device does not support or reports incorrectly.
 
 ## Built-in fresh air system
 

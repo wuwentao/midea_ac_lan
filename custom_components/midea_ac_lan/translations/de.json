@@ -927,14 +927,17 @@
       "menu_mark": {
         "name": "Menümarkierung"
       },
+      "fan": {
+        "name": "Lüfter"
+      },
+      "light": {
+        "name": "Licht"
+      },
+      "aux_load": {
+        "name": "Zusatzlast"
+      },
       "half_heat": {
         "name": "Halbspeicherheizung"
-      },
-      "bottom_heat": {
-        "name": "Untere Speicherheizung"
-      },
-      "top_heat": {
-        "name": "Obere Speicherheizung"
       },
       "fast_hot_power": {
         "name": "Schnellheizung"
@@ -944,6 +947,9 @@
       }
     },
     "button": {
+      "filter_reset": {
+        "name": "Filtererinnerung zurücksetzen"
+      },
       "start_delayed": {
         "name": "Verzögert starten"
       },
@@ -1032,6 +1038,9 @@
       },
       "curtain_position": {
         "name": "Position"
+      },
+      "storage_set_time": {
+        "name": "Aufbewahrungsdauer"
       },
       "delay_minutes": {
         "name": "Startverzögerung"
@@ -1233,6 +1242,9 @@
       },
       "right_temp_set": {
         "name": "Rechter Brenner: Solltemperatur"
+      },
+      "target_temperature": {
+        "name": "Zieltemperatur"
       }
     },
     "select": {
@@ -1260,7 +1272,38 @@
         }
       },
       "program": {
-        "name": "Programm"
+        "name": "Programm",
+        "state": {
+          "auto_wash": "Automatik",
+          "strong_wash": "Intensiv",
+          "standard_wash": "Standard",
+          "universal_wash": "Universal",
+          "eco_wash": "ECO",
+          "glass_wash": "Glas",
+          "hour_wash": "1 Stunde",
+          "fast_wash": "Schnell",
+          "soak_wash": "Einweichen",
+          "90min": "90 Min.",
+          "self_clean": "Selbstreinigung",
+          "fruit_wash": "Obst",
+          "self_define": "Benutzerdefiniert",
+          "germ": "Keimreduzierung",
+          "whisper_wash": "Flüsterleise",
+          "bowl_wash": "Schüsseln",
+          "kill_germ": "Hygiene",
+          "sea_food_wash": "Meeresfrüchte",
+          "hot_pot_wash": "Hotpot",
+          "quiet_night_wash": "Leises Nachtprogramm",
+          "less_wash": "Leicht",
+          "max_rapid_wash": "Max. schnell",
+          "oil_net_wash": "Fettfilter",
+          "cloud_wash": "Cloud-Programm",
+          "single_dry": "Nur Trocknen",
+          "single_disinfect": "Nur Desinfizieren",
+          "high_temp_wash": "Hochtemperatur",
+          "wash_dry": "Spülen und Trocknen",
+          "anion1": "Ionen-Geruchsneutralisierung"
+        }
       },
       "load": {
         "name": "Beladung",
@@ -1376,7 +1419,12 @@
           "furring_clean": "Entkalken",
           "disinfect": "Desinfizieren",
           "vegetable": "Gemüse",
-          "chop": "Geschnittene Lebensmittel"
+          "chop": "Geschnittene Lebensmittel",
+          "none": "Manuell",
+          "red_wine": "Rotwein",
+          "white_wine": "Weißwein",
+          "sparkling": "Schaumwein",
+          "beer": "Bier"
         }
       },
       "oscillation_angle": {
@@ -1403,7 +1451,39 @@
         "name": "Kippwinkel"
       },
       "wash_mode": {
-        "name": "Waschmodus"
+        "name": "Waschmodus",
+        "state": {
+          "neutral_gear": "Keine",
+          "auto_wash": "Automatik",
+          "strong_wash": "Intensiv",
+          "standard_wash": "Standard",
+          "universal_wash": "Universal",
+          "eco_wash": "ECO",
+          "glass_wash": "Glas",
+          "hour_wash": "1 Stunde",
+          "fast_wash": "Schnell",
+          "soak_wash": "Einweichen",
+          "90min": "90 Min.",
+          "self_clean": "Selbstreinigung",
+          "fruit_wash": "Obst",
+          "self_define": "Benutzerdefiniert",
+          "germ": "Keimreduzierung",
+          "whisper_wash": "Flüsterleise",
+          "bowl_wash": "Schüsseln",
+          "kill_germ": "Hygiene",
+          "sea_food_wash": "Meeresfrüchte",
+          "hot_pot_wash": "Hotpot",
+          "quiet_night_wash": "Leises Nachtprogramm",
+          "less_wash": "Leicht",
+          "max_rapid_wash": "Max. schnell",
+          "oil_net_wash": "Fettfilter",
+          "cloud_wash": "Cloud-Programm",
+          "single_dry": "Nur Trocknen",
+          "single_disinfect": "Nur Desinfizieren",
+          "high_temp_wash": "Hochtemperatur",
+          "wash_dry": "Spülen und Trocknen",
+          "anion1": "Ionen-Geruchsneutralisierung"
+        }
       },
       "water_level_set": {
         "name": "Einstellung Wasserhöhe"
@@ -1799,19 +1879,73 @@
         "name": "Trockner Stromverbrauch"
       },
       "dishwasher_mode": {
-        "name": "Mode"
+        "name": "Modus",
+        "state": {
+          "neutral_gear": "Keine",
+          "auto_wash": "Automatik",
+          "strong_wash": "Intensiv",
+          "standard_wash": "Standard",
+          "universal_wash": "Universal",
+          "eco_wash": "ECO",
+          "glass_wash": "Glas",
+          "hour_wash": "1 Stunde",
+          "fast_wash": "Schnell",
+          "soak_wash": "Einweichen",
+          "90min": "90 Min.",
+          "self_clean": "Selbstreinigung",
+          "fruit_wash": "Obst",
+          "self_define": "Benutzerdefiniert",
+          "germ": "Keimreduzierung",
+          "whisper_wash": "Flüsterleise",
+          "bowl_wash": "Schüsseln",
+          "kill_germ": "Hygiene",
+          "sea_food_wash": "Meeresfrüchte",
+          "hot_pot_wash": "Hotpot",
+          "quiet_night_wash": "Leises Nachtprogramm",
+          "less_wash": "Leicht",
+          "max_rapid_wash": "Max. schnell",
+          "oil_net_wash": "Fettfilter",
+          "cloud_wash": "Cloud-Programm",
+          "single_dry": "Nur Trocknen",
+          "single_disinfect": "Nur Desinfizieren",
+          "high_temp_wash": "Hochtemperatur",
+          "wash_dry": "Spülen und Trocknen",
+          "anion1": "Ionen-Geruchsneutralisierung"
+        }
       },
       "dishwasher_status": {
-        "name": "Status"
+        "name": "Status",
+        "state": {
+          "power_off": "Ausgeschaltet",
+          "cancel": "Leerlauf",
+          "delay": "Startzeitvorwahl",
+          "running": "In Betrieb",
+          "error": "Fehler"
+        }
       },
       "dishwasher_progress": {
-        "name": "Progress"
+        "name": "Fortschritt",
+        "state": {
+          "idle": "Leerlauf",
+          "pre_wash": "Vorspülen",
+          "wash": "Spülen",
+          "rinse": "Klarspülen",
+          "dry": "Trocknen",
+          "complete": "Beendet"
+        }
       },
       "operator": {
-        "name": "Laufstatus"
+        "name": "Laufstatus",
+        "state": {
+          "start": "In Betrieb",
+          "pause": "Pausiert"
+        }
       },
       "wrong_operation": {
         "name": "Fehlbedienung"
+      },
+      "filter_wash_time": {
+        "name": "Spüldauer seit Filterreinigung"
       },
       "dry_set_min": {
         "name": "Trocknungszeit"
@@ -2561,6 +2695,24 @@
       },
       "compressor_voltage": {
         "name": "Kompressorspannung"
+      },
+      "compressor_cumulative_hours": {
+        "name": "Kumulierte Verdichterlaufzeit"
+      },
+      "defrost_phase": {
+        "name": "Abtauphase",
+        "state": {
+          "inactive": "Inaktiv",
+          "starting": "Startend",
+          "active": "Aktiv",
+          "ending": "Beendend"
+        }
+      },
+      "outdoor_fan_target_speed": {
+        "name": "Soll-Drehzahl des Außengerätelüfters"
+      },
+      "compressor_current_runtime": {
+        "name": "Aktuelle Verdichterlaufzeit (Gerätewert)"
       },
       "compressor_power": {
         "name": "Kompressorleistung"
@@ -4503,6 +4655,42 @@
       "tips_code": {
         "name": "Hinweiscode"
       },
+      "ambient_temperature": {
+        "name": "Umgebungstemperatur"
+      },
+      "compressor_level": {
+        "name": "Kompressorstufe"
+      },
+      "compressor_energy": {
+        "name": "Energie des Kompressors"
+      },
+      "estimated_total_energy": {
+        "name": "Geschätzte Gesamtenergie"
+      },
+      "uptime": {
+        "name": "Betriebszeit"
+      },
+      "defrost_time": {
+        "name": "Abtauzeit"
+      },
+      "aux_load_time": {
+        "name": "Laufzeit der Zusatzlast"
+      },
+      "fan_time": {
+        "name": "Lüfterlaufzeit"
+      },
+      "light_time": {
+        "name": "Beleuchtungsdauer"
+      },
+      "cabinet_sensor_raw": {
+        "name": "Innenraumsensor (Rohwert)"
+      },
+      "defrost_sensor_raw": {
+        "name": "Abtausensor (Rohwert)"
+      },
+      "ambient_sensor_raw": {
+        "name": "Umgebungssensor (Rohwert)"
+      },
       "heat_water_level": {
         "name": "Warmwassermenge"
       },
@@ -4520,6 +4708,13 @@
       }
     },
     "switch": {
+      "storage_mode": {
+        "name": "Schnellkühlen"
+      },
+      "freezing_mode": {
+        "name": "Schnellgefrieren"
+      },
+
       "db_power": {
         "name": "Waschmaschine Ein/Aus"
       },
@@ -4600,9 +4795,6 @@
       },
       "memory": {
         "name": "Memo U"
-      },
-      "eplus": {
-        "name": "Kapazität Plus"
       },
       "fast_dhw": {
         "name": "Fast DHW"
@@ -4711,6 +4903,12 @@
       },
       "sterilization": {
         "name": "Sterilisation"
+      },
+      "dry_setting": {
+        "name": "Trocknungsschalter"
+      },
+      "dry_setting_7600644c": {
+        "name": "Desinfizieren und Trocknen"
       },
       "storage": {
         "name": "Aufbewahrung"
@@ -4868,6 +5066,9 @@
       "b7_lock": {
         "name": "Bedienfeldsperre"
       },
+      "eplus": {
+        "name": "Kapazität Plus"
+      },
       "efficient": {
         "name": "Intelligentes Energiesparen"
       }
@@ -4892,7 +5093,11 @@
           "refresh_interval": "Aktualisierungsintervall (0 bedeutet, dass nicht aktiv aktualisiert wird)",
           "sensors": "Zusätzliche Sensoren",
           "switches": "Zusätzliche Schalter",
-          "customize": "Anpassen"
+          "customize": "Anpassen",
+          "cloud_control": "Dieses Gerät über die Midea-Cloud steuern (für Geräte ohne LAN-Steuerung; sendet den gesamten Datenverkehr über die Server von Midea)",
+          "account": "Midea-Cloud-Konto (für die Nutzungsstatistik-Sensoren und die Cloud-Steuerung)",
+          "password": "Passwort des Midea-Cloud-Kontos (für die Nutzungsstatistik-Sensoren und die Cloud-Steuerung)",
+          "server": "Midea-Cloud-Server des Kontos (für die Nutzungsstatistik-Sensoren und die Cloud-Steuerung)"
         },
         "title": "Konfiguration"
       }

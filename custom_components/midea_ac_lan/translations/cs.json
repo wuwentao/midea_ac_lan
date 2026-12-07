@@ -927,14 +927,17 @@
       "menu_mark": {
         "name": "Značka nabídky"
       },
+      "fan": {
+        "name": "Ventilátor"
+      },
+      "light": {
+        "name": "Osvětlení"
+      },
+      "aux_load": {
+        "name": "Pomocná zátěž"
+      },
       "half_heat": {
         "name": "Ohřev poloviny nádrže"
-      },
-      "bottom_heat": {
-        "name": "Ohřev spodní části nádrže"
-      },
-      "top_heat": {
-        "name": "Ohřev horní části nádrže"
       },
       "fast_hot_power": {
         "name": "Rychlý ohřev"
@@ -944,6 +947,9 @@
       }
     },
     "button": {
+      "filter_reset": {
+        "name": "Resetovat připomínku filtru"
+      },
       "start_delayed": {
         "name": "Zpožděný start"
       },
@@ -1048,6 +1054,9 @@
       },
       "curtain_position": {
         "name": "Poloha"
+      },
+      "storage_set_time": {
+        "name": "Doba skladování"
       },
       "delay_minutes": {
         "name": "Zpoždění"
@@ -1249,6 +1258,9 @@
       },
       "right_temp_set": {
         "name": "Pravý hořák: Nastavená teplota"
+      },
+      "target_temperature": {
+        "name": "Cílová teplota"
       }
     },
     "select": {
@@ -1423,7 +1435,12 @@
           "furring_clean": "Odvápnění",
           "disinfect": "Dezinfekce",
           "vegetable": "Zelenina",
-          "chop": "Nakrájené potraviny"
+          "chop": "Nakrájené potraviny",
+          "none": "Ruční",
+          "red_wine": "Červené víno",
+          "white_wine": "Bílé víno",
+          "sparkling": "Šumivé víno",
+          "beer": "Pivo"
         }
       },
       "oscillation_angle": {
@@ -1942,6 +1959,9 @@
       },
       "wrong_operation": {
         "name": "Chybná operace"
+      },
+      "filter_wash_time": {
+        "name": "Doba mytí od vyčištění filtru"
       },
       "dry_set_min": {
         "name": "Nastavená doba sušení"
@@ -2695,6 +2715,24 @@
       },
       "compressor_voltage": {
         "name": "Napětí kompresoru"
+      },
+      "compressor_cumulative_hours": {
+        "name": "Celková doba chodu kompresoru"
+      },
+      "defrost_phase": {
+        "name": "Fáze odmrazování",
+        "state": {
+          "inactive": "Neaktivní",
+          "starting": "Spouštění",
+          "active": "Aktivní",
+          "ending": "Ukončování"
+        }
+      },
+      "outdoor_fan_target_speed": {
+        "name": "Cílové otáčky venkovního ventilátoru"
+      },
+      "compressor_current_runtime": {
+        "name": "Aktuální doba chodu kompresoru (hodnota zařízení)"
       },
       "compressor_power": {
         "name": "Příkon kompresoru"
@@ -4651,6 +4689,42 @@
       "tips_code": {
         "name": "Kód upozornění"
       },
+      "ambient_temperature": {
+        "name": "Okolní teplota"
+      },
+      "compressor_level": {
+        "name": "Úroveň kompresoru"
+      },
+      "compressor_energy": {
+        "name": "Energie kompresoru"
+      },
+      "estimated_total_energy": {
+        "name": "Odhadovaná celková energie"
+      },
+      "uptime": {
+        "name": "Doba provozu"
+      },
+      "defrost_time": {
+        "name": "Doba odmrazování"
+      },
+      "aux_load_time": {
+        "name": "Doba pomocné zátěže"
+      },
+      "fan_time": {
+        "name": "Doba ventilátoru"
+      },
+      "light_time": {
+        "name": "Doba osvětlení"
+      },
+      "cabinet_sensor_raw": {
+        "name": "Čidlo vnitřního prostoru (surové)"
+      },
+      "defrost_sensor_raw": {
+        "name": "Čidlo odmrazování (surové)"
+      },
+      "ambient_sensor_raw": {
+        "name": "Okolní čidlo (surové)"
+      },
       "heat_water_level": {
         "name": "Hladina teplé vody"
       },
@@ -4668,6 +4742,13 @@
       }
     },
     "switch": {
+      "storage_mode": {
+        "name": "Rychlé chlazení"
+      },
+      "freezing_mode": {
+        "name": "Rychlé mrazení"
+      },
+
       "db_power": {
         "name": "Příkon pračky"
       },
@@ -4760,9 +4841,6 @@
       },
       "memory": {
         "name": "Poznámka U"
-      },
-      "eplus": {
-        "name": "Zvýšení kapacity"
       },
       "fast_dhw": {
         "name": "Rychlá TUV"
@@ -4859,6 +4937,12 @@
       },
       "sterilization": {
         "name": "Sterilizace"
+      },
+      "dry_setting": {
+        "name": "Přepínač sušení"
+      },
+      "dry_setting_7600644c": {
+        "name": "Dezinfekce a sušení"
       },
       "storage": {
         "name": "Skladování"
@@ -5016,6 +5100,9 @@
       "b7_lock": {
         "name": "Zámek panelu"
       },
+      "eplus": {
+        "name": "Zvýšení kapacity"
+      },
       "efficient": {
         "name": "Chytrá úspora energie"
       }
@@ -5041,9 +5128,10 @@
           "sensors": "Další senzory",
           "switches": "Další ovládací prvky",
           "customize": "Přizpůsobit",
-          "account": "Cloudový účet Midea (pro senzory statistik využití)",
-          "password": "Heslo cloudového účtu Midea (pro senzory statistik využití)",
-          "server": "Cloudový server Midea pro účet (pro senzory statistik využití)"
+          "cloud_control": "Ovládat toto zařízení přes cloud Midea (pro zařízení bez ovládání po síti LAN; veškerý provoz prochází přes servery Midea)",
+          "account": "Účet cloudu Midea (pro senzory statistik využití a ovládání přes cloud)",
+          "password": "Heslo k účtu cloudu Midea (pro senzory statistik využití a ovládání přes cloud)",
+          "server": "Server cloudu Midea pro účet (pro senzory statistik využití a ovládání přes cloud)"
         },
         "title": "Konfigurovat"
       }

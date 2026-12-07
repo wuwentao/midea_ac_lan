@@ -927,14 +927,17 @@
       "menu_mark": {
         "name": "メニューマーク"
       },
+      "fan": {
+        "name": "ファン"
+      },
+      "light": {
+        "name": "照明"
+      },
+      "aux_load": {
+        "name": "補助負荷"
+      },
       "half_heat": {
         "name": "半タンク加熱"
-      },
-      "bottom_heat": {
-        "name": "下部タンク加熱"
-      },
-      "top_heat": {
-        "name": "上部タンク加熱"
       },
       "fast_hot_power": {
         "name": "急速加熱"
@@ -944,6 +947,9 @@
       }
     },
     "button": {
+      "filter_reset": {
+        "name": "フィルター通知をリセット"
+      },
       "start_delayed": {
         "name": "予約開始"
       },
@@ -1048,6 +1054,9 @@
       },
       "curtain_position": {
         "name": "位置"
+      },
+      "storage_set_time": {
+        "name": "保管時間"
       },
       "delay_minutes": {
         "name": "遅延"
@@ -1249,6 +1258,9 @@
       },
       "right_temp_set": {
         "name": "右バーナー: 設定温度"
+      },
+      "target_temperature": {
+        "name": "目標温度"
       }
     },
     "select": {
@@ -1423,7 +1435,12 @@
           "furring_clean": "除石灰",
           "disinfect": "消毒",
           "vegetable": "野菜",
-          "chop": "刻み料理"
+          "chop": "刻み料理",
+          "none": "手動",
+          "red_wine": "赤ワイン",
+          "white_wine": "白ワイン",
+          "sparkling": "スパークリングワイン",
+          "beer": "ビール"
         }
       },
       "oscillation_angle": {
@@ -1942,6 +1959,9 @@
       },
       "wrong_operation": {
         "name": "誤操作"
+      },
+      "filter_wash_time": {
+        "name": "フィルター清掃後の累積洗浄時間"
       },
       "dry_set_min": {
         "name": "乾燥設定時間"
@@ -2695,6 +2715,24 @@
       },
       "compressor_voltage": {
         "name": "コンプレッサー電圧"
+      },
+      "compressor_cumulative_hours": {
+        "name": "圧縮機の累積運転時間"
+      },
+      "defrost_phase": {
+        "name": "霜取り段階",
+        "state": {
+          "inactive": "非アクティブ",
+          "starting": "開始中",
+          "active": "アクティブ",
+          "ending": "終了中"
+        }
+      },
+      "outdoor_fan_target_speed": {
+        "name": "室外機ファンの目標回転数"
+      },
+      "compressor_current_runtime": {
+        "name": "圧縮機の現在の運転時間（機器報告値）"
       },
       "compressor_power": {
         "name": "コンプレッサー出力"
@@ -4651,6 +4689,42 @@
       "tips_code": {
         "name": "通知コード"
       },
+      "ambient_temperature": {
+        "name": "周囲温度"
+      },
+      "compressor_level": {
+        "name": "コンプレッサーレベル"
+      },
+      "compressor_energy": {
+        "name": "コンプレッサー電力量"
+      },
+      "estimated_total_energy": {
+        "name": "推定総電力量"
+      },
+      "uptime": {
+        "name": "稼働時間"
+      },
+      "defrost_time": {
+        "name": "霜取り時間"
+      },
+      "aux_load_time": {
+        "name": "補助負荷の動作時間"
+      },
+      "fan_time": {
+        "name": "ファン動作時間"
+      },
+      "light_time": {
+        "name": "照明点灯時間"
+      },
+      "cabinet_sensor_raw": {
+        "name": "庫内センサー（生値）"
+      },
+      "defrost_sensor_raw": {
+        "name": "霜取りセンサー（生値）"
+      },
+      "ambient_sensor_raw": {
+        "name": "周囲センサー（生値）"
+      },
       "heat_water_level": {
         "name": "温水量"
       },
@@ -4668,6 +4742,13 @@
       }
     },
     "switch": {
+      "storage_mode": {
+        "name": "急速冷却"
+      },
+      "freezing_mode": {
+        "name": "急速冷凍"
+      },
+
       "db_power": {
         "name": "洗濯機の消費電力"
       },
@@ -4760,9 +4841,6 @@
       },
       "memory": {
         "name": "メモ U"
-      },
-      "eplus": {
-        "name": "容量アップ"
       },
       "fast_dhw": {
         "name": "高速給湯"
@@ -4859,6 +4937,12 @@
       },
       "sterilization": {
         "name": "除菌"
+      },
+      "dry_setting": {
+        "name": "乾燥スイッチ"
+      },
+      "dry_setting_7600644c": {
+        "name": "除菌乾燥"
       },
       "storage": {
         "name": "保管"
@@ -5016,6 +5100,9 @@
       "b7_lock": {
         "name": "パネルロック"
       },
+      "eplus": {
+        "name": "容量アップ"
+      },
       "efficient": {
         "name": "スマート節電"
       }
@@ -5041,9 +5128,10 @@
           "sensors": "追加のセンサー",
           "switches": "追加のコントロール",
           "customize": "カスタマイズ",
-          "account": "Midea クラウドアカウント（使用量統計センサー用）",
-          "password": "Midea クラウドアカウントのパスワード（使用量統計センサー用）",
-          "server": "アカウントの Midea クラウドサーバー（使用量統計センサー用）"
+          "cloud_control": "この機器を Midea クラウド経由で制御する（LAN 制御のない機器向け。すべての通信が Midea のサーバーを経由します）",
+          "account": "Midea クラウドのアカウント（使用状況統計センサーおよびクラウド制御用）",
+          "password": "Midea クラウドアカウントのパスワード（使用状況統計センサーおよびクラウド制御用）",
+          "server": "アカウントの Midea クラウドサーバー（使用状況統計センサーおよびクラウド制御用）"
         },
         "title": "設定"
       }

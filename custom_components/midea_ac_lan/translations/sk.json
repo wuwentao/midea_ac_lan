@@ -927,14 +927,17 @@
       "menu_mark": {
         "name": "Značka ponuky"
       },
+      "fan": {
+        "name": "Ventilátor"
+      },
+      "light": {
+        "name": "Osvetlenie"
+      },
+      "aux_load": {
+        "name": "Pomocná záťaž"
+      },
       "half_heat": {
         "name": "Ohrev polovice nádrže"
-      },
-      "bottom_heat": {
-        "name": "Ohrev spodnej časti nádrže"
-      },
-      "top_heat": {
-        "name": "Ohrev hornej časti nádrže"
       },
       "fast_hot_power": {
         "name": "Rýchly ohrev"
@@ -944,6 +947,9 @@
       }
     },
     "button": {
+      "filter_reset": {
+        "name": "Resetovať pripomienku filtra"
+      },
       "start_delayed": {
         "name": "Odložený štart"
       },
@@ -1032,6 +1038,9 @@
       },
       "curtain_position": {
         "name": "Poloha"
+      },
+      "storage_set_time": {
+        "name": "Doba skladovania"
       },
       "delay_minutes": {
         "name": "Oneskorenie"
@@ -1233,6 +1242,9 @@
       },
       "right_temp_set": {
         "name": "Pravý horák: Nastavená teplota"
+      },
+      "target_temperature": {
+        "name": "Cieľová teplota"
       }
     },
     "select": {
@@ -1260,7 +1272,38 @@
         }
       },
       "program": {
-        "name": "Program"
+        "name": "Program",
+        "state": {
+          "auto_wash": "Automaticky",
+          "strong_wash": "Intenzívny",
+          "standard_wash": "Štandardný",
+          "universal_wash": "Univerzálny",
+          "eco_wash": "ECO",
+          "glass_wash": "Sklo",
+          "hour_wash": "1 hodina",
+          "fast_wash": "Rýchly",
+          "soak_wash": "Namáčanie",
+          "90min": "90 min",
+          "self_clean": "Samočistenie",
+          "fruit_wash": "Ovocie",
+          "self_define": "Vlastný",
+          "germ": "Mikróby",
+          "whisper_wash": "Tichý",
+          "bowl_wash": "Miska",
+          "kill_germ": "Hygiena",
+          "sea_food_wash": "Morské plody",
+          "hot_pot_wash": "Horúci hrniec",
+          "quiet_night_wash": "Tichá noc",
+          "less_wash": "Jemný",
+          "max_rapid_wash": "Maximálne rýchly",
+          "oil_net_wash": "Olejový filter",
+          "cloud_wash": "Cloudový program",
+          "single_dry": "Iba sušenie",
+          "single_disinfect": "Iba dezinfekcia",
+          "high_temp_wash": "Vysoká teplota",
+          "wash_dry": "Umývanie a sušenie",
+          "anion1": "Iónové osvieženie"
+        }
       },
       "load": {
         "name": "Náplň",
@@ -1376,7 +1419,12 @@
           "furring_clean": "Odvápnenie",
           "disinfect": "Dezinfekcia",
           "vegetable": "Zelenina",
-          "chop": "Nasekané potraviny"
+          "chop": "Nasekané potraviny",
+          "none": "Ručný",
+          "red_wine": "Červené víno",
+          "white_wine": "Biele víno",
+          "sparkling": "Šumivé víno",
+          "beer": "Pivo"
         }
       },
       "oscillation_angle": {
@@ -1403,7 +1451,39 @@
         "name": "Tilting Angle"
       },
       "wash_mode": {
-        "name": "Režim prania"
+        "name": "Režim prania",
+        "state": {
+          "neutral_gear": "Žiadny",
+          "auto_wash": "Automaticky",
+          "strong_wash": "Intenzívny",
+          "standard_wash": "Štandardný",
+          "universal_wash": "Univerzálny",
+          "eco_wash": "ECO",
+          "glass_wash": "Sklo",
+          "hour_wash": "1 hodina",
+          "fast_wash": "Rýchly",
+          "soak_wash": "Namáčanie",
+          "90min": "90 min",
+          "self_clean": "Samočistenie",
+          "fruit_wash": "Ovocie",
+          "self_define": "Vlastný",
+          "germ": "Mikróby",
+          "whisper_wash": "Tichý",
+          "bowl_wash": "Miska",
+          "kill_germ": "Hygiena",
+          "sea_food_wash": "Morské plody",
+          "hot_pot_wash": "Horúci hrniec",
+          "quiet_night_wash": "Tichá noc",
+          "less_wash": "Jemný",
+          "max_rapid_wash": "Maximálne rýchly",
+          "oil_net_wash": "Olejový filter",
+          "cloud_wash": "Cloudový program",
+          "single_dry": "Iba sušenie",
+          "single_disinfect": "Iba dezinfekcia",
+          "high_temp_wash": "Vysoká teplota",
+          "wash_dry": "Umývanie a sušenie",
+          "anion1": "Iónové osvieženie"
+        }
       },
       "water_level_set": {
         "name": "Water Level Setting"
@@ -1799,19 +1879,73 @@
         "name": "Spotreba energie sušičky"
       },
       "dishwasher_mode": {
-        "name": "Mode"
+        "name": "Režim",
+        "state": {
+          "neutral_gear": "Žiadny",
+          "auto_wash": "Automaticky",
+          "strong_wash": "Intenzívny",
+          "standard_wash": "Štandardný",
+          "universal_wash": "Univerzálny",
+          "eco_wash": "ECO",
+          "glass_wash": "Sklo",
+          "hour_wash": "1 hodina",
+          "fast_wash": "Rýchly",
+          "soak_wash": "Namáčanie",
+          "90min": "90 min",
+          "self_clean": "Samočistenie",
+          "fruit_wash": "Ovocie",
+          "self_define": "Vlastný",
+          "germ": "Mikróby",
+          "whisper_wash": "Tichý",
+          "bowl_wash": "Miska",
+          "kill_germ": "Hygiena",
+          "sea_food_wash": "Morské plody",
+          "hot_pot_wash": "Horúci hrniec",
+          "quiet_night_wash": "Tichá noc",
+          "less_wash": "Jemný",
+          "max_rapid_wash": "Maximálne rýchly",
+          "oil_net_wash": "Olejový filter",
+          "cloud_wash": "Cloudový program",
+          "single_dry": "Iba sušenie",
+          "single_disinfect": "Iba dezinfekcia",
+          "high_temp_wash": "Vysoká teplota",
+          "wash_dry": "Umývanie a sušenie",
+          "anion1": "Iónové osvieženie"
+        }
       },
       "dishwasher_status": {
-        "name": "Status"
+        "name": "Stav",
+        "state": {
+          "power_off": "Vypnuté",
+          "cancel": "Nečinné",
+          "delay": "Odložený štart",
+          "running": "V prevádzke",
+          "error": "Chyba"
+        }
       },
       "dishwasher_progress": {
-        "name": "Progress"
+        "name": "Priebeh",
+        "state": {
+          "idle": "Nečinné",
+          "pre_wash": "Predumytie",
+          "wash": "Umývanie",
+          "rinse": "Oplachovanie",
+          "dry": "Sušenie",
+          "complete": "Dokončené"
+        }
       },
       "operator": {
-        "name": "Stav chodu"
+        "name": "Stav chodu",
+        "state": {
+          "start": "V prevádzke",
+          "pause": "Pozastavené"
+        }
       },
       "wrong_operation": {
         "name": "Nesprávna operácia"
+      },
+      "filter_wash_time": {
+        "name": "Celkový čas umývania od vyčistenia filtra"
       },
       "dry_set_min": {
         "name": "Čas sušenia"
@@ -2561,6 +2695,24 @@
       },
       "compressor_voltage": {
         "name": "Napätie kompresora"
+      },
+      "compressor_cumulative_hours": {
+        "name": "Celkový čas chodu kompresora"
+      },
+      "defrost_phase": {
+        "name": "Fáza odmrazovania",
+        "state": {
+          "inactive": "Neaktívne",
+          "starting": "Spúšťanie",
+          "active": "Aktívne",
+          "ending": "Ukončovanie"
+        }
+      },
+      "outdoor_fan_target_speed": {
+        "name": "Cieľové otáčky vonkajšieho ventilátora"
+      },
+      "compressor_current_runtime": {
+        "name": "Aktuálny čas chodu kompresora (hodnota zariadenia)"
       },
       "compressor_power": {
         "name": "Výkon kompresora"
@@ -4503,6 +4655,42 @@
       "tips_code": {
         "name": "Kód upozornenia"
       },
+      "ambient_temperature": {
+        "name": "Okolitá teplota"
+      },
+      "compressor_level": {
+        "name": "Úroveň kompresora"
+      },
+      "compressor_energy": {
+        "name": "Energia kompresora"
+      },
+      "estimated_total_energy": {
+        "name": "Odhadovaná celková energia"
+      },
+      "uptime": {
+        "name": "Doba prevádzky"
+      },
+      "defrost_time": {
+        "name": "Doba odmrazovania"
+      },
+      "aux_load_time": {
+        "name": "Doba pomocnej záťaže"
+      },
+      "fan_time": {
+        "name": "Doba ventilátora"
+      },
+      "light_time": {
+        "name": "Doba osvetlenia"
+      },
+      "cabinet_sensor_raw": {
+        "name": "Snímač vnútorného priestoru (surový)"
+      },
+      "defrost_sensor_raw": {
+        "name": "Snímač odmrazovania (surový)"
+      },
+      "ambient_sensor_raw": {
+        "name": "Okolitý snímač (surový)"
+      },
       "heat_water_level": {
         "name": "Hladina teplej vody"
       },
@@ -4520,6 +4708,13 @@
       }
     },
     "switch": {
+      "storage_mode": {
+        "name": "Rýchle chladenie"
+      },
+      "freezing_mode": {
+        "name": "Rýchle zmrazenie"
+      },
+
       "db_power": {
         "name": "Napájanie práčky"
       },
@@ -4600,9 +4795,6 @@
       },
       "memory": {
         "name": "Memo U"
-      },
-      "eplus": {
-        "name": "Zvýšená kapacita"
       },
       "fast_dhw": {
         "name": "Fast DHW"
@@ -4711,6 +4903,12 @@
       },
       "sterilization": {
         "name": "Sterilizácia"
+      },
+      "dry_setting": {
+        "name": "Prepínač sušenia"
+      },
+      "dry_setting_7600644c": {
+        "name": "Dezinfekcia a sušenie"
       },
       "storage": {
         "name": "Storage"
@@ -4868,6 +5066,9 @@
       "b7_lock": {
         "name": "Zámok panela"
       },
+      "eplus": {
+        "name": "Zvýšená kapacita"
+      },
       "efficient": {
         "name": "Inteligentná úspora energie"
       }
@@ -4892,7 +5093,11 @@
           "refresh_interval": "Refresh interval (0 means not refreshing actively)",
           "sensors": "Extra Snímače",
           "switches": "Extra Ovládacie prvky",
-          "customize": "Voliteľné"
+          "customize": "Voliteľné",
+          "cloud_control": "Ovládať toto zariadenie cez cloud Midea (pre zariadenia bez ovládania cez sieť LAN; všetka komunikácia prechádza cez servery Midea)",
+          "account": "Účet cloudu Midea (pre senzory štatistík používania a ovládanie cez cloud)",
+          "password": "Heslo k účtu cloudu Midea (pre senzory štatistík používania a ovládanie cez cloud)",
+          "server": "Server cloudu Midea pre účet (pre senzory štatistík používania a ovládanie cez cloud)"
         },
         "title": "Konfigurovať"
       }

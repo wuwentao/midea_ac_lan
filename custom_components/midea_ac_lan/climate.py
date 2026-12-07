@@ -196,8 +196,17 @@ class MideaClimate(NativeTemperatureCompat, MideaEntity, ClimateEntity):
 
     @property
     def extra_state_attributes(self) -> dict:
-        """Midea Climate extra state attributes."""
-        return cast("dict", self._device.attributes)
+        """Midea Climate extra state attributes.
+
+        Intentionally empty. Returning the whole device attribute dict rewrote
+        this control entity's recorder row whenever any telemetry value
+        (indoor/outdoor temperature, compressor, power, energy, ...) drifted,
+        even while the climate state itself was unchanged. The control-relevant
+        state is already carried by the native climate attributes
+        (hvac_mode/action, target/current temperature, fan, swing, preset) and
+        by the dedicated per-attribute sensor entities, so expose nothing extra.
+        """
+        return {}
 
     def turn_on(self, **kwargs: Any) -> None:  # ruff:ignore[any-type, unused-method-argument]
         """Midea Climate turn on."""

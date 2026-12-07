@@ -21,6 +21,26 @@ CONF_MANUFACTURER_CODE = "manufacturer_code"
 CONF_CLOUD_NAME = "cloud_name"
 CONF_REFRESH_INTERVAL = "refresh_interval"
 CONF_MAC = "mac"
+# Marks an entry for a udp_version >= 4 ("TLS") device. These devices use a
+# provisioned app certificate instead of the classic V3 token/key handshake.
+CONF_TLS = "tls"
+# Opt-in flag (stored per-device in the entry options) that drives a dead-LAN
+# TLS device entirely over the Midea cloud transparent-control channel. These
+# appliances complete the LAN handshake but answer no control/query frame over
+# the LAN, so the integration routes their traffic through the cloud instead.
+CONF_CLOUD_CONTROL = "cloud_control"
+
+# Local storage for per-device JSON configs, e.g. `.storage/midea_ac_lan/`.
+STORAGE_PATH = f".storage/{DOMAIN}"
+# Shared cloud credential store under STORAGE_PATH. One Midea account per
+# install serves every cloud feature (E1 filter report, E3 usage report, and
+# TLS cloud control), so the account/password/server live in a single file
+# rather than being duplicated into each device's entry options.
+ACCOUNT_STORE_FILE = "account.json"
+# hass.data[DOMAIN] key holding the credentials loaded from ACCOUNT_STORE_FILE
+# at entry setup, so the on-loop report coordinators can read them without
+# blocking the event loop on file I/O.
+CLOUD_CREDENTIALS = "cloud_credentials"
 
 # Select DEFAULT_CLOUD from the list of supported cloud. Index 1 (SmartHome)
 # exposes the E3 dayReportV2 usage report through its per-cloud proxy alias, so
@@ -47,6 +67,22 @@ EXTRA_CONTROL = [
 ALL_PLATFORM = EXTRA_SENSOR + EXTRA_CONTROL
 
 
+def normalize_manufacturer_code(value: object | None) -> str | None:
+    """Normalize LAN integer and cloud string manufacturer identities.
+
+    Returns
+    -------
+    A four-character code, or None when no identity was supplied.
+
+    """
+    if value is None:
+        return None
+    if isinstance(value, int):
+        return f"{value:04x}"
+    code = str(value).strip()
+    return code.zfill(4) if code else None
+
+
 def supports_model(model: object, config: dict[str, Any]) -> bool:
     """Return if the entity config applies to the device model.
 
@@ -66,8 +102,9 @@ def supports_device(
     model: object,
     subtype: object,
     config: dict[str, Any],
+    manufacturer_code: object | None = None,
 ) -> bool:
-    """Return if the entity config applies to the device model and subtype.
+    """Return if the entity config applies to this device identity.
 
     Returns
     -------
@@ -75,6 +112,12 @@ def supports_device(
 
     """
     if config.get("removed"):
+        return False
+    excluded_manufacturer_codes = cast(
+        "list[str]",
+        config.get("excluded_manufacturer_codes", []),
+    )
+    if normalize_manufacturer_code(manufacturer_code) in excluded_manufacturer_codes:
         return False
     normalized_subtype = int(cast("int", subtype))
     excluded_devices = cast(
@@ -93,6 +136,25 @@ def supports_device(
     return supports_model(model, config) and (
         not subtypes or normalized_subtype in cast("list[int]", subtypes)
     )
+
+
+def normalize_entity_options(
+    selected_options: set[str],
+    entities: dict[Any, Any],
+) -> set[str]:
+    """Add canonical keys corresponding to configured legacy option aliases.
+
+    Returns
+    -------
+    A copy of the selected keys, including canonical aliases where applicable.
+
+    """
+    normalized = set(selected_options)
+    for entity_key, config in entities.items():
+        aliases = cast("list[str]", config.get("option_aliases", []))
+        if any(alias in selected_options for alias in aliases):
+            normalized.add(str(entity_key))
+    return normalized
 
 
 class FanSpeed(IntEnum):

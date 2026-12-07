@@ -927,14 +927,17 @@
       "menu_mark": {
         "name": "Contrassegno menu"
       },
+      "fan": {
+        "name": "Ventola"
+      },
+      "light": {
+        "name": "Luce"
+      },
+      "aux_load": {
+        "name": "Carico ausiliario"
+      },
       "half_heat": {
         "name": "Riscaldamento metà serbatoio"
-      },
-      "bottom_heat": {
-        "name": "Riscaldamento inferiore del serbatoio"
-      },
-      "top_heat": {
-        "name": "Riscaldamento superiore del serbatoio"
       },
       "fast_hot_power": {
         "name": "Riscaldamento rapido"
@@ -944,6 +947,9 @@
       }
     },
     "button": {
+      "filter_reset": {
+        "name": "Azzera promemoria filtro"
+      },
       "start_delayed": {
         "name": "Partenza ritardata"
       },
@@ -1032,6 +1038,9 @@
       },
       "curtain_position": {
         "name": "Posizione"
+      },
+      "storage_set_time": {
+        "name": "Durata di conservazione"
       },
       "delay_minutes": {
         "name": "Ritardo"
@@ -1233,6 +1242,9 @@
       },
       "right_temp_set": {
         "name": "Bruciatore destro: Temperatura obiettivo"
+      },
+      "target_temperature": {
+        "name": "Temperatura impostata"
       }
     },
     "select": {
@@ -1260,7 +1272,38 @@
         }
       },
       "program": {
-        "name": "Programma"
+        "name": "Programma",
+        "state": {
+          "auto_wash": "Automatico",
+          "strong_wash": "Intensivo",
+          "standard_wash": "Standard",
+          "universal_wash": "Universale",
+          "eco_wash": "ECO",
+          "glass_wash": "Cristalli",
+          "hour_wash": "1 ora",
+          "fast_wash": "Rapido",
+          "soak_wash": "Ammollo",
+          "90min": "90 min",
+          "self_clean": "Autopulizia",
+          "fruit_wash": "Frutta",
+          "self_define": "Personalizzato",
+          "germ": "Antibatterico",
+          "whisper_wash": "Silenzioso",
+          "bowl_wash": "Ciotole",
+          "kill_germ": "Igiene",
+          "sea_food_wash": "Frutti di mare",
+          "hot_pot_wash": "Hot pot",
+          "quiet_night_wash": "Notte silenziosa",
+          "less_wash": "Leggero",
+          "max_rapid_wash": "Rapido max",
+          "oil_net_wash": "Filtro antigrasso",
+          "cloud_wash": "Programma cloud",
+          "single_dry": "Solo asciugatura",
+          "single_disinfect": "Solo disinfezione",
+          "high_temp_wash": "Alta temperatura",
+          "wash_dry": "Lavaggio e asciugatura",
+          "anion1": "Deodorazione ionica"
+        }
       },
       "load": {
         "name": "Carico",
@@ -1376,7 +1419,12 @@
           "furring_clean": "Decalcificazione",
           "disinfect": "Disinfezione",
           "vegetable": "Verdure",
-          "chop": "Alimenti tritati"
+          "chop": "Alimenti tritati",
+          "none": "Manuale",
+          "red_wine": "Vino rosso",
+          "white_wine": "Vino bianco",
+          "sparkling": "Vino frizzante",
+          "beer": "Birra"
         }
       },
       "oscillation_angle": {
@@ -1403,7 +1451,39 @@
         "name": "Angolo Inclinazione"
       },
       "wash_mode": {
-        "name": "Modalità Lavaggio"
+        "name": "Modalità di lavaggio",
+        "state": {
+          "neutral_gear": "Nessuno",
+          "auto_wash": "Automatico",
+          "strong_wash": "Intensivo",
+          "standard_wash": "Standard",
+          "universal_wash": "Universale",
+          "eco_wash": "ECO",
+          "glass_wash": "Cristalli",
+          "hour_wash": "1 ora",
+          "fast_wash": "Rapido",
+          "soak_wash": "Ammollo",
+          "90min": "90 min",
+          "self_clean": "Autopulizia",
+          "fruit_wash": "Frutta",
+          "self_define": "Personalizzato",
+          "germ": "Antibatterico",
+          "whisper_wash": "Silenzioso",
+          "bowl_wash": "Ciotole",
+          "kill_germ": "Igiene",
+          "sea_food_wash": "Frutti di mare",
+          "hot_pot_wash": "Hot pot",
+          "quiet_night_wash": "Notte silenziosa",
+          "less_wash": "Leggero",
+          "max_rapid_wash": "Rapido max",
+          "oil_net_wash": "Filtro antigrasso",
+          "cloud_wash": "Programma cloud",
+          "single_dry": "Solo asciugatura",
+          "single_disinfect": "Solo disinfezione",
+          "high_temp_wash": "Alta temperatura",
+          "wash_dry": "Lavaggio e asciugatura",
+          "anion1": "Deodorazione ionica"
+        }
       },
       "water_level_set": {
         "name": "Impostazione Livello Acqua"
@@ -1799,19 +1879,73 @@
         "name": "Consumo energetico asciugatrice"
       },
       "dishwasher_mode": {
-        "name": "Modalità"
+        "name": "Modalità",
+        "state": {
+          "neutral_gear": "Nessuno",
+          "auto_wash": "Automatico",
+          "strong_wash": "Intensivo",
+          "standard_wash": "Standard",
+          "universal_wash": "Universale",
+          "eco_wash": "ECO",
+          "glass_wash": "Cristalli",
+          "hour_wash": "1 ora",
+          "fast_wash": "Rapido",
+          "soak_wash": "Ammollo",
+          "90min": "90 min",
+          "self_clean": "Autopulizia",
+          "fruit_wash": "Frutta",
+          "self_define": "Personalizzato",
+          "germ": "Antibatterico",
+          "whisper_wash": "Silenzioso",
+          "bowl_wash": "Ciotole",
+          "kill_germ": "Igiene",
+          "sea_food_wash": "Frutti di mare",
+          "hot_pot_wash": "Hot pot",
+          "quiet_night_wash": "Notte silenziosa",
+          "less_wash": "Leggero",
+          "max_rapid_wash": "Rapido max",
+          "oil_net_wash": "Filtro antigrasso",
+          "cloud_wash": "Programma cloud",
+          "single_dry": "Solo asciugatura",
+          "single_disinfect": "Solo disinfezione",
+          "high_temp_wash": "Alta temperatura",
+          "wash_dry": "Lavaggio e asciugatura",
+          "anion1": "Deodorazione ionica"
+        }
       },
       "dishwasher_status": {
-        "name": "Stato"
+        "name": "Stato",
+        "state": {
+          "power_off": "Spegnimento",
+          "cancel": "Inattivo",
+          "delay": "Avvio ritardato",
+          "running": "In funzione",
+          "error": "Errore"
+        }
       },
       "dishwasher_progress": {
-        "name": "Avanzamento"
+        "name": "Avanzamento",
+        "state": {
+          "idle": "Inattivo",
+          "pre_wash": "Prelavaggio",
+          "wash": "Lavaggio",
+          "rinse": "Risciacquo",
+          "dry": "Asciugatura",
+          "complete": "Completato"
+        }
       },
       "operator": {
-        "name": "Stato di funzionamento"
+        "name": "Stato di funzionamento",
+        "state": {
+          "start": "In funzione",
+          "pause": "In pausa"
+        }
       },
       "wrong_operation": {
         "name": "Operazione errata"
+      },
+      "filter_wash_time": {
+        "name": "Tempo di lavaggio accumulato dalla pulizia del filtro"
       },
       "dry_set_min": {
         "name": "Tempo asciugatura"
@@ -2552,6 +2686,24 @@
       },
       "compressor_voltage": {
         "name": "Tensione Compressore"
+      },
+      "compressor_cumulative_hours": {
+        "name": "Tempo di funzionamento cumulativo del compressore"
+      },
+      "defrost_phase": {
+        "name": "Fase di sbrinamento",
+        "state": {
+          "inactive": "Inattivo",
+          "starting": "Avvio",
+          "active": "Attivo",
+          "ending": "Fine"
+        }
+      },
+      "outdoor_fan_target_speed": {
+        "name": "Velocità obiettivo del ventilatore esterno"
+      },
+      "compressor_current_runtime": {
+        "name": "Tempo di funzionamento attuale del compressore (valore del dispositivo)"
       },
       "compressor_power": {
         "name": "Potenza Compressore"
@@ -4497,6 +4649,42 @@
       "tips_code": {
         "name": "Codice avviso"
       },
+      "ambient_temperature": {
+        "name": "Temperatura ambiente"
+      },
+      "compressor_level": {
+        "name": "Livello compressore"
+      },
+      "compressor_energy": {
+        "name": "Energia del compressore"
+      },
+      "estimated_total_energy": {
+        "name": "Energia totale stimata"
+      },
+      "uptime": {
+        "name": "Tempo di attività"
+      },
+      "defrost_time": {
+        "name": "Tempo di sbrinamento"
+      },
+      "aux_load_time": {
+        "name": "Tempo del carico ausiliario"
+      },
+      "fan_time": {
+        "name": "Tempo della ventola"
+      },
+      "light_time": {
+        "name": "Tempo della luce"
+      },
+      "cabinet_sensor_raw": {
+        "name": "Sensore vano (grezzo)"
+      },
+      "defrost_sensor_raw": {
+        "name": "Sensore sbrinamento (grezzo)"
+      },
+      "ambient_sensor_raw": {
+        "name": "Sensore ambiente (grezzo)"
+      },
       "heat_water_level": {
         "name": "Livello acqua calda"
       },
@@ -4514,6 +4702,13 @@
       }
     },
     "switch": {
+      "storage_mode": {
+        "name": "Raffreddamento rapido"
+      },
+      "freezing_mode": {
+        "name": "Congelamento rapido"
+      },
+
       "db_power": {
         "name": "Accensione lavatrice"
       },
@@ -4603,9 +4798,6 @@
       },
       "memory": {
         "name": "Memo U"
-      },
-      "eplus": {
-        "name": "Capacità Plus"
       },
       "fast_dhw": {
         "name": "ACS Rapida"
@@ -4702,6 +4894,12 @@
       },
       "sterilization": {
         "name": "Sterilizzazione"
+      },
+      "dry_setting": {
+        "name": "Interruttore di asciugatura"
+      },
+      "dry_setting_7600644c": {
+        "name": "Disinfezione e asciugatura"
       },
       "storage": {
         "name": "Conservazione"
@@ -4859,6 +5057,9 @@
       "b7_lock": {
         "name": "Blocco pannello"
       },
+      "eplus": {
+        "name": "Capacità Plus"
+      },
       "efficient": {
         "name": "Risparmio energetico intelligente"
       }
@@ -4883,7 +5084,11 @@
           "refresh_interval": "Intervallo aggiornamento (0 significa nessun aggiornamento attivo)",
           "sensors": "Sensori aggiuntivi",
           "switches": "Controlli aggiuntivi",
-          "customize": "Personalizza"
+          "customize": "Personalizza",
+          "cloud_control": "Controlla questo dispositivo tramite il cloud Midea (per i dispositivi senza controllo LAN; invia tutto il traffico attraverso i server di Midea)",
+          "account": "Account cloud Midea (per i sensori delle statistiche di utilizzo e il controllo tramite cloud)",
+          "password": "Password dell'account cloud Midea (per i sensori delle statistiche di utilizzo e il controllo tramite cloud)",
+          "server": "Server cloud Midea dell'account (per i sensori delle statistiche di utilizzo e il controllo tramite cloud)"
         },
         "title": "Configura"
       }

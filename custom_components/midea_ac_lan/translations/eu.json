@@ -927,14 +927,17 @@
       "menu_mark": {
         "name": "Menu-marka"
       },
+      "fan": {
+        "name": "Haizagailua"
+      },
+      "light": {
+        "name": "Argia"
+      },
+      "aux_load": {
+        "name": "Karga osagarria"
+      },
       "half_heat": {
         "name": "Depositu erdiaren beroketa"
-      },
-      "bottom_heat": {
-        "name": "Beheko deposituaren beroketa"
-      },
-      "top_heat": {
-        "name": "Goiko deposituaren beroketa"
       },
       "fast_hot_power": {
         "name": "Beroketa azkarra"
@@ -944,6 +947,9 @@
       }
     },
     "button": {
+      "filter_reset": {
+        "name": "Berrezarri iragazkiaren gogorarazpena"
+      },
       "start_delayed": {
         "name": "Hasiera atzeratua"
       },
@@ -1048,6 +1054,9 @@
       },
       "curtain_position": {
         "name": "Posizioa"
+      },
+      "storage_set_time": {
+        "name": "Biltegiratze-iraupena"
       },
       "delay_minutes": {
         "name": "Atzerapena"
@@ -1249,6 +1258,9 @@
       },
       "right_temp_set": {
         "name": "Eskuineko erregailua: Helburuko tenperatura"
+      },
+      "target_temperature": {
+        "name": "Helburu tenperatura"
       }
     },
     "select": {
@@ -1423,7 +1435,12 @@
           "furring_clean": "Karea kendu",
           "disinfect": "Desinfektatu",
           "vegetable": "Barazkiak",
-          "chop": "Elikagai txikituak"
+          "chop": "Elikagai txikituak",
+          "none": "Eskuzkoa",
+          "red_wine": "Ardo beltza",
+          "white_wine": "Ardo zuria",
+          "sparkling": "Ardo aparduna",
+          "beer": "Garagardoa"
         }
       },
       "oscillation_angle": {
@@ -1942,6 +1959,9 @@
       },
       "wrong_operation": {
         "name": "Eragiketa okerra"
+      },
+      "filter_wash_time": {
+        "name": "Iragazkia garbitu zenetik metatutako garbiketa-denbora"
       },
       "dry_set_min": {
         "name": "Lehortze-denbora ezarpena"
@@ -2695,6 +2715,24 @@
       },
       "compressor_voltage": {
         "name": "Konpresorearen tentsioa"
+      },
+      "compressor_cumulative_hours": {
+        "name": "Konpresorearen funtzionamendu-denbora metatua"
+      },
+      "defrost_phase": {
+        "name": "Desizozte-fasea",
+        "state": {
+          "inactive": "Inaktibo",
+          "starting": "Abiarazten",
+          "active": "Aktibo",
+          "ending": "Amaitzen"
+        }
+      },
+      "outdoor_fan_target_speed": {
+        "name": "Kanpoko haizagailuaren helburuko abiadura"
+      },
+      "compressor_current_runtime": {
+        "name": "Konpresorearen uneko funtzionamendu-denbora (gailuaren balioa)"
       },
       "compressor_power": {
         "name": "Konpresorearen potentzia"
@@ -4651,6 +4689,42 @@
       "tips_code": {
         "name": "Ohar-kodea"
       },
+      "ambient_temperature": {
+        "name": "Giro tenperatura"
+      },
+      "compressor_level": {
+        "name": "Konpresorearen maila"
+      },
+      "compressor_energy": {
+        "name": "Konpresorearen energia"
+      },
+      "estimated_total_energy": {
+        "name": "Estimatutako energia osoa"
+      },
+      "uptime": {
+        "name": "Martxan egondako denbora"
+      },
+      "defrost_time": {
+        "name": "Desizozte denbora"
+      },
+      "aux_load_time": {
+        "name": "Karga osagarriaren denbora"
+      },
+      "fan_time": {
+        "name": "Haizagailuaren denbora"
+      },
+      "light_time": {
+        "name": "Argiaren denbora"
+      },
+      "cabinet_sensor_raw": {
+        "name": "Barneko sentsorea (gordina)"
+      },
+      "defrost_sensor_raw": {
+        "name": "Desizozte sentsorea (gordina)"
+      },
+      "ambient_sensor_raw": {
+        "name": "Giro sentsorea (gordina)"
+      },
       "heat_water_level": {
         "name": "Ur beroaren maila"
       },
@@ -4668,6 +4742,13 @@
       }
     },
     "switch": {
+      "storage_mode": {
+        "name": "Hozte azkarra"
+      },
+      "freezing_mode": {
+        "name": "Izozte azkarra"
+      },
+
       "db_power": {
         "name": "Garbigailuaren potentzia"
       },
@@ -4760,9 +4841,6 @@
       },
       "memory": {
         "name": "Memo U"
-      },
-      "eplus": {
-        "name": "Edukiera gehigarria"
       },
       "fast_dhw": {
         "name": "DHW azkarra"
@@ -4859,6 +4937,12 @@
       },
       "sterilization": {
         "name": "Esterilizazioa"
+      },
+      "dry_setting": {
+        "name": "Lehortze-etengailua"
+      },
+      "dry_setting_7600644c": {
+        "name": "Desinfektatu eta lehortu"
       },
       "storage": {
         "name": "Biltegiratzea"
@@ -5016,6 +5100,9 @@
       "b7_lock": {
         "name": "Panelaren blokeoa"
       },
+      "eplus": {
+        "name": "Edukiera gehigarria"
+      },
       "efficient": {
         "name": "Energia aurrezte adimenduna"
       }
@@ -5041,9 +5128,10 @@
           "sensors": "Sentsore gehigarriak",
           "switches": "Kontrol gehigarriak",
           "customize": "Pertsonalizatu",
-          "account": "Midea hodeiko kontua (erabilera-estatistiken sentsoreetarako)",
-          "password": "Midea hodeiko kontuaren pasahitza (erabilera-estatistiken sentsoreetarako)",
-          "server": "Kontuaren Midea hodeiko zerbitzaria (erabilera-estatistiken sentsoreetarako)"
+          "cloud_control": "Kontrolatu gailu hau Midea hodeiaren bidez (LAN bidezko kontrolik gabeko gailuentzat; trafiko guztia Midearen zerbitzarien bidez bidaltzen du)",
+          "account": "Midea hodeiko kontua (erabilera-estatistiken sentsoreetarako eta hodei bidezko kontrolerako)",
+          "password": "Midea hodeiko kontuaren pasahitza (erabilera-estatistiken sentsoreetarako eta hodei bidezko kontrolerako)",
+          "server": "Kontuaren Midea hodeiko zerbitzaria (erabilera-estatistiken sentsoreetarako eta hodei bidezko kontrolerako)"
         },
         "title": "Konfiguratu"
       }

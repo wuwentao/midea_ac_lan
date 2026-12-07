@@ -927,14 +927,17 @@
       "menu_mark": {
         "name": "Oznaka izbornika"
       },
+      "fan": {
+        "name": "Ventilator"
+      },
+      "light": {
+        "name": "Svjetlo"
+      },
+      "aux_load": {
+        "name": "Pomoćno trošilo"
+      },
       "half_heat": {
         "name": "Grijanje pola spremnika"
-      },
-      "bottom_heat": {
-        "name": "Donje grijanje spremnika"
-      },
-      "top_heat": {
-        "name": "Gornje grijanje spremnika"
       },
       "fast_hot_power": {
         "name": "Brzo grijanje"
@@ -944,6 +947,9 @@
       }
     },
     "button": {
+      "filter_reset": {
+        "name": "Poništi podsjetnik za filtar"
+      },
       "start_delayed": {
         "name": "Odgođeno pokretanje"
       },
@@ -1048,6 +1054,9 @@
       },
       "curtain_position": {
         "name": "Položaj"
+      },
+      "storage_set_time": {
+        "name": "Trajanje pohrane"
       },
       "delay_minutes": {
         "name": "Odgoda"
@@ -1249,6 +1258,9 @@
       },
       "right_temp_set": {
         "name": "Desni plamenik: Zadana temperatura"
+      },
+      "target_temperature": {
+        "name": "Ciljna temperatura"
       }
     },
     "select": {
@@ -1423,7 +1435,12 @@
           "furring_clean": "Uklanjanje kamenca",
           "disinfect": "Dezinfekcija",
           "vegetable": "Povrće",
-          "chop": "Nasjeckana hrana"
+          "chop": "Nasjeckana hrana",
+          "none": "Ručno",
+          "red_wine": "Crno vino",
+          "white_wine": "Bijelo vino",
+          "sparkling": "Pjenušavo vino",
+          "beer": "Pivo"
         }
       },
       "oscillation_angle": {
@@ -1942,6 +1959,9 @@
       },
       "wrong_operation": {
         "name": "Pogrešna radnja"
+      },
+      "filter_wash_time": {
+        "name": "Ukupno vrijeme pranja od čišćenja filtra"
       },
       "dry_set_min": {
         "name": "Postavljeno vrijeme sušenja"
@@ -2695,6 +2715,24 @@
       },
       "compressor_voltage": {
         "name": "Napon kompresora"
+      },
+      "compressor_cumulative_hours": {
+        "name": "Ukupno vrijeme rada kompresora"
+      },
+      "defrost_phase": {
+        "name": "Faza odmrzavanja",
+        "state": {
+          "inactive": "Neaktivno",
+          "starting": "Pokretanje",
+          "active": "Aktivno",
+          "ending": "Završavanje"
+        }
+      },
+      "outdoor_fan_target_speed": {
+        "name": "Ciljna brzina vanjskog ventilatora"
+      },
+      "compressor_current_runtime": {
+        "name": "Trenutačno vrijeme rada kompresora (vrijednost uređaja)"
       },
       "compressor_power": {
         "name": "Snaga kompresora"
@@ -4651,6 +4689,42 @@
       "tips_code": {
         "name": "Kôd obavijesti"
       },
+      "ambient_temperature": {
+        "name": "Temperatura okoline"
+      },
+      "compressor_level": {
+        "name": "Razina kompresora"
+      },
+      "compressor_energy": {
+        "name": "Energija kompresora"
+      },
+      "estimated_total_energy": {
+        "name": "Procijenjena ukupna energija"
+      },
+      "uptime": {
+        "name": "Vrijeme rada"
+      },
+      "defrost_time": {
+        "name": "Vrijeme odmrzavanja"
+      },
+      "aux_load_time": {
+        "name": "Vrijeme pomoćnog trošila"
+      },
+      "fan_time": {
+        "name": "Vrijeme ventilatora"
+      },
+      "light_time": {
+        "name": "Vrijeme svjetla"
+      },
+      "cabinet_sensor_raw": {
+        "name": "Senzor unutrašnjosti (sirovo)"
+      },
+      "defrost_sensor_raw": {
+        "name": "Senzor odmrzavanja (sirovo)"
+      },
+      "ambient_sensor_raw": {
+        "name": "Senzor okoline (sirovo)"
+      },
       "heat_water_level": {
         "name": "Razina tople vode"
       },
@@ -4668,6 +4742,13 @@
       }
     },
     "switch": {
+      "storage_mode": {
+        "name": "Brzo hlađenje"
+      },
+      "freezing_mode": {
+        "name": "Brzo zamrzavanje"
+      },
+
       "db_power": {
         "name": "Snaga perilice"
       },
@@ -4760,9 +4841,6 @@
       },
       "memory": {
         "name": "Memo U"
-      },
-      "eplus": {
-        "name": "Dodatni kapacitet"
       },
       "fast_dhw": {
         "name": "Brzi PTV"
@@ -4859,6 +4937,12 @@
       },
       "sterilization": {
         "name": "Sterilizacija"
+      },
+      "dry_setting": {
+        "name": "Prekidač sušenja"
+      },
+      "dry_setting_7600644c": {
+        "name": "Dezinfekcija i sušenje"
       },
       "storage": {
         "name": "Pohrana"
@@ -5016,6 +5100,9 @@
       "b7_lock": {
         "name": "Zaključavanje ploče"
       },
+      "eplus": {
+        "name": "Dodatni kapacitet"
+      },
       "efficient": {
         "name": "Pametna ušteda energije"
       }
@@ -5041,9 +5128,10 @@
           "sensors": "Dodatni senzori",
           "switches": "Dodatne kontrole",
           "customize": "Prilagodi",
-          "account": "Midea račun u oblaku (za senzore statistike korištenja)",
-          "password": "Lozinka Midea računa u oblaku (za senzore statistike korištenja)",
-          "server": "Midea poslužitelj u oblaku za račun (za senzore statistike korištenja)"
+          "cloud_control": "Upravljaj ovim uređajem putem Midea oblaka (za uređaje bez upravljanja putem LAN-a; sav promet ide preko Mideinih poslužitelja)",
+          "account": "Račun Midea oblaka (za senzore statistike korištenja i upravljanje putem oblaka)",
+          "password": "Lozinka računa Midea oblaka (za senzore statistike korištenja i upravljanje putem oblaka)",
+          "server": "Poslužitelj Midea oblaka za račun (za senzore statistike korištenja i upravljanje putem oblaka)"
         },
         "title": "Konfiguriraj"
       }

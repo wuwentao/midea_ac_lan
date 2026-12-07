@@ -1,17 +1,25 @@
 """Switch for Midea Lan."""
 
+from dataclasses import dataclass
 from typing import Any, cast
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import CONF_DEVICE_ID, CONF_SWITCHES, Platform
+from homeassistant.const import (
+    CONF_DEVICE_ID,
+    CONF_SWITCHES,
+    STATE_OFF,
+    STATE_ON,
+    Platform,
+)
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity import ToggleEntity
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.restore_state import ExtraStoredData, RestoreEntity
 from midealan.device import DeviceType, MideaDevice
 from midealan.devices.ed import DeviceAttributes as EDAttributes
 from midealan.devices.ed import MideaEDDevice
 
-from .const import DEVICES, DOMAIN, supports_device
+from .const import DEVICES, DOMAIN, normalize_entity_options, supports_device
 from .midea_devices import MIDEA_DEVICES
 from .midea_entity import MideaEntity
 
@@ -24,15 +32,24 @@ async def async_setup_entry(
     """Set up switches for device."""
     device_id = config_entry.data.get(CONF_DEVICE_ID)
     device = hass.data[DOMAIN][DEVICES].get(device_id)
-    extra_switches = config_entry.options.get(CONF_SWITCHES, [])
-    switches = []
-    for entity_key, config in cast(
+    entity_configs = cast(
         "dict",
         MIDEA_DEVICES[device.device_type]["entities"],
-    ).items():
+    )
+    extra_switches = normalize_entity_options(
+        set(config_entry.options.get(CONF_SWITCHES, [])),
+        entity_configs,
+    )
+    switches = []
+    for entity_key, config in entity_configs.items():
         if (
             config["type"] != Platform.SWITCH
-            or not supports_device(device.model, device.subtype, config)
+            or not supports_device(
+                device.model,
+                device.subtype,
+                config,
+                device.manufacturer_code,
+            )
             or (not config.get("default") and entity_key not in extra_switches)
         ):
             continue
@@ -43,9 +60,11 @@ async def async_setup_entry(
         ):
             continue
         if device.device_type == DeviceType.ED and entity_key == "tea_bar":
-            dev = MideaEDTeaBarBoilSwitch(device, entity_key)
+            dev: MideaSwitch = MideaEDTeaBarBoilSwitch(device, entity_key)
         elif device.device_type == DeviceType.ED and entity_key == "tea_bar_child_lock":
             dev = MideaEDTeaBarChildLockSwitch(device, entity_key)
+        elif config.get("restore_last_value"):
+            dev = MideaRestoreSwitch(device, entity_key)
         else:
             dev = MideaSwitch(device, entity_key)
         switches.append(dev)
@@ -98,6 +117,84 @@ class MideaSwitch(MideaEntity, ToggleEntity):
             self._optimistic_value = False
             if self.hass:
                 self.schedule_update_if_running()
+
+    async def async_turn_on(
+        self,
+        **kwargs: Any,  # ruff: ignore[any-type, unused-method-argument]
+    ) -> None:
+        """Turn on a CA switch through its awaited device transaction."""
+        if self._device.device_type == DeviceType.CA:
+            await self._device.async_set_attribute(
+                attr=self._attribute_key,
+                value=self._config.get("on_value", True),
+            )
+            return
+        await self.hass.async_add_executor_job(self.turn_on)
+
+    async def async_turn_off(
+        self,
+        **kwargs: Any,  # ruff: ignore[any-type, unused-method-argument]
+    ) -> None:
+        """Turn off a CA switch through its awaited device transaction."""
+        if self._device.device_type == DeviceType.CA:
+            await self._device.async_set_attribute(
+                attr=self._attribute_key,
+                value=self._config.get("off_value", False),
+            )
+            return
+        await self.hass.async_add_executor_job(self.turn_off)
+
+
+class MideaRestoreSwitch(MideaSwitch, RestoreEntity):
+    """Restore the last Home Assistant state for unreported switches.
+
+    Some Midea devices do not report the state of certain switches back
+    to clients; ``midea-lan`` initializes those attributes with their
+    defaults on each restart and attaches them to subsequent commands.
+    Restoring the last Home Assistant state reapplies the saved
+    preference on startup.
+    """
+
+    @dataclass
+    class RestoreData(ExtraStoredData):
+        """Keep the local setting even when HA stores the entity as unavailable."""
+
+        is_on: bool
+
+        def as_dict(self) -> dict[str, Any]:
+            """Serialize the switch preference.
+
+            Returns
+            -------
+            Serialized on/off preference.
+
+            """
+            return {"is_on": self.is_on}
+
+    @property
+    def extra_restore_state_data(self) -> ExtraStoredData:
+        """Persist the local preference independently from entity availability."""
+        return self.RestoreData(is_on=bool(self.is_on))
+
+    async def async_added_to_hass(self) -> None:
+        """Register for device updates and restore the saved state."""
+        await super().async_added_to_hass()
+        last_state = await self.async_get_last_state()
+        restored_on: bool | None = None
+        if last_state is not None and last_state.state in {STATE_ON, STATE_OFF}:
+            restored_on = last_state.state == STATE_ON
+        else:
+            extra_data = await self.async_get_last_extra_data()
+            if extra_data is not None:
+                restored_on = extra_data.as_dict().get("is_on")
+        if not isinstance(restored_on, bool):
+            return
+        if restored_on == self.is_on:
+            return
+        if restored_on:
+            await self.async_turn_on()
+        else:
+            await self.async_turn_off()
 
 
 class MideaEDTeaBarBoilSwitch(MideaSwitch):

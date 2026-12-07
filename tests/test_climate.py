@@ -210,7 +210,7 @@ def test_base_properties_and_preset_priority(
     assert entity.native_target_temperature == pytest.approx(22.5)
     assert entity.native_current_temperature == pytest.approx(21.0)
     assert entity.preset_mode == expected
-    assert entity.extra_state_attributes is values
+    assert entity.extra_state_attributes == {}
     values["power"] = False
     assert entity.hvac_mode is HVACMode.OFF
     values["power"] = True

@@ -927,14 +927,17 @@
       "menu_mark": {
         "name": "Menu Mark"
       },
+      "fan": {
+        "name": "Fan"
+      },
+      "light": {
+        "name": "Light"
+      },
+      "aux_load": {
+        "name": "Auxiliary Load"
+      },
       "half_heat": {
         "name": "Half Tank Heating"
-      },
-      "bottom_heat": {
-        "name": "Bottom Tank Heating"
-      },
-      "top_heat": {
-        "name": "Top Tank Heating"
       },
       "fast_hot_power": {
         "name": "Fast Heating"
@@ -944,6 +947,9 @@
       }
     },
     "button": {
+      "filter_reset": {
+        "name": "Reset Filter Reminder"
+      },
       "start_delayed": {
         "name": "Start Delayed"
       },
@@ -1048,6 +1054,9 @@
       },
       "curtain_position": {
         "name": "Position"
+      },
+      "storage_set_time": {
+        "name": "Storage Duration"
       },
       "delay_minutes": {
         "name": "Delay"
@@ -1249,6 +1258,9 @@
       },
       "right_temp_set": {
         "name": "Right Burner: Temperature Setpoint"
+      },
+      "target_temperature": {
+        "name": "Target Temperature"
       }
     },
     "select": {
@@ -1423,7 +1435,12 @@
           "furring_clean": "Descale",
           "disinfect": "Disinfect",
           "vegetable": "Vegetable",
-          "chop": "Chopped Food"
+          "chop": "Chopped Food",
+          "none": "Manual",
+          "red_wine": "Red Wine",
+          "white_wine": "White Wine",
+          "sparkling": "Sparkling Wine",
+          "beer": "Beer"
         }
       },
       "oscillation_angle": {
@@ -1942,6 +1959,9 @@
       },
       "wrong_operation": {
         "name": "Wrong Operation"
+      },
+      "filter_wash_time": {
+        "name": "Filter Wash Time Since Cleaning"
       },
       "dry_set_min": {
         "name": "Dry Set Time"
@@ -2692,6 +2712,24 @@
       },
       "compressor_voltage": {
         "name": "Compressor Voltage"
+      },
+      "compressor_cumulative_hours": {
+        "name": "Cumulative compressor runtime"
+      },
+      "defrost_phase": {
+        "name": "Defrost phase",
+        "state": {
+          "inactive": "Inactive",
+          "starting": "Starting",
+          "active": "Active",
+          "ending": "Ending"
+        }
+      },
+      "outdoor_fan_target_speed": {
+        "name": "Outdoor fan target speed"
+      },
+      "compressor_current_runtime": {
+        "name": "Current compressor runtime (device value)"
       },
       "compressor_power": {
         "name": "Compressor Power"
@@ -4651,6 +4689,42 @@
       "tips_code": {
         "name": "Tips Code"
       },
+      "ambient_temperature": {
+        "name": "Ambient Temperature"
+      },
+      "compressor_level": {
+        "name": "Compressor Level"
+      },
+      "compressor_energy": {
+        "name": "Compressor Energy"
+      },
+      "estimated_total_energy": {
+        "name": "Estimated Total Energy"
+      },
+      "uptime": {
+        "name": "Uptime"
+      },
+      "defrost_time": {
+        "name": "Defrost Time"
+      },
+      "aux_load_time": {
+        "name": "Auxiliary Load Time"
+      },
+      "fan_time": {
+        "name": "Fan Time"
+      },
+      "light_time": {
+        "name": "Light Time"
+      },
+      "cabinet_sensor_raw": {
+        "name": "Cabinet Sensor (Raw)"
+      },
+      "defrost_sensor_raw": {
+        "name": "Defrost Sensor (Raw)"
+      },
+      "ambient_sensor_raw": {
+        "name": "Ambient Sensor (Raw)"
+      },
       "heat_water_level": {
         "name": "Heated Water Level"
       },
@@ -4668,6 +4742,13 @@
       }
     },
     "switch": {
+      "storage_mode": {
+        "name": "Fast Cool"
+      },
+      "freezing_mode": {
+        "name": "Fast Freeze"
+      },
+
       "db_power": {
         "name": "Washer power"
       },
@@ -4760,9 +4841,6 @@
       },
       "memory": {
         "name": "Memo U"
-      },
-      "eplus": {
-        "name": "Capacity Plus"
       },
       "fast_dhw": {
         "name": "Fast DHW"
@@ -4859,6 +4937,12 @@
       },
       "sterilization": {
         "name": "Sterilization"
+      },
+      "dry_setting": {
+        "name": "Drying Switch"
+      },
+      "dry_setting_7600644c": {
+        "name": "Disinfect and Dry"
       },
       "storage": {
         "name": "Storage"
@@ -5016,6 +5100,9 @@
       "b7_lock": {
         "name": "Panel Lock"
       },
+      "eplus": {
+        "name": "Capacity Plus"
+      },
       "efficient": {
         "name": "Smart Power Saving"
       }
@@ -5041,9 +5128,10 @@
           "sensors": "Extra sensors",
           "switches": "Extra controls",
           "customize": "Customize",
-          "account": "Midea cloud account (for the usage statistics sensors)",
-          "password": "Midea cloud account password (for the usage statistics sensors)",
-          "server": "Midea cloud server of the account (for the usage statistics sensors)"
+          "cloud_control": "Control this device over the Midea cloud (for devices without LAN control; sends all traffic through Midea's servers)",
+          "account": "Midea cloud account (for the usage statistics sensors and cloud control)",
+          "password": "Midea cloud account password (for the usage statistics sensors and cloud control)",
+          "server": "Midea cloud server of the account (for the usage statistics sensors and cloud control)"
         },
         "title": "Configure"
       }

@@ -927,14 +927,17 @@
       "menu_mark": {
         "name": "Menymarkering"
       },
+      "fan": {
+        "name": "Vifte"
+      },
+      "light": {
+        "name": "Lys"
+      },
+      "aux_load": {
+        "name": "Tilleggslast"
+      },
       "half_heat": {
         "name": "Oppvarming av halv tank"
-      },
-      "bottom_heat": {
-        "name": "Nedre tankoppvarming"
-      },
-      "top_heat": {
-        "name": "Øvre tankoppvarming"
       },
       "fast_hot_power": {
         "name": "Hurtigoppvarming"
@@ -944,6 +947,9 @@
       }
     },
     "button": {
+      "filter_reset": {
+        "name": "Tilbakestill filterpåminnelse"
+      },
       "start_delayed": {
         "name": "Forsinket start"
       },
@@ -1048,6 +1054,9 @@
       },
       "curtain_position": {
         "name": "Posisjon"
+      },
+      "storage_set_time": {
+        "name": "Lagringstid"
       },
       "delay_minutes": {
         "name": "Forsinkelse"
@@ -1249,6 +1258,9 @@
       },
       "right_temp_set": {
         "name": "Høyre brenner: Måltemperatur"
+      },
+      "target_temperature": {
+        "name": "Måltemperatur"
       }
     },
     "select": {
@@ -1423,7 +1435,12 @@
           "furring_clean": "Avkalking",
           "disinfect": "Desinfisering",
           "vegetable": "Grønnsaker",
-          "chop": "Hakket mat"
+          "chop": "Hakket mat",
+          "none": "Manuell",
+          "red_wine": "Rødvin",
+          "white_wine": "Hvitvin",
+          "sparkling": "Musserende vin",
+          "beer": "Øl"
         }
       },
       "oscillation_angle": {
@@ -1942,6 +1959,9 @@
       },
       "wrong_operation": {
         "name": "Feil operasjon"
+      },
+      "filter_wash_time": {
+        "name": "Oppsamlet vasketid siden filterrengjøring"
       },
       "dry_set_min": {
         "name": "Tørking innstilt tid"
@@ -2695,6 +2715,24 @@
       },
       "compressor_voltage": {
         "name": "Kompressorspenning"
+      },
+      "compressor_cumulative_hours": {
+        "name": "Akkumulert driftstid for kompressoren"
+      },
+      "defrost_phase": {
+        "name": "Avrimingsfase",
+        "state": {
+          "inactive": "Inaktiv",
+          "starting": "Starter",
+          "active": "Aktiv",
+          "ending": "Avslutter"
+        }
+      },
+      "outdoor_fan_target_speed": {
+        "name": "Målhastighet for utendørsviften"
+      },
+      "compressor_current_runtime": {
+        "name": "Gjeldende driftstid for kompressoren (enhetsverdi)"
       },
       "compressor_power": {
         "name": "Kompressoreffekt"
@@ -4651,6 +4689,42 @@
       "tips_code": {
         "name": "Infokode"
       },
+      "ambient_temperature": {
+        "name": "Omgivelsestemperatur"
+      },
+      "compressor_level": {
+        "name": "Kompressornivå"
+      },
+      "compressor_energy": {
+        "name": "Kompressorenergi"
+      },
+      "estimated_total_energy": {
+        "name": "Estimert total energi"
+      },
+      "uptime": {
+        "name": "Driftstid"
+      },
+      "defrost_time": {
+        "name": "Avrimingstid"
+      },
+      "aux_load_time": {
+        "name": "Tid for tilleggslast"
+      },
+      "fan_time": {
+        "name": "Viftetid"
+      },
+      "light_time": {
+        "name": "Lystid"
+      },
+      "cabinet_sensor_raw": {
+        "name": "Skapsensor (råverdi)"
+      },
+      "defrost_sensor_raw": {
+        "name": "Avrimingssensor (råverdi)"
+      },
+      "ambient_sensor_raw": {
+        "name": "Omgivelsessensor (råverdi)"
+      },
       "heat_water_level": {
         "name": "Varmtvannsnivå"
       },
@@ -4668,6 +4742,13 @@
       }
     },
     "switch": {
+      "storage_mode": {
+        "name": "Hurtigkjøling"
+      },
+      "freezing_mode": {
+        "name": "Hurtigfrysing"
+      },
+
       "db_power": {
         "name": "Vaskemaskin effekt"
       },
@@ -4760,9 +4841,6 @@
       },
       "memory": {
         "name": "Memo U"
-      },
-      "eplus": {
-        "name": "Ekstra kapasitet"
       },
       "fast_dhw": {
         "name": "Rask DHW"
@@ -4859,6 +4937,12 @@
       },
       "sterilization": {
         "name": "Sterilisering"
+      },
+      "dry_setting": {
+        "name": "Tørkebryter"
+      },
+      "dry_setting_7600644c": {
+        "name": "Desinfisering og tørking"
       },
       "storage": {
         "name": "Lagring"
@@ -5016,6 +5100,9 @@
       "b7_lock": {
         "name": "Panellås"
       },
+      "eplus": {
+        "name": "Ekstra kapasitet"
+      },
       "efficient": {
         "name": "Smart strømsparing"
       }
@@ -5041,9 +5128,10 @@
           "sensors": "Ekstra sensorer",
           "switches": "Ekstra kontroller",
           "customize": "Tilpass",
-          "account": "Midea-skykonto (for sensorene for bruksstatistikk)",
-          "password": "Passord for Midea-skykonto (for sensorene for bruksstatistikk)",
-          "server": "Midea-skyserver for kontoen (for sensorene for bruksstatistikk)"
+          "cloud_control": "Styr denne enheten via Midea-skyen (for enheter uten LAN-styring; sender all trafikk gjennom Mideas servere)",
+          "account": "Midea-skykonto (for sensorene for bruksstatistikk og skystyring)",
+          "password": "Passord for Midea-skykontoen (for sensorene for bruksstatistikk og skystyring)",
+          "server": "Midea-skyserver for kontoen (for sensorene for bruksstatistikk og skystyring)"
         },
         "title": "Konfigurer"
       }

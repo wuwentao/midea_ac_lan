@@ -3,6 +3,8 @@
 [![hacs_badge](https://img.shields.io/badge/HACS-Default-orange.svg)](https://github.com/hacs/integration)
 [![Stable](https://img.shields.io/github/v/release/wuwentao/midea_ac_lan)](https://github.com/wuwentao/midea_ac_lan/releases/latest)
 [![codecov](https://codecov.io/gh/wuwentao/midea_ac_lan/branch/main/graph/badge.svg)](https://app.codecov.io/gh/wuwentao/midea_ac_lan/tree/main)
+[![Downloads](https://img.shields.io/github/downloads/wuwentao/midea_ac_lan/total)](https://github.com/wuwentao/midea_ac_lan/releases)
+[![Stars](https://img.shields.io/github/stars/wuwentao/midea_ac_lan)](https://github.com/wuwentao/midea_ac_lan/stargazers)
 
 English | [简体中文](README_hans.md) | [繁體中文](README_hant.md) | [Discord Chat](https://discord.com/invite/ZWdd2fXndn) | [QQ Group](https://qm.qq.com/q/l53SGEwlZ6)
 
@@ -26,10 +28,12 @@ English | [简体中文](README_hans.md) | [繁體中文](README_hant.md) | [Dis
   - [8.2 Refresh interval](#82-refresh-interval)
   - [8.3 Extra sensor and switch entities](#83-extra-sensor-and-switch-entities)
   - [8.4 Customize](#84-customize)
+  - [8.5 Cloud control for cloud-only appliances](#85-cloud-control-for-cloud-only-appliances)
 - [9. Debug and Test](#9-debug-and-test)
 - [10. Contributing Guide](#10-contributing-guide)
   - [10.1 Adding a new device](#101-adding-a-new-device)
 - [11. Sponsor this project](#11-sponsor-this-project)
+- [12. Statistics](#12-statistics)
 
 Control your Midea M-Smart appliances over the local network.
 
@@ -117,6 +121,7 @@ Please check the document links below for the supported features and usage of ea
 | C1   | Electric Wall-hung Boiler       | [C1.md](doc/C1.md) |
 | C2   | Toilet                          | [C2.md](doc/C2.md) |
 | C3   | Heat Pump Wi-Fi Controller      | [C3.md](doc/C3.md) |
+| C8   | Beverage Cooler                 | [C8.md](doc/C8.md) |
 | CA   | Refrigerator                    | [CA.md](doc/CA.md) |
 | CC   | MDV Wi-Fi Controller            | [CC.md](doc/CC.md) |
 | CD   | Heat Pump Water Heater          | [CD.md](doc/CD.md) |
@@ -280,9 +285,23 @@ Example
 
 ![Customize](doc/imgs/customize.png)
 
+### 8.5 Cloud control for cloud-only appliances
+
+Some newer appliances (reported as TLS / `udp_version >= 4` devices, such as the 0xE3 gas water heater in [issue #1168](https://github.com/wuwentao/midea_ac_lan/issues/1168)) complete the LAN handshake but do not answer control or status frames over the local network; even the official app drives them through Midea Cloud. For these devices only, the options form (`CONFIGURE`) offers a **Cloud control** toggle. It is off by default and appears only for TLS appliances.
+
+When enabled, the integration sends commands and reads status through your Midea cloud account, following the official app's "LAN first, otherwise cloud" behavior. Normal LAN appliances are unaffected and never use this path.
+
+> ❗ Cloud control depends on Midea Cloud and your Internet connection, so it is slower and less reliable than LAN control. Enable it only for appliances that cannot be controlled over the LAN.
+
+**One Midea account per installation.** The cloud account (account, password, and cloud/server) is stored once per installation in `.storage/midea_ac_lan/account.json` and shared by every appliance that uses a cloud feature — cloud control and the optional cloud usage sensors (E1 filter wash time, E3 daily report). Enter or update it from any device's options and it prefills for every other device. This replaces the earlier per-device cloud account that was kept in each appliance's options.
+
+**Upgrading from an earlier version.** Most users need to do nothing. On upgrade, a cloud account already saved in a device's options is migrated automatically into the shared `account.json` and removed from the per-device options. If different appliances previously used different cloud accounts, only the first migrated account is kept; re-enter the account you want from any device's options.
+
 ## 9. Debug and Test
 
 For getting debug logs or modifying source code, please refer to [Debug and Test](doc/debug.md).
+
+If your Home Assistant database grows quickly, see [Recorder database size and performance](doc/recorder.md) for how to limit recording and reclaim space.
 
 ## 10. Contributing Guide
 
@@ -317,3 +336,15 @@ If this project helps you, consider sponsoring its ongoing development, maintena
   <a href="https://buymeacoffee.com/wuwentao"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="40"></a>
   <a href="https://www.paypal.me/wuwentao2000"><img src="https://www.paypalobjects.com/webstatic/mktg/Logo/pp-logo-200px.png" alt="PayPal" height="40"></a>
 </p>
+
+## 12. Statistics
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wuwentao/midea_ac_lan/stats/charts/downloads-by-version-dark.svg">
+  <img alt="GitHub release downloads by version" src="https://raw.githubusercontent.com/wuwentao/midea_ac_lan/stats/charts/downloads-by-version-light.svg">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wuwentao/midea_ac_lan/stats/charts/stars-dark.svg">
+  <img alt="GitHub stars over time" src="https://raw.githubusercontent.com/wuwentao/midea_ac_lan/stats/charts/stars-light.svg">
+</picture>

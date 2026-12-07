@@ -1,10 +1,11 @@
 """Sensor for Midea Lan."""
 
+import asyncio
 import logging
 import math
 import time
-from datetime import timedelta
-from typing import Any, cast
+from datetime import datetime, timedelta
+from typing import TYPE_CHECKING, Any, cast
 
 from homeassistant.components.sensor import (
     RestoreSensor,
@@ -16,19 +17,20 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_DEVICE_ID, CONF_SENSORS, Platform
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from homeassistant.helpers.event import async_track_time_interval
+from homeassistant.helpers.event import async_call_later, async_track_time_interval
 from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.helpers.typing import StateType
 from midealan.device import MideaDevice
 from midealan.devices.e1 import MideaE1Device
+from midealan.devices.e3.cloud import E3DayReport
 
-from .cloud import (
-    MideaCloudCoordinator,
-    create_cloud_coordinator,
-)
-from .const import DEVICES, DOMAIN, supports_device
+from .cloud import MideaCloudCoordinator, create_cloud_report_coordinator
+from .const import CONF_REFRESH_INTERVAL, DEVICES, DOMAIN, supports_device
 from .midea_devices import MIDEA_DEVICES
 from .midea_entity import MideaEntity
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -45,7 +47,9 @@ async def async_setup_entry(
     sensors = []
     # Shared by all cloud usage sensors of the device; created lazily by the
     # first opted-in one and left None when no cloud account is stored.
-    cloud_coordinator: MideaCloudCoordinator | None = None
+    cloud_coordinator: (
+        MideaCloudCoordinator[E3DayReport] | MideaCloudCoordinator[int] | None
+    ) = None
     cloud_unconfigured = False
     for entity_key, config in cast(
         "dict",
@@ -65,24 +69,32 @@ async def async_setup_entry(
             continue
         if config.get("cloud_report") is not None:
             if cloud_coordinator is None and not cloud_unconfigured:
-                cloud_coordinator = create_cloud_coordinator(
+                cloud_coordinator = create_cloud_report_coordinator(
                     hass,
                     config_entry,
                     device_id,
                     device.name,
+                    config["cloud_report"],
                 )
                 if cloud_coordinator is None:
                     cloud_unconfigured = True
                     _LOGGER.warning(
-                        "Usage statistics sensors of device %s are selected, "
-                        "but no Midea cloud account is stored in the "
-                        "integration options; skipping them",
-                        device_id,
+                        "Optional Midea cloud sensors are selected, but no usable "
+                        "Midea cloud account is configured; skipping them",
                     )
             if cloud_coordinator is None:
                 continue
             sensors.append(
                 MideaCloudUsageSensor(device, entity_key, cloud_coordinator),
+            )
+        elif config.get("expire_transient_value"):
+            refresh_interval = config_entry.options.get(CONF_REFRESH_INTERVAL, 30)
+            sensors.append(
+                MideaTransientSensor(
+                    device,
+                    entity_key,
+                    max(30, 2 * refresh_interval),
+                ),
             )
         elif config.get("estimate"):
             sensor = MideaEstimatedUsageSensor(device, entity_key)
@@ -102,9 +114,14 @@ async def async_setup_entry(
             sensor = MideaSensor(device, entity_key)
             sensors.append(sensor)
     if cloud_coordinator is not None:
-        # Prime the sensors with the current report; failures keep them
-        # unavailable and are reported by the coordinator.
-        await cloud_coordinator.async_refresh()
+        if cloud_coordinator.prime_in_background:
+            config_entry.async_create_background_task(
+                hass,
+                cloud_coordinator.async_refresh(),
+                "midea_ac_lan first cloud report refresh",
+            )
+        else:
+            await cloud_coordinator.async_refresh()
     async_add_entities(sensors)
 
 
@@ -227,8 +244,95 @@ class MideaSensor(MideaEntity, SensorEntity):
         self.schedule_update_ha_state()
 
 
+class MideaTransientSensor(MideaSensor):
+    """Expire transient diagnostic telemetry if full reports stop."""
+
+    def __init__(self, device: MideaDevice, entity_key: str, timeout: int) -> None:
+        """Hold only a fresh value from this subscription."""
+        super().__init__(device, entity_key)
+        self._timeout = timeout
+        self._reported_value: StateType = None
+        self._cancel_expiry: Callable[[], None] | None = None
+        self._active = False
+
+    @property
+    def native_value(self) -> StateType:
+        """Last value received within the freshness window."""
+        options = self._config.get("options")
+        if options is not None and isinstance(self._reported_value, int | str):
+            return cast("StateType", options.get(self._reported_value))
+        return self._reported_value
+
+    async def async_will_remove_from_hass(self) -> None:
+        """Cancel the pending expiry when the sensor is removed."""
+        self._active = False
+        self._cancel_value_expiry()
+        await super().async_will_remove_from_hass()
+
+    async def async_added_to_hass(self) -> None:
+        """Subscribe before accepting updates from the device thread."""
+        self._active = True
+        await super().async_added_to_hass()
+
+    def _cancel_value_expiry(self) -> None:
+        if self._cancel_expiry is not None:
+            self._cancel_expiry()
+            self._cancel_expiry = None
+
+    @callback
+    def update_state(self, status: Any) -> None:  # ruff:ignore[any-type]
+        """Dispatch device updates onto Home Assistant's event loop.
+
+        Raises:
+            RuntimeError: If dispatch fails while the event loop remains open.
+
+        """
+        if self.hass is None:
+            return
+        if self.hass.is_stopping or self.hass.loop.is_closed():
+            return
+        try:
+            loop = asyncio.get_running_loop()
+        except RuntimeError:
+            loop = None
+        if loop is self.hass.loop:
+            self._async_update_state(status)
+        else:
+            try:
+                self.hass.add_job(self._async_update_state, status)
+            except RuntimeError:
+                # The device thread can race with the loop closing on shutdown.
+                if not self.hass.loop.is_closed():
+                    raise
+
+    @callback
+    def _async_update_state(self, status: Any) -> None:  # ruff:ignore[any-type]
+        """Refresh the deadline on every complete report."""
+        if not self._active:
+            return
+        if status.get("available") is False or self._entity_key in status:
+            self._cancel_value_expiry()
+            self._reported_value = (
+                None if status.get("available") is False else status[self._entity_key]
+            )
+            if self._reported_value is not None:
+                self._cancel_expiry = async_call_later(
+                    self.hass,
+                    self._timeout,
+                    self._async_expire_transient_value,
+                )
+        super().update_state(status)
+
+    @callback
+    def _async_expire_transient_value(self, _now: datetime) -> None:
+        """Publish unknown when the value expires while connected."""
+        self._cancel_expiry = None
+        self._reported_value = None
+        self.schedule_update_if_running()
+
+
 class MideaCloudUsageSensor(MideaSensor):
-    """Represent a usage statistic from the Midea cloud day report.
+    """Represent a statistic reported by the Midea cloud.
 
     The value does not come from the LAN device but from the cloud report
     coordinator, so availability follows the coordinator instead of the
@@ -239,7 +343,7 @@ class MideaCloudUsageSensor(MideaSensor):
         self,
         device: MideaDevice,
         entity_key: str,
-        coordinator: MideaCloudCoordinator,
+        coordinator: MideaCloudCoordinator[E3DayReport] | MideaCloudCoordinator[int],
     ) -> None:
         """Initialize cloud usage sensor."""
         super().__init__(device, entity_key)
@@ -249,8 +353,8 @@ class MideaCloudUsageSensor(MideaSensor):
     def native_value(self) -> StateType:
         """Newest value of the configured cloud report field."""
         report = self._coordinator.data
-        if report is None:
-            return None
+        if report is None or isinstance(report, int):
+            return report
         return cast(
             "StateType",
             getattr(report, cast("str", self._config["cloud_report"])),
@@ -266,11 +370,11 @@ class MideaCloudUsageSensor(MideaSensor):
 
     @property
     def extra_state_attributes(self) -> dict[str, str]:
-        """Date the underlying cloud day report covers."""
+        """Date the E3 cloud day report covers, when applicable."""
         report = self._coordinator.data
         return (
             {}
-            if report is None
+            if report is None or isinstance(report, int)
             else {
                 "report_date": report.report_date.isoformat(),
             }

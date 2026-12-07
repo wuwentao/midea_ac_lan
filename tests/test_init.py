@@ -1,6 +1,7 @@
 """Tests for integration setup, lifecycle, services, and migration."""
 
 import asyncio
+import logging
 from enum import StrEnum
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock, call, patch
@@ -11,6 +12,7 @@ from homeassistant.const import (
     CONF_DEVICE_ID,
     CONF_IP_ADDRESS,
     CONF_NAME,
+    CONF_PASSWORD,
     CONF_PORT,
     CONF_PROTOCOL,
     CONF_SWITCHES,
@@ -24,6 +26,7 @@ from midealan.device import DeviceType, MideaDevice, ProtocolVersion
 from custom_components import midea_ac_lan
 from custom_components.midea_ac_lan.const import (
     ALL_PLATFORM,
+    CLOUD_CREDENTIALS,
     CONF_ACCOUNT,
     CONF_CLOUD_NAME,
     CONF_KEY,
@@ -31,9 +34,11 @@ from custom_components.midea_ac_lan.const import (
     CONF_MANUFACTURER_CODE,
     CONF_MODEL,
     CONF_REFRESH_INTERVAL,
+    CONF_SERVER,
     CONF_SN,
     CONF_SN8,
     CONF_SUBTYPE,
+    CONF_TLS,
     DEVICES,
     DOMAIN,
 )
@@ -100,6 +105,44 @@ def test_remove_unsupported_entities() -> None:
     ]
 
 
+def test_remove_toshiba_ca_mode_entities() -> None:
+    """Remove previously created CA controls once Toshiba identity is known."""
+    device = Mock(spec=MideaDevice)
+    device.device_type = DeviceType.CA
+    device.device_id = 42
+    device.model = "MODEL"
+    device.subtype = 1
+    device.manufacturer_code = "0008"
+    registry = Mock()
+    registry.async_get_entity_id.side_effect = [
+        "switch.fast_cool",
+        "switch.fast_freeze",
+        "switch.holiday",
+    ]
+    configs = {
+        key: {
+            "type": Platform.SWITCH,
+            "excluded_manufacturer_codes": ["0008"],
+        }
+        for key in ("storage_mode", "freezing_mode", "holiday_mode")
+    }
+    with (
+        patch.object(
+            midea_ac_lan,
+            "MIDEA_DEVICES",
+            {DeviceType.CA: {"entities": configs}},
+        ),
+        patch("custom_components.midea_ac_lan.er.async_get", return_value=registry),
+    ):
+        midea_ac_lan._remove_unsupported_entities(Mock(), device)
+
+    assert registry.async_remove.call_args_list == [
+        call("switch.fast_cool"),
+        call("switch.fast_freeze"),
+        call("switch.holiday"),
+    ]
+
+
 async def test_update_listener_reloads_entry() -> None:
     """Reload the changed config entry."""
     hass = Mock()
@@ -146,7 +189,7 @@ async def test_async_setup_registers_and_runs_services(
     device.device_type = 1
     hass.data[DOMAIN][DEVICES] = {7: device}
 
-    set_attribute(
+    await set_attribute(
         SimpleNamespace(data={"device_id": 7, "attribute": "mapped", "value": 3}),
     )
     device.set_attribute.assert_called_once_with(attr="target", value=3)
@@ -154,32 +197,32 @@ async def test_async_setup_registers_and_runs_services(
     legacy_service_data = set_attribute_schema(
         {"device_id": 7, "attribute": "legacy_mapped", "value": 4},
     )
-    set_attribute(SimpleNamespace(data=legacy_service_data))
+    await set_attribute(SimpleNamespace(data=legacy_service_data))
     device.set_attribute.assert_called_once_with(attr="target", value=4)
     device.set_attribute.reset_mock()
-    set_attribute(
+    await set_attribute(
         SimpleNamespace(data={"device_id": 7, "attribute": "sensor", "value": 3}),
     )
     device.set_attribute.assert_not_called()
 
     device.device_type = DeviceType.AC
-    set_attribute(
+    await set_attribute(
         SimpleNamespace(
             data={"device_id": 7, "attribute": "fan_speed", "value": "auto"},
         ),
     )
     device.set_attribute.assert_called_once_with(attr="fan_speed", value=102)
     device.set_attribute.reset_mock()
-    set_attribute(
+    await set_attribute(
         SimpleNamespace(data={"device_id": 7, "attribute": "fan_speed", "value": 102}),
     )
     device.set_attribute.assert_called_once_with(attr="fan_speed", value=102)
     device.set_attribute.reset_mock()
-    set_attribute(
+    await set_attribute(
         SimpleNamespace(data={"device_id": 7, "attribute": "fan_speed", "value": 103}),
     )
     device.set_attribute.assert_not_called()
-    set_attribute(
+    await set_attribute(
         SimpleNamespace(data={"device_id": 999, "attribute": "mapped", "value": 1}),
     )
 
@@ -194,6 +237,38 @@ async def test_async_setup_registers_and_runs_services(
     send_command(
         SimpleNamespace(data={"device_id": 999, "cmd_type": 2, "cmd_body": "01"}),
     )
+
+
+async def test_set_attribute_service_awaits_ca_transaction(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Route CA mode service requests through the awaited device API."""
+    hass = Mock()
+    hass.data = {}
+    hass.services.async_register = Mock()
+    monkeypatch.setattr(
+        midea_ac_lan,
+        "MIDEA_DEVICES",
+        {DeviceType.CA: {"entities": {"holiday_mode": {"type": Platform.SWITCH}}}},
+    )
+    assert await midea_ac_lan.async_setup(hass, {})
+    set_attribute = hass.services.async_register.call_args_list[0].args[2]
+    device = Mock()
+    device.device_type = DeviceType.CA
+    device.async_set_attribute = AsyncMock()
+    hass.data[DOMAIN][DEVICES] = {7: device}
+
+    await set_attribute(
+        SimpleNamespace(
+            data={"device_id": 7, "attribute": "holiday_mode", "value": True},
+        ),
+    )
+
+    device.async_set_attribute.assert_awaited_once_with(
+        attr="holiday_mode",
+        value=True,
+    )
+    device.set_attribute.assert_not_called()
 
 
 def entry_data(**overrides: object) -> dict[str, object]:
@@ -244,7 +319,9 @@ def setup_hass(device: Mock | None) -> tuple[Mock, Mock, Mock]:
     hass = Mock()
     hass.data = {}
     hass.async_add_import_executor_job = AsyncMock(return_value=device)
-    hass.async_add_executor_job = AsyncMock()
+    # Default the executor to an empty shared credential store so the cloud-control
+    # preparation reads a real mapping; TLS tests override this with a passthrough.
+    hass.async_add_executor_job = AsyncMock(return_value={})
     hass.config_entries.async_forward_entry_setups = AsyncMock()
     hass.config_entries.async_unload_platforms = AsyncMock(return_value=True)
     remove_listener = Mock()
@@ -328,6 +405,52 @@ async def test_async_setup_entry_success_and_stop_cleanup() -> None:
         call(entry.add_update_listener.return_value),
     ]
     entry.add_update_listener.assert_called_once_with(midea_ac_lan.update_listener)
+
+
+async def test_async_setup_entry_backfills_ca_manufacturer_before_platforms() -> None:
+    """Use LAN identity to gate existing Toshiba entries during initial setup."""
+    device = Mock()
+    device.device_type = DeviceType.CA
+    device.device_id = 42
+    device.model = "TOSHIBA"
+    device.subtype = 1
+    device.manufacturer_code = "0008"
+    hass, _, _ = setup_hass(device)
+    hass.async_add_executor_job = AsyncMock(
+        side_effect=lambda target, *args: target(*args),
+    )
+    entry = config_entry(
+        data=entry_data(
+            **{
+                CONF_TYPE: DeviceType.CA,
+                CONF_MANUFACTURER_CODE: None,
+            },
+        ),
+    )
+
+    def update_entry(updated_entry: Mock, **changes: object) -> None:
+        for key, value in changes.items():
+            setattr(updated_entry, key, value)
+
+    hass.config_entries.async_update_entry.side_effect = update_entry
+    with (
+        patch.object(
+            midea_ac_lan,
+            "MIDEA_DEVICES",
+            {DeviceType.CA: {"entities": {}}},
+        ),
+        patch.object(
+            midea_ac_lan,
+            "discover",
+            return_value={42: {CONF_MANUFACTURER_CODE: 8}},
+        ),
+        patch.object(midea_ac_lan, "_remove_unsupported_entities"),
+    ):
+        assert await midea_ac_lan.async_setup_entry(hass, entry)
+
+    selector_args = hass.async_add_import_executor_job.await_args.args
+    assert selector_args[-5] == "0008"
+    hass.config_entries.async_forward_entry_setups.assert_awaited_once()
 
 
 @pytest.mark.parametrize("error", [RuntimeError("forward"), asyncio.CancelledError()])
@@ -419,6 +542,7 @@ async def test_async_migrate_entry_versions() -> None:
     assert hass.config_entries.async_update_entry.call_args_list == [
         call(entry, minor_version=2),
         call(entry, minor_version=3),
+        call(entry, minor_version=4),
     ]
 
     hass.reset_mock()
@@ -480,7 +604,7 @@ async def test_function_num_migration_survives_backfill_retry() -> None:
 
 
 async def test_function_num_chained_migration_is_stateful_and_idempotent() -> None:
-    """Apply the full 2.1-to-2.3 migration and keep the existing entity ID."""
+    """Apply the full 2.1-to-2.4 migration and keep the existing entity ID."""
     hass = Mock()
     entry = config_entry(
         data=entry_data(**{CONF_TYPE: DeviceType.E7}),
@@ -522,7 +646,7 @@ async def test_function_num_chained_migration_is_stateful_and_idempotent() -> No
     ):
         assert await midea_ac_lan.async_migrate_entry(hass, entry)
         assert entry.version == 2
-        assert entry.minor_version == 3
+        assert entry.minor_version == 4
         assert entry.options == {
             CONF_SWITCHES: ["function_num", "work_status"],
         }
@@ -563,11 +687,16 @@ async def test_migrate_function_num_selection_and_entity(
         "number.42_function_no",
         new_unique_id=f"{DOMAIN}.42_function_num",
     )
-    hass.config_entries.async_update_entry.assert_called_once_with(
-        entry,
-        options={CONF_SWITCHES: ["function_num", "work_status"]},
-        minor_version=3,
-    )
+    # 2.2 -> 2.3 renames the control and advances the version; the chained
+    # 2.3 -> 2.4 cloud-credential step then advances it again (no creds to lift).
+    assert hass.config_entries.async_update_entry.call_args_list == [
+        call(
+            entry,
+            options={CONF_SWITCHES: ["function_num", "work_status"]},
+            minor_version=3,
+        ),
+        call(entry, minor_version=4),
+    ]
 
 
 async def test_migrate_function_num_legacy_entity_id() -> None:
@@ -656,13 +785,13 @@ async def test_migrate_function_num_without_legacy_entity(
         assert await midea_ac_lan.async_migrate_entry(hass, entry)
 
     registry.async_update_entity.assert_not_called()
-    hass.config_entries.async_update_entry.assert_called_once_with(
-        entry,
-        minor_version=3,
-    )
+    assert hass.config_entries.async_update_entry.call_args_list == [
+        call(entry, minor_version=3),
+        call(entry, minor_version=4),
+    ]
 
 
-async def test_migrate_non_cooking_entry_to_minor_version_three() -> None:
+async def test_migrate_non_cooking_entry_advances_to_latest_minor_version() -> None:
     """Advance other device entries without applying cooking-device migration."""
     hass = Mock()
     entry = config_entry(
@@ -675,10 +804,78 @@ async def test_migrate_non_cooking_entry_to_minor_version_three() -> None:
         assert await midea_ac_lan.async_migrate_entry(hass, entry)
 
     async_get_registry.assert_not_called()
+    # 2.2 -> 2.3 (non-cooking: no rename) then the chained 2.3 -> 2.4 step.
+    assert hass.config_entries.async_update_entry.call_args_list == [
+        call(entry, minor_version=3),
+        call(entry, minor_version=4),
+    ]
+
+
+async def test_migrate_lifts_cloud_credentials_and_prunes_options() -> None:
+    """2.3 -> 2.4 lifts legacy options credentials and prunes them from the entry."""
+    hass = Mock()
+    hass.async_add_executor_job = AsyncMock()
+    entry = config_entry(
+        options={
+            CONF_ACCOUNT: "user@example.com",
+            CONF_PASSWORD: "secret",
+            CONF_SERVER: "SmartHome",
+            CONF_SWITCHES: ["power"],
+        },
+    )
+    entry.minor_version = 3
+
+    assert await midea_ac_lan.async_migrate_entry(hass, entry)
+
+    # The legacy per-entry credentials are lifted into the shared account.json.
+    hass.async_add_executor_job.assert_awaited_once_with(
+        midea_ac_lan.lift_account_credentials,
+        hass,
+        entry,
+    )
+    # The three credential keys are stripped; unrelated options stay.
     hass.config_entries.async_update_entry.assert_called_once_with(
         entry,
-        minor_version=3,
+        minor_version=4,
+        options={CONF_SWITCHES: ["power"]},
     )
+
+
+async def test_deferred_backfill_still_lifts_cloud_credentials() -> None:
+    """Lift and prune cloud credentials even when the 2.1 backfill defers."""
+    hass = Mock()
+    hass.async_add_executor_job = AsyncMock()
+    entry = config_entry(
+        data=entry_data(**{CONF_TYPE: DeviceType.AC}),
+        options={
+            CONF_ACCOUNT: "user@example.com",
+            CONF_PASSWORD: "secret",
+            CONF_SERVER: "SmartHome",
+            CONF_SWITCHES: ["power"],
+        },
+    )
+    entry.minor_version = 1
+
+    with patch(
+        "custom_components.midea_ac_lan._async_backfill_mac_and_sn",
+        new_callable=AsyncMock,
+        return_value=False,
+    ):
+        assert await midea_ac_lan.async_migrate_entry(hass, entry)
+
+    # The credentials are lifted into account.json despite the deferred backfill.
+    hass.async_add_executor_job.assert_awaited_once_with(
+        midea_ac_lan.lift_account_credentials,
+        hass,
+        entry,
+    )
+    # They are pruned from the entry options without advancing the minor version,
+    # so the entry stays at 2.1 for the mac/sn backfill to retry next start.
+    hass.config_entries.async_update_entry.assert_called_once_with(
+        entry,
+        options={CONF_SWITCHES: ["power"]},
+    )
+    assert entry.minor_version == 1
 
 
 @pytest.mark.parametrize(
@@ -743,6 +940,99 @@ async def test_backfill_executes_discovery_callable() -> None:
     discover_mock.assert_called_once_with(ip_address="192.0.2.1")
 
 
+async def test_backfill_manufacturer_code_from_lan_discovery() -> None:
+    """Persist integer LAN identity so existing Toshiba entries are gated."""
+    data = {
+        CONF_TYPE: DeviceType.CA,
+        CONF_DEVICE_ID: 42,
+        CONF_IP_ADDRESS: "192.0.2.1",
+    }
+    entry = config_entry(data=data, options={CONF_IP_ADDRESS: "192.0.2.2"})
+    hass = Mock()
+    hass.async_add_executor_job = AsyncMock(
+        return_value={42: {CONF_MANUFACTURER_CODE: 8}},
+    )
+
+    assert await midea_ac_lan._async_backfill_manufacturer_code(hass, entry)
+    hass.config_entries.async_update_entry.assert_called_once_with(
+        entry,
+        data={**data, CONF_MANUFACTURER_CODE: "0008"},
+    )
+
+    hass.async_add_executor_job.return_value = {42: {}}
+    assert not await midea_ac_lan._async_backfill_manufacturer_code(hass, entry)
+
+    hass.async_add_executor_job.return_value = {}
+    assert not await midea_ac_lan._async_backfill_manufacturer_code(hass, entry)
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        {CONF_DEVICE_ID: 42},
+        {CONF_IP_ADDRESS: "192.0.2.1"},
+    ],
+)
+async def test_backfill_manufacturer_code_unavailable(
+    data: dict[str, object],
+) -> None:
+    """Leave identity unknown when lookup inputs or discovery are unavailable."""
+    hass = Mock()
+    entry = config_entry(data=data)
+    assert not await midea_ac_lan._async_backfill_manufacturer_code(hass, entry)
+
+    entry = config_entry(
+        data={CONF_DEVICE_ID: 42, CONF_IP_ADDRESS: "192.0.2.1"},
+    )
+    hass.async_add_executor_job = AsyncMock(side_effect=OSError("offline"))
+    assert not await midea_ac_lan._async_backfill_manufacturer_code(hass, entry)
+
+
+@pytest.mark.parametrize(
+    ("raw_code", "canonical_code", "needs_backfill"),
+    [
+        (None, None, True),
+        ("", None, True),
+        ("0008", "0008", False),
+        ("8", "0008", False),
+        (8, "0008", False),
+    ],
+)
+async def test_prepare_manufacturer_code(
+    raw_code: object,
+    canonical_code: str | None,
+    needs_backfill: bool,
+) -> None:
+    """Normalize legacy identities and discover only genuinely unknown ones."""
+    data = {
+        CONF_DEVICE_ID: 42,
+        CONF_IP_ADDRESS: "192.0.2.1",
+        CONF_MANUFACTURER_CODE: raw_code,
+    }
+    entry = config_entry(data=data)
+    hass = Mock()
+    with patch.object(
+        midea_ac_lan,
+        "_async_backfill_manufacturer_code",
+        new_callable=AsyncMock,
+        return_value=True,
+    ) as backfill:
+        assert await midea_ac_lan._async_prepare_manufacturer_code(hass, entry)
+
+    if needs_backfill:
+        backfill.assert_awaited_once_with(hass, entry)
+        hass.config_entries.async_update_entry.assert_not_called()
+    else:
+        backfill.assert_not_awaited()
+        if raw_code == canonical_code:
+            hass.config_entries.async_update_entry.assert_not_called()
+        else:
+            hass.config_entries.async_update_entry.assert_called_once_with(
+                entry,
+                data={**data, CONF_MANUFACTURER_CODE: canonical_code},
+            )
+
+
 async def test_migrate_device_identifiers() -> None:
     """Update only the first identifier-bearing device entry."""
     hass = Mock()
@@ -799,3 +1089,172 @@ async def test_migrate_device_identifiers_skips_empty_entry() -> None:
         device_id="found",
         new_identifiers={(DOMAIN, "456")},
     )
+
+
+def test_load_tls_cert_missing_or_invalid() -> None:
+    """Return None when the per-device record is absent or not a mapping."""
+    hass = Mock()
+    hass.config.path.return_value = "/config/.storage/midea_ac_lan/42.json"
+    with patch.object(midea_ac_lan.Path, "exists", return_value=False):
+        assert midea_ac_lan._load_tls_cert(hass, 42) is None
+    with (
+        patch.object(midea_ac_lan.Path, "exists", return_value=True),
+        patch.object(midea_ac_lan, "load_json", return_value=[]),
+    ):
+        assert midea_ac_lan._load_tls_cert(hass, 42) is None
+
+
+def test_load_tls_cert_restores_storage() -> None:
+    """Deserialize certificate material from the device JSON record."""
+    hass = Mock()
+    hass.config.path.return_value = "/config/.storage/midea_ac_lan/42.json"
+    bundle = Mock()
+    stored = {"tls": "material"}
+    with (
+        patch.object(midea_ac_lan.Path, "exists", return_value=True),
+        patch.object(midea_ac_lan, "load_json", return_value=stored),
+        patch.object(
+            midea_ac_lan,
+            "cert_bundle_from_storage",
+            return_value=bundle,
+        ) as restore,
+    ):
+        assert midea_ac_lan._load_tls_cert(hass, 42) is bundle
+    restore.assert_called_once_with(stored)
+
+
+async def test_async_setup_entry_tls_missing_certificate_fails() -> None:
+    """Reject a TLS entry when its persisted certificate is missing."""
+    hass, _, _ = setup_hass(None)
+    hass.async_add_executor_job.side_effect = lambda func, *args: func(*args)
+    entry = config_entry(
+        data=entry_data(**{CONF_TLS: True, CONF_PROTOCOL: ProtocolVersion.V3}),
+    )
+    with patch.object(
+        midea_ac_lan,
+        "_load_tls_cert",
+        return_value=None,
+    ):
+        assert not await midea_ac_lan.async_setup_entry(hass, entry)
+    hass.async_add_import_executor_job.assert_not_awaited()
+
+
+async def test_async_setup_entry_tls_success_threads_cert_bundle() -> None:
+    """Provision a certificate and pass the bundle to device_selector."""
+    device = Mock()
+    device.device_type = 1
+    device.device_id = 42
+    device.model = "MODEL"
+    device.subtype = 1
+    hass, _, _ = setup_hass(device)
+    hass.async_add_executor_job.side_effect = lambda func, *args: func(*args)
+    bundle = Mock()
+    entry = config_entry(
+        data=entry_data(**{CONF_TLS: True, CONF_PROTOCOL: ProtocolVersion.V3}),
+    )
+    with (
+        patch.object(midea_ac_lan, "_load_tls_cert", return_value=bundle),
+        patch.object(midea_ac_lan, "load_account_credentials", return_value={}),
+        patch.object(midea_ac_lan, "build_cloud_sender", return_value=None),
+        patch.object(midea_ac_lan, "MIDEA_DEVICES", {1: {"entities": {}}}),
+        patch.object(midea_ac_lan, "_remove_unsupported_entities"),
+    ):
+        assert await midea_ac_lan.async_setup_entry(hass, entry)
+    # device_selector's trailing args are (cert_bundle, cloud_send_factory,
+    # cloud_only). Without cloud control the bundle is still threaded and the
+    # device stays on its LAN path.
+    args = hass.async_add_import_executor_job.await_args.args
+    assert args[-3] is bundle
+    assert args[-2] is None
+    assert args[-1] is False
+
+
+async def test_async_setup_entry_tls_cloud_control_threads_factory(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Route a dead-LAN TLS device over the cloud transparent sender."""
+    device = Mock()
+    device.device_type = 1
+    device.device_id = 42
+    device.model = "MODEL"
+    device.subtype = 1
+    hass, _, _ = setup_hass(device)
+    hass.async_add_executor_job.side_effect = lambda func, *args: func(*args)
+    bundle = Mock()
+    sender = Mock()
+    credentials = {CONF_ACCOUNT: "user@example.com", "password": "secret"}
+    entry = config_entry(
+        data=entry_data(**{CONF_TLS: True, CONF_PROTOCOL: ProtocolVersion.V3}),
+    )
+    with (
+        patch.object(midea_ac_lan, "_load_tls_cert", return_value=bundle),
+        patch.object(
+            midea_ac_lan,
+            "load_account_credentials",
+            return_value=credentials,
+        ),
+        patch.object(
+            midea_ac_lan,
+            "build_cloud_sender",
+            return_value=sender,
+        ) as build_sender,
+        patch.object(midea_ac_lan, "MIDEA_DEVICES", {1: {"entities": {}}}),
+        patch.object(midea_ac_lan, "_remove_unsupported_entities"),
+        caplog.at_level(logging.DEBUG, logger="custom_components.midea_ac_lan"),
+    ):
+        assert await midea_ac_lan.async_setup_entry(hass, entry)
+    # The lifted credentials are cached for the on-loop report coordinators.
+    assert hass.data[DOMAIN][CLOUD_CREDENTIALS] is credentials
+    build_sender.assert_called_once_with(hass, entry, 42)
+    # A cloud-controlled device threads the sender and runs cloud-only.
+    args = hass.async_add_import_executor_job.await_args.args
+    assert args[-3] is bundle
+    assert args[-2] is sender
+    assert args[-1] is True
+    device.open.assert_awaited_once_with()
+    # The setup logs a cloud-only marker so a debug log shows the run mode.
+    assert any(
+        "cloud-only control mode enabled" in record.message for record in caplog.records
+    )
+
+
+async def test_prepare_cloud_control_preserves_populated_cache() -> None:
+    """Keep a seeded credential cache when this entry's own read came back empty."""
+    hass = Mock()
+    populated = {CONF_ACCOUNT: "user@example.com", CONF_SERVER: "SmartHome"}
+    hass.data = {DOMAIN: {CLOUD_CREDENTIALS: populated}}
+    # This entry raced ahead of the one that seeds account.json, so it reads no
+    # account; the cache another entry already populated must survive.
+    hass.async_add_executor_job = AsyncMock(return_value={CONF_ACCOUNT: None})
+
+    with patch.object(midea_ac_lan, "build_cloud_sender", return_value=None):
+        factory, cloud_only = await midea_ac_lan._prepare_cloud_control(
+            hass,
+            config_entry(),
+            42,
+        )
+
+    assert factory is None
+    assert cloud_only is False
+    assert hass.data[DOMAIN][CLOUD_CREDENTIALS] is populated
+
+
+async def test_prepare_cloud_control_caches_when_no_prior_account() -> None:
+    """Seed the cache from an account-less read when nothing is cached yet."""
+    hass = Mock()
+    hass.data = {}
+    credentials = {CONF_ACCOUNT: None, CONF_PASSWORD: None, CONF_SERVER: None}
+    hass.async_add_executor_job = AsyncMock(return_value=credentials)
+
+    with patch.object(midea_ac_lan, "build_cloud_sender", return_value=None):
+        factory, cloud_only = await midea_ac_lan._prepare_cloud_control(
+            hass,
+            config_entry(),
+            42,
+        )
+
+    assert factory is None
+    assert cloud_only is False
+    # Even an account-less read is cached so resolve_cloud_credentials later finds
+    # a mapping instead of a missing key.
+    assert hass.data[DOMAIN][CLOUD_CREDENTIALS] is credentials

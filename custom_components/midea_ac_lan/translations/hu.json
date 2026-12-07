@@ -927,14 +927,17 @@
       "menu_mark": {
         "name": "Menüjelölés"
       },
+      "fan": {
+        "name": "Ventilátor"
+      },
+      "light": {
+        "name": "Világítás"
+      },
+      "aux_load": {
+        "name": "Segédterhelés"
+      },
       "half_heat": {
         "name": "Féltartályos fűtés"
-      },
-      "bottom_heat": {
-        "name": "Alsó tartályfűtés"
-      },
-      "top_heat": {
-        "name": "Felső tartályfűtés"
       },
       "fast_hot_power": {
         "name": "Gyorsfűtés"
@@ -944,6 +947,9 @@
       }
     },
     "button": {
+      "filter_reset": {
+        "name": "Szűrőemlékeztető visszaállítása"
+      },
       "start_delayed": {
         "name": "Késleltetett indítás"
       },
@@ -1032,6 +1038,9 @@
       },
       "curtain_position": {
         "name": "Pozíció"
+      },
+      "storage_set_time": {
+        "name": "Tárolás időtartama"
       },
       "delay_minutes": {
         "name": "Késleltetés"
@@ -1233,6 +1242,9 @@
       },
       "right_temp_set": {
         "name": "Jobb égő: Célhőmérséklet"
+      },
+      "target_temperature": {
+        "name": "Célhőmérséklet"
       }
     },
     "select": {
@@ -1260,7 +1272,38 @@
         }
       },
       "program": {
-        "name": "Program"
+        "name": "Program",
+        "state": {
+          "auto_wash": "Automatikus",
+          "strong_wash": "Intenzív",
+          "standard_wash": "Normál",
+          "universal_wash": "Univerzális",
+          "eco_wash": "ECO",
+          "glass_wash": "Üveg",
+          "hour_wash": "1 óra",
+          "fast_wash": "Gyors",
+          "soak_wash": "Áztatás",
+          "90min": "90 perc",
+          "self_clean": "Öntisztítás",
+          "fruit_wash": "Gyümölcs",
+          "self_define": "Egyéni",
+          "germ": "Csírátlanítás",
+          "whisper_wash": "Csendes",
+          "bowl_wash": "Tálak",
+          "kill_germ": "Higiénia",
+          "sea_food_wash": "Tenger gyümölcsei",
+          "hot_pot_wash": "Hot pot",
+          "quiet_night_wash": "Csendes éjszaka",
+          "less_wash": "Kímélő",
+          "max_rapid_wash": "Ultragyors",
+          "oil_net_wash": "Zsírszűrő",
+          "cloud_wash": "Felhőprogram",
+          "single_dry": "Csak szárítás",
+          "single_disinfect": "Csak fertőtlenítés",
+          "high_temp_wash": "Magas hőmérséklet",
+          "wash_dry": "Mosás és szárítás",
+          "anion1": "Ionos frissítés"
+        }
       },
       "load": {
         "name": "Töltet",
@@ -1376,7 +1419,12 @@
           "furring_clean": "Vízkőmentesítés",
           "disinfect": "Fertőtlenítés",
           "vegetable": "Zöldség",
-          "chop": "Aprított étel"
+          "chop": "Aprított étel",
+          "none": "Kézi",
+          "red_wine": "Vörösbor",
+          "white_wine": "Fehérbor",
+          "sparkling": "Pezsgő",
+          "beer": "Sör"
         }
       },
       "oscillation_angle": {
@@ -1403,7 +1451,39 @@
         "name": "Tilting Angle"
       },
       "wash_mode": {
-        "name": "Mosási mód"
+        "name": "Mosási mód",
+        "state": {
+          "neutral_gear": "Nincs",
+          "auto_wash": "Automatikus",
+          "strong_wash": "Intenzív",
+          "standard_wash": "Normál",
+          "universal_wash": "Univerzális",
+          "eco_wash": "ECO",
+          "glass_wash": "Üveg",
+          "hour_wash": "1 óra",
+          "fast_wash": "Gyors",
+          "soak_wash": "Áztatás",
+          "90min": "90 perc",
+          "self_clean": "Öntisztítás",
+          "fruit_wash": "Gyümölcs",
+          "self_define": "Egyéni",
+          "germ": "Csírátlanítás",
+          "whisper_wash": "Csendes",
+          "bowl_wash": "Tálak",
+          "kill_germ": "Higiénia",
+          "sea_food_wash": "Tenger gyümölcsei",
+          "hot_pot_wash": "Hot pot",
+          "quiet_night_wash": "Csendes éjszaka",
+          "less_wash": "Kímélő",
+          "max_rapid_wash": "Ultragyors",
+          "oil_net_wash": "Zsírszűrő",
+          "cloud_wash": "Felhőprogram",
+          "single_dry": "Csak szárítás",
+          "single_disinfect": "Csak fertőtlenítés",
+          "high_temp_wash": "Magas hőmérséklet",
+          "wash_dry": "Mosás és szárítás",
+          "anion1": "Ionos frissítés"
+        }
       },
       "water_level_set": {
         "name": "Water Level Setting"
@@ -1799,19 +1879,73 @@
         "name": "Szárítógép energiafogyasztás"
       },
       "dishwasher_mode": {
-        "name": "Mode"
+        "name": "Mód",
+        "state": {
+          "neutral_gear": "Nincs",
+          "auto_wash": "Automatikus",
+          "strong_wash": "Intenzív",
+          "standard_wash": "Normál",
+          "universal_wash": "Univerzális",
+          "eco_wash": "ECO",
+          "glass_wash": "Üveg",
+          "hour_wash": "1 óra",
+          "fast_wash": "Gyors",
+          "soak_wash": "Áztatás",
+          "90min": "90 perc",
+          "self_clean": "Öntisztítás",
+          "fruit_wash": "Gyümölcs",
+          "self_define": "Egyéni",
+          "germ": "Csírátlanítás",
+          "whisper_wash": "Csendes",
+          "bowl_wash": "Tálak",
+          "kill_germ": "Higiénia",
+          "sea_food_wash": "Tenger gyümölcsei",
+          "hot_pot_wash": "Hot pot",
+          "quiet_night_wash": "Csendes éjszaka",
+          "less_wash": "Kímélő",
+          "max_rapid_wash": "Ultragyors",
+          "oil_net_wash": "Zsírszűrő",
+          "cloud_wash": "Felhőprogram",
+          "single_dry": "Csak szárítás",
+          "single_disinfect": "Csak fertőtlenítés",
+          "high_temp_wash": "Magas hőmérséklet",
+          "wash_dry": "Mosás és szárítás",
+          "anion1": "Ionos frissítés"
+        }
       },
       "dishwasher_status": {
-        "name": "Status"
+        "name": "Állapot",
+        "state": {
+          "power_off": "Kikapcsolva",
+          "cancel": "Tétlen",
+          "delay": "Késleltetett indítás",
+          "running": "Működik",
+          "error": "Hiba"
+        }
       },
       "dishwasher_progress": {
-        "name": "Progress"
+        "name": "Folyamat",
+        "state": {
+          "idle": "Tétlen",
+          "pre_wash": "Előmosás",
+          "wash": "Mosás",
+          "rinse": "Öblítés",
+          "dry": "Szárítás",
+          "complete": "Befejezve"
+        }
       },
       "operator": {
-        "name": "Futási állapot"
+        "name": "Futási állapot",
+        "state": {
+          "start": "Működik",
+          "pause": "Szüneteltetve"
+        }
       },
       "wrong_operation": {
         "name": "Hibás művelet"
+      },
+      "filter_wash_time": {
+        "name": "A szűrő tisztítása óta eltelt mosogatási idő"
       },
       "dry_set_min": {
         "name": "Szárítási idő"
@@ -2561,6 +2695,24 @@
       },
       "compressor_voltage": {
         "name": "Kompresszor feszültség"
+      },
+      "compressor_cumulative_hours": {
+        "name": "A kompresszor összesített üzemideje"
+      },
+      "defrost_phase": {
+        "name": "Leolvasztási fázis",
+        "state": {
+          "inactive": "Inaktív",
+          "starting": "Indítás",
+          "active": "Aktív",
+          "ending": "Befejezés"
+        }
+      },
+      "outdoor_fan_target_speed": {
+        "name": "A kültéri ventilátor célfordulatszáma"
+      },
+      "compressor_current_runtime": {
+        "name": "A kompresszor aktuális üzemideje (készülékérték)"
       },
       "compressor_power": {
         "name": "Kompresszor teljesítmény"
@@ -4503,6 +4655,42 @@
       "tips_code": {
         "name": "Tájékoztató kód"
       },
+      "ambient_temperature": {
+        "name": "Környezeti hőmérséklet"
+      },
+      "compressor_level": {
+        "name": "Kompresszor fokozat"
+      },
+      "compressor_energy": {
+        "name": "Kompresszor energiája"
+      },
+      "estimated_total_energy": {
+        "name": "Becsült teljes energia"
+      },
+      "uptime": {
+        "name": "Üzemidő"
+      },
+      "defrost_time": {
+        "name": "Leolvasztási idő"
+      },
+      "aux_load_time": {
+        "name": "Segédterhelés ideje"
+      },
+      "fan_time": {
+        "name": "Ventilátor ideje"
+      },
+      "light_time": {
+        "name": "Világítás ideje"
+      },
+      "cabinet_sensor_raw": {
+        "name": "Belső érzékelő (nyers)"
+      },
+      "defrost_sensor_raw": {
+        "name": "Leolvasztás érzékelő (nyers)"
+      },
+      "ambient_sensor_raw": {
+        "name": "Környezeti érzékelő (nyers)"
+      },
       "heat_water_level": {
         "name": "Melegvízszint"
       },
@@ -4520,6 +4708,13 @@
       }
     },
     "switch": {
+      "storage_mode": {
+        "name": "Gyors hűtés"
+      },
+      "freezing_mode": {
+        "name": "Gyorsfagyasztás"
+      },
+
       "db_power": {
         "name": "Mosógép bekapcsolás"
       },
@@ -4600,9 +4795,6 @@
       },
       "memory": {
         "name": "Memo U"
-      },
-      "eplus": {
-        "name": "Kapacitás Plusz"
       },
       "fast_dhw": {
         "name": "Fast DHW"
@@ -4708,6 +4900,12 @@
       },
       "sterilization": {
         "name": "Sterilizálás"
+      },
+      "dry_setting": {
+        "name": "Szárítás kapcsoló"
+      },
+      "dry_setting_7600644c": {
+        "name": "Fertőtlenítés és szárítás"
       },
       "storage": {
         "name": "Storage"
@@ -4865,6 +5063,9 @@
       "b7_lock": {
         "name": "Panelzár"
       },
+      "eplus": {
+        "name": "Kapacitás Plusz"
+      },
       "efficient": {
         "name": "Intelligens energiatakarékosság"
       }
@@ -4889,7 +5090,11 @@
           "refresh_interval": "Frissítési intervallum (0 azt jelenti, hogy nincs aktív frissítés)",
           "sensors": "Extra érzékelők",
           "switches": "Extra vezérlők",
-          "customize": "Személyre szabás"
+          "customize": "Személyre szabás",
+          "cloud_control": "Az eszköz vezérlése a Midea-felhőn keresztül (LAN-vezérlés nélküli eszközökhöz; minden forgalmat a Midea szerverein keresztül küld)",
+          "account": "Midea-felhőfiók (a használati statisztika érzékelőihez és a felhővezérléshez)",
+          "password": "A Midea-felhőfiók jelszava (a használati statisztika érzékelőihez és a felhővezérléshez)",
+          "server": "A fiók Midea-felhőkiszolgálója (a használati statisztika érzékelőihez és a felhővezérléshez)"
         },
         "title": "Konfigurálás"
       }
