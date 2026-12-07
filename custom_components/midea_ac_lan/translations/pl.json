@@ -935,6 +935,15 @@
       },
       "aux_load": {
         "name": "Obciążenie pomocnicze"
+      },
+      "half_heat": {
+        "name": "Grzanie połowy zbiornika"
+      },
+      "fast_hot_power": {
+        "name": "Szybkie grzanie"
+      },
+      "water_flow": {
+        "name": "Przepływ wody"
       }
     },
     "button": {
@@ -4715,6 +4724,21 @@
       },
       "ambient_sensor_raw": {
         "name": "Czujnik otoczenia (surowy)"
+      },
+      "heat_water_level": {
+        "name": "Poziom ciepłej wody"
+      },
+      "in_temperature": {
+        "name": "Temperatura wlotowa"
+      },
+      "day_water_consumption": {
+        "name": "Dzienne zużycie wody"
+      },
+      "volume": {
+        "name": "Pojemność zbiornika"
+      },
+      "rate": {
+        "name": "Moc znamionowa"
       }
     },
     "switch": {
@@ -5075,6 +5099,12 @@
       },
       "b7_lock": {
         "name": "Blokada panelu"
+      },
+      "eplus": {
+        "name": "Zwiększona pojemność"
+      },
+      "efficient": {
+        "name": "Inteligentne oszczędzanie energii"
       }
     },
     "water_heater": {

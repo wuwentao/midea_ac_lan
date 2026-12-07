@@ -935,6 +935,15 @@
       },
       "aux_load": {
         "name": "Carga auxiliar"
+      },
+      "half_heat": {
+        "name": "Calentamiento de medio depósito"
+      },
+      "fast_hot_power": {
+        "name": "Calentamiento rápido"
+      },
+      "water_flow": {
+        "name": "Flujo de agua"
       }
     },
     "button": {
@@ -4681,6 +4690,21 @@
       },
       "ambient_sensor_raw": {
         "name": "Sensor ambiente (sin procesar)"
+      },
+      "heat_water_level": {
+        "name": "Nivel de agua caliente"
+      },
+      "in_temperature": {
+        "name": "Temperatura de entrada"
+      },
+      "day_water_consumption": {
+        "name": "Consumo diario de agua"
+      },
+      "volume": {
+        "name": "Volumen del depósito"
+      },
+      "rate": {
+        "name": "Potencia nominal"
       }
     },
     "switch": {
@@ -5041,6 +5065,12 @@
       },
       "b7_lock": {
         "name": "Bloqueo del panel"
+      },
+      "eplus": {
+        "name": "Capacidad extra"
+      },
+      "efficient": {
+        "name": "Ahorro de energía inteligente"
       }
     },
     "water_heater": {

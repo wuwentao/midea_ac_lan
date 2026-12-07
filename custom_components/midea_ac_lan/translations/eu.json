@@ -935,6 +935,15 @@
       },
       "aux_load": {
         "name": "Karga osagarria"
+      },
+      "half_heat": {
+        "name": "Depositu erdiaren beroketa"
+      },
+      "fast_hot_power": {
+        "name": "Beroketa azkarra"
+      },
+      "water_flow": {
+        "name": "Ur-emaria"
       }
     },
     "button": {
@@ -4715,6 +4724,21 @@
       },
       "ambient_sensor_raw": {
         "name": "Giro sentsorea (gordina)"
+      },
+      "heat_water_level": {
+        "name": "Ur beroaren maila"
+      },
+      "in_temperature": {
+        "name": "Sarrerako tenperatura"
+      },
+      "day_water_consumption": {
+        "name": "Eguneko ur-kontsumoa"
+      },
+      "volume": {
+        "name": "Deposituaren bolumena"
+      },
+      "rate": {
+        "name": "Potentzia nominala"
       }
     },
     "switch": {
@@ -5075,6 +5099,12 @@
       },
       "b7_lock": {
         "name": "Panelaren blokeoa"
+      },
+      "eplus": {
+        "name": "Edukiera gehigarria"
+      },
+      "efficient": {
+        "name": "Energia aurrezte adimenduna"
       }
     },
     "water_heater": {

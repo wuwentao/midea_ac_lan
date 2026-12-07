@@ -935,6 +935,15 @@
       },
       "aux_load": {
         "name": "Pomocná záťaž"
+      },
+      "half_heat": {
+        "name": "Ohrev polovice nádrže"
+      },
+      "fast_hot_power": {
+        "name": "Rýchly ohrev"
+      },
+      "water_flow": {
+        "name": "Prietok vody"
       }
     },
     "button": {
@@ -4681,6 +4690,21 @@
       },
       "ambient_sensor_raw": {
         "name": "Okolitý snímač (surový)"
+      },
+      "heat_water_level": {
+        "name": "Hladina teplej vody"
+      },
+      "in_temperature": {
+        "name": "Teplota prívodnej vody"
+      },
+      "day_water_consumption": {
+        "name": "Denná spotreba vody"
+      },
+      "volume": {
+        "name": "Objem nádrže"
+      },
+      "rate": {
+        "name": "Menovitý výkon"
       }
     },
     "switch": {
@@ -5041,6 +5065,12 @@
       },
       "b7_lock": {
         "name": "Zámok panela"
+      },
+      "eplus": {
+        "name": "Zvýšená kapacita"
+      },
+      "efficient": {
+        "name": "Inteligentná úspora energie"
       }
     },
     "water_heater": {

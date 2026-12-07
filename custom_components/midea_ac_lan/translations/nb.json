@@ -935,6 +935,15 @@
       },
       "aux_load": {
         "name": "Tilleggslast"
+      },
+      "half_heat": {
+        "name": "Oppvarming av halv tank"
+      },
+      "fast_hot_power": {
+        "name": "Hurtigoppvarming"
+      },
+      "water_flow": {
+        "name": "Vannstrøm"
       }
     },
     "button": {
@@ -4715,6 +4724,21 @@
       },
       "ambient_sensor_raw": {
         "name": "Omgivelsessensor (råverdi)"
+      },
+      "heat_water_level": {
+        "name": "Varmtvannsnivå"
+      },
+      "in_temperature": {
+        "name": "Inntakstemperatur"
+      },
+      "day_water_consumption": {
+        "name": "Daglig vannforbruk"
+      },
+      "volume": {
+        "name": "Tankvolum"
+      },
+      "rate": {
+        "name": "Nominell effekt"
       }
     },
     "switch": {
@@ -5075,6 +5099,12 @@
       },
       "b7_lock": {
         "name": "Panellås"
+      },
+      "eplus": {
+        "name": "Ekstra kapasitet"
+      },
+      "efficient": {
+        "name": "Smart strømsparing"
       }
     },
     "water_heater": {

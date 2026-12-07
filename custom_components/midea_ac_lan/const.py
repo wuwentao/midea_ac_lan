@@ -2,6 +2,7 @@
 
 from enum import IntEnum
 from typing import Any, cast
+from weakref import WeakKeyDictionary
 
 from homeassistant.const import Platform
 from midealan.cloud import SUPPORTED_CLOUDS
@@ -64,6 +65,8 @@ EXTRA_CONTROL = [
     Platform.LIGHT,
     *EXTRA_SWITCH,
 ]
+
+PENDING_MODE_COMMANDS: WeakKeyDictionary[object, tuple[str, bool]] = WeakKeyDictionary()
 ALL_PLATFORM = EXTRA_SENSOR + EXTRA_CONTROL
 
 
@@ -155,6 +158,34 @@ def normalize_entity_options(
         if any(alias in selected_options for alias in aliases):
             normalized.add(str(entity_key))
     return normalized
+
+
+def pending_mode_command(device: object) -> tuple[str, bool] | None:
+    """Return the latest unreported mutually exclusive mode request.
+
+    Returns
+    -------
+    The pending state attribute and requested enabled value, if any.
+
+    """
+    return PENDING_MODE_COMMANDS.get(device)
+
+
+def set_pending_mode_command(
+    device: object,
+    attribute: str,
+    value: bool | None,
+) -> None:
+    """Track the latest requested mode until a device status report arrives."""
+    if value is None:
+        PENDING_MODE_COMMANDS.pop(device, None)
+    else:
+        PENDING_MODE_COMMANDS[device] = (attribute, value)
+
+
+def clear_pending_mode_command(device: object) -> None:
+    """Clear the latest unreported mutually exclusive mode request."""
+    set_pending_mode_command(device, "", None)
 
 
 class FanSpeed(IntEnum):

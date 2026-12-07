@@ -152,7 +152,7 @@ async def test_update_listener_reloads_entry() -> None:
     hass.config_entries.async_reload.assert_awaited_once_with("entry")
 
 
-async def test_async_setup_registers_and_runs_services(
+async def test_async_setup_registers_and_runs_services(  # ruff:ignore[too-many-statements]
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Register service schemas and exercise valid and invalid service calls."""
@@ -166,6 +166,14 @@ async def test_async_setup_registers_and_runs_services(
                 "mapped": {
                     "type": Platform.SWITCH,
                     "attribute": "target",
+                },
+                "mode": {
+                    "type": Platform.SWITCH,
+                    "off_only_when_active": True,
+                },
+                "other_mode": {
+                    "type": Platform.SWITCH,
+                    "off_only_when_active": True,
                 },
                 "sensor": {"type": Platform.SENSOR},
             },
@@ -187,6 +195,7 @@ async def test_async_setup_registers_and_runs_services(
     send_command = hass.services.async_register.call_args_list[1].args[2]
     device = Mock()
     device.device_type = 1
+    device.get_attribute.return_value = False
     hass.data[DOMAIN][DEVICES] = {7: device}
 
     await set_attribute(
@@ -204,6 +213,44 @@ async def test_async_setup_registers_and_runs_services(
         SimpleNamespace(data={"device_id": 7, "attribute": "sensor", "value": 3}),
     )
     device.set_attribute.assert_not_called()
+    await set_attribute(
+        SimpleNamespace(data={"device_id": 7, "attribute": "mode", "value": False}),
+    )
+    device.set_attribute.assert_not_called()
+    device.get_attribute.return_value = True
+    await set_attribute(
+        SimpleNamespace(data={"device_id": 7, "attribute": "mode", "value": False}),
+    )
+    device.set_attribute.assert_called_once_with(attr="mode", value=False)
+    device.set_attribute.reset_mock()
+    device.get_attribute.return_value = False
+    await set_attribute(
+        SimpleNamespace(data={"device_id": 7, "attribute": "mode", "value": True}),
+    )
+    await set_attribute(
+        SimpleNamespace(data={"device_id": 7, "attribute": "mode", "value": False}),
+    )
+    assert device.set_attribute.call_args_list == [
+        call(attr="mode", value=True),
+        call(attr="mode", value=False),
+    ]
+    device.set_attribute.reset_mock()
+    await set_attribute(
+        SimpleNamespace(data={"device_id": 7, "attribute": "mode", "value": True}),
+    )
+    await set_attribute(
+        SimpleNamespace(
+            data={"device_id": 7, "attribute": "other_mode", "value": True},
+        ),
+    )
+    await set_attribute(
+        SimpleNamespace(data={"device_id": 7, "attribute": "mode", "value": False}),
+    )
+    assert device.set_attribute.call_args_list == [
+        call(attr="mode", value=True),
+        call(attr="other_mode", value=True),
+    ]
+    device.set_attribute.reset_mock()
 
     device.device_type = DeviceType.AC
     await set_attribute(

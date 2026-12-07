@@ -935,6 +935,15 @@
       },
       "aux_load": {
         "name": "Yardımcı Yük"
+      },
+      "half_heat": {
+        "name": "Yarım depo ısıtma"
+      },
+      "fast_hot_power": {
+        "name": "Hızlı ısıtma"
+      },
+      "water_flow": {
+        "name": "Su akışı"
       }
     },
     "button": {
@@ -4715,6 +4724,21 @@
       },
       "ambient_sensor_raw": {
         "name": "Ortam Sensörü (Ham)"
+      },
+      "heat_water_level": {
+        "name": "Sıcak su seviyesi"
+      },
+      "in_temperature": {
+        "name": "Giriş sıcaklığı"
+      },
+      "day_water_consumption": {
+        "name": "Günlük su tüketimi"
+      },
+      "volume": {
+        "name": "Depo hacmi"
+      },
+      "rate": {
+        "name": "Nominal güç"
       }
     },
     "switch": {
@@ -5075,6 +5099,12 @@
       },
       "b7_lock": {
         "name": "Panel kilidi"
+      },
+      "eplus": {
+        "name": "Ek kapasite"
+      },
+      "efficient": {
+        "name": "Akıllı enerji tasarrufu"
       }
     },
     "water_heater": {

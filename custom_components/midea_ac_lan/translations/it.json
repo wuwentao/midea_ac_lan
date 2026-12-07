@@ -935,6 +935,15 @@
       },
       "aux_load": {
         "name": "Carico ausiliario"
+      },
+      "half_heat": {
+        "name": "Riscaldamento metà serbatoio"
+      },
+      "fast_hot_power": {
+        "name": "Riscaldamento rapido"
+      },
+      "water_flow": {
+        "name": "Flusso d'acqua"
       }
     },
     "button": {
@@ -4675,6 +4684,21 @@
       },
       "ambient_sensor_raw": {
         "name": "Sensore ambiente (grezzo)"
+      },
+      "heat_water_level": {
+        "name": "Livello acqua calda"
+      },
+      "in_temperature": {
+        "name": "Temperatura ingresso"
+      },
+      "day_water_consumption": {
+        "name": "Consumo giornaliero acqua"
+      },
+      "volume": {
+        "name": "Volume serbatoio"
+      },
+      "rate": {
+        "name": "Potenza nominale"
       }
     },
     "switch": {
@@ -5032,6 +5056,12 @@
       },
       "b7_lock": {
         "name": "Blocco pannello"
+      },
+      "eplus": {
+        "name": "Capacità Plus"
+      },
+      "efficient": {
+        "name": "Risparmio energetico intelligente"
       }
     },
     "water_heater": {

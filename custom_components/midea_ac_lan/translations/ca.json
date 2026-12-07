@@ -935,6 +935,15 @@
       },
       "aux_load": {
         "name": "Càrrega auxiliar"
+      },
+      "half_heat": {
+        "name": "Escalfament de mig dipòsit"
+      },
+      "fast_hot_power": {
+        "name": "Escalfament ràpid"
+      },
+      "water_flow": {
+        "name": "Flux d'aigua"
       }
     },
     "button": {
@@ -4715,6 +4724,21 @@
       },
       "ambient_sensor_raw": {
         "name": "Sensor ambient (brut)"
+      },
+      "heat_water_level": {
+        "name": "Nivell d'aigua calenta"
+      },
+      "in_temperature": {
+        "name": "Temperatura d'entrada"
+      },
+      "day_water_consumption": {
+        "name": "Consum diari d'aigua"
+      },
+      "volume": {
+        "name": "Volum del dipòsit"
+      },
+      "rate": {
+        "name": "Potència nominal"
       }
     },
     "switch": {
@@ -5075,6 +5099,12 @@
       },
       "b7_lock": {
         "name": "Bloqueig del tauler"
+      },
+      "eplus": {
+        "name": "Capacitat extra"
+      },
+      "efficient": {
+        "name": "Estalvi d'energia intel·ligent"
       }
     },
     "water_heater": {

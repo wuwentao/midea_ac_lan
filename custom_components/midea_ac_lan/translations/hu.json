@@ -935,6 +935,15 @@
       },
       "aux_load": {
         "name": "Segédterhelés"
+      },
+      "half_heat": {
+        "name": "Féltartályos fűtés"
+      },
+      "fast_hot_power": {
+        "name": "Gyorsfűtés"
+      },
+      "water_flow": {
+        "name": "Vízáramlás"
       }
     },
     "button": {
@@ -4681,6 +4690,21 @@
       },
       "ambient_sensor_raw": {
         "name": "Környezeti érzékelő (nyers)"
+      },
+      "heat_water_level": {
+        "name": "Melegvízszint"
+      },
+      "in_temperature": {
+        "name": "Belépő víz hőmérséklete"
+      },
+      "day_water_consumption": {
+        "name": "Napi vízfogyasztás"
+      },
+      "volume": {
+        "name": "Tartály térfogata"
+      },
+      "rate": {
+        "name": "Névleges teljesítmény"
       }
     },
     "switch": {
@@ -5038,6 +5062,12 @@
       },
       "b7_lock": {
         "name": "Panelzár"
+      },
+      "eplus": {
+        "name": "Kapacitás Plusz"
+      },
+      "efficient": {
+        "name": "Intelligens energiatakarékosság"
       }
     },
     "water_heater": {

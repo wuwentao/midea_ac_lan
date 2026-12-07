@@ -935,6 +935,15 @@
       },
       "aux_load": {
         "name": "輔助負載"
+      },
+      "half_heat": {
+        "name": "半膽加熱"
+      },
+      "fast_hot_power": {
+        "name": "快速加熱"
+      },
+      "water_flow": {
+        "name": "水流"
       }
     },
     "button": {
@@ -4715,6 +4724,21 @@
       },
       "ambient_sensor_raw": {
         "name": "環境感測器（原始值）"
+      },
+      "heat_water_level": {
+        "name": "熱水量"
+      },
+      "in_temperature": {
+        "name": "進水溫度"
+      },
+      "day_water_consumption": {
+        "name": "當日用水量"
+      },
+      "volume": {
+        "name": "內膽容量"
+      },
+      "rate": {
+        "name": "額定功率"
       }
     },
     "switch": {
@@ -5075,6 +5099,12 @@
       },
       "b7_lock": {
         "name": "面板鎖"
+      },
+      "eplus": {
+        "name": "增容"
+      },
+      "efficient": {
+        "name": "智慧省電"
       }
     },
     "water_heater": {

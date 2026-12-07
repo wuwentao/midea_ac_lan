@@ -935,6 +935,15 @@
       },
       "aux_load": {
         "name": "Auxiliary Load"
+      },
+      "half_heat": {
+        "name": "Half Tank Heating"
+      },
+      "fast_hot_power": {
+        "name": "Fast Heating"
+      },
+      "water_flow": {
+        "name": "Water Flow"
       }
     },
     "button": {
@@ -4715,6 +4724,21 @@
       },
       "ambient_sensor_raw": {
         "name": "Ambient Sensor (Raw)"
+      },
+      "heat_water_level": {
+        "name": "Heated Water Level"
+      },
+      "in_temperature": {
+        "name": "Inlet Temperature"
+      },
+      "day_water_consumption": {
+        "name": "Daily Water Consumption"
+      },
+      "volume": {
+        "name": "Tank Volume"
+      },
+      "rate": {
+        "name": "Rated Power"
       }
     },
     "switch": {
@@ -5075,6 +5099,12 @@
       },
       "b7_lock": {
         "name": "Panel Lock"
+      },
+      "eplus": {
+        "name": "Capacity Plus"
+      },
+      "efficient": {
+        "name": "Smart Power Saving"
       }
     },
     "water_heater": {

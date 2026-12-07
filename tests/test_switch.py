@@ -174,6 +174,66 @@ def test_optimistic_switch_state(
     assert entity.is_on
 
 
+def test_configured_switch_skips_inactive_off(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Registry-configured switches can suppress unsafe inactive off commands."""
+    install_config(
+        {"mode": {"type": Platform.SWITCH, "off_only_when_active": True}},
+    )
+    device, values = device_factory(attributes={"mode": False})
+    entity = MideaSwitch(device, "mode")
+
+    entity.turn_off()
+    assert device.set_attribute.call_count == 0
+    values["mode"] = True
+    entity.turn_off()
+    assert device.set_attribute.call_args.kwargs == {
+        "attr": "mode",
+        "value": False,
+    }
+
+
+def test_configured_switch_allows_pending_on_then_off(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Allow an off command following an unreported enable command."""
+    install_config(
+        {"mode": {"type": Platform.SWITCH, "off_only_when_active": True}},
+    )
+    device, _ = device_factory(attributes={"mode": False})
+    entity = MideaSwitch(device, "mode")
+
+    entity.turn_on()
+    entity.turn_off()
+
+    assert device.set_attribute.call_args_list == [
+        call(attr="mode", value=True),
+        call(attr="mode", value=False),
+    ]
+
+
+def test_configured_switch_clears_pending_mode_on_device_report(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Use the reported mode state after a device update arrives."""
+    install_config(
+        {"mode": {"type": Platform.SWITCH, "off_only_when_active": True}},
+    )
+    device, _ = device_factory(attributes={"mode": False})
+    entity = MideaSwitch(device, "mode")
+
+    entity.turn_on()
+    entity.update_state({"unrelated": False})
+    entity.update_state({"mode": False})
+    entity.turn_off()
+
+    device.set_attribute.assert_called_once_with(attr="mode", value=True)
+
+
 def test_tea_bar_switches(
     device_factory: DeviceFactory,
     install_config: InstallConfig,

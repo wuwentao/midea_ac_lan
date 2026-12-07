@@ -935,6 +935,15 @@
       },
       "aux_load": {
         "name": "보조 부하"
+      },
+      "half_heat": {
+        "name": "반 탱크 가열"
+      },
+      "fast_hot_power": {
+        "name": "급속 가열"
+      },
+      "water_flow": {
+        "name": "물 흐름"
       }
     },
     "button": {
@@ -4715,6 +4724,21 @@
       },
       "ambient_sensor_raw": {
         "name": "주변 센서 (원시값)"
+      },
+      "heat_water_level": {
+        "name": "온수량"
+      },
+      "in_temperature": {
+        "name": "급수 온도"
+      },
+      "day_water_consumption": {
+        "name": "일일 물 사용량"
+      },
+      "volume": {
+        "name": "탱크 용량"
+      },
+      "rate": {
+        "name": "정격 전력"
       }
     },
     "switch": {
@@ -5075,6 +5099,12 @@
       },
       "b7_lock": {
         "name": "패널 잠금"
+      },
+      "eplus": {
+        "name": "용량 추가"
+      },
+      "efficient": {
+        "name": "스마트 절전"
       }
     },
     "water_heater": {

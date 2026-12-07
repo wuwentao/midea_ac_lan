@@ -67,6 +67,8 @@ from .const import (
     EXTRA_SWITCH,
     STORAGE_PATH,
     normalize_manufacturer_code,
+    pending_mode_command,
+    set_pending_mode_command,
     supports_device,
 )
 from .midea_devices import MIDEA_DEVICES
@@ -155,7 +157,10 @@ async def update_listener(hass: HomeAssistant, config_entry: ConfigEntry) -> Non
     await hass.config_entries.async_reload(config_entry.entry_id)
 
 
-async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:  # ruff:ignore[unused-function-argument]
+async def async_setup(  # ruff:ignore[complex-structure]
+    hass: HomeAssistant,
+    config: ConfigType,  # ruff:ignore[unused-function-argument]
+) -> bool:
     """Set up midea_lan component when load this integration.
 
     Returns
@@ -202,6 +207,28 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:  # ruff:
             if dev_ := MIDEA_DEVICES.get(dev.device_type):
                 item = cast("dict", dev_["entities"]).get(attr)
             if item is not None and item.get("type") in EXTRA_SWITCH:
+                if item.get("off_only_when_active") and value == item.get(
+                    "off_value",
+                    False,
+                ):
+                    pending = pending_mode_command(dev)
+                    requested_other_mode = bool(
+                        pending is not None
+                        and pending[0] != item.get("state_attribute", attr)
+                        and pending[1],
+                    )
+                    if requested_other_mode or (
+                        dev.get_attribute(item.get("state_attribute", attr))
+                        != item.get("on_value", True)
+                        and pending != (item.get("state_attribute", attr), True)
+                    ):
+                        return
+                if item.get("off_only_when_active") and isinstance(value, bool):
+                    set_pending_mode_command(
+                        dev,
+                        item.get("state_attribute", attr),
+                        value == item.get("on_value", True),
+                    )
                 if dev.device_type == DeviceType.CA:
                     await dev.async_set_attribute(
                         attr=item.get("attribute", attr),

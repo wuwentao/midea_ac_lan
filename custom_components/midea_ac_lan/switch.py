@@ -11,7 +11,7 @@ from homeassistant.const import (
     STATE_ON,
     Platform,
 )
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity import ToggleEntity
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.restore_state import ExtraStoredData, RestoreEntity
@@ -19,7 +19,15 @@ from midealan.device import DeviceType, MideaDevice
 from midealan.devices.ed import DeviceAttributes as EDAttributes
 from midealan.devices.ed import MideaEDDevice
 
-from .const import DEVICES, DOMAIN, normalize_entity_options, supports_device
+from .const import (
+    DEVICES,
+    DOMAIN,
+    clear_pending_mode_command,
+    normalize_entity_options,
+    pending_mode_command,
+    set_pending_mode_command,
+    supports_device,
+)
 from .midea_devices import MIDEA_DEVICES
 from .midea_entity import MideaEntity
 
@@ -96,6 +104,12 @@ class MideaSwitch(MideaEntity, ToggleEntity):
 
     def turn_on(self, **kwargs: Any) -> None:  # ruff:ignore[any-type, unused-method-argument]
         """Turn on switch."""
+        if self._config.get("off_only_when_active"):
+            set_pending_mode_command(
+                self._device,
+                self._state_attribute_key,
+                True,
+            )
         self._device.set_attribute(
             attr=self._attribute_key,
             value=self._config.get("on_value", True),
@@ -107,14 +121,48 @@ class MideaSwitch(MideaEntity, ToggleEntity):
 
     def turn_off(self, **kwargs: Any) -> None:  # ruff:ignore[any-type, unused-method-argument]
         """Turn off switch."""
+        if self._config.get("off_only_when_active"):
+            pending = pending_mode_command(self._device)
+            requested_other_mode = bool(
+                pending is not None
+                and pending[0] != self._state_attribute_key
+                and pending[1],
+            )
+            if requested_other_mode or (
+                self.is_on is not True and pending != (self._state_attribute_key, True)
+            ):
+                return
         self._device.set_attribute(
             attr=self._attribute_key,
             value=self._config.get("off_value", False),
         )
+        if self._config.get("off_only_when_active"):
+            set_pending_mode_command(
+                self._device,
+                self._state_attribute_key,
+                False,
+            )
         if self._config.get("optimistic"):
             self._optimistic_value = False
             if self.hass:
                 self.schedule_update_if_running()
+
+    @callback
+    def update_state(self, status: Any) -> None:  # ruff:ignore[any-type]
+        """Forget an unconfirmed command once the device reports the attribute."""
+        if self._config.get("off_only_when_active"):
+            entities = cast(
+                "dict",
+                MIDEA_DEVICES[self._device.device_type]["entities"],
+            )
+            mode_attributes = {
+                config.get("state_attribute", key)
+                for key, config in entities.items()
+                if config.get("off_only_when_active")
+            }
+            if mode_attributes.intersection(status):
+                clear_pending_mode_command(self._device)
+        super().update_state(status)
 
     async def async_turn_on(
         self,
