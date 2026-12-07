@@ -1,5 +1,6 @@
 """Tests for Midea switch entities."""
 
+from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock, call
 
 import pytest
@@ -8,6 +9,7 @@ from homeassistant.const import (
     CONF_TYPE,
     STATE_OFF,
     STATE_ON,
+    STATE_UNAVAILABLE,
     Platform,
 )
 from homeassistant.core import HomeAssistant, State
@@ -18,6 +20,7 @@ from midealan.devices.ed import DeviceAttributes as EDAttributes
 from custom_components.midea_ac_lan.switch import (
     MideaEDTeaBarBoilSwitch,
     MideaEDTeaBarChildLockSwitch,
+    MideaRestoreSwitch,
     MideaSwitch,
     async_setup_entry,
 )
@@ -218,7 +221,6 @@ def test_tea_bar_switches(
     ("device_type", "switch_key", "initial_value", "saved_state", "expected_state"),
     [
         (DeviceType.AC, ACAttributes.eco_mode.value, False, STATE_ON, STATE_OFF),
-        (DeviceType.A1, ACAttributes.prompt_tone.value, True, STATE_OFF, STATE_ON),
     ],
 )
 async def test_other_switches_do_not_replay_saved_state(
@@ -231,7 +233,7 @@ async def test_other_switches_do_not_replay_saved_state(
     saved_state: str,
     expected_state: str,
 ) -> None:
-    """Do not replay saved state for other AC switches or non-AC prompt tones."""
+    """Do not replay saved state for ordinary switches."""
     entity_id = f"switch.{TEST_DEVICE_ID}_{switch_key}"
     mock_device.device_type = device_type
     mock_device.attributes[switch_key] = initial_value
@@ -247,3 +249,131 @@ async def test_other_switches_do_not_replay_saved_state(
     state = hass.states.get(entity_id)
     assert state is not None
     assert state.state == expected_state
+
+
+async def test_async_setup_entry_uses_restore_switch(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Use the restoring switch only for rows that request it."""
+    install_config(
+        {
+            "prompt_tone": {
+                "type": Platform.SWITCH,
+                "default": True,
+                "restore_last_value": True,
+            },
+            "ordinary": {"type": Platform.SWITCH, "default": True},
+        },
+    )
+    device, _ = device_factory()
+    hass, entry, add_entities = setup_context(device)
+    await async_setup_entry(hass, entry, add_entities)
+    assert [type(item) for item in add_entities.call_args.args[0]] == [
+        MideaRestoreSwitch,
+        MideaSwitch,
+    ]
+
+
+def _restore_switch(
+    device: Mock,
+    last_state: str | None,
+) -> MideaRestoreSwitch:
+    """Build a restoring switch with mocked HA and recorder state."""
+    entity = MideaRestoreSwitch(device, "prompt_tone")
+    entity.hass = Mock()
+    entity.hass.async_add_executor_job = AsyncMock(
+        side_effect=lambda func, *args: func(*args),
+    )
+    entity.async_get_last_state = AsyncMock(
+        return_value=None if last_state is None else SimpleNamespace(state=last_state),
+    )
+    entity.async_get_last_extra_data = AsyncMock(return_value=None)
+    return entity
+
+
+@pytest.mark.parametrize(
+    ("last_state", "current", "expected"),
+    [
+        (STATE_OFF, True, [call(attr="prompt_tone", value=False)]),
+        (STATE_ON, False, [call(attr="prompt_tone", value=True)]),
+        (STATE_OFF, False, []),
+        (STATE_UNAVAILABLE, True, []),
+        (None, True, []),
+    ],
+)
+async def test_restore_switch_reapplies_last_state(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+    last_state: str | None,
+    current: bool,
+    expected: list[object],
+) -> None:
+    """Re-apply a restored on/off state only when it differs from the device."""
+    install_config(
+        {"prompt_tone": {"type": Platform.SWITCH, "restore_last_value": True}},
+    )
+    device, _ = device_factory(attributes={"prompt_tone": current})
+    entity = _restore_switch(device, last_state)
+    await entity.async_added_to_hass()
+    device.register_update.assert_called_once_with(entity.update_state)
+    assert device.set_attribute.call_args_list == expected
+
+
+async def test_restore_switch_uses_mapped_values(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Restore through the configured on/off values and write attribute."""
+    install_config(
+        {
+            "prompt_tone": {
+                "type": Platform.SWITCH,
+                "attribute": "write_tone",
+                "state_attribute": "read_tone",
+                "on_value": "enabled",
+                "off_value": "disabled",
+                "restore_last_value": True,
+            },
+        },
+    )
+    device, _ = device_factory(attributes={"read_tone": "enabled"})
+    entity = _restore_switch(device, STATE_OFF)
+    await entity.async_added_to_hass()
+    assert device.set_attribute.call_args_list == [
+        call(attr="write_tone", value="disabled"),
+    ]
+
+
+async def test_restore_switch_recovers_preference_when_saved_unavailable(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Restore the extra preference when HA saved unavailable at shutdown."""
+    install_config(
+        {"prompt_tone": {"type": Platform.SWITCH, "restore_last_value": True}},
+    )
+    device, _ = device_factory(attributes={"prompt_tone": True})
+    entity = _restore_switch(device, STATE_UNAVAILABLE)
+    entity.async_get_last_extra_data = AsyncMock(
+        return_value=SimpleNamespace(as_dict=lambda: {"is_on": False}),
+    )
+
+    await entity.async_added_to_hass()
+
+    device.set_attribute.assert_called_once_with(attr="prompt_tone", value=False)
+
+
+def test_restore_switch_persists_preference_while_unavailable(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Persist the current local setting even if HA reports unavailable."""
+    install_config(
+        {"prompt_tone": {"type": Platform.SWITCH, "restore_last_value": True}},
+    )
+    device, _ = device_factory(attributes={"prompt_tone": False}, available=False)
+    entity = MideaRestoreSwitch(device, "prompt_tone")
+
+    assert entity.available is False
+    assert entity.extra_restore_state_data.as_dict() == {"is_on": False}

@@ -37,6 +37,8 @@
 | select.{DEVICEID}\_water_level_set        | select        | Water Level Setting    | 水位设定         |
 | button.{DEVICEID}\_filter_reset           | button        | Reset Filter Reminder  | 重置滤网清洁提醒 |
 
+> **注意：** 设备不会上报提示音（蜂鸣器）设置，该设置由集成在本地保存，并随每条控制指令一起发送。仅在已启用可选的提示音开关时，Home Assistant 重启或集成重新加载后才会恢复最后的 on/off 状态；如果保存的实体状态为 unavailable 或其他非 on/off 状态，则使用恢复数据中的布尔 `is_on` 偏好作为备用值；其他保存数据不会恢复。
+
 ## 服务
 
 ### midea_ac_lan.set_attribute

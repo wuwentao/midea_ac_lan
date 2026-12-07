@@ -219,6 +219,8 @@ Known settings:
 | switch.{DEVICEID}\_rate_select                 | select        | Power Rate Limit                          |
 | switch.{DEVICEID}\_fan_speed                   | number        | Fan Speed Percent                         |
 
+> **Note:** The appliance does not report the Prompt Tone (buzzer) setting; the integration keeps it locally and includes it in AC control commands that support the setting. BB fresh-air fan commands do not carry this setting. Its last on/off state is restored after a Home Assistant restart or an integration reload only while the optional Prompt Tone switch is enabled. If the saved entity state is unavailable or otherwise not on/off, a saved boolean `is_on` preference in the restore data is used as a fallback; other saved data is not restored.
+
 Service diagnostic entities are optional. Devices that do not return the
 corresponding Midea group data may leave these entities in an unknown state.
 
@@ -228,11 +230,6 @@ Once enabled, the sensor is unavailable when the device is offline or no
 defrost value is known. While the device remains online, the last reported value
 can persist if subsequent Group 5 reports are missing or incomplete. The sensor
 does not expire that value automatically.
-
-The optional Prompt Tone switch controls whether outgoing commands play a tone
-on the air conditioner. Because the appliance does not report this setting, the
-switch defaults to on on first setup and restores its last Home Assistant state
-after Home Assistant restarts.
 
 ### Optional C1 group 5 diagnostics
 
