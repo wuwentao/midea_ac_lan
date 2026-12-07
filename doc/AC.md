@@ -188,6 +188,7 @@ Known settings:
 | sensor.{DEVICEID}\_defrost_phase               | sensor        | Defrost Phase                             |
 | sensor.{DEVICEID}\_compressor_cumulative_hours | sensor        | Cumulative Compressor Runtime             |
 | sensor.{DEVICEID}\_outdoor_fan_target_speed    | sensor        | Outdoor Fan Target Speed                  |
+| sensor.{DEVICEID}\_outdoor_fan_actual_speed    | sensor        | Outdoor Fan Actual Speed (optional)       |
 | sensor.{DEVICEID}\_compressor_current_runtime  | sensor        | Current Compressor Runtime (Device Value) |
 | fan.{DEVICEID}\_fresh_air                      | fan           | Fresh Air Fan                             |
 | fan.{DEVICEID}\_fresh_air_exhaust              | fan           | Fresh Air Exhaust                         |
@@ -251,6 +252,29 @@ compact C1 group 5 reply; devices that do not return that format remain unknown.
 Hardware verification currently covers Q11 units. Other models may use different
 field meanings even with the same reply format, so disable any sensor that your
 device does not support or reports incorrectly.
+
+### Optional AC outdoor fan actual speed
+
+Set `"outdoor_fan_actual_speed_diagnostics": true` in the device's Customize
+JSON, then select **Outdoor Fan Actual Speed** in its sensor options.
+The option is off by default and has no model restriction. The diagnostic
+requires a compatible Group 3 reply over the existing LAN session. It
+is disabled for Toshiba, BB and cloud-only connections. The reading is in RPM, including zero, and becomes unknown if reports stop
+for two refresh intervals (at least 30 seconds).
+
+After three consecutive sent queries without a valid reply, the extra
+poll pauses for the current LAN session and clears the value. Reconnecting
+or disabling and re-enabling the option resets the probe. Regular polling
+continues throughout. The request has no correlation ID, so a valid late
+reply on the same active session cannot be attributed to an individual poll.
+
+The Q11 capture establishes the implemented reply format. The MFAG70VB
+capture in [midea-local PR #736](https://github.com/midea-lan/midea-local/pull/736)
+corroborates the request and byte offset. The
+[discussion in issue #424](https://github.com/midea-lan/midea-local/issues/424#issuecomment-5459757619)
+also notes a set-speed label for the corresponding engineering channel.
+The field's interpretation as actual speed requires validation on further
+models.
 
 ## Built-in fresh air system
 

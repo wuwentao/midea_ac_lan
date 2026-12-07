@@ -2719,6 +2719,9 @@
           "ending": "Končanje"
         }
       },
+      "outdoor_fan_actual_speed": {
+        "name": "Dejanska hitrost zunanjega ventilatorja"
+      },
       "outdoor_fan_target_speed": {
         "name": "Ciljna hitrost zunanjega ventilatorja"
       },

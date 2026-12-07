@@ -2719,6 +2719,9 @@
           "ending": "Finalizando"
         }
       },
+      "outdoor_fan_actual_speed": {
+        "name": "Velocidade real do ventilador exterior"
+      },
       "outdoor_fan_target_speed": {
         "name": "Velocidade alvo do ventilador exterior"
       },

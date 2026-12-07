@@ -2719,6 +2719,9 @@
           "ending": "Bitiyor"
         }
       },
+      "outdoor_fan_actual_speed": {
+        "name": "Dış ünite fanının gerçek devri"
+      },
       "outdoor_fan_target_speed": {
         "name": "Dış ünite fanı hedef devri"
       },

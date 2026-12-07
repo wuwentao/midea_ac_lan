@@ -2716,6 +2716,9 @@
           "ending": "Ending"
         }
       },
+      "outdoor_fan_actual_speed": {
+        "name": "Outdoor Fan Actual Speed"
+      },
       "outdoor_fan_target_speed": {
         "name": "Outdoor fan target speed"
       },

@@ -2719,6 +2719,9 @@
           "ending": "Finalizare"
         }
       },
+      "outdoor_fan_actual_speed": {
+        "name": "Turația reală a ventilatorului exterior"
+      },
       "outdoor_fan_target_speed": {
         "name": "Turația țintă a ventilatorului exterior"
       },

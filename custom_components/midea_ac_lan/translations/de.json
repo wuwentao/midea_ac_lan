@@ -2699,6 +2699,9 @@
           "ending": "Beendend"
         }
       },
+      "outdoor_fan_actual_speed": {
+        "name": "Außenlüfter-Istdrehzahl"
+      },
       "outdoor_fan_target_speed": {
         "name": "Soll-Drehzahl des Außengerätelüfters"
       },

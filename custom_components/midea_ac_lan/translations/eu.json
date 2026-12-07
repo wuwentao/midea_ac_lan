@@ -2719,6 +2719,9 @@
           "ending": "Amaitzen"
         }
       },
+      "outdoor_fan_actual_speed": {
+        "name": "Kanpoko haizagailuaren benetako abiadura"
+      },
       "outdoor_fan_target_speed": {
         "name": "Kanpoko haizagailuaren helburuko abiadura"
       },

@@ -2690,6 +2690,9 @@
           "ending": "Fine"
         }
       },
+      "outdoor_fan_actual_speed": {
+        "name": "Velocità effettiva del ventilatore esterno"
+      },
       "outdoor_fan_target_speed": {
         "name": "Velocità obiettivo del ventilatore esterno"
       },

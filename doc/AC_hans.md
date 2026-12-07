@@ -169,6 +169,7 @@
 | sensor.{DEVICEID}\_defrost_phase               | sensor        | Defrost Phase                             | 化霜阶段                     |
 | sensor.{DEVICEID}\_compressor_cumulative_hours | sensor        | Cumulative Compressor Runtime             | 压缩机累计运行时间           |
 | sensor.{DEVICEID}\_outdoor_fan_target_speed    | sensor        | Outdoor Fan Target Speed                  | 室外风机目标转速             |
+| sensor.{DEVICEID}\_outdoor_fan_actual_speed    | sensor        | Outdoor Fan Actual Speed (optional)       | 室外风机实际转速（可选）     |
 | sensor.{DEVICEID}\_compressor_current_runtime  | sensor        | Current Compressor Runtime (Device Value) | 压缩机当前运行时间（设备值） |
 | fan.{DEVICEID}\_fresh_air                      | fan           | Fresh Air                                 | 新风                         |
 | fan.{DEVICEID}\_fresh_air_exhaust              | fan           | Fresh Air Exhaust                         | 排风                         |
@@ -221,6 +222,23 @@
 不返回该格式的设备将保持未知状态。目前仅在 Q11 设备上完成了硬件验证。
 其他型号即使返回相同格式，字段含义仍可能不同；如果设备不支持某个传感器
 或报告的数值不正确，请在选项中禁用该传感器。
+
+### 可选空调室外风机实际转速
+
+在设备自定义 JSON 中设置 `"outdoor_fan_actual_speed_diagnostics": true`，
+然后在传感器选项中选择室外风机实际转速。此选项默认关闭，不限制空调型号。
+诊断需要通过现有局域网会话收到兼容的第 3 组响应。Toshiba、BB 和纯云连接不进行此查询。
+转速单位为 RPM，零是有效值。
+两个刷新周期内（至少 30 秒）未收到新数据时，读数变为未知。
+
+连续三次已发送的额外查询未收到有效响应时，当前局域网会话暂停额外轮询并清除读数。
+重新连接或关闭后重新启用该选项可恢复探测。常规轮询继续运行。请求没有关联 ID，因此无法将同一有效会话中的迟到响应归到某一次轮询。
+
+本实现的响应格式来自 Q11 抓包。
+[midea-local PR #736](https://github.com/midea-lan/midea-local/pull/736) 的
+MFAG70VB 抓包提供了相同请求格式和字节偏移的证据。
+[Issue #424 的讨论](https://github.com/midea-lan/midea-local/issues/424#issuecomment-5459757619)
+也提到对应的工程通道使用设定转速标签。其他机型是否报告实际转速仍需验证。
 
 ## 内置新风系统
 
