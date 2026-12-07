@@ -394,7 +394,7 @@ class MideaEDTeaBarClimate(NativeTemperatureCompat, MideaEntity, ClimateEntity):
         self.schedule_update_if_running()
 
 
-class MideaACClimate(MideaClimate):  # ruff: ignore[too-many-public-methods]
+class MideaACClimate(MideaClimate):
     """Midea AC Climate Entries."""
 
     # This entity implements Home Assistant's complete climate control API.
@@ -436,10 +436,12 @@ class MideaACClimate(MideaClimate):  # ruff: ignore[too-many-public-methods]
             FAN_FULL_SPEED: 100,
             FAN_AUTO: 102,
         }
-        self._attr_swing_modes: list[str] = self._angle_options(
-            "wind_ud_angles",
-            ["off", "up", "up_mid", "middle", "down_mid", "down"],
-        )
+        self._attr_swing_modes: list[str] = [
+            SWING_OFF,
+            SWING_VERTICAL,
+            SWING_HORIZONTAL,
+            SWING_BOTH,
+        ]
         self._attr_preset_modes = [
             PRESET_NONE,
             PRESET_COMFORT,
@@ -515,84 +517,22 @@ class MideaACClimate(MideaClimate):  # ruff: ignore[too-many-public-methods]
             if wanted_f:
                 self._customize_fan_modes = wanted_f
 
-    def _supported_swing_modes(self) -> list[str]:
-        """Return the supported swing directions (customize > B5 > default).
-
-        `midea-lan` merges B5 capabilities with per-device customize overrides
-        in `supported_swing_modes`.
-
-        Returns:
-            Supported vertical and horizontal swing directions.
-
-        """
-        if self._customize_swing is False:
-            return []
-        if self._customize_swing is True:
-            return [SWING_OFF, SWING_VERTICAL, SWING_HORIZONTAL, SWING_BOTH]
-        supported = getattr(self._device, "supported_swing_modes", None)
-        if isinstance(supported, list):
-            return supported
-        caps = getattr(self._device, "capabilities", {})
-        if isinstance(caps, dict) and isinstance(caps.get("swing_modes"), list):
-            return [SWING_OFF, *caps["swing_modes"]]
-        return [SWING_OFF, SWING_VERTICAL, SWING_HORIZONTAL, SWING_BOTH]
-
-    def _angle_options(self, attribute: str, fallback: list[str]) -> list[str]:
-        """Read an angle option list while tolerating older midea-lan versions.
-
-        Returns:
-            The device's options, or the protocol's known option values.
-
-        """
-        options = getattr(self._device, attribute, None)
-        return list(options) if isinstance(options, list) else fallback
-
     def _capability_swing(self) -> bool:
-        """Whether vertical airflow control is available.
+        """Whether swing is available (customize > B5 capability > default).
 
         Returns:
-            ``True`` when the vertical swing selector should be exposed.
+            ``True`` when the swing control should be exposed.
 
         """
-        return self._customize_swing is not False and SWING_VERTICAL in (
-            self._supported_swing_modes()
-        )
-
-    def _capability_horizontal_swing(self) -> bool:
-        """Whether horizontal airflow control is available.
-
-        Returns:
-            ``True`` when the horizontal angle selector should be exposed.
-
-        """
-        return self._customize_swing is not False and SWING_HORIZONTAL in (
-            self._supported_swing_modes()
-        )
-
-    @property
-    def swing_modes(self) -> list[str] | None:
-        """Available vertical airflow angles."""
-        return self._attr_swing_modes if self._capability_swing() else None
-
-    @property
-    def swing_horizontal_modes(self) -> list[str] | None:
-        """Available horizontal airflow angles."""
-        if not self._capability_horizontal_swing():
-            return None
-        return self._angle_options(
-            "wind_lr_angles",
-            ["off", "left", "left_mid", "middle", "right_mid", "right"],
-        )
-
-    @property
-    def swing_horizontal_mode(self) -> str | None:
-        """Current horizontal airflow angle."""
-        if not self._capability_horizontal_swing():
-            return None
-        return cast(
-            "str | None",
-            self._device.get_attribute(ACAttributes.wind_lr_angle),
-        )
+        if self._customize_swing is not None:
+            return self._customize_swing
+        caps = getattr(self._device, "capabilities", {})
+        if not isinstance(caps, dict):
+            return True
+        swing_modes = caps.get("swing_modes")
+        if isinstance(swing_modes, list):
+            return bool("vertical" in swing_modes or "horizontal" in swing_modes)
+        return True
 
     @property
     def hvac_modes(self) -> list[HVACMode]:
@@ -661,13 +601,6 @@ class MideaACClimate(MideaClimate):  # ruff: ignore[too-many-public-methods]
         features = super().supported_features
         if not self._capability_swing():
             features &= ~ClimateEntityFeature.SWING_MODE
-        horizontal_mode_feature = getattr(
-            ClimateEntityFeature,
-            "SWING_HORIZONTAL_MODE",
-            None,
-        )
-        if self._capability_horizontal_swing() and horizontal_mode_feature is not None:
-            features |= horizontal_mode_feature
         # drop the preset control entirely when no real preset is available
         if not any(preset != PRESET_NONE for preset in self.preset_modes):
             features &= ~ClimateEntityFeature.PRESET_MODE
@@ -818,12 +751,11 @@ class MideaACClimate(MideaClimate):  # ruff: ignore[too-many-public-methods]
 
     @property
     def swing_mode(self) -> str:
-        """Current vertical airflow angle."""
-        angle = self._device.get_attribute(ACAttributes.wind_ud_angle)
-        modes = self.swing_modes
-        if isinstance(angle, str) and modes and angle in modes:
-            return angle
-        return "off"
+        """Midea AC Climate swing mode."""
+        swing_mode = (
+            1 if self._device.get_attribute(ACAttributes.swing_vertical) else 0
+        ) + (2 if self._device.get_attribute(ACAttributes.swing_horizontal) else 0)
+        return self._attr_swing_modes[swing_mode]
 
     @property
     def current_humidity(self) -> float | None:
@@ -870,22 +802,14 @@ class MideaACClimate(MideaClimate):  # ruff: ignore[too-many-public-methods]
             self._device.set_attribute(attr=ACAttributes.fan_speed, value=fan_speed)
 
     def set_swing_mode(self, swing_mode: str) -> None:
-        """Set vertical airflow angle."""
-        modes = self.swing_modes
-        if modes and swing_mode in modes:
-            self._device.set_attribute(
-                attr=ACAttributes.wind_ud_angle,
-                value=swing_mode,
-            )
-
-    def set_swing_horizontal_mode(self, swing_horizontal_mode: str) -> None:
-        """Set horizontal airflow angle."""
-        modes = self.swing_horizontal_modes
-        if modes and swing_horizontal_mode in modes:
-            self._device.set_attribute(
-                attr=ACAttributes.wind_lr_angle,
-                value=swing_horizontal_mode,
-            )
+        """Midea AC Climate set swing mode."""
+        swing = self._attr_swing_modes.index(swing_mode)
+        swing_vertical = swing & 1 > 0
+        swing_horizontal = swing & 2 > 0
+        self._device.set_swing(
+            swing_vertical=swing_vertical,
+            swing_horizontal=swing_horizontal,
+        )
 
 
 class MideaCCClimate(MideaClimate):

@@ -34,6 +34,14 @@ async def async_setup_entry(
             or (not config.get("default") and entity_key not in extra_switches)
         ):
             continue
+        required_swing_mode = config.get("required_swing_mode")
+        supported_swing_modes = getattr(device, "supported_swing_modes", None)
+        if (
+            required_swing_mode
+            and isinstance(supported_swing_modes, list)
+            and required_swing_mode not in supported_swing_modes
+        ):
+            continue
         required_attribute = config.get("required_attribute")
         if (
             required_attribute is not None
