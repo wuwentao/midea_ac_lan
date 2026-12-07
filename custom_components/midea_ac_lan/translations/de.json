@@ -5041,6 +5041,9 @@
       },
       "b7_lock": {
         "name": "Bedienfeldsperre"
+      },
+      "follow_me": {
+        "name": "Folge mir"
       }
     },
     "water_heater": {

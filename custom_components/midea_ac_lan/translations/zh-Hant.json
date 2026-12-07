@@ -5075,6 +5075,9 @@
       },
       "b7_lock": {
         "name": "面板鎖"
+      },
+      "follow_me": {
+        "name": "隨身感"
       }
     },
     "water_heater": {

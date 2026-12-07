@@ -5075,6 +5075,9 @@
       },
       "b7_lock": {
         "name": "Panelaren blokeoa"
+      },
+      "follow_me": {
+        "name": "Jarraitu niri"
       }
     },
     "water_heater": {

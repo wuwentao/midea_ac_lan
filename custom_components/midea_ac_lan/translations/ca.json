@@ -5075,6 +5075,9 @@
       },
       "b7_lock": {
         "name": "Bloqueig del tauler"
+      },
+      "follow_me": {
+        "name": "Segueix-me"
       }
     },
     "water_heater": {

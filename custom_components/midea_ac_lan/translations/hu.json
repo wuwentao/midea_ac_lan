@@ -5038,6 +5038,9 @@
       },
       "b7_lock": {
         "name": "Panelzár"
+      },
+      "follow_me": {
+        "name": "Kövess engem"
       }
     },
     "water_heater": {

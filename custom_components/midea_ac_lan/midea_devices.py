@@ -4215,6 +4215,12 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "name": "Frost Protect",
                 "icon": "mdi:snowflake-alert",
             },
+            ACAttributes.follow_me: {
+                "type": Platform.SWITCH,
+                "translation_key": "follow_me",
+                "name": "Follow Me",
+                "icon": "mdi:thermometer-auto",
+            },
             ACAttributes.indirect_wind: {
                 "type": Platform.SWITCH,
                 "translation_key": "indirect_wind",
