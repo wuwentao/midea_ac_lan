@@ -8,7 +8,7 @@ from midealan.devices.ac.message import StateSet
 from midealan.message import MessageBase
 
 
-def _c0_response(body: bytes) -> bytes:
+def _c0_response(body: bytes | bytearray) -> bytes:
     """Wrap a C0 status body in a valid AC query response frame."""
     header = bytearray([0xAA, 0, 0xAC, 0, 0, 0, 0, 0, 1, 3])
     header[1] = len(header) + len(body)
