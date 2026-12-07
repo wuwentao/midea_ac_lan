@@ -17,11 +17,8 @@ from homeassistant.components.climate import (
     PRESET_ECO,
     PRESET_NONE,
     PRESET_SLEEP,
-    SWING_BOTH,
-    SWING_HORIZONTAL,
     SWING_OFF,
     SWING_ON,
-    SWING_VERTICAL,
     ClimateEntityFeature,
     HVACAction,
     HVACMode,
@@ -73,6 +70,11 @@ TARGET_AND_POWER_FEATURES = (
     | ClimateEntityFeature.TURN_OFF
     | ClimateEntityFeature.TURN_ON
 )
+SWING_HORIZONTAL_MODE_FEATURE = getattr(
+    ClimateEntityFeature,
+    "SWING_HORIZONTAL_MODE",
+    None,
+)
 DEFAULT_FAN_MODES = [
     FAN_SILENT,
     FAN_LOW,
@@ -103,6 +105,15 @@ def make_ac(
         attributes=attributes,
     )
     device.capabilities = {} if capabilities is None else capabilities
+    device.wind_ud_angles = ["off", "up", "up_mid", "middle", "down_mid", "down"]
+    device.wind_lr_angles = [
+        "off",
+        "left",
+        "left_mid",
+        "middle",
+        "right_mid",
+        "right",
+    ]
     device.temperature_step = 0.5
     return MideaACClimate(device, "main", config_entry(**options)), device, values
 
@@ -468,7 +479,7 @@ def test_ac_customize_parsing(
         ({"swing_modes": "invalid"}, True),
         ({"swing_modes": []}, False),
         ({"swing_modes": ["vertical"]}, True),
-        ({"swing_modes": ["horizontal"]}, True),
+        ({"swing_modes": ["horizontal"]}, False),
     ],
 )
 def test_ac_swing_capability(
@@ -484,6 +495,63 @@ def test_ac_swing_capability(
         capabilities=capabilities,
     )
     assert entity._capability_swing() is expected
+
+
+@pytest.mark.parametrize(
+    ("capabilities", "expected"),
+    [
+        ({}, True),
+        ({"swing_modes": []}, False),
+        ({"swing_modes": ["vertical"]}, False),
+        ({"swing_modes": ["horizontal"]}, True),
+        ({"swing_modes": ["vertical", "horizontal"]}, True),
+    ],
+)
+def test_ac_horizontal_swing_capability(
+    capabilities: object,
+    expected: bool,
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Expose horizontal angle control only for supported devices."""
+    entity, _, _ = make_ac(
+        device_factory,
+        install_config,
+        capabilities=capabilities,
+    )
+    assert entity._capability_horizontal_swing() is expected
+
+
+def test_ac_swing_customize_and_library_capability_priority(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Honor customize and the library's merged supported swing modes."""
+    customized_off, _, _ = make_ac(
+        device_factory,
+        install_config,
+        customize=json.dumps({"swing": False}),
+    )
+    assert customized_off._supported_swing_modes() == []
+    assert customized_off.swing_modes is None
+    assert customized_off.swing_horizontal_modes is None
+
+    device_modes, device, _ = make_ac(device_factory, install_config)
+    device.supported_swing_modes = ["off", "vertical"]
+    assert device_modes._supported_swing_modes() == ["off", "vertical"]
+    assert device_modes.swing_horizontal_mode is None
+
+    invalid_caps, _, _ = make_ac(
+        device_factory,
+        install_config,
+        capabilities={"swing_modes": "invalid"},
+    )
+    assert invalid_caps._supported_swing_modes() == [
+        "off",
+        "vertical",
+        "horizontal",
+        "both",
+    ]
 
 
 def test_ac_capability_and_customize_priority(
@@ -519,6 +587,8 @@ def test_ac_capability_and_customize_priority(
         PRESET_AWAY,
     ]
     assert not entity.supported_features & ClimateEntityFeature.SWING_MODE
+    if SWING_HORIZONTAL_MODE_FEATURE is not None:
+        assert not entity.supported_features & SWING_HORIZONTAL_MODE_FEATURE
     device.capabilities = {"modes": ["cool"], "eco": False}
     assert entity.hvac_modes == [HVACMode.OFF, HVACMode.COOL, HVACMode.FAN_ONLY]
     assert entity.preset_modes == [PRESET_NONE, PRESET_COMFORT, PRESET_SLEEP]
@@ -673,8 +743,8 @@ def test_ac_state_and_commands(
         "power": True,
         "mode": 4,
         ACAttributes.fan_speed: 60,
-        ACAttributes.swing_vertical: True,
-        ACAttributes.swing_horizontal: True,
+        ACAttributes.wind_ud_angle: "down",
+        ACAttributes.wind_lr_angle: "right",
         ACAttributes.outdoor_temperature: 8,
         ACAttributes.min_temperature: None,
         ACAttributes.max_temperature: None,
@@ -696,7 +766,7 @@ def test_ac_state_and_commands(
     assert entity.target_temperature_step == PRECISION_HALVES
     device.temperature_step = 1
     assert entity.target_temperature_step == PRECISION_WHOLE
-    assert entity.swing_mode == SWING_BOTH
+    assert entity.swing_mode == "down"
     assert entity.current_humidity == pytest.approx(50.0)
     assert entity.outdoor_temperature == 8
     assert entity.min_temp == TEMPERATURE_MIN
@@ -721,21 +791,24 @@ def test_ac_state_and_commands(
     )
     entity.set_fan_mode(FAN_HIGH)
     entity.set_fan_mode("invalid")
-    entity.set_swing_mode(SWING_HORIZONTAL)
+    entity.set_swing_mode("down")
+    entity.set_swing_horizontal_mode("right")
     assert device.set_attribute.call_args_list == [
         call(attr="mode", value=4),
         call(attr="power", value=False),
         call(attr="power", value=False),
         call(attr=ACAttributes.fan_speed, value=80),
+        call(attr=ACAttributes.wind_ud_angle, value="down"),
+        call(attr=ACAttributes.wind_lr_angle, value="right"),
     ]
     assert device.set_target_temperature.call_args_list == [
         call(target_temperature=22.5, mode=None, zone=None),
         call(target_temperature=23.0, mode=2, zone=None),
     ]
-    device.set_swing.assert_called_once_with(
-        swing_vertical=False,
-        swing_horizontal=True,
-    )
+    assert device.set_attribute.call_args_list[-2:] == [
+        call(attr=ACAttributes.wind_ud_angle, value="down"),
+        call(attr=ACAttributes.wind_lr_angle, value="right"),
+    ]
     assert "Error setting temperature" in caplog.text
 
 
@@ -817,17 +890,18 @@ def test_ac_hvac_action_defrosting(
 
 
 @pytest.mark.parametrize(
-    ("vertical", "horizontal", "expected"),
+    ("angle", "expected"),
     [
-        (False, False, SWING_OFF),
-        (True, False, SWING_VERTICAL),
-        (False, True, SWING_HORIZONTAL),
-        (True, True, SWING_BOTH),
+        ("off", "off"),
+        ("up", "up"),
+        ("up_mid", "up_mid"),
+        ("middle", "middle"),
+        ("down_mid", "down_mid"),
+        ("down", "down"),
     ],
 )
 def test_ac_swing_state(
-    vertical: bool,
-    horizontal: bool,
+    angle: str,
     expected: str,
     device_factory: DeviceFactory,
     install_config: InstallConfig,
@@ -837,11 +911,67 @@ def test_ac_swing_state(
         device_factory,
         install_config,
         attributes={
-            ACAttributes.swing_vertical: vertical,
-            ACAttributes.swing_horizontal: horizontal,
+            ACAttributes.wind_ud_angle: angle,
         },
     )
     assert entity.swing_mode == expected
+
+
+def test_ac_horizontal_swing_state_and_modes(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Expose and control the horizontal angle independently."""
+    entity, device, _ = make_ac(
+        device_factory,
+        install_config,
+        attributes={ACAttributes.wind_lr_angle: "left_mid"},
+        capabilities={"swing_modes": ["horizontal"]},
+    )
+    assert entity.swing_horizontal_modes == [
+        "off",
+        "left",
+        "left_mid",
+        "middle",
+        "right_mid",
+        "right",
+    ]
+    if SWING_HORIZONTAL_MODE_FEATURE is not None:
+        assert entity.supported_features & SWING_HORIZONTAL_MODE_FEATURE
+    assert entity.swing_horizontal_mode == "left_mid"
+    entity.set_swing_horizontal_mode("right_mid")
+    entity.set_swing_mode("down")
+    assert device.set_attribute.call_args_list == [
+        call(attr=ACAttributes.wind_lr_angle, value="right_mid"),
+    ]
+
+
+def test_ac_rejects_unsupported_or_invalid_airflow_angles(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Ignore unavailable directions and angle values outside device options."""
+    vertical_only, vertical_device, _ = make_ac(
+        device_factory,
+        install_config,
+        attributes={ACAttributes.wind_ud_angle: "invalid"},
+        capabilities={"swing_modes": ["vertical"]},
+    )
+    assert vertical_only.swing_mode == SWING_OFF
+    if SWING_HORIZONTAL_MODE_FEATURE is not None:
+        assert not vertical_only.supported_features & SWING_HORIZONTAL_MODE_FEATURE
+    assert vertical_only.swing_horizontal_mode is None
+    vertical_only.set_swing_mode("invalid")
+    vertical_only.set_swing_horizontal_mode("right")
+    vertical_device.set_attribute.assert_not_called()
+
+    horizontal_only, horizontal_device, _ = make_ac(
+        device_factory,
+        install_config,
+        capabilities={"swing_modes": ["horizontal"]},
+    )
+    horizontal_only.set_swing_horizontal_mode("unknown")
+    horizontal_device.set_attribute.assert_not_called()
 
 
 @pytest.mark.parametrize("raw", [0, 0xFF, "invalid", None])
