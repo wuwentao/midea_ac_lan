@@ -202,6 +202,13 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:  # ruff:
             if dev_ := MIDEA_DEVICES.get(dev.device_type):
                 item = cast("dict", dev_["entities"]).get(attr)
             if item is not None and item.get("type") in EXTRA_SWITCH:
+                if (
+                    item.get("off_only_when_active")
+                    and value == item.get("off_value", False)
+                    and dev.get_attribute(item.get("state_attribute", attr))
+                    != item.get("on_value", True)
+                ):
+                    return
                 if dev.device_type == DeviceType.CA:
                     await dev.async_set_attribute(
                         attr=item.get("attribute", attr),

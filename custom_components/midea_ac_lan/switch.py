@@ -11,7 +11,7 @@ from homeassistant.const import (
     STATE_ON,
     Platform,
 )
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity import ToggleEntity
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.restore_state import ExtraStoredData, RestoreEntity
@@ -78,6 +78,7 @@ class MideaSwitch(MideaEntity, ToggleEntity):
         """Initialize a Midea switch."""
         super().__init__(device, entity_key)
         self._optimistic_value: bool | None = None
+        self._pending_mode_value: bool | None = None
 
     @property
     def is_on(self) -> bool | None:
@@ -96,6 +97,8 @@ class MideaSwitch(MideaEntity, ToggleEntity):
 
     def turn_on(self, **kwargs: Any) -> None:  # ruff:ignore[any-type, unused-method-argument]
         """Turn on switch."""
+        if self._config.get("off_only_when_active"):
+            self._pending_mode_value = True
         self._device.set_attribute(
             attr=self._attribute_key,
             value=self._config.get("on_value", True),
@@ -107,16 +110,30 @@ class MideaSwitch(MideaEntity, ToggleEntity):
 
     def turn_off(self, **kwargs: Any) -> None:  # ruff:ignore[any-type, unused-method-argument]
         """Turn off switch."""
-        if self._config.get("off_only_when_active") and self.is_on is not True:
-            return
+        if self._config.get("off_only_when_active"):
+            if self.is_on is True:
+                self._pending_mode_value = None
+            elif self._pending_mode_value is not True:
+                return
         self._device.set_attribute(
             attr=self._attribute_key,
             value=self._config.get("off_value", False),
         )
+        if self._config.get("off_only_when_active"):
+            self._pending_mode_value = False
         if self._config.get("optimistic"):
             self._optimistic_value = False
             if self.hass:
                 self.schedule_update_if_running()
+
+    @callback
+    def update_state(self, status: Any) -> None:  # ruff:ignore[any-type]
+        """Forget an unconfirmed command once the device reports the attribute."""
+        if self._config.get("off_only_when_active") and (
+            self._state_attribute_key in status
+        ):
+            self._pending_mode_value = None
+        super().update_state(status)
 
     async def async_turn_on(
         self,

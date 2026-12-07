@@ -167,6 +167,10 @@ async def test_async_setup_registers_and_runs_services(
                     "type": Platform.SWITCH,
                     "attribute": "target",
                 },
+                "mode": {
+                    "type": Platform.SWITCH,
+                    "off_only_when_active": True,
+                },
                 "sensor": {"type": Platform.SENSOR},
             },
         },
@@ -187,6 +191,7 @@ async def test_async_setup_registers_and_runs_services(
     send_command = hass.services.async_register.call_args_list[1].args[2]
     device = Mock()
     device.device_type = 1
+    device.get_attribute.return_value = False
     hass.data[DOMAIN][DEVICES] = {7: device}
 
     await set_attribute(
@@ -204,6 +209,16 @@ async def test_async_setup_registers_and_runs_services(
         SimpleNamespace(data={"device_id": 7, "attribute": "sensor", "value": 3}),
     )
     device.set_attribute.assert_not_called()
+    await set_attribute(
+        SimpleNamespace(data={"device_id": 7, "attribute": "mode", "value": False}),
+    )
+    device.set_attribute.assert_not_called()
+    device.get_attribute.return_value = True
+    await set_attribute(
+        SimpleNamespace(data={"device_id": 7, "attribute": "mode", "value": False}),
+    )
+    device.set_attribute.assert_called_once_with(attr="mode", value=False)
+    device.set_attribute.reset_mock()
 
     device.device_type = DeviceType.AC
     await set_attribute(
