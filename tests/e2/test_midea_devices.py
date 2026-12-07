@@ -1,6 +1,7 @@
 """Tests for E2 device entity configuration."""
 
 from typing import cast
+from unittest.mock import call
 
 import pytest
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass
@@ -106,6 +107,44 @@ def test_e2_mode_switch_does_not_clear_another_active_mode(
     values[E2Attributes.efficient] = False
     active.turn_off()
     assert device.set_attribute.call_count == 1
+
+
+def test_latest_pending_e2_mode_supersedes_previous_mode(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """A newer mode enable invalidates a prior mode's pending off exemption."""
+    install_config(
+        {
+            E2Attributes.efficient: {
+                "type": Platform.SWITCH,
+                "off_only_when_active": True,
+            },
+            E2Attributes.memory: {
+                "type": Platform.SWITCH,
+                "off_only_when_active": True,
+            },
+        },
+        DeviceType.E2,
+    )
+    device, _ = device_factory(
+        device_type=DeviceType.E2,
+        attributes={
+            E2Attributes.efficient: False,
+            E2Attributes.memory: False,
+        },
+    )
+    memory = MideaSwitch(device, E2Attributes.memory)
+    efficient = MideaSwitch(device, E2Attributes.efficient)
+
+    memory.turn_on()
+    efficient.turn_on()
+    memory.turn_off()
+
+    assert device.set_attribute.call_args_list == [
+        call(attr=E2Attributes.memory, value=True),
+        call(attr=E2Attributes.efficient, value=True),
+    ]
 
 
 def test_eplus_switch_config() -> None:

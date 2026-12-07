@@ -227,6 +227,7 @@ def test_configured_switch_clears_pending_mode_on_device_report(
     entity = MideaSwitch(device, "mode")
 
     entity.turn_on()
+    entity.update_state({"unrelated": False})
     entity.update_state({"mode": False})
     entity.turn_off()
 
