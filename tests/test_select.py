@@ -78,13 +78,13 @@ async def test_async_setup_entry_filters_entities(
         (["off"], []),
     ],
 )
-async def test_airflow_selects_follow_direction_capabilities(
+async def test_default_airflow_selects_follow_direction_capabilities(
     supported_modes: list[str],
     expected: list[str],
     device_factory: DeviceFactory,
     install_config: InstallConfig,
 ) -> None:
-    """Add each fixed-airflow select only for a supported direction."""
+    """Add default fixed-airflow selects only for supported directions."""
     install_config(
         {
             "airflow_vertical": {
@@ -103,6 +103,7 @@ async def test_airflow_selects_follow_direction_capabilities(
     )
     device, _ = device_factory()
     device.supported_swing_modes = supported_modes
+    # These primary controls do not require legacy extra-entity opt-in.
     hass, entry, add_entities = setup_context(device)
 
     await async_setup_entry(hass, entry, add_entities)
@@ -226,6 +227,34 @@ def test_availability_and_selection(
 
     device.available = False
     assert not entity.available
+
+
+def test_airflow_select_availability_tracks_capabilities(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Disable an airflow select when a later B5 update removes its direction."""
+    install_config(
+        {
+            "airflow_horizontal": {
+                "type": Platform.SELECT,
+                "options": [],
+                "required_swing_mode": "horizontal",
+            },
+        },
+    )
+    device, _ = device_factory()
+    device.supported_swing_modes = ["off", "vertical", "horizontal", "both"]
+    entity = MideaSelect(device, "airflow_horizontal")
+    entity.hass = Mock()
+    entity.schedule_update_if_running = Mock()
+    assert entity.available
+
+    device.supported_swing_modes = ["off", "vertical"]
+    entity.update_state({"capabilities": {"swing_modes": ["vertical"]}})
+
+    assert not entity.available
+    entity.schedule_update_if_running.assert_called_once_with()
 
 
 def test_integer_and_dishwasher_selection(
