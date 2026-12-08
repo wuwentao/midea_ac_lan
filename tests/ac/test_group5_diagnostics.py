@@ -79,7 +79,8 @@ async def test_group5_options_and_required_attributes(
     present: bool,
 ) -> None:
     """Offer initialized fields before the first report, but skip absent keys."""
-    selection = [HOURS, PHASE, FAN, RUNTIME, ACTUAL_FAN]
+    selection = [HOURS, PHASE, FAN, RUNTIME]
+    selection_with_actual_fan = [*selection, ACTUAL_FAN]
     if present:
         mock_device.attributes.update(
             {HOURS: None, PHASE: None, FAN: None, RUNTIME: None, ACTUAL_FAN: None},
@@ -107,7 +108,10 @@ async def test_group5_options_and_required_attributes(
         {HOURS: 4759, PHASE: "inactive", FAN: 0, RUNTIME: 0, ACTUAL_FAN: 0},
     )
     result = await hass.config_entries.options.async_init(config_entry.entry_id)
-    assert result["data_schema"]({CONF_SENSORS: selection})[CONF_SENSORS] == selection
+    assert (
+        result["data_schema"]({CONF_SENSORS: selection_with_actual_fan})[CONF_SENSORS]
+        == selection_with_actual_fan
+    )
     for entity_id in (
         HOURS_ENTITY,
         PHASE_ENTITY,
@@ -281,7 +285,6 @@ async def test_group5_original_frame_updates(  # ruff: ignore[too-many-statement
         (PHASE, PHASE_ENTITY),
         (FAN, FAN_ENTITY),
         (RUNTIME, RUNTIME_ENTITY),
-        (ACTUAL_FAN, ACTUAL_FAN_ENTITY),
     ],
 )
 async def test_group5_transient_value_expiry_and_recovery(
@@ -345,7 +348,6 @@ async def test_group5_transient_value_expiry_and_recovery(
         (PHASE, PHASE_ENTITY),
         (FAN, FAN_ENTITY),
         (RUNTIME, RUNTIME_ENTITY),
-        (ACTUAL_FAN, ACTUAL_FAN_ENTITY),
     ],
 )
 async def test_group5_executor_callback(
@@ -427,7 +429,7 @@ async def test_q11_outdoor_fan_actual_speed(
     config_entry: MockConfigEntry,
     mock_device: Mock,
 ) -> None:
-    """Offer the opted-in sensor before a reply and expire stale reports."""
+    """Expose the optional sensor only when selected and pass through reports."""
     key = "outdoor_fan_actual_speed"
     entity_id = f"sensor.{TEST_DEVICE_ID}_{key}"
     mock_device.attributes[key] = None
@@ -437,29 +439,24 @@ async def test_q11_outdoor_fan_actual_speed(
     registry_entry = er.async_get(hass).async_get(entity_id)
     assert registry_entry.entity_category == EntityCategory.DIAGNOSTIC
 
-    with patch("custom_components.midea_ac_lan.sensor.async_call_later") as later:
-        for value in (792, 0):
-            await hass.async_add_executor_job(mock_device.notify_update, {key: value})
-            await _wait_for_group5_state(hass, entity_id, str(value))
-            state = hass.states.get(entity_id)
-            assert state.attributes[ATTR_UNIT_OF_MEASUREMENT] == REVOLUTIONS_PER_MINUTE
-            assert state.attributes[ATTR_STATE_CLASS] == SensorStateClass.MEASUREMENT
-        assert later.call_count == 2
+    for value in (792, 0):
+        await hass.async_add_executor_job(mock_device.notify_update, {key: value})
+        await _wait_for_group5_state(hass, entity_id, str(value))
+        state = hass.states.get(entity_id)
+        assert state.attributes[ATTR_UNIT_OF_MEASUREMENT] == REVOLUTIONS_PER_MINUTE
+        assert state.attributes[ATTR_STATE_CLASS] == SensorStateClass.MEASUREMENT
 
-        mock_device.notify_update({FAN: 800, PHASE: "inactive"})
-        await hass.async_block_till_done()
-        assert hass.states.get(entity_id).state == "0"
-        assert later.call_count == 2
-        later.call_args.args[2](datetime.now(UTC))
-        await _wait_for_group5_state(hass, entity_id, STATE_UNKNOWN)
+    mock_device.notify_update({FAN: 800, PHASE: "inactive"})
+    await hass.async_block_till_done()
+    assert hass.states.get(entity_id).state == "0"
 
-        mock_device.notify_update({key: 792})
-        await _wait_for_group5_state(hass, entity_id, "792")
-        mock_device.notify_update({key: None})
-        await _wait_for_group5_state(hass, entity_id, STATE_UNKNOWN)
-        mock_device.notify_update({key: 0})
-        await _wait_for_group5_state(hass, entity_id, "0")
-        mock_device.notify_update({"available": False})
-        await _wait_for_group5_state(hass, entity_id, STATE_UNAVAILABLE)
-        mock_device.notify_update({"available": True})
-        await _wait_for_group5_state(hass, entity_id, STATE_UNKNOWN)
+    mock_device.notify_update({key: 792})
+    await _wait_for_group5_state(hass, entity_id, "792")
+    mock_device.notify_update({key: None})
+    await _wait_for_group5_state(hass, entity_id, STATE_UNKNOWN)
+    mock_device.notify_update({key: 0})
+    await _wait_for_group5_state(hass, entity_id, "0")
+    mock_device.notify_update({"available": False})
+    await _wait_for_group5_state(hass, entity_id, STATE_UNAVAILABLE)
+    mock_device.notify_update({"available": True})
+    await _wait_for_group5_state(hass, entity_id, "0")

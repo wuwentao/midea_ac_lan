@@ -253,26 +253,6 @@ Hardware verification currently covers Q11 units. Other models may use different
 field meanings even with the same reply format, so disable any sensor that your
 device does not support or reports incorrectly.
 
-### Optional AC outdoor fan actual speed
-
-Set `"outdoor_fan_actual_speed_diagnostics": true` in the device's Customize
-JSON, then select **Outdoor Fan Actual Speed** in its sensor options.
-The option is off by default and has no model restriction. The diagnostic
-requires a compatible Group 3 reply over the existing LAN session. It
-is disabled for Toshiba, BB and cloud-only connections. The reading is in RPM, including zero, and becomes unknown if reports stop
-for two refresh intervals (at least 30 seconds).
-
-After three consecutive sent queries without a valid reply, the extra
-poll pauses for the current LAN session and clears the value. Reconnecting
-or disabling and re-enabling the option resets the probe. Regular polling
-continues throughout. The request has no correlation ID, so a valid late
-reply on the same active session cannot be attributed to an individual poll.
-
-The reply format and byte offset are based on Q11 device captures and static
-inspection of the Q11 plugin (`outDoorIFanSpeed`, v3.7.261105). The exact
-Group 3 decoder was not identified in the archived Lua protocol. The field's
-interpretation as actual speed requires validation on further models.
-
 ## Built-in fresh air system
 
 Some Midea appliance be named "Fresh Air Appliance", the protocol that actually uses the air conditioner. If your fresh air appliance is identified as an air conditioner, you should check the Fresh Air Fan entity in CONFIGURE, and use this fan entity to control your fresh air appliance.\*\*\*

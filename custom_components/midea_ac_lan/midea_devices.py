@@ -4557,8 +4557,6 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
             "outdoor_fan_actual_speed": {
                 "type": Platform.SENSOR,
                 "required_attribute": "outdoor_fan_actual_speed",
-                "offer_before_value": True,
-                "expire_transient_value": True,
                 "translation_key": "outdoor_fan_actual_speed",
                 "name": "Outdoor Fan Actual Speed",
                 "unit": REVOLUTIONS_PER_MINUTE,
