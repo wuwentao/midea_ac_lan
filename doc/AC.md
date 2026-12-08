@@ -268,13 +268,10 @@ or disabling and re-enabling the option resets the probe. Regular polling
 continues throughout. The request has no correlation ID, so a valid late
 reply on the same active session cannot be attributed to an individual poll.
 
-The Q11 capture establishes the implemented reply format. The MFAG70VB
-capture in [midea-local PR #736](https://github.com/midea-lan/midea-local/pull/736)
-corroborates the request and byte offset. The
-[discussion in issue #424](https://github.com/midea-lan/midea-local/issues/424#issuecomment-5459757619)
-also notes a set-speed label for the corresponding engineering channel.
-The field's interpretation as actual speed requires validation on further
-models.
+The reply format and byte offset are based on Q11 device captures and static
+inspection of the Q11 plugin (`outDoorIFanSpeed`, v3.7.261105). The exact
+Group 3 decoder was not identified in the archived Lua protocol. The field's
+interpretation as actual speed requires validation on further models.
 
 ## Built-in fresh air system
 
