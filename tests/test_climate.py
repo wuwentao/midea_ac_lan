@@ -152,10 +152,14 @@ async def test_async_setup_entry_device_classes(
     device.heating_modes = ["user"]
     device.modes = ["manual"]
     hass, entry, add_entities = setup_context(device, switches=["selected"])
+    entry.options["customize"] = '{"extra_climate_attributes": true}'
     await async_setup_entry(hass, entry, add_entities)
     entities = add_entities.call_args.args[0]
     assert [type(item) for item in entities] == [expected_class, expected_class]
     assert [item._entity_key for item in entities] == ["main", "selected"]
+    for entity in entities:
+        if isinstance(entity, MideaClimate):
+            assert entity.extra_state_attributes is device.attributes
     if device_type == DeviceType.C3:
         assert [item._zone for item in entities] == [0, 1]
 
@@ -242,7 +246,8 @@ def test_extra_climate_attributes_customize(
     """Restore legacy climate attributes only with an explicit JSON boolean."""
     install_config({"main": {"type": Platform.CLIMATE}})
     device, values = device_factory(attributes={"fan_speed": 80})
-    entity = MideaClimate(device, "main", config_entry(customize=customize))
+    entity = MideaClimate(device, "main")
+    entity.configure_extra_climate_attributes(config_entry(customize=customize))
     assert entity.extra_state_attributes == (values if expected else {})
 
 
