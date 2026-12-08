@@ -103,15 +103,17 @@ async def async_setup_entry(
                 # add config_entry args to fix indoor_humidity error bug
                 devs.append(MideaACClimate(device, entity_key, config_entry))
             elif device.device_type == DeviceType.CC:
-                devs.append(MideaCCClimate(device, entity_key))
+                devs.append(MideaCCClimate(device, entity_key, config_entry))
             elif device.device_type == DeviceType.CF:
-                devs.append(MideaCFClimate(device, entity_key))
+                devs.append(MideaCFClimate(device, entity_key, config_entry))
             elif device.device_type == DeviceType.C3:
-                devs.append(MideaC3Climate(device, entity_key, config["zone"]))
+                devs.append(
+                    MideaC3Climate(device, entity_key, config["zone"], config_entry),
+                )
             elif device.device_type == DeviceType.C1:
-                devs.append(MideaC1Climate(device, entity_key))
+                devs.append(MideaC1Climate(device, entity_key, config_entry))
             elif device.device_type == DeviceType.FB:
-                devs.append(MideaFBClimate(device, entity_key))
+                devs.append(MideaFBClimate(device, entity_key, config_entry))
             elif device.device_type == DeviceType.ED:
                 devs.append(MideaEDTeaBarClimate(device, entity_key))
     async_add_entities(devs)
@@ -139,9 +141,17 @@ class MideaClimate(NativeTemperatureCompat, MideaEntity, ClimateEntity):
     _attr_native_target_temperature_low: float | None = TEMPERATURE_MIN
     _attr_native_temperature_unit: str = UnitOfTemperature.CELSIUS
 
-    def __init__(self, device: MideaClimateDevice, entity_key: str) -> None:
+    def __init__(
+        self,
+        device: MideaClimateDevice,
+        entity_key: str,
+        config_entry: ConfigEntry | None = None,
+    ) -> None:
         """Midea Climate entity init."""
         super().__init__(device, entity_key)
+        self._expose_extra_climate_attributes = False
+        if config_entry is not None:
+            self._parse_extra_climate_attributes(config_entry)
 
     @property
     def supported_features(self) -> ClimateEntityFeature:
@@ -198,7 +208,8 @@ class MideaClimate(NativeTemperatureCompat, MideaEntity, ClimateEntity):
     def extra_state_attributes(self) -> dict:
         """Midea Climate extra state attributes.
 
-        Intentionally empty. Returning the whole device attribute dict rewrote
+        By default, this is intentionally empty. Returning the whole device
+        attribute dict rewrote
         this control entity's recorder row whenever any telemetry value
         (indoor/outdoor temperature, compressor, power, energy, ...) drifted,
         even while the climate state itself was unchanged. The control-relevant
@@ -206,7 +217,23 @@ class MideaClimate(NativeTemperatureCompat, MideaEntity, ClimateEntity):
         (hvac_mode/action, target/current temperature, fan, swing, preset) and
         by the dedicated per-attribute sensor entities, so expose nothing extra.
         """
+        if self._expose_extra_climate_attributes:
+            return cast("dict", self._device.attributes)
         return {}
+
+    def _parse_extra_climate_attributes(self, config_entry: ConfigEntry) -> None:
+        """Parse the opt-in legacy climate attribute compatibility setting."""
+        customize = config_entry.options.get(CONF_CUSTOMIZE, "")
+        if not customize:
+            return
+        try:
+            params = json.loads(customize)
+        except (ValueError, TypeError):
+            return
+        if isinstance(params, dict):
+            self._expose_extra_climate_attributes = (
+                params.get("extra_climate_attributes") is True
+            )
 
     def turn_on(self, **kwargs: Any) -> None:  # ruff:ignore[any-type, unused-method-argument]
         """Midea Climate turn on."""
@@ -406,7 +433,7 @@ class MideaACClimate(MideaClimate):
         config_entry: ConfigEntry,
     ) -> None:
         """Midea AC Climate entity init."""
-        super().__init__(device, entity_key)
+        super().__init__(device, entity_key, config_entry)
         # fixed positional map: device "mode" int -> HVACMode. DO NOT reorder,
         # the device mode value indexes into this list.
         self._mode_index = [
@@ -814,9 +841,14 @@ class MideaCCClimate(MideaClimate):
 
     _device: MideaCCDevice
 
-    def __init__(self, device: MideaCCDevice, entity_key: str) -> None:
+    def __init__(
+        self,
+        device: MideaCCDevice,
+        entity_key: str,
+        config_entry: ConfigEntry | None = None,
+    ) -> None:
         """Midea CC Climate entity init."""
-        super().__init__(device, entity_key)
+        super().__init__(device, entity_key, config_entry)
         self._attr_hvac_modes = [
             HVACMode.OFF,
             HVACMode.FAN_ONLY,
@@ -872,9 +904,14 @@ class MideaCFClimate(MideaClimate):
 
     _attr_target_temperature_step: float | None = PRECISION_WHOLE
 
-    def __init__(self, device: MideaCFDevice, entity_key: str) -> None:
+    def __init__(
+        self,
+        device: MideaCFDevice,
+        entity_key: str,
+        config_entry: ConfigEntry | None = None,
+    ) -> None:
         """Midea CF Climate entity init."""
-        super().__init__(device, entity_key)
+        super().__init__(device, entity_key, config_entry)
         self._attr_hvac_modes = [
             HVACMode.OFF,
             HVACMode.AUTO,
@@ -929,9 +966,15 @@ class MideaC3Climate(MideaClimate):
         C3Attributes.zone2_power,
     ]
 
-    def __init__(self, device: MideaC3Device, entity_key: str, zone: int) -> None:
+    def __init__(
+        self,
+        device: MideaC3Device,
+        entity_key: str,
+        zone: int,
+        config_entry: ConfigEntry | None = None,
+    ) -> None:
         """Midea C3 Climate entity init."""
-        super().__init__(device, entity_key)
+        super().__init__(device, entity_key, config_entry)
         self._zone = zone
         self._attr_hvac_modes = [
             HVACMode.OFF,
@@ -1099,9 +1142,14 @@ class MideaC1Climate(MideaClimate):
     _attr_native_target_temperature_low: float | None = 30
     _attr_target_temperature_step: float | None = PRECISION_WHOLE
 
-    def __init__(self, device: MideaC1Device, entity_key: str) -> None:
+    def __init__(
+        self,
+        device: MideaC1Device,
+        entity_key: str,
+        config_entry: ConfigEntry | None = None,
+    ) -> None:
         """Midea C1 climate entity init."""
-        super().__init__(device, entity_key)
+        super().__init__(device, entity_key, config_entry)
         self._attr_hvac_modes = [HVACMode.OFF, HVACMode.HEAT]
         self._attr_preset_modes: list[str] = self._device.heating_modes
 
@@ -1217,9 +1265,14 @@ class MideaFBClimate(MideaClimate):
     _attr_native_target_temperature_low: float | None = 5
     _attr_target_temperature_step: float | None = PRECISION_WHOLE
 
-    def __init__(self, device: MideaFBDevice, entity_key: str) -> None:
+    def __init__(
+        self,
+        device: MideaFBDevice,
+        entity_key: str,
+        config_entry: ConfigEntry | None = None,
+    ) -> None:
         """Midea FB Climate entity init."""
-        super().__init__(device, entity_key)
+        super().__init__(device, entity_key, config_entry)
         self._attr_hvac_modes = [HVACMode.OFF, HVACMode.HEAT]
         self._attr_preset_modes: list[str] = self._device.modes
 

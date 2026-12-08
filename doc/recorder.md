@@ -28,6 +28,32 @@ Extra sensors and switches are opt-in (see README section
 [8.3 Extra sensor and switch entities](../README.md#83-extra-sensor-and-switch-entities)).
 Enabling only the ones you actually use is the simplest way to limit growth.
 
+## Restore legacy climate attributes (opt-in)
+
+Version 2026.11.0 and newer do not expose the complete Midea telemetry dictionary
+on climate control entities by default. This prevents changing readings such as
+fan RPM, compressor frequency, power, and outdoor temperature from creating a
+new recorder row for the climate entity on every refresh. The same readings are
+still available through the corresponding optional sensor entities.
+
+This is a **BREAKING CHANGE** for dashboards, templates, and automations that
+read those values directly from a climate entity with `state_attr()`. Migrate
+those references to the dedicated sensor entity where possible. Enable the
+sensor under the integration's extra sensor options before changing the
+reference.
+
+If a legacy card or automation cannot be migrated, the previous behavior can be
+restored for one device with the integration's **Customize** JSON option:
+
+```json
+{ "extra_climate_attributes": true }
+```
+
+The option is disabled by default. It restores the full attribute dictionary and
+therefore also restores the additional recorder writes and database growth. Use
+it only for devices that need compatibility with existing consumers. Restart
+Home Assistant after changing the device's Customize value.
+
 ## Reduce what gets recorded
 
 Configure the `recorder` integration in `configuration.yaml`. The example below

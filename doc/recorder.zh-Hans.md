@@ -23,6 +23,26 @@ Home Assistant 的 [recorder](https://www.home-assistant.io/integrations/recorde
 [8.3 额外的传感器及开关实体](../README_hans.md#83-额外的传感器及开关实体)节）。
 只启用你真正使用的实体，是限制增长最简单的办法。
 
+## 恢复旧版 climate 属性（按需启用）
+
+2026.11.0 及更高版本默认不再把完整的美的遥测属性字典暴露在 climate 控制实体上。
+这样可以避免风扇转速、压缩机频率、功率和室外温度等读数每次刷新时变化，导致 climate
+实体不断产生新的 recorder 记录。相同读数仍可通过对应的可选传感器实体获取。
+
+对于使用 `state_attr()` 直接读取 climate 属性的 dashboard、模板和 automation，这是一个
+**BREAKING CHANGE（破坏性变更）**。请尽可能把这些引用迁移到对应的传感器实体；修改引用前，
+请先在集成的额外传感器选项中启用所需传感器。
+
+如果某个旧卡片或 automation 无法立即迁移，可以通过集成的 **Customize** JSON 选项为单个
+设备恢复旧行为：
+
+```json
+{ "extra_climate_attributes": true }
+```
+
+该选项默认关闭。开启后会恢复完整属性字典，因此也会恢复额外的 recorder 写入和数据库增长。
+只对确实需要兼容旧消费者的设备开启。修改设备的 Customize 值后，请重启 Home Assistant。
+
 ## 减少被记录的内容
 
 在 `configuration.yaml` 中配置 `recorder` 集成。下面的示例保留 10 天历史、每 30 秒

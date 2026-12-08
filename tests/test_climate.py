@@ -220,6 +220,32 @@ def test_base_properties_and_preset_priority(
     assert entity.hvac_mode is HVACMode.OFF
 
 
+@pytest.mark.parametrize(
+    ("customize", "expected"),
+    [
+        ('{"extra_climate_attributes": true}', True),
+        ('{"extra_climate_attributes": false}', False),
+        ('{"extra_climate_attributes": "true"}', False),
+        ('{"extra_climate_attributes": 1}', False),
+        ('{"extra_climate_attributes": null}', False),
+        ("[]", False),
+        ("invalid", False),
+        ("", False),
+    ],
+)
+def test_extra_climate_attributes_customize(
+    customize: str,
+    expected: bool,
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Restore legacy climate attributes only with an explicit JSON boolean."""
+    install_config({"main": {"type": Platform.CLIMATE}})
+    device, values = device_factory(attributes={"fan_speed": 80})
+    entity = MideaClimate(device, "main", config_entry(customize=customize))
+    assert entity.extra_state_attributes == (values if expected else {})
+
+
 def test_base_commands(
     caplog: pytest.LogCaptureFixture,
     device_factory: DeviceFactory,
