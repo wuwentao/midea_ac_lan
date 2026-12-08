@@ -4562,6 +4562,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "translation_key": "outdoor_fan_actual_speed",
                 "name": "Outdoor Fan Actual Speed",
                 "unit": REVOLUTIONS_PER_MINUTE,
+                "state_class": SensorStateClass.MEASUREMENT,
                 "entity_category": EntityCategory.DIAGNOSTIC,
             },
             "outdoor_fan_target_speed": {

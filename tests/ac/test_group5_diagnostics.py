@@ -6,7 +6,11 @@ from unittest.mock import Mock, patch
 
 import pytest
 import voluptuous as vol
-from homeassistant.components.sensor import ATTR_STATE_CLASS, SensorDeviceClass
+from homeassistant.components.sensor import (
+    ATTR_STATE_CLASS,
+    SensorDeviceClass,
+    SensorStateClass,
+)
 from homeassistant.const import (
     ATTR_DEVICE_CLASS,
     ATTR_UNIT_OF_MEASUREMENT,
@@ -439,6 +443,7 @@ async def test_q11_outdoor_fan_actual_speed(
             await _wait_for_group5_state(hass, entity_id, str(value))
             state = hass.states.get(entity_id)
             assert state.attributes[ATTR_UNIT_OF_MEASUREMENT] == REVOLUTIONS_PER_MINUTE
+            assert state.attributes[ATTR_STATE_CLASS] == SensorStateClass.MEASUREMENT
         assert later.call_count == 2
 
         mock_device.notify_update({FAN: 800, PHASE: "inactive"})
