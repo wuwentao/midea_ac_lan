@@ -14,6 +14,25 @@ from .midea_devices import MIDEA_DEVICES
 from .midea_entity import MideaEntity
 
 
+def _supports_required_swing_mode(
+    device: MideaDevice,
+    config: dict[str, Any],
+) -> bool:
+    """Return whether a select's required swing direction is supported.
+
+    Returns:
+        ``True`` when no direction is required or the device supports it.
+
+    """
+    required_swing_mode = config.get("required_swing_mode")
+    supported_swing_modes = getattr(device, "supported_swing_modes", None)
+    return not (
+        required_swing_mode
+        and isinstance(supported_swing_modes, list)
+        and required_swing_mode not in supported_swing_modes
+    )
+
+
 async def async_setup_entry(
     hass: HomeAssistant,
     config_entry: ConfigEntry,
@@ -33,6 +52,8 @@ async def async_setup_entry(
             or not supports_device(device.model, device.subtype, config)
             or (not config.get("default") and entity_key not in extra_switches)
         ):
+            continue
+        if not _supports_required_swing_mode(device, config):
             continue
         required_attribute = config.get("required_attribute")
         if (
@@ -104,7 +125,10 @@ class MideaSelect(MideaEntity, SelectEntity):
     @property
     def available(self) -> bool:
         """Whether the entity is available."""
-        if not super().available:
+        if not super().available or not _supports_required_swing_mode(
+            self._device,
+            self._config,
+        ):
             return False
         power_attribute = self._config.get("available_power_attribute")
         return not power_attribute or bool(self._device.get_attribute(power_attribute))
@@ -142,11 +166,13 @@ class MideaSelect(MideaEntity, SelectEntity):
         """Update entity state."""
         super().update_state(status)
         power_attribute = self._config.get("available_power_attribute")
-        if (
-            power_attribute
-            and self.hass
-            and (self._attribute_key in status or power_attribute in status)
-        ):
+        power_changed = power_attribute and (
+            self._attribute_key in status or power_attribute in status
+        )
+        capability_changed = (
+            self._config.get("required_swing_mode") and "capabilities" in status
+        )
+        if self.hass and (power_changed or capability_changed):
             self.schedule_update_if_running()
 
     @staticmethod

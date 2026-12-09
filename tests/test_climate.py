@@ -103,6 +103,15 @@ def make_ac(
         attributes=attributes,
     )
     device.capabilities = {} if capabilities is None else capabilities
+    device.wind_ud_angles = ["off", "up", "up_mid", "middle", "down_mid", "down"]
+    device.wind_lr_angles = [
+        "off",
+        "left",
+        "left_mid",
+        "middle",
+        "right_mid",
+        "right",
+    ]
     device.temperature_step = 0.5
     return MideaACClimate(device, "main", config_entry(**options)), device, values
 
@@ -842,6 +851,31 @@ def test_ac_swing_state(
         },
     )
     assert entity.swing_mode == expected
+
+
+def test_ac_swing_commands_preserve_legacy_modes(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Keep climate-card oscillation modes separate from fixed airflow angles."""
+    entity, device, _ = make_ac(device_factory, install_config)
+    assert entity.swing_modes == [
+        SWING_OFF,
+        SWING_VERTICAL,
+        SWING_HORIZONTAL,
+        SWING_BOTH,
+    ]
+    for mode, vertical, horizontal in [
+        (SWING_OFF, False, False),
+        (SWING_VERTICAL, True, False),
+        (SWING_HORIZONTAL, False, True),
+        (SWING_BOTH, True, True),
+    ]:
+        entity.set_swing_mode(mode)
+        device.set_swing.assert_called_with(
+            swing_vertical=vertical,
+            swing_horizontal=horizontal,
+        )
 
 
 @pytest.mark.parametrize("raw", [0, 0xFF, "invalid", None])

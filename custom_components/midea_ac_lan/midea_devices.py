@@ -4585,8 +4585,10 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "unit": UnitOfPower.WATT,
                 "state_class": SensorStateClass.MEASUREMENT,
             },
+            # Fixed-airflow selects are opt-in controls, filtered by direction support.
             ACAttributes.wind_lr_angle: {
                 "type": Platform.SELECT,
+                "required_swing_mode": "horizontal",
                 "translation_key": "wind_lr_angle",
                 "name": "Airflow Horizontal",
                 "options": "wind_lr_angles",
@@ -4594,6 +4596,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
             },
             ACAttributes.wind_ud_angle: {
                 "type": Platform.SELECT,
+                "required_swing_mode": "vertical",
                 "translation_key": "wind_ud_angle",
                 "name": "Airflow Vertical",
                 "options": "wind_ud_angles",

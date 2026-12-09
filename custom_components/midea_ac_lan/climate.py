@@ -397,6 +397,9 @@ class MideaEDTeaBarClimate(NativeTemperatureCompat, MideaEntity, ClimateEntity):
 class MideaACClimate(MideaClimate):
     """Midea AC Climate Entries."""
 
+    # This entity implements Home Assistant's complete climate control API.
+    # pylint: disable=too-many-public-methods
+
     _device: MideaACDevice
 
     def __init__(
