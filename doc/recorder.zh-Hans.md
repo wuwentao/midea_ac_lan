@@ -25,26 +25,28 @@ Home Assistant 的 [recorder](https://www.home-assistant.io/integrations/recorde
 
 ## 恢复旧版 climate 属性（按需启用）
 
-从 midea_ac_lan v2026.12.0 开始，climate 控制实体默认不再暴露完整的美的遥测属性字典。
-在 v2026.12.0 之前，climate 实体会把完整的 `device.attributes` 字典作为
+从 midea_ac_lan v2026.12.0 开始，由共享 `MideaClimate` 基类支持的 climate 实体（包括 AC、
+CC、CF、C3、C1 和 FB）默认不再暴露完整的美的遥测属性字典。在 v2026.12.0 之前，这些
+climate 实体会把完整的 `device.attributes` 字典作为
 `extra_state_attributes` 返回。[PR #1298](https://github.com/wuwentao/midea_ac_lan/pull/1298)
 将该 getter 改为返回 `{}`，避免风扇转速、压缩机频率、功率和室外温度等遥测值每次刷新时
 变化，导致 climate 实体不断产生新的 Recorder 记录。当前温度/目标温度、HVAC 模式、风扇
 模式、摆风和预设等控制属性仍通过 Home Assistant 原生 climate 状态提供。设备支持的其它
-读数可通过对应的可选传感器实体暴露。
+读数可通过对应的可选传感器实体暴露。ED 茶吧 climate 实体是独立实现，仍保留协议支持的
+额外属性；此兼容选项不会改变该实体。
 
 对于使用 `state_attr()` 直接读取 climate 属性的 dashboard、模板和 automation，这是一个
 **BREAKING CHANGE（破坏性变更）**。请尽可能把这些引用迁移到对应的传感器实体；修改引用前，
 请先在集成的额外传感器选项中启用所需传感器。例如，把读取 climate 属性的模板：
 
 ```jinja
-{{ state_attr('climate.living_room_ac', 'fan_speed') }}
+{{ state_attr('climate.living_room_ac', 'outdoor_temperature') }}
 ```
 
 改为读取对应传感器的状态（请将示例实体 ID 替换为你的设备实际创建的传感器实体）：
 
 ```jinja
-{{ states('sensor.living_room_ac_fan_speed') }}
+{{ states('sensor.living_room_ac_outdoor_temperature') }}
 ```
 
 同样，对于依赖遥测数值或其颜色变化的 dashboard 卡片，请将实体从 climate 实体改为对应的

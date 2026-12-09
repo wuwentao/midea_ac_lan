@@ -30,9 +30,10 @@ Enabling only the ones you actually use is the simplest way to limit growth.
 
 ## Restore legacy climate attributes (opt-in)
 
-Starting with midea_ac_lan v2026.12.0, climate control entities no longer expose
-the complete Midea telemetry dictionary by default. Before v2026.12.0, the
-climate entity returned the full `device.attributes` dictionary as
+Starting with midea_ac_lan v2026.12.0, climate entities backed by the shared
+`MideaClimate` base (including AC, CC, CF, C3, C1, and FB) no longer expose the
+complete Midea telemetry dictionary by default. Before v2026.12.0, these climate
+entities returned the full `device.attributes` dictionary as
 `extra_state_attributes`. PR [#1298](https://github.com/wuwentao/midea_ac_lan/pull/1298)
 changed that getter to return `{}` to stop changing telemetry (such as fan RPM,
 compressor frequency, power, and outdoor temperature) from creating a new
@@ -40,6 +41,8 @@ Recorder row on every refresh. Control attributes such as current/target
 temperature, HVAC mode, fan mode, swing, and preset remain available through
 Home Assistant's native climate state. Other readings can be exposed through
 the corresponding optional sensor entities when the device supports them.
+The ED tea-bar climate entity is separate and retains its own protocol-backed
+extra attributes; this compatibility option does not change that entity.
 
 This is a **BREAKING CHANGE** for dashboards, templates, and automations that
 read those values directly from a climate entity with `state_attr()`. Migrate
@@ -48,14 +51,14 @@ sensor under the integration's extra sensor options before changing the
 reference. For example, replace a template that reads a climate attribute:
 
 ```jinja
-{{ state_attr('climate.living_room_ac', 'fan_speed') }}
+{{ state_attr('climate.living_room_ac', 'outdoor_temperature') }}
 ```
 
 with the corresponding sensor state (replace the example entity ID with the
 sensor created for your device):
 
 ```jinja
-{{ states('sensor.living_room_ac_fan_speed') }}
+{{ states('sensor.living_room_ac_outdoor_temperature') }}
 ```
 
 Likewise, change a dashboard card's entity from the climate entity to that
