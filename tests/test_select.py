@@ -21,13 +21,11 @@ async def test_async_setup_entry_filters_entities(
             "selected": {"type": Platform.SELECT, "options": []},
             "vertical_airflow": {
                 "type": Platform.SELECT,
-                "default": True,
                 "options": [],
                 "required_swing_mode": "vertical",
             },
             "horizontal_airflow": {
                 "type": Platform.SELECT,
-                "default": True,
                 "options": [],
                 "required_swing_mode": "horizontal",
             },
@@ -55,7 +53,10 @@ async def test_async_setup_entry_filters_entities(
     device, _ = device_factory()
     device.supported_swing_modes = ["off", "vertical"]
     device.get_attribute_options.return_value = []
-    hass, entry, add_entities = setup_context(device, switches=["selected"])
+    hass, entry, add_entities = setup_context(
+        device,
+        switches=["selected", "vertical_airflow", "horizontal_airflow"],
+    )
 
     await async_setup_entry(hass, entry, add_entities)
 
@@ -78,7 +79,7 @@ async def test_async_setup_entry_filters_entities(
         (["off"], []),
     ],
 )
-async def test_default_airflow_selects_follow_direction_capabilities(
+async def test_opt_in_airflow_selects_follow_direction_capabilities(
     supported_modes: list[str],
     expected: list[str],
     device_factory: DeviceFactory,
@@ -89,13 +90,11 @@ async def test_default_airflow_selects_follow_direction_capabilities(
         {
             "airflow_vertical": {
                 "type": Platform.SELECT,
-                "default": True,
                 "options": [],
                 "required_swing_mode": "vertical",
             },
             "airflow_horizontal": {
                 "type": Platform.SELECT,
-                "default": True,
                 "options": [],
                 "required_swing_mode": "horizontal",
             },
@@ -103,12 +102,42 @@ async def test_default_airflow_selects_follow_direction_capabilities(
     )
     device, _ = device_factory()
     device.supported_swing_modes = supported_modes
-    # These primary controls do not require legacy extra-entity opt-in.
-    hass, entry, add_entities = setup_context(device)
+    hass, entry, add_entities = setup_context(
+        device,
+        switches=["airflow_vertical", "airflow_horizontal"],
+    )
 
     await async_setup_entry(hass, entry, add_entities)
 
     assert [item._entity_key for item in add_entities.call_args.args[0]] == expected
+
+
+async def test_airflow_selects_require_device_option_opt_in(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Do not create airflow selects unless enabled in device options."""
+    install_config(
+        {
+            "airflow_vertical": {
+                "type": Platform.SELECT,
+                "options": [],
+                "required_swing_mode": "vertical",
+            },
+            "airflow_horizontal": {
+                "type": Platform.SELECT,
+                "options": [],
+                "required_swing_mode": "horizontal",
+            },
+        },
+    )
+    device, _ = device_factory()
+    device.supported_swing_modes = ["off", "vertical", "horizontal", "both"]
+    hass, entry, add_entities = setup_context(device)
+
+    await async_setup_entry(hass, entry, add_entities)
+
+    assert add_entities.call_args.args[0] == []
 
 
 @pytest.mark.parametrize(
