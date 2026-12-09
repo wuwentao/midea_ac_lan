@@ -44,7 +44,14 @@ climate 实体会把完整的 `device.attributes` 字典作为
 ```
 
 改为读取对应传感器的状态（请将示例实体 ID 替换为你的设备实际创建的传感器实体）。
-`states()` 返回文本，因此在进行数值比较前应先转换，并明确处理传感器不可用的情况：
+`states()` 返回文本，因此应先将其转换为数值，并明确处理传感器不可用的情况：
+
+```jinja
+{% set outdoor_temperature = states('sensor.living_room_ac_outdoor_temperature') | float(default=none) %}
+{{ outdoor_temperature if outdoor_temperature is not none else 'unknown' }}
+```
+
+如果要在自动化中设置阈值，请单独比较转换后的数值，并根据自动化需求选择合适的回退行为：
 
 ```jinja
 {% set outdoor_temperature = states('sensor.living_room_ac_outdoor_temperature') | float(default=none) %}

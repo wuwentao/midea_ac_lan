@@ -56,7 +56,15 @@ reference. For example, replace a template that reads a climate attribute:
 
 with the corresponding sensor state (replace the example entity ID with the
 sensor created for your device). `states()` returns text, so convert it before
-numeric comparisons and handle an unavailable sensor explicitly:
+using it as a number and handle an unavailable sensor explicitly:
+
+```jinja
+{% set outdoor_temperature = states('sensor.living_room_ac_outdoor_temperature') | float(default=none) %}
+{{ outdoor_temperature if outdoor_temperature is not none else 'unknown' }}
+```
+
+For an automation threshold, compare the converted value separately and choose
+the fallback behavior that fits the automation:
 
 ```jinja
 {% set outdoor_temperature = states('sensor.living_room_ac_outdoor_temperature') | float(default=none) %}
