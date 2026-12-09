@@ -30,17 +30,40 @@ Enabling only the ones you actually use is the simplest way to limit growth.
 
 ## Restore legacy climate attributes (opt-in)
 
-Version 2026.11.0 and newer do not expose the complete Midea telemetry dictionary
-on climate control entities by default. This prevents changing readings such as
-fan RPM, compressor frequency, power, and outdoor temperature from creating a
-new recorder row for the climate entity on every refresh. The same readings are
-still available through the corresponding optional sensor entities.
+Starting with midea_ac_lan v2026.12.0, climate control entities no longer expose
+the complete Midea telemetry dictionary by default. Before v2026.12.0, the
+climate entity returned the full `device.attributes` dictionary as
+`extra_state_attributes`. PR [#1298](https://github.com/wuwentao/midea_ac_lan/pull/1298)
+changed that getter to return `{}` to stop changing telemetry (such as fan RPM,
+compressor frequency, power, and outdoor temperature) from creating a new
+Recorder row on every refresh. Control attributes such as current/target
+temperature, HVAC mode, fan mode, swing, and preset remain available through
+Home Assistant's native climate state. Other readings can be exposed through
+the corresponding optional sensor entities when the device supports them.
 
 This is a **BREAKING CHANGE** for dashboards, templates, and automations that
 read those values directly from a climate entity with `state_attr()`. Migrate
 those references to the dedicated sensor entity where possible. Enable the
 sensor under the integration's extra sensor options before changing the
-reference.
+reference. For example, replace a template that reads a climate attribute:
+
+```jinja
+{{ state_attr('climate.living_room_ac', 'fan_speed') }}
+```
+
+with the corresponding sensor state (replace the example entity ID with the
+sensor created for your device):
+
+```jinja
+{{ states('sensor.living_room_ac_fan_speed') }}
+```
+
+Likewise, change a dashboard card's entity from the climate entity to that
+sensor entity for telemetry-based values or coloring. Keep the climate entity
+for native climate controls and readings. Sensor entity IDs depend on the
+device and selected entities; find the actual IDs under **Settings → Devices &
+services → Entities** or **Developer Tools → States**. Update and test each
+template, automation, and dashboard card against those entities after upgrading.
 
 If a legacy card or automation cannot be migrated, the previous behavior can be
 restored for one device with the integration's **Customize** JSON option:
@@ -49,10 +72,14 @@ restored for one device with the integration's **Customize** JSON option:
 { "extra_climate_attributes": true }
 ```
 
-The option is disabled by default. It restores the full attribute dictionary and
-therefore also restores the additional recorder writes and database growth. Use
-it only for devices that need compatibility with existing consumers. Restart
-Home Assistant after changing the device's Customize value.
+The option is disabled by default. It restores the full attribute dictionary
+exactly as it was exposed before v2026.12.0 and therefore also restores the
+additional Recorder writes and database growth. We recommend migrating
+templates, automations, and dashboards to the latest integration's dedicated
+sensor entities instead of enabling this compatibility option. Use it only as
+a temporary or device-specific fallback when a consumer cannot yet be migrated.
+After changing the device's Customize value, reload the integration entry or
+restart Home Assistant so the climate entity is set up with the new option.
 
 ## Reduce what gets recorded
 

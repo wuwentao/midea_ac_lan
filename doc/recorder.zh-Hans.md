@@ -25,13 +25,32 @@ Home Assistant 的 [recorder](https://www.home-assistant.io/integrations/recorde
 
 ## 恢复旧版 climate 属性（按需启用）
 
-2026.11.0 及更高版本默认不再把完整的美的遥测属性字典暴露在 climate 控制实体上。
-这样可以避免风扇转速、压缩机频率、功率和室外温度等读数每次刷新时变化，导致 climate
-实体不断产生新的 recorder 记录。相同读数仍可通过对应的可选传感器实体获取。
+从 midea_ac_lan v2026.12.0 开始，climate 控制实体默认不再暴露完整的美的遥测属性字典。
+在 v2026.12.0 之前，climate 实体会把完整的 `device.attributes` 字典作为
+`extra_state_attributes` 返回。[PR #1298](https://github.com/wuwentao/midea_ac_lan/pull/1298)
+将该 getter 改为返回 `{}`，避免风扇转速、压缩机频率、功率和室外温度等遥测值每次刷新时
+变化，导致 climate 实体不断产生新的 Recorder 记录。当前温度/目标温度、HVAC 模式、风扇
+模式、摆风和预设等控制属性仍通过 Home Assistant 原生 climate 状态提供。设备支持的其它
+读数可通过对应的可选传感器实体暴露。
 
 对于使用 `state_attr()` 直接读取 climate 属性的 dashboard、模板和 automation，这是一个
 **BREAKING CHANGE（破坏性变更）**。请尽可能把这些引用迁移到对应的传感器实体；修改引用前，
-请先在集成的额外传感器选项中启用所需传感器。
+请先在集成的额外传感器选项中启用所需传感器。例如，把读取 climate 属性的模板：
+
+```jinja
+{{ state_attr('climate.living_room_ac', 'fan_speed') }}
+```
+
+改为读取对应传感器的状态（请将示例实体 ID 替换为你的设备实际创建的传感器实体）：
+
+```jinja
+{{ states('sensor.living_room_ac_fan_speed') }}
+```
+
+同样，对于依赖遥测数值或其颜色变化的 dashboard 卡片，请将实体从 climate 实体改为对应的
+传感器实体；climate 实体仍用于原生温控和 climate 状态。传感器实体 ID 会因设备和所选实体
+而异，可在 **设置 → 设备与服务 → 实体** 或 **开发者工具 → 状态**中查询。升级后请逐一更新
+并验证相关模板、automation 和 dashboard 卡片。
 
 如果某个旧卡片或 automation 无法立即迁移，可以通过集成的 **Customize** JSON 选项为单个
 设备恢复旧行为：
@@ -40,8 +59,11 @@ Home Assistant 的 [recorder](https://www.home-assistant.io/integrations/recorde
 { "extra_climate_attributes": true }
 ```
 
-该选项默认关闭。开启后会恢复完整属性字典，因此也会恢复额外的 recorder 写入和数据库增长。
-只对确实需要兼容旧消费者的设备开启。修改设备的 Customize 值后，请重启 Home Assistant。
+该选项默认关闭。开启后会精确恢复 v2026.12.0 之前的完整属性字典，同时也会恢复额外的
+Recorder 写入和数据库增长。我们建议将模板、automation 和 dashboard 迁移到最新版集成提供的
+专用传感器实体，而不是启用此兼容选项。只有暂时无法迁移的消费者，才将它作为临时或单设备
+回退方案。修改设备的 Customize 值后，请重新加载集成条目或重启 Home Assistant，使 climate
+实体按新选项重新创建。
 
 ## 减少被记录的内容
 
