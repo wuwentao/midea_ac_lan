@@ -43,11 +43,16 @@ climate 实体会把完整的 `device.attributes` 字典作为
 {{ state_attr('climate.living_room_ac', 'outdoor_temperature') }}
 ```
 
-改为读取对应传感器的状态（请将示例实体 ID 替换为你的设备实际创建的传感器实体）：
+改为读取对应传感器的状态（请将示例实体 ID 替换为你的设备实际创建的传感器实体）。
+`states()` 返回文本，因此在进行数值比较前应先转换，并明确处理传感器不可用的情况：
 
 ```jinja
-{{ states('sensor.living_room_ac_outdoor_temperature') }}
+{% set outdoor_temperature = states('sensor.living_room_ac_outdoor_temperature') | float(default=none) %}
+{{ outdoor_temperature > 30 if outdoor_temperature is not none else false }}
 ```
+
+传感器状态使用 Home Assistant 配置的温度单位。如果配置为 °F，比较前请先转换阈值；旧版
+climate 属性可能是原始的 °C 值。
 
 同样，对于依赖遥测数值或其颜色变化的 dashboard 卡片，请将实体从 climate 实体改为对应的
 传感器实体；climate 实体仍用于原生温控和 climate 状态。传感器实体 ID 会因设备和所选实体

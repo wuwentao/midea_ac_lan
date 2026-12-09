@@ -55,11 +55,17 @@ reference. For example, replace a template that reads a climate attribute:
 ```
 
 with the corresponding sensor state (replace the example entity ID with the
-sensor created for your device):
+sensor created for your device). `states()` returns text, so convert it before
+numeric comparisons and handle an unavailable sensor explicitly:
 
 ```jinja
-{{ states('sensor.living_room_ac_outdoor_temperature') }}
+{% set outdoor_temperature = states('sensor.living_room_ac_outdoor_temperature') | float(default=none) %}
+{{ outdoor_temperature > 30 if outdoor_temperature is not none else false }}
 ```
+
+Sensor states use Home Assistant's configured temperature unit. If it is set to
+°F, convert any thresholds before comparing; the legacy climate attribute may
+have been a raw °C value.
 
 Likewise, change a dashboard card's entity from the climate entity to that
 sensor entity for telemetry-based values or coloring. Keep the climate entity
