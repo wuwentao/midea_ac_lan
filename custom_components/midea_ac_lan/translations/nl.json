@@ -5078,6 +5078,9 @@
       },
       "b7_lock": {
         "name": "Paneelvergrendeling"
+      },
+      "follow_me": {
+        "name": "Volg mij"
       }
     },
     "water_heater": {

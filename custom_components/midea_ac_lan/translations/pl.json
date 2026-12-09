@@ -5078,6 +5078,9 @@
       },
       "b7_lock": {
         "name": "Blokada panelu"
+      },
+      "follow_me": {
+        "name": "Podążaj za mną"
       }
     },
     "water_heater": {

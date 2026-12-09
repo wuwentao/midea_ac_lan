@@ -5078,6 +5078,9 @@
       },
       "b7_lock": {
         "name": "パネルロック"
+      },
+      "follow_me": {
+        "name": "フォローミー"
       }
     },
     "water_heater": {

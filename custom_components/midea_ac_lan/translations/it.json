@@ -5035,6 +5035,9 @@
       },
       "b7_lock": {
         "name": "Blocco pannello"
+      },
+      "follow_me": {
+        "name": "Seguimi"
       }
     },
     "water_heater": {

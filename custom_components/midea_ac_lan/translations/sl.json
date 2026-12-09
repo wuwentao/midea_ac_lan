@@ -5078,6 +5078,9 @@
       },
       "b7_lock": {
         "name": "Zaklep plošče"
+      },
+      "follow_me": {
+        "name": "Sledi mi"
       }
     },
     "water_heater": {

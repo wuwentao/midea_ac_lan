@@ -184,6 +184,7 @@
 | switch.{DEVICEID}\_dry                         | switch        | Dry                                       | 干燥                         |
 | switch.{DEVICEID}\_eco_mode                    | switch        | ECO Mode                                  | ECO模式                      |
 | switch.{DEVICEID}\_ieco                        | switch        | iECO                                      | iECO 节能                    |
+| switch.{DEVICEID}\_follow_me                   | switch        | Follow Me                                 | 随身感                       |
 | switch.{DEVICEID}\_indirect_wind               | switch        | Indirect Wind                             | 防直吹                       |
 | switch.{DEVICEID}\_natural_wind                | switch        | Natural Wind                              | 自然风                       |
 | switch.{DEVICEID}\_prompt_tone                 | switch        | Prompt Tone                               | 提示音                       |
@@ -235,11 +236,11 @@
 
 设置设备属性, 服务数据:
 
-| 名称      | 描述                                                                                                                                                                                                                                                                                         |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| device_id | 设备的编号(Device ID)                                                                                                                                                                                                                                                                        |
-| attribute | "aux_heating"<br/>"aux_heat_mode"<br/>"breezeless"<br/>"comfort_mode"<br/>"dry"<br/>"eco_mode"<br/>"indirect_wind"<br/>"natural_wind"<br/>"prompt_tone"<br/>"power"<br/>"screen_display"<br/>"screen_display_2"<br/>"smart_eye"<br/>"swing_horizontal"<br/>"swing_vertical"<br/>"turbo_mode" |
-| value     | 开关类为 true 或 false；"aux_heat_mode" 取值为 "off" / "aux_heat" / "aux_only"                                                                                                                                                                                                               |
+| 名称      | 描述                                                                                                                                                                                                                                                                                                         |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| device_id | 设备的编号(Device ID)                                                                                                                                                                                                                                                                                        |
+| attribute | "aux_heating"<br/>"aux_heat_mode"<br/>"breezeless"<br/>"comfort_mode"<br/>"dry"<br/>"eco_mode"<br/>"follow_me"<br/>"indirect_wind"<br/>"natural_wind"<br/>"prompt_tone"<br/>"power"<br/>"screen_display"<br/>"screen_display_2"<br/>"smart_eye"<br/>"swing_horizontal"<br/>"swing_vertical"<br/>"turbo_mode" |
+| value     | 开关类为 true 或 false；"aux_heat_mode" 取值为 "off" / "aux_heat" / "aux_only"                                                                                                                                                                                                                               |
 
 | 名称      | 描述                  |
 | --------- | --------------------- |

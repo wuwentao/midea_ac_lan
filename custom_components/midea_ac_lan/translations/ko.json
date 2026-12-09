@@ -5078,6 +5078,9 @@
       },
       "b7_lock": {
         "name": "패널 잠금"
+      },
+      "follow_me": {
+        "name": "팔로우미"
       }
     },
     "water_heater": {

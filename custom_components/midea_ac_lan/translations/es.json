@@ -5044,6 +5044,9 @@
       },
       "b7_lock": {
         "name": "Bloqueo del panel"
+      },
+      "follow_me": {
+        "name": "Sígueme"
       }
     },
     "water_heater": {

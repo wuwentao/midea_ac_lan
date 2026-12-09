@@ -5078,6 +5078,9 @@
       },
       "b7_lock": {
         "name": "Zámek panelu"
+      },
+      "follow_me": {
+        "name": "Následuj mě"
       }
     },
     "water_heater": {

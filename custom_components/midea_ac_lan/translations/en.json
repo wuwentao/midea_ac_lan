@@ -5078,6 +5078,9 @@
       },
       "b7_lock": {
         "name": "Panel Lock"
+      },
+      "follow_me": {
+        "name": "Follow Me"
       }
     },
     "water_heater": {

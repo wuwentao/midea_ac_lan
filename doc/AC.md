@@ -204,6 +204,7 @@ Known settings:
 | switch.{DEVICEID}\_dry                         | switch        | Dry                                       |
 | switch.{DEVICEID}\_eco_mode                    | switch        | ECO Mode                                  |
 | switch.{DEVICEID}\_ieco                        | switch        | iECO                                      |
+| switch.{DEVICEID}\_follow_me                   | switch        | Follow Me                                 |
 | switch.{DEVICEID}\_indirect_wind               | switch        | Indirect Wind                             |
 | switch.{DEVICEID}\_natural_wind                | switch        | Natural Wind                              |
 | switch.{DEVICEID}\_prompt_tone                 | switch        | Prompt Tone                               |
@@ -265,11 +266,11 @@ Some Midea appliance be named "Fresh Air Appliance", the protocol that actually 
 
 Set the attribute of appliance. Service data:
 
-| Name      | Description                                                                                                                                                                                                                                                                                  |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| device_id | The Appliance code (Device ID) of appliance                                                                                                                                                                                                                                                  |
-| attribute | "aux_heating"<br/>"aux_heat_mode"<br/>"breezeless"<br/>"comfort_mode"<br/>"dry"<br/>"eco_mode"<br/>"indirect_wind"<br/>"natural_wind"<br/>"prompt_tone"<br/>"power"<br/>"screen_display"<br/>"screen_display_2"<br/>"smart_eye"<br/>"swing_horizontal"<br/>"swing_vertical"<br/>"turbo_mode" |
-| value     | true or false for switches; for "aux_heat_mode" one of "off" / "aux_heat" / "aux_only"                                                                                                                                                                                                       |
+| Name      | Description                                                                                                                                                                                                                                                                                                  |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| device_id | The Appliance code (Device ID) of appliance                                                                                                                                                                                                                                                                  |
+| attribute | "aux_heating"<br/>"aux_heat_mode"<br/>"breezeless"<br/>"comfort_mode"<br/>"dry"<br/>"eco_mode"<br/>"follow_me"<br/>"indirect_wind"<br/>"natural_wind"<br/>"prompt_tone"<br/>"power"<br/>"screen_display"<br/>"screen_display_2"<br/>"smart_eye"<br/>"swing_horizontal"<br/>"swing_vertical"<br/>"turbo_mode" |
+| value     | true or false for switches; for "aux_heat_mode" one of "off" / "aux_heat" / "aux_only"                                                                                                                                                                                                                       |
 
 | Name      | Description                                 |
 | --------- | ------------------------------------------- |

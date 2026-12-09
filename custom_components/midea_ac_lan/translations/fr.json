@@ -5041,6 +5041,9 @@
       },
       "b7_lock": {
         "name": "Verrouillage du panneau"
+      },
+      "follow_me": {
+        "name": "Suivez-moi"
       }
     },
     "water_heater": {

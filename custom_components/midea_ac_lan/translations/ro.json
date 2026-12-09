@@ -5078,6 +5078,9 @@
       },
       "b7_lock": {
         "name": "Blocare panou"
+      },
+      "follow_me": {
+        "name": "Urmează-mă"
       }
     },
     "water_heater": {

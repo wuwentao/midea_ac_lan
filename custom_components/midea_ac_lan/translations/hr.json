@@ -5078,6 +5078,9 @@
       },
       "b7_lock": {
         "name": "Zaključavanje ploče"
+      },
+      "follow_me": {
+        "name": "Prati me"
       }
     },
     "water_heater": {
