@@ -188,6 +188,7 @@ Known settings:
 | sensor.{DEVICEID}\_defrost_phase               | sensor        | Defrost Phase                             |
 | sensor.{DEVICEID}\_compressor_cumulative_hours | sensor        | Cumulative Compressor Runtime             |
 | sensor.{DEVICEID}\_outdoor_fan_target_speed    | sensor        | Outdoor Fan Target Speed                  |
+| sensor.{DEVICEID}\_outdoor_fan_actual_speed    | sensor        | Outdoor Fan Actual Speed (optional)       |
 | sensor.{DEVICEID}\_compressor_current_runtime  | sensor        | Current Compressor Runtime (Device Value) |
 | fan.{DEVICEID}\_fresh_air                      | fan           | Fresh Air Fan                             |
 | fan.{DEVICEID}\_fresh_air_exhaust              | fan           | Fresh Air Exhaust                         |

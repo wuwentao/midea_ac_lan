@@ -169,6 +169,7 @@
 | sensor.{DEVICEID}\_defrost_phase               | sensor        | Defrost Phase                             | 化霜阶段                     |
 | sensor.{DEVICEID}\_compressor_cumulative_hours | sensor        | Cumulative Compressor Runtime             | 压缩机累计运行时间           |
 | sensor.{DEVICEID}\_outdoor_fan_target_speed    | sensor        | Outdoor Fan Target Speed                  | 室外风机目标转速             |
+| sensor.{DEVICEID}\_outdoor_fan_actual_speed    | sensor        | Outdoor Fan Actual Speed (optional)       | 室外风机实际转速（可选）     |
 | sensor.{DEVICEID}\_compressor_current_runtime  | sensor        | Current Compressor Runtime (Device Value) | 压缩机当前运行时间（设备值） |
 | fan.{DEVICEID}\_fresh_air                      | fan           | Fresh Air                                 | 新风                         |
 | fan.{DEVICEID}\_fresh_air_exhaust              | fan           | Fresh Air Exhaust                         | 排风                         |

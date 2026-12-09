@@ -2716,6 +2716,9 @@
           "ending": "结束中"
         }
       },
+      "outdoor_fan_actual_speed": {
+        "name": "室外风机实际转速"
+      },
       "outdoor_fan_target_speed": {
         "name": "室外机风扇目标转速"
       },

@@ -2719,6 +2719,9 @@
           "ending": "Avslutter"
         }
       },
+      "outdoor_fan_actual_speed": {
+        "name": "Faktisk hastighet for utendørsviften"
+      },
       "outdoor_fan_target_speed": {
         "name": "Målhastighet for utendørsviften"
       },

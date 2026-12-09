@@ -2719,6 +2719,9 @@
           "ending": "終了中"
         }
       },
+      "outdoor_fan_actual_speed": {
+        "name": "室外ファンの実回転数"
+      },
       "outdoor_fan_target_speed": {
         "name": "室外機ファンの目標回転数"
       },

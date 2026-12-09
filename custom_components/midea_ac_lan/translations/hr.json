@@ -2719,6 +2719,9 @@
           "ending": "Završavanje"
         }
       },
+      "outdoor_fan_actual_speed": {
+        "name": "Stvarna brzina vanjskog ventilatora"
+      },
       "outdoor_fan_target_speed": {
         "name": "Ciljna brzina vanjskog ventilatora"
       },

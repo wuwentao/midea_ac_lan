@@ -2719,6 +2719,9 @@
           "ending": "종료 중"
         }
       },
+      "outdoor_fan_actual_speed": {
+        "name": "실외기 팬 실제 회전 속도"
+      },
       "outdoor_fan_target_speed": {
         "name": "실외기 팬 목표 회전 속도"
       },

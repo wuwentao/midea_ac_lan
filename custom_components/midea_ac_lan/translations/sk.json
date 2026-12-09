@@ -2699,6 +2699,9 @@
           "ending": "Ukončovanie"
         }
       },
+      "outdoor_fan_actual_speed": {
+        "name": "Skutočné otáčky vonkajšieho ventilátora"
+      },
       "outdoor_fan_target_speed": {
         "name": "Cieľové otáčky vonkajšieho ventilátora"
       },
