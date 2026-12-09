@@ -157,8 +157,6 @@ Known settings:
 
 ### Extra entities
 
-Follow Me is an optional switch for controlling the AC's reported IR remote Follow Me state. It is off by default in Home Assistant and appears after it is selected in the integration options.
-
 | EntityID                                       | Class         | Description                               |
 | ---------------------------------------------- | ------------- | ----------------------------------------- |
 | sensor.{DEVICEID}\_full_dust                   | binary_sensor | Full of Dust                              |
