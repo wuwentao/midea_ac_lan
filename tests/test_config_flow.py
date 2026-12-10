@@ -38,6 +38,7 @@ from custom_components.midea_ac_lan.const import (
     CONF_ACCOUNT,
     CONF_CLOUD_CONTROL,
     CONF_CLOUD_NAME,
+    CONF_COUNTRY_CODE,
     CONF_KEY,
     CONF_MAC,
     CONF_MANUFACTURER_CODE,
@@ -48,12 +49,20 @@ from custom_components.midea_ac_lan.const import (
     CONF_SN8,
     CONF_SUBTYPE,
     CONF_TLS,
+    COUNTRY_CODE_OPTIONS,
     DEFAULT_CLOUD,
     DEVICES,
     DOMAIN,
 )
 
 DEVICE_ID = 123456
+
+
+def test_country_selector_contains_auto_and_all_supported_regions() -> None:
+    """Expose every library country choice with Auto as the default option."""
+    assert COUNTRY_CODE_OPTIONS[0] == {"value": "", "label": "Auto"}
+    assert len(COUNTRY_CODE_OPTIONS) == 149
+    assert {"value": "TR", "label": "Turkey (TR)"} in COUNTRY_CODE_OPTIONS
 
 
 @pytest.mark.usefixtures(
@@ -309,6 +318,7 @@ async def test_login_form_and_input_paths() -> None:
             cloud_name=DEFAULT_CLOUD,
             account=flow.preset_account,
             password=flow.preset_password,
+            country_code=None,
             force_login=True,
         )
         assert flow.hass.data[DOMAIN]["login_mode"] == "preset"
@@ -317,16 +327,36 @@ async def test_login_form_and_input_paths() -> None:
         flow.hass.data = {}
         flow._check_cloud_login.reset_mock()
         result = await flow.async_step_login(
-            {CONF_SERVER: 2, CONF_ACCOUNT: "user", CONF_PASSWORD: "password"},
+            {
+                CONF_SERVER: 2,
+                CONF_ACCOUNT: "user",
+                CONF_PASSWORD: "password",
+                CONF_COUNTRY_CODE: "TR",
+            },
         )
         assert result == "auto"
         flow._check_cloud_login.assert_awaited_once_with(
             cloud_name="OtherCloud",
             account="user",
             password="password",  # ruff: ignore[hardcoded-password-func-arg]
+            country_code="TR",
             force_login=True,
         )
         assert flow.hass.data[DOMAIN]["login_mode"] == "input"
+
+        flow._check_cloud_login.reset_mock()
+        flow.hass.async_add_executor_job.reset_mock()
+        result = await flow.async_step_login(
+            {CONF_SERVER: 2, CONF_ACCOUNT: "user", CONF_PASSWORD: "password"},
+        )
+        assert result == "auto"
+        flow.hass.async_add_executor_job.assert_awaited_once_with(
+            config_flow.save_account_credentials,
+            flow.hass,
+            "user",
+            "password",
+            "OtherCloud",
+        )
 
         flow._check_cloud_login.return_value = False
         result = await flow.async_step_login(
@@ -610,12 +640,19 @@ async def test_auto_login_and_v2_paths() -> None:
                 CONF_SERVER: DEFAULT_CLOUD,
                 CONF_ACCOUNT: "user",
                 CONF_PASSWORD: "password",
+                CONF_COUNTRY_CODE: "TR",
             },
             "login_mode": "input",
         },
     }
     flow._check_cloud_login = AsyncMock(return_value=False)
     assert await flow.async_step_auto({CONF_DEVICE: DEVICE_ID}) == "login"
+    flow._check_cloud_login.assert_awaited_once_with(
+        cloud_name=DEFAULT_CLOUD,
+        account="user",
+        password="password",  # ruff: ignore[hardcoded-password-func-arg]
+        country_code="TR",
+    )
     assert flow.hass.data[DOMAIN] == {}
 
     cloud = Mock()
@@ -1051,7 +1088,14 @@ async def test_options_flow_submit_saves_account() -> None:
         SimpleNamespace(data={CONF_TYPE: 0xAC}, options={}),
     )
     handler.hass = SimpleNamespace(
-        async_add_executor_job=AsyncMock(return_value={}),
+        async_add_executor_job=AsyncMock(
+            return_value={
+                CONF_ACCOUNT: "stored@example.com",
+                CONF_PASSWORD: "stored-pass",
+                CONF_SERVER: "美的美居",
+                CONF_COUNTRY_CODE: "TR",
+            },
+        ),
     )
     result = await handler.async_step_init(
         {
@@ -1065,8 +1109,7 @@ async def test_options_flow_submit_saves_account() -> None:
     # options so there is a single source of truth. Unrelated options stay.
     assert result["data"] == {CONF_REFRESH_INTERVAL: 30}
     # The save reads the shared store first (to preserve a hidden report-only
-    # server), then writes the entered account; with an empty store the entered
-    # server is saved as-is.
+    # server), then writes the entered account and preserves the stored region.
     assert handler.hass.async_add_executor_job.await_args_list == [
         call(config_flow.load_account_credentials, handler.hass),
         call(
@@ -1075,6 +1118,7 @@ async def test_options_flow_submit_saves_account() -> None:
             "user@example.com",
             "secret",
             "美的美居",
+            "TR",
         ),
     ]
 

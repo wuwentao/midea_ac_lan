@@ -20,7 +20,8 @@
       "login": {
         "data": {
           "account": "Cont",
-          "password": "Parolă"
+          "password": "Parolă",
+          "country_code": "Regiunea contului (Automat sau țară)"
         },
         "description": "Autentificați-vă și obțineți Tokenul aparatului.\n\n\nMomentan, doar conturile personale SmartHome și Meiju pot prelua Tokenurile aparatelor. Consultați documentul README pentru detalii.",
         "title": "Autentificare"

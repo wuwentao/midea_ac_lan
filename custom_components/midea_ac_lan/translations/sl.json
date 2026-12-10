@@ -20,7 +20,8 @@
       "login": {
         "data": {
           "account": "Račun",
-          "password": "Geslo"
+          "password": "Geslo",
+          "country_code": "Regija računa (Samodejno ali država)"
         },
         "description": "Prijavite se in pridobite Token naprave.\n\n\nTrenutno lahko Token naprave pridobijo samo osebni računi SmartHome in Meiju. Za podrobnosti glejte dokument README.",
         "title": "Prijava"

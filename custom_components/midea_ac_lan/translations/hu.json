@@ -20,7 +20,8 @@
       "login": {
         "data": {
           "account": "Fiók",
-          "password": "Jelszó"
+          "password": "Jelszó",
+          "country_code": "Fiók régiója (Automatikus vagy ország)"
         },
         "description": "Jelentkezzen be, és kérje le a készülék tokenjét.\n\n\nJelenleg csak személyes SmartHome- és Meiju-fiókokkal lehet lekérni a készülékek Tokenjeit. Részletekért lásd a README dokumentációt.",
         "title": "Bejelentkezés"

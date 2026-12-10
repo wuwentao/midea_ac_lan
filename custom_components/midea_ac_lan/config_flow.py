@@ -46,6 +46,9 @@ from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_create_clientsession
 from homeassistant.helpers.json import save_json
 from homeassistant.helpers.selector import (
+    SelectSelector,
+    SelectSelectorConfig,
+    SelectSelectorMode,
     TextSelector,
     TextSelectorConfig,
     TextSelectorType,
@@ -71,6 +74,7 @@ from .const import (
     CONF_ACCOUNT,
     CONF_CLOUD_CONTROL,
     CONF_CLOUD_NAME,
+    CONF_COUNTRY_CODE,
     CONF_KEY,
     CONF_MAC,
     CONF_MANUFACTURER_CODE,
@@ -81,6 +85,7 @@ from .const import (
     CONF_SN8,
     CONF_SUBTYPE,
     CONF_TLS,
+    COUNTRY_CODE_OPTIONS,
     DEFAULT_CLOUD,
     DEVICES,
     DOMAIN,
@@ -377,6 +382,7 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                 cloud_name=cloud_server,
                 account=account,
                 password=password,
+                country_code=user_input.get(CONF_COUNTRY_CODE),
                 force_login=True,
             ):
                 # save passed account to cache, available before HA reboot
@@ -384,6 +390,7 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                     CONF_ACCOUNT: account,
                     CONF_PASSWORD: password,
                     CONF_SERVER: cloud_server,
+                    CONF_COUNTRY_CODE: user_input.get(CONF_COUNTRY_CODE, ""),
                 }
                 # Persist a real user login to the shared credential store so
                 # the cloud features (E1/E3 reports and TLS cloud control)
@@ -391,13 +398,24 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                 # The preset "skip login" account is a shared throwaway used
                 # only for discovery, so it is never written to disk.
                 if self.hass.data[DOMAIN].get("login_mode") == "input":
-                    await self.hass.async_add_executor_job(
-                        save_account_credentials,
-                        self.hass,
-                        account,
-                        password,
-                        cloud_server,
-                    )
+                    country_code = user_input.get(CONF_COUNTRY_CODE)
+                    if country_code:
+                        await self.hass.async_add_executor_job(
+                            save_account_credentials,
+                            self.hass,
+                            account,
+                            password,
+                            cloud_server,
+                            country_code,
+                        )
+                    else:
+                        await self.hass.async_add_executor_job(
+                            save_account_credentials,
+                            self.hass,
+                            account,
+                            password,
+                            cloud_server,
+                        )
                 # return to next step after login pass
                 return await self.async_step_auto()
             # return error with login failed
@@ -414,6 +432,12 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                 {
                     vol.Required(CONF_ACCOUNT): str,
                     vol.Required(CONF_PASSWORD): str,
+                    vol.Optional(CONF_COUNTRY_CODE, default=""): SelectSelector(
+                        SelectSelectorConfig(
+                            options=COUNTRY_CODE_OPTIONS,
+                            mode=SelectSelectorMode.DROPDOWN,
+                        ),
+                    ),
                     vol.Required(CONF_SERVER, default=1): vol.In(cloud_servers),
                 },
             ),
@@ -542,6 +566,7 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
         cloud_name: str | None = None,
         account: str | None = None,
         password: str | None = None,
+        country_code: str | None = None,
         force_login: bool = False,
     ) -> bool:
         """Check cloud login.
@@ -567,6 +592,7 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                 self.session,
                 account,
                 password,
+                country_code=country_code,
             )
         # check cloud login after self.cloud exist
         if await self.cloud.login():
@@ -832,6 +858,9 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                 cloud_name=self.hass.data[DOMAIN]["login_data"][CONF_SERVER],
                 account=self.hass.data[DOMAIN]["login_data"][CONF_ACCOUNT],
                 password=self.hass.data[DOMAIN]["login_data"][CONF_PASSWORD],
+                country_code=self.hass.data[DOMAIN]["login_data"].get(
+                    CONF_COUNTRY_CODE,
+                ),
             ):
                 # print error in debug log and show login web
                 _LOGGER.debug(
@@ -1238,6 +1267,7 @@ class MideaLanOptionsFlowHandler(OptionsFlow):
                 load_account_credentials,
                 self.hass,
             )
+            country_code = stored.get(CONF_COUNTRY_CODE)
             sent = user_input.get(CONF_SERVER) or DEFAULT_CLOUD
             kept = stored.get(CONF_SERVER)
             same = account == stored.get(CONF_ACCOUNT)
@@ -1250,13 +1280,23 @@ class MideaLanOptionsFlowHandler(OptionsFlow):
             # DEFAULT_CLOUD included — is the user's explicit pick, so honor it.
             hidden = bool(kept) and kept not in self._offered_cloud_servers()
             server = kept if same and hidden and sent == DEFAULT_CLOUD else sent
-            await self.hass.async_add_executor_job(
-                save_account_credentials,
-                self.hass,
-                account,
-                password,
-                server,
-            )
+            if country_code:
+                await self.hass.async_add_executor_job(
+                    save_account_credentials,
+                    self.hass,
+                    account,
+                    password,
+                    server,
+                    country_code,
+                )
+            else:
+                await self.hass.async_add_executor_job(
+                    save_account_credentials,
+                    self.hass,
+                    account,
+                    password,
+                    server,
+                )
         return {
             key: value
             for key, value in user_input.items()

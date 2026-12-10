@@ -20,7 +20,8 @@
       "login": {
         "data": {
           "account": "Cuenta",
-          "password": "Contraseña"
+          "password": "Contraseña",
+          "country_code": "Región de la cuenta (Automático o país)"
         },
         "description": "Inicie sesión y obtenga el token del electrodoméstico.\n\n\nActualmente, solo las cuentas personales de SmartHome y Meiju pueden recuperar los Tokens de electrodomésticos. Consulte la documentación README para obtener más detalles.",
         "title": "Iniciar sesión"
