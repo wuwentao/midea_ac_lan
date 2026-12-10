@@ -59,6 +59,7 @@ from midealan.cloud import (
 )
 from midealan.device import DeviceType, MideaDevice, ProtocolVersion
 from midealan.discover import discover
+from midealan.exceptions import CloudError
 
 if TYPE_CHECKING:
     from aiohttp import ClientSession
@@ -101,6 +102,24 @@ _LOGGER = logging.getLogger(__name__)
 # refers to without the full email / phone / username reaching a shared log.
 _ACCOUNT_VISIBLE_CHARS = 3
 
+# SmartHome and Meiju issue LAN credentials only for appliances owned by the
+# authenticated account. A preset account cannot provide a user's appliance
+# token, even when the preset login itself succeeds.
+_ACCOUNT_BOUND_CLOUDS = ("SmartHome", "美的美居")
+_DEVICE_NOT_BOUND_ERROR = (
+    "The appliance is not added to this SmartHome or Meiju account. "
+    "Add it in the official app before setup."
+)
+_DEVICE_LOOKUP_ERROR = (
+    "Unable to verify whether the appliance is added to this SmartHome or "
+    "Meiju account. Check the cloud connection and try again."
+)
+_ACCOUNT_AUTH_ERROR = (
+    "The appliance could not be authenticated using this account's cloud "
+    "credentials. Confirm the appliance is added to the selected SmartHome "
+    "or Meiju account."
+)
+
 
 def _mask_account(account: str | None) -> str:
     """Mask an account for logging while keeping it recognizable.
@@ -135,6 +154,23 @@ def _mask_account(account: str | None) -> str:
     if masked == account:
         return "*" * len(account)
     return masked
+
+
+def _is_account_bound_cloud(cloud_name: str | None) -> bool:
+    """Return whether the cloud requires account ownership.
+
+    Returns
+    -------
+    True when the cloud requires account ownership for appliance credentials.
+
+    """
+    return bool(
+        cloud_name
+        and any(
+            cloud_name == name or cloud_name.startswith(f"{name}-")
+            for name in _ACCOUNT_BOUND_CLOUDS
+        ),
+    )
 
 
 ADD_WAY = {
@@ -601,13 +637,13 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
             return {"error": "cloud_none"}
 
         # get device token/key from cloud
-        keys = await self.cloud.get_cloud_keys(appliance_id)
+        cloud_keys = await self.cloud.get_cloud_keys(appliance_id)
         default_keys = await MideaCloud.get_default_keys()
+        # Keep the cloud candidates first and try the built-in fallback last.
+        # The existing default_key flag controls whether that fallback is used.
+        keys = {**cloud_keys, **default_keys} if default_key else cloud_keys
         # use token/key to connect device and confirm token result
         for k, value in keys.items():
-            # skip default_key
-            if not default_key and k == next(iter(default_keys)):
-                continue
             dm = MideaDevice(
                 name="",
                 device_id=appliance_id,
@@ -632,6 +668,25 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
             "Unable to connect device with all the token/key",
         )
         return {"error": "connect_error"}
+
+    async def _get_cloud_device_info(
+        self,
+        device_id: int,
+        *,
+        account_binding_required: bool,
+    ) -> dict[str, Any] | None:
+        """Return cloud device metadata, with strict ownership lookup when needed.
+
+        Returns
+        -------
+        Device metadata, or ``None`` when the device is absent.
+
+        """
+        if self.cloud is None:
+            return None
+        if account_binding_required:
+            return await self.cloud.get_account_device_info(device_id)
+        return await self.cloud.get_device_info(device_id)
 
     @staticmethod
     async def _try_connect_device(dm: MideaDevice) -> bool:
@@ -847,10 +902,34 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                 self.hass.data[DOMAIN].pop("login_mode", None)
                 return await self.async_step_login()
 
-            # get subtype from cloud
-            if self.cloud is not None and (
-                device_info := await self.cloud.get_device_info(device_id)
-            ):
+            # Get device information and verify account ownership before asking
+            # SmartHome/Meiju for credentials that are scoped to that account.
+            cloud_name = self._added_with_cloud_name()
+            account_binding_required = _is_account_bound_cloud(cloud_name) and (
+                device.get(CONF_PROTOCOL) == ProtocolVersion.V3
+                or device.get("sn_encrypted")
+            )
+            try:
+                device_info = await self._get_cloud_device_info(
+                    device_id,
+                    account_binding_required=account_binding_required,
+                )
+            except CloudError:
+                _LOGGER.exception(
+                    "Unable to verify whether the device is present in the "
+                    "authenticated %s account",
+                    cloud_name,
+                )
+                return await self.async_step_auto(error=_DEVICE_LOOKUP_ERROR)
+            if account_binding_required and device_info is None:
+                _LOGGER.error(
+                    "Device is not present in the authenticated %s account; "
+                    "SmartHome and Meiju require the appliance to be added "
+                    "to that account before a control token can be retrieved",
+                    cloud_name,
+                )
+                return await self.async_step_auto(error=_DEVICE_NOT_BOUND_ERROR)
+            if device_info:
                 # Keep stored fallback values when the cloud response is partial.
                 cloud_metadata = {
                     CONF_NAME: device_info.get("name"),
@@ -890,6 +969,20 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                         self.hass.data[DOMAIN]["login_data"][CONF_SERVER],
                     )
 
+                    # These clouds do not issue a user's device token to the
+                    # preset account, so retrying with it cannot repair lookup
+                    # or LAN authentication failures.
+                    if _is_account_bound_cloud(cloud_name):
+                        _LOGGER.error(
+                            "Unable to retrieve or authenticate a device token "
+                            "from the %s account; verify the appliance is added "
+                            "to this account",
+                            cloud_name,
+                        )
+                        return await self.async_step_auto(
+                            error=_ACCOUNT_AUTH_ERROR,
+                        )
+
                     # exclude: user selected not login and phase 1 is preset account
                     if self.hass.data[DOMAIN]["login_mode"] == "preset":
                         return await self.async_step_auto(
@@ -898,6 +991,7 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
 
                     # get key phase 2: reinit cloud with preset account
                     if not await self._check_cloud_login(force_login=True):
+                        self.cloud = None
                         return await self.async_step_auto(
                             error="Perset account login failed!",
                         )
@@ -913,6 +1007,8 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                             "Can't get available token from Midea server for device %s",
                             device_id,
                         )
+                        # Retry with the submitted account, not this preset cloud.
+                        self.cloud = None
                         return await self.async_step_auto(
                             error=(
                                 f"Can't get available token from Midea server"
