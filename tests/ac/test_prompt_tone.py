@@ -12,7 +12,7 @@ from homeassistant.const import (
 from homeassistant.core import HomeAssistant, State
 from midealan.devices.ac import DeviceAttributes as ACAttributes
 
-from tests.conftest import TEST_DEVICE_ID, setup_integration
+from tests.conftest import setup_integration
 from tests.ha import MockConfigEntry
 
 try:
@@ -27,7 +27,7 @@ pytestmark = pytest.mark.usefixtures(
 )
 
 PROMPT_TONE = ACAttributes.prompt_tone.value
-PROMPT_TONE_ENTITY_ID = f"switch.{TEST_DEVICE_ID}_{PROMPT_TONE}"
+PROMPT_TONE_ENTITY_ID = f"switch.test_appliance_{PROMPT_TONE}"
 
 
 @pytest.mark.parametrize(

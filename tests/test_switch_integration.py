@@ -13,6 +13,7 @@ from homeassistant.const import (
     STATE_OFF,
     STATE_ON,
     STATE_UNAVAILABLE,
+    Platform,
 )
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
@@ -29,7 +30,7 @@ pytestmark = pytest.mark.usefixtures(
     "switch_platform",
 )
 
-ENTITY_ID = f"switch.{TEST_DEVICE_ID}_eco_mode"
+ENTITY_ID = "switch.test_appliance_eco_mode"
 
 
 async def test_switch_setup_service_push_and_unload(
@@ -90,6 +91,34 @@ async def test_switch_setup_service_push_and_unload(
     mock_device.notify_update({"eco_mode": False})
     await hass.async_block_till_done()
     assert hass.states.get(ENTITY_ID).state == STATE_UNAVAILABLE
+
+
+async def test_existing_registry_entity_id_is_preserved(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+) -> None:
+    """Keep a user's existing entity ID when the integration is upgraded."""
+    legacy_entity_id = f"switch.{TEST_DEVICE_ID}_eco_mode"
+    registry = er.async_get(hass)
+    registry.async_get_or_create(
+        Platform.SWITCH,
+        DOMAIN,
+        f"{DOMAIN}.{TEST_DEVICE_ID}_eco_mode",
+        config_entry=config_entry,
+        suggested_object_id=f"{TEST_DEVICE_ID}_eco_mode",
+    )
+    hass.config_entries.async_update_entry(
+        config_entry,
+        options={CONF_SWITCHES: ["eco_mode"]},
+    )
+
+    await setup_integration(hass, config_entry)
+
+    assert hass.states.get(legacy_entity_id).state == STATE_OFF
+    assert hass.states.get(ENTITY_ID) is None
+    assert registry.async_get(legacy_entity_id).unique_id == (
+        f"{DOMAIN}.{TEST_DEVICE_ID}_eco_mode"
+    )
 
 
 async def test_switch_opt_in_and_option_reload(

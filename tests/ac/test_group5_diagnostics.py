@@ -47,12 +47,12 @@ FAN = "outdoor_fan_target_speed"
 ACTUAL_FAN = "outdoor_fan_actual_speed"
 RUNTIME = "compressor_current_runtime"
 DEFROST = "defrosting"
-HOURS_ENTITY = f"sensor.{TEST_DEVICE_ID}_{HOURS}"
-PHASE_ENTITY = f"sensor.{TEST_DEVICE_ID}_{PHASE}"
-FAN_ENTITY = f"sensor.{TEST_DEVICE_ID}_{FAN}"
-ACTUAL_FAN_ENTITY = f"sensor.{TEST_DEVICE_ID}_{ACTUAL_FAN}"
-RUNTIME_ENTITY = f"sensor.{TEST_DEVICE_ID}_{RUNTIME}"
-DEFROST_ENTITY = f"binary_sensor.{TEST_DEVICE_ID}_{DEFROST}"
+HOURS_ENTITY = "sensor.test_appliance_cumulative_compressor_runtime"
+PHASE_ENTITY = "sensor.test_appliance_defrost_phase"
+FAN_ENTITY = "sensor.test_appliance_outdoor_fan_target_speed"
+ACTUAL_FAN_ENTITY = "sensor.test_appliance_outdoor_fan_actual_speed"
+RUNTIME_ENTITY = "sensor.test_appliance_current_compressor_runtime_device_value"
+DEFROST_ENTITY = "binary_sensor.test_appliance_defrosting"
 
 
 def _reported_value(key: str, raw: int) -> int | str:
@@ -431,7 +431,7 @@ async def test_q11_outdoor_fan_actual_speed(
 ) -> None:
     """Expose the optional sensor only when selected and pass through reports."""
     key = "outdoor_fan_actual_speed"
-    entity_id = f"sensor.{TEST_DEVICE_ID}_{key}"
+    entity_id = ACTUAL_FAN_ENTITY
     mock_device.attributes[key] = None
     hass.config_entries.async_update_entry(config_entry, options={CONF_SENSORS: [key]})
     await setup_integration(hass, config_entry)

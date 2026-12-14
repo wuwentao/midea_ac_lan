@@ -16,13 +16,13 @@ from midealan.const import ProtocolVersion
 from midealan.device import DeviceType
 from midealan.devices.e1 import MideaE1Device
 
-from tests.conftest import TEST_DEVICE_ID, setup_integration
+from tests.conftest import setup_integration
 from tests.ha import MockConfigEntry
 
 pytestmark = pytest.mark.usefixtures("enable_integration", "mock_device_selector")
 
-DRY = f"switch.{TEST_DEVICE_ID}_dry_setting"
-STORAGE_TIME = f"number.{TEST_DEVICE_ID}_storage_set_time"
+DRY = "switch.test_appliance_drying_switch"
+STORAGE_TIME = "number.test_appliance_storage_duration"
 CONTROLS = ["dry_setting", "storage_set_time"]
 
 
