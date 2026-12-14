@@ -192,6 +192,7 @@ def set_pending_mode_command(
     else:
         PENDING_MODE_COMMANDS[device] = (attribute, value)
         PENDING_MODE_BASELINES[device] = baseline
+        PENDING_MODE_DEPARTED[device] = False
 
 
 def confirms_pending_mode_report(
