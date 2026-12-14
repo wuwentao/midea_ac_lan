@@ -935,6 +935,15 @@
       },
       "aux_load": {
         "name": "Carga auxiliar"
+      },
+      "half_heat": {
+        "name": "Aquecimento de meio depósito"
+      },
+      "fast_hot_power": {
+        "name": "Aquecimento rápido"
+      },
+      "water_flow": {
+        "name": "Fluxo de água"
       }
     },
     "button": {
@@ -4718,6 +4727,21 @@
       },
       "ambient_sensor_raw": {
         "name": "Sensor ambiente (bruto)"
+      },
+      "heat_water_level": {
+        "name": "Nível de água quente"
+      },
+      "in_temperature": {
+        "name": "Temperatura de entrada"
+      },
+      "day_water_consumption": {
+        "name": "Consumo diário de água"
+      },
+      "volume": {
+        "name": "Volume do depósito"
+      },
+      "rate": {
+        "name": "Potência nominal"
       }
     },
     "switch": {
@@ -4727,7 +4751,6 @@
       "freezing_mode": {
         "name": "Congelamento Rápido"
       },
-
       "db_power": {
         "name": "Potência da máquina de lavar"
       },
@@ -5078,6 +5101,12 @@
       },
       "b7_lock": {
         "name": "Bloqueio do painel"
+      },
+      "eplus": {
+        "name": "Capacidade extra"
+      },
+      "efficient": {
+        "name": "Poupança de energia inteligente"
       },
       "follow_me": {
         "name": "Siga-me"

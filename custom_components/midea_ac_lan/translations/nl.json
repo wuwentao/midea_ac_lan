@@ -935,6 +935,15 @@
       },
       "aux_load": {
         "name": "Hulpbelasting"
+      },
+      "half_heat": {
+        "name": "Halve tank verwarmen"
+      },
+      "fast_hot_power": {
+        "name": "Snel verwarmen"
+      },
+      "water_flow": {
+        "name": "Waterstroom"
       }
     },
     "button": {
@@ -4718,6 +4727,21 @@
       },
       "ambient_sensor_raw": {
         "name": "Omgevingssensor (ruw)"
+      },
+      "heat_water_level": {
+        "name": "Warmwaterniveau"
+      },
+      "in_temperature": {
+        "name": "Inlaattemperatuur"
+      },
+      "day_water_consumption": {
+        "name": "Dagelijks waterverbruik"
+      },
+      "volume": {
+        "name": "Tankinhoud"
+      },
+      "rate": {
+        "name": "Nominaal vermogen"
       }
     },
     "switch": {
@@ -4727,7 +4751,6 @@
       "freezing_mode": {
         "name": "Snelvriezen"
       },
-
       "db_power": {
         "name": "Wasmachinevermogen"
       },
@@ -5078,6 +5101,12 @@
       },
       "b7_lock": {
         "name": "Paneelvergrendeling"
+      },
+      "eplus": {
+        "name": "Extra capaciteit"
+      },
+      "efficient": {
+        "name": "Slimme energiebesparing"
       },
       "follow_me": {
         "name": "Volg mij"

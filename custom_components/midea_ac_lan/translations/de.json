@@ -935,6 +935,15 @@
       },
       "aux_load": {
         "name": "Zusatzlast"
+      },
+      "half_heat": {
+        "name": "Halbspeicherheizung"
+      },
+      "fast_hot_power": {
+        "name": "Schnellheizung"
+      },
+      "water_flow": {
+        "name": "Wasserdurchfluss"
       }
     },
     "button": {
@@ -4684,6 +4693,21 @@
       },
       "ambient_sensor_raw": {
         "name": "Umgebungssensor (Rohwert)"
+      },
+      "heat_water_level": {
+        "name": "Warmwassermenge"
+      },
+      "in_temperature": {
+        "name": "Zulauftemperatur"
+      },
+      "day_water_consumption": {
+        "name": "Täglicher Wasserverbrauch"
+      },
+      "volume": {
+        "name": "Speichervolumen"
+      },
+      "rate": {
+        "name": "Nennleistung"
       }
     },
     "switch": {
@@ -4693,7 +4717,6 @@
       "freezing_mode": {
         "name": "Schnellgefrieren"
       },
-
       "db_power": {
         "name": "Waschmaschine Ein/Aus"
       },
@@ -5044,6 +5067,12 @@
       },
       "b7_lock": {
         "name": "Bedienfeldsperre"
+      },
+      "eplus": {
+        "name": "Kapazität Plus"
+      },
+      "efficient": {
+        "name": "Intelligentes Energiesparen"
       },
       "follow_me": {
         "name": "Folge mir"

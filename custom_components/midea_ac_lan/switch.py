@@ -19,7 +19,13 @@ from midealan.device import DeviceType, MideaDevice
 from midealan.devices.ed import DeviceAttributes as EDAttributes
 from midealan.devices.ed import MideaEDDevice
 
-from .const import DEVICES, DOMAIN, normalize_entity_options, supports_device
+from .const import (
+    DEVICES,
+    DOMAIN,
+    normalize_entity_options,
+    set_guarded_mode_attribute,
+    supports_device,
+)
 from .midea_devices import MIDEA_DEVICES
 from .midea_entity import MideaEntity
 
@@ -96,10 +102,19 @@ class MideaSwitch(MideaEntity, ToggleEntity):
 
     def turn_on(self, **kwargs: Any) -> None:  # ruff:ignore[any-type, unused-method-argument]
         """Turn on switch."""
-        self._device.set_attribute(
-            attr=self._attribute_key,
-            value=self._config.get("on_value", True),
-        )
+        if self._config.get("off_only_when_active"):
+            set_guarded_mode_attribute(
+                self._device,
+                self._attribute_key,
+                self._state_attribute_key,
+                self._config.get("on_value", True),
+                self._config,
+            )
+        else:
+            self._device.set_attribute(
+                attr=self._attribute_key,
+                value=self._config.get("on_value", True),
+            )
         if self._config.get("optimistic"):
             self._optimistic_value = True
             if self.hass:
@@ -107,10 +122,20 @@ class MideaSwitch(MideaEntity, ToggleEntity):
 
     def turn_off(self, **kwargs: Any) -> None:  # ruff:ignore[any-type, unused-method-argument]
         """Turn off switch."""
-        self._device.set_attribute(
-            attr=self._attribute_key,
-            value=self._config.get("off_value", False),
-        )
+        if self._config.get("off_only_when_active"):
+            if not set_guarded_mode_attribute(
+                self._device,
+                self._attribute_key,
+                self._state_attribute_key,
+                self._config.get("off_value", False),
+                self._config,
+            ):
+                return
+        else:
+            self._device.set_attribute(
+                attr=self._attribute_key,
+                value=self._config.get("off_value", False),
+            )
         if self._config.get("optimistic"):
             self._optimistic_value = False
             if self.hass:

@@ -935,6 +935,15 @@
       },
       "aux_load": {
         "name": "Charge auxiliaire"
+      },
+      "half_heat": {
+        "name": "Chauffage demi-cuve"
+      },
+      "fast_hot_power": {
+        "name": "Chauffage rapide"
+      },
+      "water_flow": {
+        "name": "Débit d'eau"
       }
     },
     "button": {
@@ -4684,6 +4693,21 @@
       },
       "ambient_sensor_raw": {
         "name": "Capteur ambiant (brut)"
+      },
+      "heat_water_level": {
+        "name": "Niveau d'eau chaude"
+      },
+      "in_temperature": {
+        "name": "Température d'entrée"
+      },
+      "day_water_consumption": {
+        "name": "Consommation d'eau quotidienne"
+      },
+      "volume": {
+        "name": "Volume de la cuve"
+      },
+      "rate": {
+        "name": "Puissance nominale"
       }
     },
     "switch": {
@@ -4693,7 +4717,6 @@
       "freezing_mode": {
         "name": "Congélation rapide"
       },
-
       "db_power": {
         "name": "Alimentation du lave-linge"
       },
@@ -5041,6 +5064,12 @@
       },
       "b7_lock": {
         "name": "Verrouillage du panneau"
+      },
+      "eplus": {
+        "name": "Capacité Plus"
+      },
+      "efficient": {
+        "name": "Économie d'énergie intelligente"
       },
       "follow_me": {
         "name": "Suivez-moi"

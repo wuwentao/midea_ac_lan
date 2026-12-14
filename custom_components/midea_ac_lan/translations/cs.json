@@ -935,6 +935,15 @@
       },
       "aux_load": {
         "name": "Pomocná zátěž"
+      },
+      "half_heat": {
+        "name": "Ohřev poloviny nádrže"
+      },
+      "fast_hot_power": {
+        "name": "Rychlý ohřev"
+      },
+      "water_flow": {
+        "name": "Průtok vody"
       }
     },
     "button": {
@@ -4718,6 +4727,21 @@
       },
       "ambient_sensor_raw": {
         "name": "Okolní čidlo (surové)"
+      },
+      "heat_water_level": {
+        "name": "Hladina teplé vody"
+      },
+      "in_temperature": {
+        "name": "Teplota přívodní vody"
+      },
+      "day_water_consumption": {
+        "name": "Denní spotřeba vody"
+      },
+      "volume": {
+        "name": "Objem nádrže"
+      },
+      "rate": {
+        "name": "Jmenovitý výkon"
       }
     },
     "switch": {
@@ -4727,7 +4751,6 @@
       "freezing_mode": {
         "name": "Rychlé mrazení"
       },
-
       "db_power": {
         "name": "Příkon pračky"
       },
@@ -5078,6 +5101,12 @@
       },
       "b7_lock": {
         "name": "Zámek panelu"
+      },
+      "eplus": {
+        "name": "Zvýšení kapacity"
+      },
+      "efficient": {
+        "name": "Chytrá úspora energie"
       },
       "follow_me": {
         "name": "Následuj mě"
