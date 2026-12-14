@@ -73,6 +73,7 @@ EXTRA_CONTROL = [
 PENDING_MODE_COMMANDS: WeakKeyDictionary[object, tuple[str, bool]] = WeakKeyDictionary()
 PENDING_MODE_BASELINES: WeakKeyDictionary[object, bool | None] = WeakKeyDictionary()
 PENDING_MODE_DEPARTED: WeakKeyDictionary[object, bool] = WeakKeyDictionary()
+PENDING_MODE_GENERATIONS: WeakKeyDictionary[object, int] = WeakKeyDictionary()
 PENDING_MODE_LOCK = RLock()
 ALL_PLATFORM = EXTRA_SENSOR + EXTRA_CONTROL
 
@@ -178,6 +179,28 @@ def pending_mode_command(device: object) -> tuple[str, bool] | None:
     return PENDING_MODE_COMMANDS.get(device)
 
 
+def pending_mode_generation(device: object) -> int:
+    """Return the identity counter for the latest pending mode command.
+
+    Returns
+    -------
+    The monotonically increasing command generation.
+
+    """
+    return PENDING_MODE_GENERATIONS.get(device, 0)
+
+
+def pending_mode_baseline(device: object) -> bool | None:
+    """Return the pre-command value for the latest pending mode command.
+
+    Returns
+    -------
+    The reported mode value before the command, if known.
+
+    """
+    return PENDING_MODE_BASELINES.get(device)
+
+
 def set_pending_mode_command(
     device: object,
     attribute: str,
@@ -190,6 +213,7 @@ def set_pending_mode_command(
         PENDING_MODE_BASELINES.pop(device, None)
         PENDING_MODE_DEPARTED.pop(device, None)
     else:
+        PENDING_MODE_GENERATIONS[device] = pending_mode_generation(device) + 1
         PENDING_MODE_COMMANDS[device] = (attribute, value)
         PENDING_MODE_BASELINES[device] = baseline
         PENDING_MODE_DEPARTED[device] = False
@@ -214,7 +238,11 @@ def confirms_pending_mode_report(
     baseline = PENDING_MODE_BASELINES.get(device)
     if value != baseline:
         PENDING_MODE_DEPARTED[device] = True
-    return PENDING_MODE_DEPARTED.get(device, False) and value == pending[1]
+    # A repeated enable is already satisfied when the pre-command state was
+    # enabled; any later report either reconfirms it or supersedes it.
+    if pending[1] and baseline is True:
+        return True
+    return value == pending[1] and PENDING_MODE_DEPARTED.get(device, False)
 
 
 def clear_pending_mode_command(device: object) -> None:
@@ -253,15 +281,11 @@ def set_guarded_mode_attribute(
     """
     with PENDING_MODE_LOCK:
         pending = pending_mode_command(device)
-        if value == config.get("off_value", False):
-            requested_other_mode = bool(
-                pending is not None and pending[0] != state_attribute and pending[1],
-            )
-            if requested_other_mode or (
-                device.get_attribute(state_attribute) != config.get("on_value", True)
-                and pending != (state_attribute, True)
-            ):
-                return False
+        if value == config.get("off_value", False) and (
+            device.get_attribute(state_attribute) != config.get("on_value", True)
+            and pending != (state_attribute, True)
+        ):
+            return False
         normalized = normalize_mode_value(value)
         if normalized is not None:
             # E2 modes share one clear command. Only the latest enable may

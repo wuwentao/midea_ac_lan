@@ -71,7 +71,9 @@ from .const import (
     confirms_pending_mode_report,
     normalize_manufacturer_code,
     normalize_mode_value,
+    pending_mode_baseline,
     pending_mode_command,
+    pending_mode_generation,
     set_guarded_mode_attribute,
     supports_device,
 )
@@ -130,23 +132,35 @@ def _subscribe_pending_mode_updates(device: MideaDevice) -> Callable[[], None] |
 
     def clear_on_update(status: dict[str, Any]) -> None:
         """Clear only when a report confirms the latest requested mode."""
-        pending = pending_mode_command(device)
-        if pending is None:
-            return
-        attribute, _expected = pending
-        if attribute not in mode_attributes or attribute not in status:
-            return
-        reported = normalize_mode_value(status[attribute])
-        if confirms_pending_mode_report(
-            device,
-            attribute,
-            reported,
-        ):
-            with PENDING_MODE_LOCK:
-                # Recheck under the lock in case a newer command arrived after
-                # reading the report snapshot.
-                if pending_mode_command(device) == pending:
-                    clear_pending_mode_command(device)
+        with PENDING_MODE_LOCK:
+            pending = pending_mode_command(device)
+            if pending is None:
+                return
+            generation = pending_mode_generation(device)
+            attribute, _expected = pending
+            if attribute not in mode_attributes:
+                return
+            if (
+                attribute in status
+                and normalize_mode_value(status[attribute])
+                == pending_mode_baseline(device)
+                and any(
+                    mode != attribute
+                    and mode in status
+                    and normalize_mode_value(status[mode]) is True
+                    for mode in mode_attributes
+                )
+            ):
+                clear_pending_mode_command(device)
+                return
+            if attribute not in status:
+                return
+            reported = normalize_mode_value(status[attribute])
+            if confirms_pending_mode_report(device, attribute, reported) and (
+                pending_mode_command(device) == pending
+                and pending_mode_generation(device) == generation
+            ):
+                clear_pending_mode_command(device)
 
     def unsubscribe() -> None:
         """Detach the report callback and discard unconfirmed state."""
@@ -210,7 +224,7 @@ async def update_listener(hass: HomeAssistant, config_entry: ConfigEntry) -> Non
 
 async def async_setup(
     hass: HomeAssistant,
-    config: ConfigType,  # ruff:ignore[unused-function-argument]
+    _config: ConfigType,
 ) -> bool:
     """Set up midea_lan component when load this integration.
 
@@ -259,7 +273,8 @@ async def async_setup(
                 item = cast("dict", dev_["entities"]).get(attr)
             if item is not None and item.get("type") in EXTRA_SWITCH:
                 if item.get("off_only_when_active"):
-                    set_guarded_mode_attribute(
+                    await hass.async_add_executor_job(
+                        set_guarded_mode_attribute,
                         dev,
                         item.get("attribute", attr),
                         item.get("state_attribute", attr),

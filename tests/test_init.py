@@ -163,6 +163,9 @@ async def test_async_setup_registers_and_runs_services(  # ruff:ignore[too-many-
     """Register service schemas and exercise valid and invalid service calls."""
     hass = Mock()
     hass.data = {}
+    hass.async_add_executor_job = AsyncMock(
+        side_effect=lambda target, *args: target(*args),
+    )
     hass.services.async_register = Mock()
     registry = {
         1: {
@@ -337,6 +340,16 @@ def test_confirms_pending_mode_report_without_pending() -> None:
     assert confirms_pending_mode_report(Mock(), "memory", True) is False
 
 
+@pytest.mark.parametrize("reported", [True, False])
+def test_repeated_pending_enable_retires_on_any_known_report(
+    reported: bool,
+) -> None:
+    """Retire an enable already satisfied before it was requested."""
+    device = Mock()
+    set_pending_mode_command(device, "memory", True, baseline=True)
+    assert confirms_pending_mode_report(device, "memory", reported) is True
+
+
 @pytest.mark.parametrize("enabled", [True, 1])
 @pytest.mark.parametrize("disabled", [False, 0])
 async def test_service_integer_modes_supersede_pending_enable(
@@ -346,6 +359,9 @@ async def test_service_integer_modes_supersede_pending_enable(
 ) -> None:
     """An integer mode enable supersedes an earlier pending boolean enable."""
     hass = Mock(data={})
+    hass.async_add_executor_job = AsyncMock(
+        side_effect=lambda target, *args: target(*args),
+    )
     device = Mock(device_type=DeviceType.E2)
     device.get_attribute.return_value = False
     monkeypatch.setattr(
@@ -539,6 +555,7 @@ async def test_mode_reports_clear_service_pending_without_optional_switches(
     device = Mock(device_type=DeviceType.E2, device_id=42)
     device.get_attribute.return_value = False
     hass, _, _ = setup_hass(device)
+    hass.async_add_executor_job.side_effect = lambda target, *args: target(*args)
     entry = config_entry(data=entry_data(**{CONF_TYPE: DeviceType.E2}))
     monkeypatch.setattr(
         midea_ac_lan,
@@ -619,11 +636,15 @@ async def test_mode_reports_clear_service_pending_without_optional_switches(
     )
     assert pending_mode_command(device) == ("efficient", True)
     report({"efficient": True})
-    assert pending_mode_command(device) == ("efficient", True)
+    assert pending_mode_command(device) is None
     report({"efficient": False})
-    assert pending_mode_command(device) == ("efficient", True)
+    assert pending_mode_command(device) is None
     report({"efficient": True})
     assert pending_mode_command(device) is None
+    set_pending_mode_command(device, "unknown", True)
+    report({"unknown": True})
+    assert pending_mode_command(device) == ("unknown", True)
+    set_pending_mode_command(device, "", None)
     assert device.set_attribute.call_args_list == [
         call(attr="memory", value=True),
         call(attr="efficient", value=True),
@@ -683,6 +704,46 @@ async def test_mode_report_listener_rechecks_pending_generation(
         )
         report({"memory": True})
     assert clear.call_count == 0
+
+
+async def test_other_active_mode_retires_rejected_pending_enable(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Allow turning off the active mode after another enable was rejected."""
+    device = Mock(device_type=DeviceType.E2, device_id=44)
+    modes = {"memory": False, "efficient": False}
+    device.get_attribute.side_effect = modes.get
+    hass, _, _ = setup_hass(device)
+    hass.async_add_executor_job.side_effect = lambda target, *args: target(*args)
+    entry = config_entry(data=entry_data(**{CONF_TYPE: DeviceType.E2}))
+    monkeypatch.setattr(
+        midea_ac_lan,
+        "MIDEA_DEVICES",
+        {
+            DeviceType.E2: {
+                "entities": {
+                    mode: {"type": Platform.SWITCH, "off_only_when_active": True}
+                    for mode in ("memory", "efficient")
+                },
+            },
+        },
+    )
+    monkeypatch.setattr(midea_ac_lan, "_remove_unsupported_entities", Mock())
+    assert await midea_ac_lan.async_setup(hass, {})
+    assert await midea_ac_lan.async_setup_entry(hass, entry)
+    report = device.register_update.call_args.args[0]
+    config = {"off_only_when_active": True}
+    set_guarded_mode_attribute(device, "memory", "memory", True, config)
+    assert pending_mode_command(device) == ("memory", True)
+    modes["efficient"] = True
+    report({"memory": False, "efficient": True})
+    assert pending_mode_command(device) is None
+    set_guarded_mode_attribute(device, "efficient", "efficient", False, config)
+    assert device.set_attribute.call_args_list == [
+        call(attr="memory", value=True),
+        call(attr="efficient", value=False),
+    ]
+    assert pending_mode_command(device) == ("efficient", False)
 
 
 def test_guarded_mode_attribute_non_boolean_value() -> None:
