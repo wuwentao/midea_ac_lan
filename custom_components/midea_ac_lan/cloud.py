@@ -26,6 +26,7 @@ from midealan.exceptions import CloudError, ElementMissing
 
 from .const import (
     ACCOUNT_STORE_FILE,
+    CLOUD_CLIENTS,
     CLOUD_CREDENTIALS,
     CONF_ACCOUNT,
     CONF_CLOUD_CONTROL,
@@ -398,8 +399,6 @@ class _CloudSender:
         """Bind the sender to one cloud session and appliance id."""
         self._cloud = cloud
         self._appliance_id = appliance_id
-        self._login_lock = asyncio.Lock()
-        self._logged_in = False
 
     async def __call__(self, frame: bytes) -> bytes | None:
         """Log in if needed, then transparently send the frame to the cloud.
@@ -411,11 +410,7 @@ class _CloudSender:
         supervisor exactly like a LAN timeout (the probe retries).
 
         """
-        if not self._logged_in:
-            async with self._login_lock:
-                if not self._logged_in:
-                    self._logged_in = await self._cloud.login()
-        if not self._logged_in:
+        if not await self._cloud.login_with_backoff():
             return None
         reply = await self._cloud.send_transparent(self._appliance_id, frame)
         if reply is None:
@@ -424,7 +419,7 @@ class _CloudSender:
             # an async set with no synchronous answer. Drop the cached login so
             # the next frame re-authenticates; a healthy session simply logs in
             # once more, which is cheap next to the refresh cadence.
-            self._logged_in = False
+            self._cloud.invalidate_login()
         return reply
 
 
@@ -483,18 +478,23 @@ def build_cloud_sender(
             DEFAULT_CLOUD,
         )
         server = DEFAULT_CLOUD
-    try:
-        cloud = get_midea_cloud(
-            server,
-            async_get_clientsession(hass),
-            str(account),
-            str(password),
-        )
-    except (CloudError, ElementMissing):
-        _LOGGER.exception(
-            "Can't initialize Midea cloud %s for device %s",
-            server,
-            device_id,
-        )
-        return None
+    client_store = hass.data.setdefault(DOMAIN, {}).setdefault(CLOUD_CLIENTS, {})
+    client_key = (server, str(account), str(password))
+    cloud = client_store.get(client_key)
+    if cloud is None:
+        try:
+            cloud = get_midea_cloud(
+                server,
+                async_get_clientsession(hass),
+                str(account),
+                str(password),
+            )
+        except (CloudError, ElementMissing):
+            _LOGGER.exception(
+                "Can't initialize Midea cloud %s for device %s",
+                server,
+                device_id,
+            )
+            return None
+        client_store[client_key] = cloud
     return _CloudSender(cloud, device_id)

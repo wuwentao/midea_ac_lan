@@ -46,6 +46,9 @@ ACCOUNT_STORE_FILE = "account.json"
 # at entry setup, so the on-loop report coordinators can read them without
 # blocking the event loop on file I/O.
 CLOUD_CREDENTIALS = "cloud_credentials"
+# hass.data[DOMAIN] key holding shared cloud client instances. One client per
+# account lets the library serialize login and backoff across all appliances.
+CLOUD_CLIENTS = "cloud_clients"
 
 # Select DEFAULT_CLOUD from the list of supported cloud. Index 1 (SmartHome)
 # exposes the E3 dayReportV2 usage report through its per-cloud proxy alias, so
