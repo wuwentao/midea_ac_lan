@@ -2708,6 +2708,9 @@
           "ending": "Befejezés"
         }
       },
+      "outdoor_fan_actual_speed": {
+        "name": "Kültéri ventilátor tényleges fordulatszáma"
+      },
       "outdoor_fan_target_speed": {
         "name": "A kültéri ventilátor célfordulatszáma"
       },

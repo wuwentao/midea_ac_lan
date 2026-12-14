@@ -6,7 +6,11 @@ from unittest.mock import Mock, patch
 
 import pytest
 import voluptuous as vol
-from homeassistant.components.sensor import ATTR_STATE_CLASS, SensorDeviceClass
+from homeassistant.components.sensor import (
+    ATTR_STATE_CLASS,
+    SensorDeviceClass,
+    SensorStateClass,
+)
 from homeassistant.const import (
     ATTR_DEVICE_CLASS,
     ATTR_UNIT_OF_MEASUREMENT,
@@ -40,11 +44,13 @@ pytestmark = pytest.mark.usefixtures(
 HOURS = "compressor_cumulative_hours"
 PHASE = "defrost_phase"
 FAN = "outdoor_fan_target_speed"
+ACTUAL_FAN = "outdoor_fan_actual_speed"
 RUNTIME = "compressor_current_runtime"
 DEFROST = "defrosting"
 HOURS_ENTITY = f"sensor.{TEST_DEVICE_ID}_{HOURS}"
 PHASE_ENTITY = f"sensor.{TEST_DEVICE_ID}_{PHASE}"
 FAN_ENTITY = f"sensor.{TEST_DEVICE_ID}_{FAN}"
+ACTUAL_FAN_ENTITY = f"sensor.{TEST_DEVICE_ID}_{ACTUAL_FAN}"
 RUNTIME_ENTITY = f"sensor.{TEST_DEVICE_ID}_{RUNTIME}"
 DEFROST_ENTITY = f"binary_sensor.{TEST_DEVICE_ID}_{DEFROST}"
 
@@ -73,41 +79,46 @@ async def test_group5_options_and_required_attributes(
     present: bool,
 ) -> None:
     """Offer initialized fields before the first report, but skip absent keys."""
+    selection = [HOURS, PHASE, FAN, RUNTIME]
+    selection_with_actual_fan = [*selection, ACTUAL_FAN]
     if present:
         mock_device.attributes.update(
-            {HOURS: None, PHASE: None, FAN: None, RUNTIME: None},
+            {HOURS: None, PHASE: None, FAN: None, RUNTIME: None, ACTUAL_FAN: None},
         )
     await setup_integration(hass, config_entry)
-    for entity_id in (HOURS_ENTITY, PHASE_ENTITY, FAN_ENTITY, RUNTIME_ENTITY):
+    for entity_id in (
+        HOURS_ENTITY,
+        PHASE_ENTITY,
+        FAN_ENTITY,
+        RUNTIME_ENTITY,
+        ACTUAL_FAN_ENTITY,
+    ):
         assert hass.states.get(entity_id) is None
 
     result = await hass.config_entries.options.async_init(config_entry.entry_id)
     if present:
-        assert result["data_schema"]({CONF_SENSORS: [HOURS, PHASE, FAN, RUNTIME]})[
-            CONF_SENSORS
-        ] == [
-            HOURS,
-            PHASE,
-            FAN,
-            RUNTIME,
-        ]
+        assert (
+            result["data_schema"]({CONF_SENSORS: selection})[CONF_SENSORS] == selection
+        )
     else:
         with pytest.raises(vol.Invalid):
-            result["data_schema"]({CONF_SENSORS: [HOURS, PHASE, FAN, RUNTIME]})
+            result["data_schema"]({CONF_SENSORS: selection})
 
     mock_device.notify_update(
-        {HOURS: 4759, PHASE: "inactive", FAN: 0, RUNTIME: 0},
+        {HOURS: 4759, PHASE: "inactive", FAN: 0, RUNTIME: 0, ACTUAL_FAN: 0},
     )
     result = await hass.config_entries.options.async_init(config_entry.entry_id)
-    assert result["data_schema"]({CONF_SENSORS: [HOURS, PHASE, FAN, RUNTIME]})[
-        CONF_SENSORS
-    ] == [
-        HOURS,
-        PHASE,
-        FAN,
-        RUNTIME,
-    ]
-    for entity_id in (HOURS_ENTITY, PHASE_ENTITY, FAN_ENTITY, RUNTIME_ENTITY):
+    assert (
+        result["data_schema"]({CONF_SENSORS: selection_with_actual_fan})[CONF_SENSORS]
+        == selection_with_actual_fan
+    )
+    for entity_id in (
+        HOURS_ENTITY,
+        PHASE_ENTITY,
+        FAN_ENTITY,
+        RUNTIME_ENTITY,
+        ACTUAL_FAN_ENTITY,
+    ):
         assert hass.states.get(entity_id) is None
 
 
@@ -118,7 +129,7 @@ async def test_group5_selection_on_older_library(
     """Skip saved selections if the installed library exposes neither field."""
     hass.config_entries.async_update_entry(
         config_entry,
-        options={CONF_SENSORS: [HOURS, PHASE, FAN, RUNTIME]},
+        options={CONF_SENSORS: [HOURS, PHASE, FAN, RUNTIME, ACTUAL_FAN]},
     )
     await setup_integration(hass, config_entry)
     registry = er.async_get(hass)
@@ -126,6 +137,7 @@ async def test_group5_selection_on_older_library(
     assert registry.async_get(PHASE_ENTITY) is None
     assert registry.async_get(FAN_ENTITY) is None
     assert registry.async_get(RUNTIME_ENTITY) is None
+    assert registry.async_get(ACTUAL_FAN_ENTITY) is None
 
 
 @pytest.mark.parametrize("model", ["00000Q11", "00000Q13", "unknown"])
@@ -269,7 +281,11 @@ async def test_group5_original_frame_updates(  # ruff: ignore[too-many-statement
 
 @pytest.mark.parametrize(
     ("key", "entity_id"),
-    [(PHASE, PHASE_ENTITY), (FAN, FAN_ENTITY), (RUNTIME, RUNTIME_ENTITY)],
+    [
+        (PHASE, PHASE_ENTITY),
+        (FAN, FAN_ENTITY),
+        (RUNTIME, RUNTIME_ENTITY),
+    ],
 )
 async def test_group5_transient_value_expiry_and_recovery(
     hass: HomeAssistant,
@@ -328,7 +344,11 @@ async def test_group5_transient_value_expiry_and_recovery(
 
 @pytest.mark.parametrize(
     ("key", "entity_id"),
-    [(PHASE, PHASE_ENTITY), (FAN, FAN_ENTITY), (RUNTIME, RUNTIME_ENTITY)],
+    [
+        (PHASE, PHASE_ENTITY),
+        (FAN, FAN_ENTITY),
+        (RUNTIME, RUNTIME_ENTITY),
+    ],
 )
 async def test_group5_executor_callback(
     hass: HomeAssistant,
@@ -402,3 +422,41 @@ async def test_group5_queued_update_after_removal(
         await hass.async_block_till_done()
         arm.assert_not_called()
     assert sensor.native_value is None
+
+
+async def test_q11_outdoor_fan_actual_speed(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    mock_device: Mock,
+) -> None:
+    """Expose the optional sensor only when selected and pass through reports."""
+    key = "outdoor_fan_actual_speed"
+    entity_id = f"sensor.{TEST_DEVICE_ID}_{key}"
+    mock_device.attributes[key] = None
+    hass.config_entries.async_update_entry(config_entry, options={CONF_SENSORS: [key]})
+    await setup_integration(hass, config_entry)
+    assert hass.states.get(entity_id).state == STATE_UNKNOWN
+    registry_entry = er.async_get(hass).async_get(entity_id)
+    assert registry_entry.entity_category == EntityCategory.DIAGNOSTIC
+
+    for value in (792, 0):
+        await hass.async_add_executor_job(mock_device.notify_update, {key: value})
+        await _wait_for_group5_state(hass, entity_id, str(value))
+        state = hass.states.get(entity_id)
+        assert state.attributes[ATTR_UNIT_OF_MEASUREMENT] == REVOLUTIONS_PER_MINUTE
+        assert state.attributes[ATTR_STATE_CLASS] == SensorStateClass.MEASUREMENT
+
+    mock_device.notify_update({FAN: 800, PHASE: "inactive"})
+    await hass.async_block_till_done()
+    assert hass.states.get(entity_id).state == "0"
+
+    mock_device.notify_update({key: 792})
+    await _wait_for_group5_state(hass, entity_id, "792")
+    mock_device.notify_update({key: None})
+    await _wait_for_group5_state(hass, entity_id, STATE_UNKNOWN)
+    mock_device.notify_update({key: 0})
+    await _wait_for_group5_state(hass, entity_id, "0")
+    mock_device.notify_update({"available": False})
+    await _wait_for_group5_state(hass, entity_id, STATE_UNAVAILABLE)
+    mock_device.notify_update({"available": True})
+    await _wait_for_group5_state(hass, entity_id, "0")

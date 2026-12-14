@@ -4215,6 +4215,12 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "name": "Frost Protect",
                 "icon": "mdi:snowflake-alert",
             },
+            ACAttributes.follow_me: {
+                "type": Platform.SWITCH,
+                "translation_key": "follow_me",
+                "name": "Follow Me",
+                "icon": "mdi:thermometer-auto",
+            },
             ACAttributes.indirect_wind: {
                 "type": Platform.SWITCH,
                 "translation_key": "indirect_wind",
@@ -4554,6 +4560,15 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "name": "Defrost Phase",
                 "entity_category": EntityCategory.DIAGNOSTIC,
             },
+            "outdoor_fan_actual_speed": {
+                "type": Platform.SENSOR,
+                "required_attribute": "outdoor_fan_actual_speed",
+                "translation_key": "outdoor_fan_actual_speed",
+                "name": "Outdoor Fan Actual Speed",
+                "unit": REVOLUTIONS_PER_MINUTE,
+                "state_class": SensorStateClass.MEASUREMENT,
+                "entity_category": EntityCategory.DIAGNOSTIC,
+            },
             "outdoor_fan_target_speed": {
                 "type": Platform.SENSOR,
                 "required_attribute": "outdoor_fan_target_speed",
@@ -4585,8 +4600,10 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "unit": UnitOfPower.WATT,
                 "state_class": SensorStateClass.MEASUREMENT,
             },
+            # Fixed-airflow selects are opt-in controls, filtered by direction support.
             ACAttributes.wind_lr_angle: {
                 "type": Platform.SELECT,
+                "required_swing_mode": "horizontal",
                 "translation_key": "wind_lr_angle",
                 "name": "Airflow Horizontal",
                 "options": "wind_lr_angles",
@@ -4594,6 +4611,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
             },
             ACAttributes.wind_ud_angle: {
                 "type": Platform.SELECT,
+                "required_swing_mode": "vertical",
                 "translation_key": "wind_ud_angle",
                 "name": "Airflow Vertical",
                 "options": "wind_ud_angles",

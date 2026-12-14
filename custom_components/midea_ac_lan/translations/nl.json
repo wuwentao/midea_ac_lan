@@ -2728,6 +2728,9 @@
           "ending": "Beëindigen"
         }
       },
+      "outdoor_fan_actual_speed": {
+        "name": "Werkelijk toerental van de buitenventilator"
+      },
       "outdoor_fan_target_speed": {
         "name": "Doeltoerental van de buitenventilator"
       },
