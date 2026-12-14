@@ -1,6 +1,5 @@
 """Coordinators for optional Midea cloud sensors."""
 
-import asyncio
 import logging
 from collections.abc import Callable, Coroutine, Mapping
 from dataclasses import fields

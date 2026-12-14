@@ -493,7 +493,8 @@ def test_build_cloud_sender_reuses_shared_cloud_client() -> None:
     ):
         first = build_cloud_sender(hass, entry, 7)
         second = build_cloud_sender(hass, entry, 8)
-    assert first is not None and second is not None
+    assert isinstance(first, cloud_module._CloudSender)
+    assert isinstance(second, cloud_module._CloudSender)
     assert first._cloud is second._cloud is cloud
     get_cloud.assert_called_once()
     assert len(hass.data[DOMAIN][CLOUD_CLIENTS]) == 1
