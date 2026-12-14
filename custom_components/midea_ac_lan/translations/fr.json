@@ -4717,7 +4717,6 @@
       "freezing_mode": {
         "name": "Congélation rapide"
       },
-
       "db_power": {
         "name": "Alimentation du lave-linge"
       },
@@ -5071,6 +5070,9 @@
       },
       "efficient": {
         "name": "Économie d'énergie intelligente"
+      },
+      "follow_me": {
+        "name": "Suivez-moi"
       }
     },
     "water_heater": {

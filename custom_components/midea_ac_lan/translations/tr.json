@@ -4751,7 +4751,6 @@
       "freezing_mode": {
         "name": "Hızlı Dondurma"
       },
-
       "db_power": {
         "name": "Çamaşır makinesi gücü"
       },
@@ -5108,6 +5107,9 @@
       },
       "efficient": {
         "name": "Akıllı enerji tasarrufu"
+      },
+      "follow_me": {
+        "name": "Beni takip et"
       }
     },
     "water_heater": {

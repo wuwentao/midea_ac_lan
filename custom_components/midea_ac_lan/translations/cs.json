@@ -4751,7 +4751,6 @@
       "freezing_mode": {
         "name": "Rychlé mrazení"
       },
-
       "db_power": {
         "name": "Příkon pračky"
       },
@@ -5108,6 +5107,9 @@
       },
       "efficient": {
         "name": "Chytrá úspora energie"
+      },
+      "follow_me": {
+        "name": "Následuj mě"
       }
     },
     "water_heater": {

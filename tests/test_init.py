@@ -41,8 +41,10 @@ from custom_components.midea_ac_lan.const import (
     CONF_TLS,
     DEVICES,
     DOMAIN,
+    confirms_pending_mode_report,
     normalize_mode_value,
     pending_mode_command,
+    set_guarded_mode_attribute,
     set_pending_mode_command,
 )
 
@@ -330,6 +332,11 @@ def test_normalize_mode_value(value: object) -> None:
     assert normalize_mode_value(value) is expected
 
 
+def test_confirms_pending_mode_report_without_pending() -> None:
+    """Ignore reports when no guarded command is awaiting confirmation."""
+    assert confirms_pending_mode_report(Mock(), "memory", True) is False
+
+
 @pytest.mark.parametrize("enabled", [True, 1])
 @pytest.mark.parametrize("disabled", [False, 0])
 async def test_service_integer_modes_supersede_pending_enable(
@@ -579,6 +586,8 @@ async def test_mode_reports_clear_service_pending_without_optional_switches(
     assert pending_mode_command(device) == ("efficient", True)
     report({"efficient": True})
     assert pending_mode_command(device) is None
+    report({"efficient": True})
+    assert pending_mode_command(device) is None
     device.get_attribute.return_value = True
     await setter(
         SimpleNamespace(
@@ -625,6 +634,62 @@ async def test_mode_reports_clear_service_pending_without_optional_switches(
     # The callback belongs to the config entry, not to optional entities.
     entry.async_on_unload.call_args_list[1].args[0]()
     device.unregister_update.assert_called_once_with(report)
+    assert pending_mode_command(device) is None
+
+
+async def test_mode_report_listener_rechecks_pending_generation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Do not clear a newer command after a report snapshot is taken."""
+    device = Mock(device_type=DeviceType.E2, device_id=43)
+    device.get_attribute.return_value = False
+    hass, _, _ = setup_hass(device)
+    entry = config_entry(data=entry_data(**{CONF_TYPE: DeviceType.E2}))
+    monkeypatch.setattr(
+        midea_ac_lan,
+        "MIDEA_DEVICES",
+        {
+            DeviceType.E2: {
+                "entities": {
+                    "memory": {"type": Platform.SWITCH, "off_only_when_active": True},
+                },
+            },
+        },
+    )
+    monkeypatch.setattr(midea_ac_lan, "_remove_unsupported_entities", Mock())
+    assert await midea_ac_lan.async_setup(hass, {})
+    assert await midea_ac_lan.async_setup_entry(hass, entry)
+    setter = hass.services.async_register.call_args_list[0].args[0 + 2]
+    report = device.register_update.call_args.args[0]
+    await setter(
+        SimpleNamespace(data={"device_id": 43, "attribute": "memory", "value": True}),
+    )
+    with monkeypatch.context() as context:
+        context.setattr(
+            midea_ac_lan,
+            "pending_mode_command",
+            Mock(side_effect=[("memory", True), ("newer", True)]),
+        )
+        context.setattr(
+            midea_ac_lan,
+            "confirms_pending_mode_report",
+            Mock(return_value=True),
+        )
+        clear = Mock()
+        context.setattr(
+            midea_ac_lan,
+            "clear_pending_mode_command",
+            clear,
+        )
+        report({"memory": True})
+    assert clear.call_count == 0
+
+
+def test_guarded_mode_attribute_non_boolean_value() -> None:
+    """Send unrelated service values without adding pending mode state."""
+    device = Mock()
+    config = {"off_only_when_active": True}
+    assert set_guarded_mode_attribute(device, "memory", "memory", "auto", config)
     assert pending_mode_command(device) is None
 
 

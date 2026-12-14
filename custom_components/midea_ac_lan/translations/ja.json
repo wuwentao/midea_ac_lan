@@ -4751,7 +4751,6 @@
       "freezing_mode": {
         "name": "急速冷凍"
       },
-
       "db_power": {
         "name": "洗濯機の消費電力"
       },
@@ -5108,6 +5107,9 @@
       },
       "efficient": {
         "name": "スマート節電"
+      },
+      "follow_me": {
+        "name": "フォローミー"
       }
     },
     "water_heater": {

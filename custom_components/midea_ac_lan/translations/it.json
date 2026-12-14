@@ -4711,7 +4711,6 @@
       "freezing_mode": {
         "name": "Congelamento rapido"
       },
-
       "db_power": {
         "name": "Accensione lavatrice"
       },
@@ -5065,6 +5064,9 @@
       },
       "efficient": {
         "name": "Risparmio energetico intelligente"
+      },
+      "follow_me": {
+        "name": "Seguimi"
       }
     },
     "water_heater": {

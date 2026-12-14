@@ -4751,7 +4751,6 @@
       "freezing_mode": {
         "name": "Brzo zamrzavanje"
       },
-
       "db_power": {
         "name": "Snaga perilice"
       },
@@ -5108,6 +5107,9 @@
       },
       "efficient": {
         "name": "Pametna ušteda energije"
+      },
+      "follow_me": {
+        "name": "Prati me"
       }
     },
     "water_heater": {

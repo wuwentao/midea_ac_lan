@@ -4717,7 +4717,6 @@
       "freezing_mode": {
         "name": "Schnellgefrieren"
       },
-
       "db_power": {
         "name": "Waschmaschine Ein/Aus"
       },
@@ -5074,6 +5073,9 @@
       },
       "efficient": {
         "name": "Intelligentes Energiesparen"
+      },
+      "follow_me": {
+        "name": "Folge mir"
       }
     },
     "water_heater": {

@@ -4751,7 +4751,6 @@
       "freezing_mode": {
         "name": "Snelvriezen"
       },
-
       "db_power": {
         "name": "Wasmachinevermogen"
       },
@@ -5108,6 +5107,9 @@
       },
       "efficient": {
         "name": "Slimme energiebesparing"
+      },
+      "follow_me": {
+        "name": "Volg mij"
       }
     },
     "water_heater": {

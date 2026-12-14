@@ -4751,7 +4751,6 @@
       "freezing_mode": {
         "name": "快速冷冻"
       },
-
       "db_power": {
         "name": "洗衣机电源"
       },
@@ -5108,6 +5107,9 @@
       },
       "efficient": {
         "name": "智能省电"
+      },
+      "follow_me": {
+        "name": "随身感"
       }
     },
     "water_heater": {

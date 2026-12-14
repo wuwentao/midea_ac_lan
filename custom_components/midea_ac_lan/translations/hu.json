@@ -4717,7 +4717,6 @@
       "freezing_mode": {
         "name": "Gyorsfagyasztás"
       },
-
       "db_power": {
         "name": "Mosógép bekapcsolás"
       },
@@ -5071,6 +5070,9 @@
       },
       "efficient": {
         "name": "Intelligens energiatakarékosság"
+      },
+      "follow_me": {
+        "name": "Kövess engem"
       }
     },
     "water_heater": {

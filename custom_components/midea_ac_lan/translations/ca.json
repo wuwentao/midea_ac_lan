@@ -4751,7 +4751,6 @@
       "freezing_mode": {
         "name": "Congelació ràpida"
       },
-
       "db_power": {
         "name": "Potència de la rentadora"
       },
@@ -5108,6 +5107,9 @@
       },
       "efficient": {
         "name": "Estalvi d'energia intel·ligent"
+      },
+      "follow_me": {
+        "name": "Segueix-me"
       }
     },
     "water_heater": {

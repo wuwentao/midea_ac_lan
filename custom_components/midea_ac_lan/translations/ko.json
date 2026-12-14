@@ -4751,7 +4751,6 @@
       "freezing_mode": {
         "name": "급속 냉동"
       },
-
       "db_power": {
         "name": "세탁기 전력"
       },
@@ -5108,6 +5107,9 @@
       },
       "efficient": {
         "name": "스마트 절전"
+      },
+      "follow_me": {
+        "name": "팔로우미"
       }
     },
     "water_heater": {

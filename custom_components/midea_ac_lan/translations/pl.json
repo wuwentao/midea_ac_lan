@@ -4751,7 +4751,6 @@
       "freezing_mode": {
         "name": "Szybkie zamrażanie"
       },
-
       "db_power": {
         "name": "Moc pralki"
       },
@@ -5108,6 +5107,9 @@
       },
       "efficient": {
         "name": "Inteligentne oszczędzanie energii"
+      },
+      "follow_me": {
+        "name": "Podążaj za mną"
       }
     },
     "water_heater": {

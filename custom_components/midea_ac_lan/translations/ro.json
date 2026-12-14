@@ -4751,7 +4751,6 @@
       "freezing_mode": {
         "name": "Congelare rapidă"
       },
-
       "db_power": {
         "name": "Putere mașină de spălat"
       },
@@ -5108,6 +5107,9 @@
       },
       "efficient": {
         "name": "Economisire inteligentă a energiei"
+      },
+      "follow_me": {
+        "name": "Urmează-mă"
       }
     },
     "water_heater": {

@@ -4751,7 +4751,6 @@
       "freezing_mode": {
         "name": "Hitro zamrzovanje"
       },
-
       "db_power": {
         "name": "Moč pralnega stroja"
       },
@@ -5108,6 +5107,9 @@
       },
       "efficient": {
         "name": "Pametno varčevanje z energijo"
+      },
+      "follow_me": {
+        "name": "Sledi mi"
       }
     },
     "water_heater": {

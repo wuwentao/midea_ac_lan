@@ -4751,7 +4751,6 @@
       "freezing_mode": {
         "name": "Fast Freeze"
       },
-
       "db_power": {
         "name": "Washer power"
       },
@@ -5108,6 +5107,9 @@
       },
       "efficient": {
         "name": "Smart Power Saving"
+      },
+      "follow_me": {
+        "name": "Follow Me"
       }
     },
     "water_heater": {

@@ -4751,7 +4751,6 @@
       "freezing_mode": {
         "name": "Hurtigfrysing"
       },
-
       "db_power": {
         "name": "Vaskemaskin effekt"
       },
@@ -5108,6 +5107,9 @@
       },
       "efficient": {
         "name": "Smart strømsparing"
+      },
+      "follow_me": {
+        "name": "Følg meg"
       }
     },
     "water_heater": {

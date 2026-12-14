@@ -4751,7 +4751,6 @@
       "freezing_mode": {
         "name": "Izozte azkarra"
       },
-
       "db_power": {
         "name": "Garbigailuaren potentzia"
       },
@@ -5108,6 +5107,9 @@
       },
       "efficient": {
         "name": "Energia aurrezte adimenduna"
+      },
+      "follow_me": {
+        "name": "Jarraitu niri"
       }
     },
     "water_heater": {

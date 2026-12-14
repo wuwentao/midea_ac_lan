@@ -4751,7 +4751,6 @@
       "freezing_mode": {
         "name": "Congelamento Rápido"
       },
-
       "db_power": {
         "name": "Potência da máquina de lavar"
       },
@@ -5108,6 +5107,9 @@
       },
       "efficient": {
         "name": "Poupança de energia inteligente"
+      },
+      "follow_me": {
+        "name": "Siga-me"
       }
     },
     "water_heater": {
