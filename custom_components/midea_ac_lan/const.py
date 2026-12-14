@@ -1,11 +1,15 @@
 """Const for Midea Lan."""
 
 from enum import IntEnum
-from typing import Any, cast
+from threading import RLock
+from typing import TYPE_CHECKING, Any, cast
 from weakref import WeakKeyDictionary
 
 from homeassistant.const import Platform
 from midealan.cloud import SUPPORTED_CLOUDS
+
+if TYPE_CHECKING:
+    from midealan.device import MideaDevice
 
 DOMAIN = "midea_ac_lan"
 COMPONENT = "component"
@@ -67,6 +71,9 @@ EXTRA_CONTROL = [
 ]
 
 PENDING_MODE_COMMANDS: WeakKeyDictionary[object, tuple[str, bool]] = WeakKeyDictionary()
+PENDING_MODE_BASELINES: WeakKeyDictionary[object, bool | None] = WeakKeyDictionary()
+PENDING_MODE_DEPARTED: WeakKeyDictionary[object, bool] = WeakKeyDictionary()
+PENDING_MODE_LOCK = RLock()
 ALL_PLATFORM = EXTRA_SENSOR + EXTRA_CONTROL
 
 
@@ -175,17 +182,97 @@ def set_pending_mode_command(
     device: object,
     attribute: str,
     value: bool | None,
+    baseline: bool | None = None,
 ) -> None:
     """Track the latest requested mode until a device status report arrives."""
     if value is None:
         PENDING_MODE_COMMANDS.pop(device, None)
+        PENDING_MODE_BASELINES.pop(device, None)
+        PENDING_MODE_DEPARTED.pop(device, None)
     else:
         PENDING_MODE_COMMANDS[device] = (attribute, value)
+        PENDING_MODE_BASELINES[device] = baseline
+
+
+def confirms_pending_mode_report(
+    device: object,
+    attribute: str,
+    value: bool | None,
+) -> bool:
+    """Return whether a report confirms a pending mode transition.
+
+    Returns
+    -------
+    True when the report differs from the cached pre-command state and matches
+    the requested mode state.
+
+    """
+    pending = pending_mode_command(device)
+    if pending is None or pending[0] != attribute or value is None:
+        return False
+    baseline = PENDING_MODE_BASELINES.get(device)
+    if value != baseline:
+        PENDING_MODE_DEPARTED[device] = True
+    return PENDING_MODE_DEPARTED.get(device, False) and value == pending[1]
 
 
 def clear_pending_mode_command(device: object) -> None:
     """Clear the latest unreported mutually exclusive mode request."""
     set_pending_mode_command(device, "", None)
+
+
+def normalize_mode_value(value: object) -> bool | None:
+    """Normalize the boolean values accepted by the attribute service.
+
+    Returns
+    -------
+    A boolean for bool/int 0/1, otherwise None.
+
+    """
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, int) and value in {0, 1}:
+        return bool(value)
+    return None
+
+
+def set_guarded_mode_attribute(
+    device: "MideaDevice",
+    attribute: str,
+    state_attribute: str,
+    value: Any,  # ruff:ignore[any-type]
+    config: dict[str, Any],
+) -> bool:
+    """Serialize mode tracking and writes across service/switch entry points.
+
+    Returns
+    -------
+    True if a command was sent; False if an inactive off request was skipped.
+
+    """
+    with PENDING_MODE_LOCK:
+        pending = pending_mode_command(device)
+        if value == config.get("off_value", False):
+            requested_other_mode = bool(
+                pending is not None and pending[0] != state_attribute and pending[1],
+            )
+            if requested_other_mode or (
+                device.get_attribute(state_attribute) != config.get("on_value", True)
+                and pending != (state_attribute, True)
+            ):
+                return False
+        normalized = normalize_mode_value(value)
+        if normalized is not None:
+            # E2 modes share one clear command. Only the latest enable may
+            # authorize a clear before a device-confirmed report arrives.
+            set_pending_mode_command(
+                device,
+                state_attribute,
+                normalized == config.get("on_value", True),
+                normalize_mode_value(device.get_attribute(state_attribute)),
+            )
+        device.set_attribute(attr=attribute, value=value)
+        return True
 
 
 class FanSpeed(IntEnum):

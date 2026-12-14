@@ -11,7 +11,7 @@ integration load process:
 
 import asyncio
 import logging
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
@@ -65,10 +65,14 @@ from .const import (
     DEVICES,
     DOMAIN,
     EXTRA_SWITCH,
+    PENDING_MODE_LOCK,
     STORAGE_PATH,
+    clear_pending_mode_command,
+    confirms_pending_mode_report,
     normalize_manufacturer_code,
+    normalize_mode_value,
     pending_mode_command,
-    set_pending_mode_command,
+    set_guarded_mode_attribute,
     supports_device,
 )
 from .midea_devices import MIDEA_DEVICES
@@ -105,6 +109,53 @@ def _device_store(hass: HomeAssistant) -> dict[int, MideaDevice]:
         "dict[int, MideaDevice]",
         hass.data.setdefault(DOMAIN, {}).setdefault(DEVICES, {}),
     )
+
+
+def _subscribe_pending_mode_updates(device: MideaDevice) -> Callable[[], None] | None:
+    """Track mode reports independently of the optional switch entities.
+
+    Returns
+    -------
+    An unsubscribe callback, or None if the device has no guarded modes.
+
+    """
+    entities = cast("dict", MIDEA_DEVICES[device.device_type]["entities"])
+    mode_attributes = {
+        config.get("state_attribute", key)
+        for key, config in entities.items()
+        if config.get("off_only_when_active")
+    }
+    if not mode_attributes:
+        return None
+
+    def clear_on_update(status: dict[str, Any]) -> None:
+        """Clear only when a report confirms the latest requested mode."""
+        pending = pending_mode_command(device)
+        if pending is None:
+            return
+        attribute, _expected = pending
+        if attribute not in mode_attributes or attribute not in status:
+            return
+        reported = normalize_mode_value(status[attribute])
+        if confirms_pending_mode_report(
+            device,
+            attribute,
+            reported,
+        ):
+            with PENDING_MODE_LOCK:
+                # Recheck under the lock in case a newer command arrived after
+                # reading the report snapshot.
+                if pending_mode_command(device) == pending:
+                    clear_pending_mode_command(device)
+
+    def unsubscribe() -> None:
+        """Detach the report callback and discard unconfirmed state."""
+        device.unregister_update(clear_on_update)
+        with PENDING_MODE_LOCK:
+            clear_pending_mode_command(device)
+
+    device.register_update(clear_on_update)
+    return unsubscribe
 
 
 def _remove_unsupported_entities(
@@ -157,7 +208,7 @@ async def update_listener(hass: HomeAssistant, config_entry: ConfigEntry) -> Non
     await hass.config_entries.async_reload(config_entry.entry_id)
 
 
-async def async_setup(  # ruff:ignore[complex-structure]
+async def async_setup(
     hass: HomeAssistant,
     config: ConfigType,  # ruff:ignore[unused-function-argument]
 ) -> bool:
@@ -207,29 +258,15 @@ async def async_setup(  # ruff:ignore[complex-structure]
             if dev_ := MIDEA_DEVICES.get(dev.device_type):
                 item = cast("dict", dev_["entities"]).get(attr)
             if item is not None and item.get("type") in EXTRA_SWITCH:
-                if item.get("off_only_when_active") and value == item.get(
-                    "off_value",
-                    False,
-                ):
-                    pending = pending_mode_command(dev)
-                    requested_other_mode = bool(
-                        pending is not None
-                        and pending[0] != item.get("state_attribute", attr)
-                        and pending[1],
-                    )
-                    if requested_other_mode or (
-                        dev.get_attribute(item.get("state_attribute", attr))
-                        != item.get("on_value", True)
-                        and pending != (item.get("state_attribute", attr), True)
-                    ):
-                        return
-                if item.get("off_only_when_active") and isinstance(value, bool):
-                    set_pending_mode_command(
+                if item.get("off_only_when_active"):
+                    set_guarded_mode_attribute(
                         dev,
+                        item.get("attribute", attr),
                         item.get("state_attribute", attr),
-                        value == item.get("on_value", True),
+                        value,
+                        item,
                     )
-                if dev.device_type == DeviceType.CA:
+                elif dev.device_type == DeviceType.CA:
                     await dev.async_set_attribute(
                         attr=item.get("attribute", attr),
                         value=value,
@@ -462,6 +499,7 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> b
             device.set_refresh_interval(refresh_interval)
         await device.open()
         _device_store(hass)[device_id] = device
+        remove_mode_listener = _subscribe_pending_mode_updates(device)
 
         async def _async_close_on_stop(_event: Event) -> None:
             """Stop the device service task so it can't delay HA's exit."""
@@ -489,11 +527,15 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> b
             # bypasses `async_on_unload`, so detach the listener explicitly to
             # avoid leaking it (and the closed device) on the EventBus.
             remove_stop_listener()
+            if remove_mode_listener is not None:
+                remove_mode_listener()
             _device_store(hass).pop(device_id, None)
             await _close_device(device)
             raise
         # Keep the stop listener until the entry is unloaded or reloaded.
         config_entry.async_on_unload(remove_stop_listener)
+        if remove_mode_listener is not None:
+            config_entry.async_on_unload(remove_mode_listener)
         # Listener `update_listener` is
         # attached when the entry is loaded
         # and detached when it's unloaded

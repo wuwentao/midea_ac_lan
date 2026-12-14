@@ -41,6 +41,9 @@ from custom_components.midea_ac_lan.const import (
     CONF_TLS,
     DEVICES,
     DOMAIN,
+    normalize_mode_value,
+    pending_mode_command,
+    set_pending_mode_command,
 )
 
 
@@ -318,6 +321,74 @@ async def test_set_attribute_service_awaits_ca_transaction(
     device.set_attribute.assert_not_called()
 
 
+@pytest.mark.parametrize("value", [True, False, 1, 0, "invalid", 2])
+def test_normalize_mode_value(value: object) -> None:
+    """Track booleans and integer 0/1 without coercing unrelated service values."""
+    expected = (
+        bool(value) if isinstance(value, (bool, int)) and value in {0, 1} else None
+    )
+    assert normalize_mode_value(value) is expected
+
+
+@pytest.mark.parametrize("enabled", [True, 1])
+@pytest.mark.parametrize("disabled", [False, 0])
+async def test_service_integer_modes_supersede_pending_enable(
+    monkeypatch: pytest.MonkeyPatch,
+    enabled: bool | int,
+    disabled: bool | int,
+) -> None:
+    """An integer mode enable supersedes an earlier pending boolean enable."""
+    hass = Mock(data={})
+    device = Mock(device_type=DeviceType.E2)
+    device.get_attribute.return_value = False
+    monkeypatch.setattr(
+        midea_ac_lan,
+        "MIDEA_DEVICES",
+        {
+            DeviceType.E2: {
+                "entities": {
+                    mode: {"type": Platform.SWITCH, "off_only_when_active": True}
+                    for mode in ("memory", "efficient")
+                },
+            },
+        },
+    )
+    assert await midea_ac_lan.async_setup(hass, {})
+    hass.data[DOMAIN][DEVICES] = {7: device}
+    setter = hass.services.async_register.call_args_list[0].args[2]
+    schema = hass.services.async_register.call_args_list[0].kwargs["schema"]
+
+    for mode, value in (("memory", True), ("efficient", enabled), ("memory", disabled)):
+        await setter(
+            SimpleNamespace(
+                data=schema(
+                    {
+                        "device_id": 7,
+                        "attribute": mode,
+                        "value": value,
+                    },
+                ),
+            ),
+        )
+
+    assert device.set_attribute.call_args_list == [
+        call(attr="memory", value=True),
+        call(attr="efficient", value=enabled),
+    ]
+    await setter(
+        SimpleNamespace(
+            data=schema(
+                {
+                    "device_id": 7,
+                    "attribute": "efficient",
+                    "value": disabled,
+                },
+            ),
+        ),
+    )
+    assert device.set_attribute.call_args == call(attr="efficient", value=disabled)
+
+
 def entry_data(**overrides: object) -> dict[str, object]:
     """Build a complete config-entry data mapping."""
     data: dict[str, object] = {
@@ -452,6 +523,137 @@ async def test_async_setup_entry_success_and_stop_cleanup() -> None:
         call(entry.add_update_listener.return_value),
     ]
     entry.add_update_listener.assert_called_once_with(midea_ac_lan.update_listener)
+
+
+async def test_mode_reports_clear_service_pending_without_optional_switches(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Device reports invalidate service state even when no mode entity exists."""
+    device = Mock(device_type=DeviceType.E2, device_id=42)
+    device.get_attribute.return_value = False
+    hass, _, _ = setup_hass(device)
+    entry = config_entry(data=entry_data(**{CONF_TYPE: DeviceType.E2}))
+    monkeypatch.setattr(
+        midea_ac_lan,
+        "MIDEA_DEVICES",
+        {
+            DeviceType.E2: {
+                "entities": {
+                    mode: {"type": Platform.SWITCH, "off_only_when_active": True}
+                    for mode in ("memory", "efficient")
+                },
+            },
+        },
+    )
+    monkeypatch.setattr(midea_ac_lan, "_remove_unsupported_entities", Mock())
+    assert await midea_ac_lan.async_setup(hass, {})
+    assert await midea_ac_lan.async_setup_entry(hass, entry)
+    setter = hass.services.async_register.call_args_list[0].args[2]
+    report = device.register_update.call_args.args[0]
+    assert entry.options == {}
+
+    await setter(
+        SimpleNamespace(
+            data={
+                "device_id": 42,
+                "attribute": "memory",
+                "value": True,
+            },
+        ),
+    )
+    report({"unrelated": False})
+    assert pending_mode_command(device) == ("memory", True)
+    await setter(
+        SimpleNamespace(
+            data={
+                "device_id": 42,
+                "attribute": "efficient",
+                "value": True,
+            },
+        ),
+    )
+    assert pending_mode_command(device) == ("efficient", True)
+    report({"memory": True})
+    assert pending_mode_command(device) == ("efficient", True)
+    report({"efficient": False})
+    assert pending_mode_command(device) == ("efficient", True)
+    report({"efficient": True})
+    assert pending_mode_command(device) is None
+    device.get_attribute.return_value = True
+    await setter(
+        SimpleNamespace(
+            data={
+                "device_id": 42,
+                "attribute": "efficient",
+                "value": False,
+            },
+        ),
+    )
+    device.get_attribute.side_effect = lambda attribute: attribute == "efficient"
+    await setter(
+        SimpleNamespace(
+            data={
+                "device_id": 42,
+                "attribute": "memory",
+                "value": True,
+            },
+        ),
+    )
+    await setter(
+        SimpleNamespace(
+            data={
+                "device_id": 42,
+                "attribute": "efficient",
+                "value": True,
+            },
+        ),
+    )
+    assert pending_mode_command(device) == ("efficient", True)
+    report({"efficient": True})
+    assert pending_mode_command(device) == ("efficient", True)
+    report({"efficient": False})
+    assert pending_mode_command(device) == ("efficient", True)
+    report({"efficient": True})
+    assert pending_mode_command(device) is None
+    assert device.set_attribute.call_args_list == [
+        call(attr="memory", value=True),
+        call(attr="efficient", value=True),
+        call(attr="efficient", value=False),
+        call(attr="memory", value=True),
+        call(attr="efficient", value=True),
+    ]
+    # The callback belongs to the config entry, not to optional entities.
+    entry.async_on_unload.call_args_list[1].args[0]()
+    device.unregister_update.assert_called_once_with(report)
+    assert pending_mode_command(device) is None
+
+
+async def test_mode_report_listener_removed_on_forward_failure(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Detach the device-level listener when platform setup fails."""
+    device = Mock(device_type=DeviceType.E2, device_id=42)
+    hass, _, _ = setup_hass(device)
+    hass.config_entries.async_forward_entry_setups.side_effect = RuntimeError("forward")
+    monkeypatch.setattr(
+        midea_ac_lan,
+        "MIDEA_DEVICES",
+        {
+            DeviceType.E2: {
+                "entities": {
+                    "memory": {"type": Platform.SWITCH, "off_only_when_active": True},
+                },
+            },
+        },
+    )
+    monkeypatch.setattr(midea_ac_lan, "_remove_unsupported_entities", Mock())
+    set_pending_mode_command(device, "memory", True)
+    with pytest.raises(RuntimeError, match="forward"):
+        await midea_ac_lan.async_setup_entry(hass, config_entry())
+    device.unregister_update.assert_called_once_with(
+        device.register_update.call_args.args[0],
+    )
+    assert pending_mode_command(device) is None
 
 
 async def test_async_setup_entry_backfills_ca_manufacturer_before_platforms() -> None:

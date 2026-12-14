@@ -10014,9 +10014,6 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "name": "Fast Heating",
                 "icon": "mdi:water-boiler",
                 "device_class": BinarySensorDeviceClass.RUNNING,
-                # The official app does not expose this state for 5100077J,
-                # and hardware logging kept the protocol bit clear throughout.
-                "excluded_models": ["5100077J"],
             },
             E2Attributes.water_flow: {
                 "type": Platform.BINARY_SENSOR,
@@ -10064,8 +10061,6 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "device_class": SensorDeviceClass.WATER,
                 "unit": UnitOfVolume.LITERS,
                 "state_class": SensorStateClass.TOTAL_INCREASING,
-                # Three logged hot-water draws left both protocol counters at 0.
-                "excluded_models": ["5100077J"],
             },
             E2Attributes.heat_water_level: {
                 "type": Platform.SENSOR,
@@ -10091,7 +10086,6 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "device_class": SensorDeviceClass.WATER,
                 "unit": UnitOfVolume.LITERS,
                 "state_class": SensorStateClass.TOTAL_INCREASING,
-                "excluded_models": ["5100077J"],
             },
             E2Attributes.volume: {
                 "type": Platform.SENSOR,
@@ -10138,9 +10132,6 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "translation_key": "eplus",
                 "name": "Capacity Plus",
                 "icon": "mdi:water-plus",
-                # Hardware feedback confirms that this model acknowledges
-                # but rejects the shared Capacity Plus command.
-                "excluded_models": ["5100077J"],
                 "off_only_when_active": True,
             },
             E2Attributes.efficient: {

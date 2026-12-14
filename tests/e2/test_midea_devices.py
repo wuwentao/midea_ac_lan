@@ -1,7 +1,9 @@
 """Tests for E2 device entity configuration."""
 
+from concurrent.futures import ThreadPoolExecutor
+from threading import Event
 from typing import cast
-from unittest.mock import call
+from unittest.mock import call, patch
 
 import pytest
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass
@@ -17,36 +19,36 @@ from homeassistant.helpers.entity import EntityCategory
 from midealan.const import DeviceType
 from midealan.devices.e2 import DeviceAttributes as E2Attributes
 
-from custom_components.midea_ac_lan.const import supports_device
+from custom_components.midea_ac_lan.const import (
+    pending_mode_command,
+    set_pending_mode_command,
+    supports_device,
+)
 from custom_components.midea_ac_lan.midea_devices import MIDEA_DEVICES
 from custom_components.midea_ac_lan.switch import MideaSwitch, async_setup_entry
 from tests.helpers import DeviceFactory, InstallConfig, setup_context
 
 
-async def test_async_setup_entry_uses_generic_switches_and_model_filter(
+async def test_async_setup_entry_uses_generic_switches_and_optional_entities(
     device_factory: DeviceFactory,
     install_config: InstallConfig,
 ) -> None:
-    """Use registry-configured switches and omit rejected Capacity Plus."""
+    """Use registry-configured switches while respecting optional selection."""
     install_config(
         {
             E2Attributes.eplus: {
                 "type": Platform.SWITCH,
-                "default": True,
-                "excluded_models": ["5100077J"],
                 "off_only_when_active": True,
             },
             E2Attributes.efficient: {
                 "type": Platform.SWITCH,
-                "default": True,
                 "off_only_when_active": True,
             },
             E2Attributes.memory: {
                 "type": Platform.SWITCH,
-                "default": True,
                 "off_only_when_active": True,
             },
-            "power": {"type": Platform.SWITCH, "default": True},
+            "power": {"type": Platform.SWITCH},
         },
         DeviceType.E2,
     )
@@ -55,17 +57,32 @@ async def test_async_setup_entry_uses_generic_switches_and_model_filter(
         model="5100077J",
         subtype=0,
     )
-    hass, entry, add_entities = setup_context(device)
+    hass, entry, add_entities = setup_context(
+        device,
+        switches=[
+            E2Attributes.eplus,
+            E2Attributes.efficient,
+            E2Attributes.memory,
+            "power",
+        ],
+    )
 
     await async_setup_entry(hass, entry, add_entities)
 
     switches = add_entities.call_args.args[0]
     assert [item._entity_key for item in switches] == [
+        E2Attributes.eplus,
         E2Attributes.efficient,
         E2Attributes.memory,
         "power",
     ]
-    assert [type(item) for item in switches] == [MideaSwitch, MideaSwitch, MideaSwitch]
+    assert all(type(item) is MideaSwitch for item in switches)
+
+    # E2 mode controls are optional even for the reported model/subtypes.
+    entry.options["switches"] = []
+    add_entities.reset_mock()
+    await async_setup_entry(hass, entry, add_entities)
+    assert add_entities.call_args.args[0] == []
 
 
 def test_e2_mode_switch_does_not_clear_another_active_mode(
@@ -147,6 +164,70 @@ def test_latest_pending_e2_mode_supersedes_previous_mode(
     ]
 
 
+def test_concurrent_e2_mode_enables_preserve_pending_send_order(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Serialize pending tracking and writes from concurrent switch executors."""
+    install_config(
+        {
+            mode: {"type": Platform.SWITCH, "off_only_when_active": True}
+            for mode in (E2Attributes.memory, E2Attributes.efficient)
+        },
+        DeviceType.E2,
+    )
+    device, _ = device_factory(device_type=DeviceType.E2)
+    memory = MideaSwitch(device, E2Attributes.memory)
+    efficient = MideaSwitch(device, E2Attributes.efficient)
+    memory_recorded, efficient_started, release_memory = Event(), Event(), Event()
+
+    def record(
+        device: object,
+        attribute: str,
+        value: bool | None,
+        baseline: bool | None = None,
+    ) -> None:
+        set_pending_mode_command(device, attribute, value, baseline)
+        if attribute == E2Attributes.memory and value:
+            memory_recorded.set()
+            assert release_memory.wait(5)
+
+    def enable_efficient() -> None:
+        efficient_started.set()
+        efficient.turn_on()
+
+    with (
+        patch(
+            "custom_components.midea_ac_lan.const.set_pending_mode_command",
+            side_effect=record,
+        ),
+        ThreadPoolExecutor(max_workers=2) as executor,
+    ):
+        first = executor.submit(memory.turn_on)
+        assert memory_recorded.wait(5)
+        second = executor.submit(enable_efficient)
+        try:
+            assert efficient_started.wait(5)
+            assert pending_mode_command(device) == (E2Attributes.memory, True)
+        finally:
+            release_memory.set()
+        first.result(timeout=5)
+        second.result(timeout=5)
+
+    assert device.set_attribute.call_args_list == [
+        call(attr=E2Attributes.memory, value=True),
+        call(attr=E2Attributes.efficient, value=True),
+    ]
+    assert pending_mode_command(device) == (E2Attributes.efficient, True)
+    memory.turn_off()
+    assert device.set_attribute.call_count == 2
+    efficient.turn_off()
+    assert device.set_attribute.call_args == call(
+        attr=E2Attributes.efficient,
+        value=False,
+    )
+
+
 def test_eplus_switch_config() -> None:
     """Expose E2 Capacity Plus as a switch with its own translation."""
     entities = cast(
@@ -159,12 +240,11 @@ def test_eplus_switch_config() -> None:
         "translation_key": "eplus",
         "name": "Capacity Plus",
         "icon": "mdi:water-plus",
-        "excluded_models": ["5100077J"],
         "off_only_when_active": True,
     }
-    assert not supports_device("5100077J", 0, entities[E2Attributes.eplus])
-    assert not supports_device("5100077J", 255, entities[E2Attributes.eplus])
     assert supports_device("OTHER", 0, entities[E2Attributes.eplus])
+    assert supports_device("5100077J", 0, entities[E2Attributes.eplus])
+    assert supports_device("5100077J", 255, entities[E2Attributes.eplus])
 
 
 @pytest.mark.parametrize(
@@ -207,7 +287,6 @@ def test_eplus_switch_config() -> None:
                 "name": "Fast Heating",
                 "icon": "mdi:water-boiler",
                 "device_class": BinarySensorDeviceClass.RUNNING,
-                "excluded_models": ["5100077J"],
             },
         ),
         (
@@ -252,7 +331,6 @@ def test_eplus_switch_config() -> None:
                 "device_class": SensorDeviceClass.WATER,
                 "unit": UnitOfVolume.LITERS,
                 "state_class": SensorStateClass.TOTAL_INCREASING,
-                "excluded_models": ["5100077J"],
             },
         ),
         (
@@ -265,7 +343,6 @@ def test_eplus_switch_config() -> None:
                 "device_class": SensorDeviceClass.WATER,
                 "unit": UnitOfVolume.LITERS,
                 "state_class": SensorStateClass.TOTAL_INCREASING,
-                "excluded_models": ["5100077J"],
             },
         ),
         (
@@ -313,6 +390,7 @@ def test_extended_e2_entity_config(
     )
 
     assert entities[attribute] == expected
+    assert not entities[attribute].get("default")
 
 
 @pytest.mark.parametrize(
@@ -323,15 +401,15 @@ def test_extended_e2_entity_config(
         E2Attributes.day_water_consumption,
     ],
 )
-def test_5100077j_excludes_unsupported_telemetry(
+def test_5100077j_keeps_optional_telemetry_configurable(
     attribute: E2Attributes,
 ) -> None:
-    """Hide telemetry that remained unavailable during full hardware testing."""
+    """Keep uncertain telemetry available for user-selected optional entities."""
     entities = cast(
         "dict[E2Attributes, dict[str, object]]",
         MIDEA_DEVICES[DeviceType.E2]["entities"],
     )
 
-    assert not supports_device("5100077J", 0, entities[attribute])
-    assert not supports_device("5100077J", 255, entities[attribute])
+    assert supports_device("5100077J", 0, entities[attribute])
+    assert supports_device("5100077J", 255, entities[attribute])
     assert supports_device("OTHER", 0, entities[attribute])
