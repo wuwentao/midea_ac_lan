@@ -18,7 +18,12 @@ from homeassistant.helpers.update_coordinator import (
     UpdateFailed,
 )
 from homeassistant.util.json import load_json
-from midealan.cloud import SUPPORTED_CLOUDS, MideaCloud, get_midea_cloud
+from midealan.cloud import (
+    AUTH_ERROR_CODES,
+    SUPPORTED_CLOUDS,
+    MideaCloud,
+    get_midea_cloud,
+)
 from midealan.devices.e1.cloud import E1CloudClient
 from midealan.devices.e3.cloud import E3CloudClient, E3DayReport
 from midealan.exceptions import CloudError, ElementMissing
@@ -412,12 +417,12 @@ class _CloudSender:
         if not await self._cloud.login_with_backoff():
             return None
         reply = await self._cloud.send_transparent(self._appliance_id, frame)
-        if reply is None:
+        if reply is None and self._cloud.last_api_code in AUTH_ERROR_CODES:
             # A None reply can mean the cloud rejected the session after login
-            # (send_transparent returns None on a nonzero error code), not just
-            # an async set with no synchronous answer. Drop the cached login so
-            # the next frame re-authenticates; a healthy session simply logs in
-            # once more, which is cheap next to the refresh cadence.
+            # (send_transparent returns None on an auth error), not just an
+            # async set with no synchronous answer (business code 1306). Drop
+            # the cached login only for an actual auth rejection so the next
+            # frame re-authenticates; a healthy session is kept for 1306.
             self._cloud.invalidate_login()
         return reply
 
