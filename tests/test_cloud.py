@@ -412,6 +412,19 @@ async def test_cloud_sender_keeps_session_for_async_send() -> None:
     assert cloud.login_with_backoff.await_count == 2
 
 
+async def test_cloud_sender_supports_legacy_invalidation_api() -> None:
+    """Use the no-argument invalidation API from the merged library fix."""
+    cloud = Mock()
+    cloud.login_with_backoff = AsyncMock(return_value=True)
+    cloud.send_transparent = AsyncMock(return_value=None)
+    cloud.invalidate_login = Mock()
+    cloud.last_api_code = 40001
+    del cloud.session_generation
+    sender = cloud_module._CloudSender(cloud, 7)
+    assert await sender(b"frame") is None
+    cloud.invalidate_login.assert_called_once_with()
+
+
 async def test_cloud_sender_delegates_concurrent_login_backoff() -> None:
     """Delegate concurrent authentication serialization to the library cloud."""
     cloud = Mock()
