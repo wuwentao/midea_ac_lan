@@ -32,7 +32,7 @@ from tests.ha import MockConfigEntry, async_fire_time_changed
 pytestmark = pytest.mark.usefixtures("enable_integration", "mock_device_selector")
 
 KEY = "filter_wash_time"
-ENTITY_ID = f"sensor.{TEST_DEVICE_ID}_{KEY}"
+ENTITY_ID = "sensor.test_appliance_filter_wash_time_since_cleaning"
 CLOUD_OPTIONS = {CONF_ACCOUNT: "tester@example.invalid", CONF_PASSWORD: "unused"}
 
 
@@ -107,7 +107,7 @@ async def test_filter_sensor_opt_in_and_configured_cloud(
 
         try:
             # The LAN entity is created while the cloud request is pending.
-            temperature = hass.states.get(f"sensor.{TEST_DEVICE_ID}_temperature")
+            temperature = hass.states.get("sensor.test_appliance_temperature")
             assert temperature is not None
             assert float(temperature.state) == pytest.approx(27.0)
             assert hass.states.get(ENTITY_ID).state == STATE_UNAVAILABLE
@@ -207,6 +207,6 @@ async def test_filter_sensor_never_reports_zero_for_missing_cloud_data(
     else:
         assert state is not None
         assert state.state == STATE_UNAVAILABLE
-    temperature = hass.states.get(f"sensor.{TEST_DEVICE_ID}_temperature")
+    temperature = hass.states.get("sensor.test_appliance_temperature")
     assert temperature is not None
     assert float(temperature.state) == pytest.approx(27.0)

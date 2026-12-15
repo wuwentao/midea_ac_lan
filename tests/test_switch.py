@@ -25,7 +25,7 @@ from custom_components.midea_ac_lan.switch import (
     async_setup_entry,
 )
 
-from .conftest import TEST_DEVICE_ID, setup_integration
+from .conftest import setup_integration
 from .ha import MockConfigEntry
 from .helpers import DeviceFactory, InstallConfig, setup_context
 
@@ -275,7 +275,7 @@ async def test_other_switches_do_not_replay_saved_state(
     expected_state: str,
 ) -> None:
     """Do not replay saved state for ordinary switches."""
-    entity_id = f"switch.{TEST_DEVICE_ID}_{switch_key}"
+    entity_id = f"switch.test_appliance_{switch_key}"
     mock_device.device_type = device_type
     mock_device.attributes[switch_key] = initial_value
     mock_restore_cache(hass, [State(entity_id, saved_state)])
