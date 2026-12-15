@@ -7,7 +7,7 @@ from homeassistant.const import ATTR_ENTITY_ID, CONF_SWITCHES, STATE_ON
 from homeassistant.core import HomeAssistant
 from midealan.devices.ac import DeviceAttributes as ACAttributes
 
-from tests.conftest import TEST_DEVICE_ID, setup_integration
+from tests.conftest import setup_integration
 from tests.ha import MockConfigEntry
 
 pytestmark = pytest.mark.usefixtures(
@@ -17,7 +17,7 @@ pytestmark = pytest.mark.usefixtures(
 )
 
 FOLLOW_ME = ACAttributes.follow_me.value
-ENTITY_ID = f"switch.{TEST_DEVICE_ID}_{FOLLOW_ME}"
+ENTITY_ID = f"switch.test_appliance_{FOLLOW_ME}"
 
 
 async def test_follow_me_switch_state_and_commands(

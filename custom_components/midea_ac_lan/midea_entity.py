@@ -39,12 +39,9 @@ class MideaEntity(Entity):
             self._attribute_key,
         )
         self._unique_id = f"{DOMAIN}.{self._device.device_id}_{entity_key}"
-        # Build entity_id with the correct platform domain (sensor.*, switch.*, …)
-        # instead of the integration domain. Keeps the legacy "<device_id>_<key>"
-        # object_id so existing entity_ids are unchanged, while fixing the HA
-        # wrong-domain deprecation (breaks in HA 2027.5.0).
-        ha_domain = self._config["type"]
-        self.entity_id = f"{ha_domain}.{self._device.device_id}_{entity_key}"
+        # Keep entity_id unset so HA restores the registry value for existing
+        # users and applies its configured format when an ID is explicitly
+        # recreated. The unique_id above remains the stable registry key.
         self._device_name = self._device.name
 
         # HA language setting:
