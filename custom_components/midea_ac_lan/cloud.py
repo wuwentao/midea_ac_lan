@@ -416,6 +416,7 @@ class _CloudSender:
         """
         if not await self._cloud.login_with_backoff():
             return None
+        session_generation = getattr(self._cloud, "session_generation", None)
         reply = await self._cloud.send_transparent(self._appliance_id, frame)
         if reply is None and self._cloud.last_api_code in AUTH_ERROR_CODES:
             # A None reply can mean the cloud rejected the session after login
@@ -423,7 +424,10 @@ class _CloudSender:
             # async set with no synchronous answer (business code 1306). Drop
             # the cached login only for an actual auth rejection so the next
             # frame re-authenticates; a healthy session is kept for 1306.
-            self._cloud.invalidate_login()
+            if session_generation is None:
+                self._cloud.invalidate_login()
+            else:
+                self._cloud.invalidate_login(session_generation)
         return reply
 
 
