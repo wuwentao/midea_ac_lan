@@ -1,5 +1,7 @@
 """E1 selectors and usage sensors consume the library's model capabilities."""
 
+import json
+from pathlib import Path
 from unittest.mock import Mock, patch
 
 import pytest
@@ -8,6 +10,46 @@ from midealan.devices.e1 import DeviceAttributes, MideaE1Device
 
 from custom_components.midea_ac_lan.select import MideaSelect
 from custom_components.midea_ac_lan.sensor import MideaEstimatedUsageSensor
+
+TRANSLATIONS_DIR = (
+    Path(__file__).parents[2] / "custom_components" / "midea_ac_lan" / "translations"
+)
+STATE_ENTITIES = (
+    ("select", "program"),
+    ("select", "wash_mode"),
+    ("sensor", "dishwasher_mode"),
+    ("sensor", "dishwasher_status"),
+    ("sensor", "dishwasher_progress"),
+    ("sensor", "operator"),
+)
+EXPECTED_LOCALES = {
+    "bg",
+    "ca",
+    "cs",
+    "de",
+    "en",
+    "es",
+    "eu",
+    "fr",
+    "hr",
+    "hu",
+    "it",
+    "ja",
+    "ko",
+    "mk",
+    "nb",
+    "nl",
+    "pl",
+    "pt",
+    "ro",
+    "ru",
+    "sk",
+    "sl",
+    "tr",
+    "uk",
+    "zh-Hans",
+    "zh-Hant",
+}
 
 
 def _device(model: str) -> MideaE1Device:
@@ -52,6 +94,47 @@ def test_program_selection_uses_model_codes(entity_key: str) -> None:
             assert selector.current_option == "self_clean"
             device.set_attribute(DeviceAttributes.status, "work")
     assert send.call_args.args[0].mode == 0x10
+
+
+def test_state_translations_cover_every_locale() -> None:
+    """Keep all E1 entity names and states complete in every locale."""
+    english = json.loads(
+        (TRANSLATIONS_DIR / "en.json").read_text(encoding="utf-8"),
+    )["entity"]
+    translation_files = {
+        translation_file.stem: translation_file
+        for translation_file in TRANSLATIONS_DIR.glob("*.json")
+    }
+    assert translation_files.keys() == EXPECTED_LOCALES
+
+    for locale, translation_file in translation_files.items():
+        translated = json.loads(translation_file.read_text(encoding="utf-8"))["entity"]
+        for platform, translation_key in STATE_ENTITIES:
+            expected_entity = english[platform][translation_key]
+            translated_entity = translated[platform][translation_key]
+            assert translated_entity["name"].strip(), locale
+            assert (
+                translated_entity["state"].keys() == expected_entity["state"].keys()
+            ), (
+                locale,
+                platform,
+                translation_key,
+            )
+            assert all(
+                value.strip() for value in translated_entity["state"].values()
+            ), (
+                locale,
+                platform,
+                translation_key,
+            )
+
+        program_states = translated["select"]["program"]["state"]
+        select_states = translated["select"]["wash_mode"]["state"]
+        sensor_states = translated["sensor"]["dishwasher_mode"]["state"]
+        assert select_states == sensor_states, locale
+        assert program_states == {
+            state: select_states[state] for state in program_states
+        }, locale
 
 
 @pytest.mark.parametrize(

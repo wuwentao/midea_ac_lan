@@ -926,9 +926,30 @@
       },
       "menu_mark": {
         "name": "メニューマーク"
+      },
+      "fan": {
+        "name": "ファン"
+      },
+      "light": {
+        "name": "照明"
+      },
+      "aux_load": {
+        "name": "補助負荷"
+      },
+      "half_heat": {
+        "name": "半タンク加熱"
+      },
+      "fast_hot_power": {
+        "name": "急速加熱"
+      },
+      "water_flow": {
+        "name": "水流"
       }
     },
     "button": {
+      "filter_reset": {
+        "name": "フィルター通知をリセット"
+      },
       "start_delayed": {
         "name": "予約開始"
       },
@@ -1237,6 +1258,9 @@
       },
       "right_temp_set": {
         "name": "右バーナー: 設定温度"
+      },
+      "target_temperature": {
+        "name": "目標温度"
       }
     },
     "select": {
@@ -1411,7 +1435,12 @@
           "furring_clean": "除石灰",
           "disinfect": "消毒",
           "vegetable": "野菜",
-          "chop": "刻み料理"
+          "chop": "刻み料理",
+          "none": "手動",
+          "red_wine": "赤ワイン",
+          "white_wine": "白ワイン",
+          "sparkling": "スパークリングワイン",
+          "beer": "ビール"
         }
       },
       "oscillation_angle": {
@@ -2686,6 +2715,27 @@
       },
       "compressor_voltage": {
         "name": "コンプレッサー電圧"
+      },
+      "compressor_cumulative_hours": {
+        "name": "圧縮機の累積運転時間"
+      },
+      "defrost_phase": {
+        "name": "霜取り段階",
+        "state": {
+          "inactive": "非アクティブ",
+          "starting": "開始中",
+          "active": "アクティブ",
+          "ending": "終了中"
+        }
+      },
+      "outdoor_fan_actual_speed": {
+        "name": "室外ファンの実回転数"
+      },
+      "outdoor_fan_target_speed": {
+        "name": "室外機ファンの目標回転数"
+      },
+      "compressor_current_runtime": {
+        "name": "圧縮機の現在の運転時間（機器報告値）"
       },
       "compressor_power": {
         "name": "コンプレッサー出力"
@@ -4641,9 +4691,66 @@
       },
       "tips_code": {
         "name": "通知コード"
+      },
+      "ambient_temperature": {
+        "name": "周囲温度"
+      },
+      "compressor_level": {
+        "name": "コンプレッサーレベル"
+      },
+      "compressor_energy": {
+        "name": "コンプレッサー電力量"
+      },
+      "estimated_total_energy": {
+        "name": "推定総電力量"
+      },
+      "uptime": {
+        "name": "稼働時間"
+      },
+      "defrost_time": {
+        "name": "霜取り時間"
+      },
+      "aux_load_time": {
+        "name": "補助負荷の動作時間"
+      },
+      "fan_time": {
+        "name": "ファン動作時間"
+      },
+      "light_time": {
+        "name": "照明点灯時間"
+      },
+      "cabinet_sensor_raw": {
+        "name": "庫内センサー（生値）"
+      },
+      "defrost_sensor_raw": {
+        "name": "霜取りセンサー（生値）"
+      },
+      "ambient_sensor_raw": {
+        "name": "周囲センサー（生値）"
+      },
+      "heat_water_level": {
+        "name": "温水量"
+      },
+      "in_temperature": {
+        "name": "給水温度"
+      },
+      "day_water_consumption": {
+        "name": "1日の水使用量"
+      },
+      "volume": {
+        "name": "タンク容量"
+      },
+      "rate": {
+        "name": "定格出力"
       }
     },
     "switch": {
+      "storage_mode": {
+        "name": "急速冷却"
+      },
+      "freezing_mode": {
+        "name": "急速冷凍"
+      },
       "db_power": {
         "name": "洗濯機の消費電力"
       },
@@ -4994,6 +5101,15 @@
       },
       "b7_lock": {
         "name": "パネルロック"
+      },
+      "eplus": {
+        "name": "容量アップ"
+      },
+      "efficient": {
+        "name": "スマート節電"
+      },
+      "follow_me": {
+        "name": "フォローミー"
       }
     },
     "water_heater": {
@@ -5017,9 +5133,10 @@
           "sensors": "追加のセンサー",
           "switches": "追加のコントロール",
           "customize": "カスタマイズ",
-          "account": "Midea クラウドアカウント（使用量統計センサー用）",
-          "password": "Midea クラウドアカウントのパスワード（使用量統計センサー用）",
-          "server": "アカウントの Midea クラウドサーバー（使用量統計センサー用）"
+          "cloud_control": "この機器を Midea クラウド経由で制御する（LAN 制御のない機器向け。すべての通信が Midea のサーバーを経由します）",
+          "account": "Midea クラウドのアカウント（使用状況統計センサーおよびクラウド制御用）",
+          "password": "Midea クラウドアカウントのパスワード（使用状況統計センサーおよびクラウド制御用）",
+          "server": "アカウントの Midea クラウドサーバー（使用状況統計センサーおよびクラウド制御用）"
         },
         "title": "設定"
       }

@@ -926,9 +926,30 @@
       },
       "menu_mark": {
         "name": "Menu Mark"
+      },
+      "fan": {
+        "name": "Fan"
+      },
+      "light": {
+        "name": "Light"
+      },
+      "aux_load": {
+        "name": "Auxiliary Load"
+      },
+      "half_heat": {
+        "name": "Half Tank Heating"
+      },
+      "fast_hot_power": {
+        "name": "Fast Heating"
+      },
+      "water_flow": {
+        "name": "Water Flow"
       }
     },
     "button": {
+      "filter_reset": {
+        "name": "Reset Filter Reminder"
+      },
       "start_delayed": {
         "name": "Start Delayed"
       },
@@ -1237,6 +1258,9 @@
       },
       "right_temp_set": {
         "name": "Right Burner: Temperature Setpoint"
+      },
+      "target_temperature": {
+        "name": "Target Temperature"
       }
     },
     "select": {
@@ -1411,7 +1435,12 @@
           "furring_clean": "Descale",
           "disinfect": "Disinfect",
           "vegetable": "Vegetable",
-          "chop": "Chopped Food"
+          "chop": "Chopped Food",
+          "none": "Manual",
+          "red_wine": "Red Wine",
+          "white_wine": "White Wine",
+          "sparkling": "Sparkling Wine",
+          "beer": "Beer"
         }
       },
       "oscillation_angle": {
@@ -2683,6 +2712,27 @@
       },
       "compressor_voltage": {
         "name": "Compressor Voltage"
+      },
+      "compressor_cumulative_hours": {
+        "name": "Cumulative compressor runtime"
+      },
+      "defrost_phase": {
+        "name": "Defrost phase",
+        "state": {
+          "inactive": "Inactive",
+          "starting": "Starting",
+          "active": "Active",
+          "ending": "Ending"
+        }
+      },
+      "outdoor_fan_actual_speed": {
+        "name": "Outdoor Fan Actual Speed"
+      },
+      "outdoor_fan_target_speed": {
+        "name": "Outdoor fan target speed"
+      },
+      "compressor_current_runtime": {
+        "name": "Current compressor runtime (device value)"
       },
       "compressor_power": {
         "name": "Compressor Power"
@@ -4641,9 +4691,66 @@
       },
       "tips_code": {
         "name": "Tips Code"
+      },
+      "ambient_temperature": {
+        "name": "Ambient Temperature"
+      },
+      "compressor_level": {
+        "name": "Compressor Level"
+      },
+      "compressor_energy": {
+        "name": "Compressor Energy"
+      },
+      "estimated_total_energy": {
+        "name": "Estimated Total Energy"
+      },
+      "uptime": {
+        "name": "Uptime"
+      },
+      "defrost_time": {
+        "name": "Defrost Time"
+      },
+      "aux_load_time": {
+        "name": "Auxiliary Load Time"
+      },
+      "fan_time": {
+        "name": "Fan Time"
+      },
+      "light_time": {
+        "name": "Light Time"
+      },
+      "cabinet_sensor_raw": {
+        "name": "Cabinet Sensor (Raw)"
+      },
+      "defrost_sensor_raw": {
+        "name": "Defrost Sensor (Raw)"
+      },
+      "ambient_sensor_raw": {
+        "name": "Ambient Sensor (Raw)"
+      },
+      "heat_water_level": {
+        "name": "Heated Water Level"
+      },
+      "in_temperature": {
+        "name": "Inlet Temperature"
+      },
+      "day_water_consumption": {
+        "name": "Daily Water Consumption"
+      },
+      "volume": {
+        "name": "Tank Volume"
+      },
+      "rate": {
+        "name": "Rated Power"
       }
     },
     "switch": {
+      "storage_mode": {
+        "name": "Fast Cool"
+      },
+      "freezing_mode": {
+        "name": "Fast Freeze"
+      },
       "db_power": {
         "name": "Washer power"
       },
@@ -4994,6 +5101,15 @@
       },
       "b7_lock": {
         "name": "Panel Lock"
+      },
+      "eplus": {
+        "name": "Capacity Plus"
+      },
+      "efficient": {
+        "name": "Smart Power Saving"
+      },
+      "follow_me": {
+        "name": "Follow Me"
       }
     },
     "water_heater": {
@@ -5017,9 +5133,10 @@
           "sensors": "Extra sensors",
           "switches": "Extra controls",
           "customize": "Customize",
-          "account": "Midea cloud account (for the usage statistics sensors)",
-          "password": "Midea cloud account password (for the usage statistics sensors)",
-          "server": "Midea cloud server of the account (for the usage statistics sensors)"
+          "cloud_control": "Control this device over the Midea cloud (for devices without LAN control; sends all traffic through Midea's servers)",
+          "account": "Midea cloud account (for the usage statistics sensors and cloud control)",
+          "password": "Midea cloud account password (for the usage statistics sensors and cloud control)",
+          "server": "Midea cloud server of the account (for the usage statistics sensors and cloud control)"
         },
         "title": "Configure"
       }

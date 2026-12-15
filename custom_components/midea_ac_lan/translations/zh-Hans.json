@@ -926,9 +926,30 @@
       },
       "menu_mark": {
         "name": "菜谱标记"
+      },
+      "fan": {
+        "name": "风机"
+      },
+      "light": {
+        "name": "照明"
+      },
+      "aux_load": {
+        "name": "辅助负载"
+      },
+      "half_heat": {
+        "name": "半胆加热"
+      },
+      "fast_hot_power": {
+        "name": "快速加热"
+      },
+      "water_flow": {
+        "name": "水流"
       }
     },
     "button": {
+      "filter_reset": {
+        "name": "重置滤网清洁提醒"
+      },
       "start_delayed": {
         "name": "预约启动"
       },
@@ -1237,6 +1258,9 @@
       },
       "right_temp_set": {
         "name": "右侧炉头: 设定温度"
+      },
+      "target_temperature": {
+        "name": "目标温度"
       }
     },
     "select": {
@@ -1277,7 +1301,6 @@
       "program": {
         "name": "程序",
         "state": {
-          "neutral_gear": "无",
           "auto_wash": "自动洗",
           "strong_wash": "强力洗",
           "standard_wash": "标准洗",
@@ -1289,9 +1312,23 @@
           "soak_wash": "浸泡洗",
           "90min": "90 分钟",
           "self_clean": "自清洁",
+          "fruit_wash": "水果洗",
+          "self_define": "自定义",
           "germ": "除菌",
           "whisper_wash": "静音洗",
+          "bowl_wash": "碗具洗",
           "kill_germ": "高温除菌",
+          "sea_food_wash": "海鲜洗",
+          "hot_pot_wash": "火锅洗",
+          "quiet_night_wash": "夜间静音洗",
+          "less_wash": "轻洗",
+          "max_rapid_wash": "极速洗",
+          "oil_net_wash": "油网洗",
+          "cloud_wash": "云程序",
+          "single_dry": "单独烘干",
+          "single_disinfect": "单独消毒",
+          "high_temp_wash": "高温洗",
+          "wash_dry": "洗烘",
           "anion1": "离子除味"
         }
       },
@@ -1398,7 +1435,12 @@
           "furring_clean": "除垢",
           "disinfect": "消毒",
           "vegetable": "蔬菜",
-          "chop": "剁碎食物"
+          "chop": "剁碎食物",
+          "none": "手动",
+          "red_wine": "红葡萄酒",
+          "white_wine": "白葡萄酒",
+          "sparkling": "起泡酒",
+          "beer": "啤酒"
         }
       },
       "oscillation_angle": {
@@ -1439,9 +1481,23 @@
           "soak_wash": "浸泡洗",
           "90min": "90 分钟",
           "self_clean": "自清洁",
+          "fruit_wash": "水果洗",
+          "self_define": "自定义",
           "germ": "除菌",
           "whisper_wash": "静音洗",
+          "bowl_wash": "碗具洗",
           "kill_germ": "高温除菌",
+          "sea_food_wash": "海鲜洗",
+          "hot_pot_wash": "火锅洗",
+          "quiet_night_wash": "夜间静音洗",
+          "less_wash": "轻洗",
+          "max_rapid_wash": "极速洗",
+          "oil_net_wash": "油网洗",
+          "cloud_wash": "云程序",
+          "single_dry": "单独烘干",
+          "single_disinfect": "单独消毒",
+          "high_temp_wash": "高温洗",
+          "wash_dry": "洗烘",
           "anion1": "离子除味"
         }
       },
@@ -1853,20 +1909,53 @@
           "soak_wash": "浸泡洗",
           "90min": "90 分钟",
           "self_clean": "自清洁",
+          "fruit_wash": "水果洗",
+          "self_define": "自定义",
           "germ": "除菌",
           "whisper_wash": "静音洗",
+          "bowl_wash": "碗具洗",
           "kill_germ": "高温除菌",
+          "sea_food_wash": "海鲜洗",
+          "hot_pot_wash": "火锅洗",
+          "quiet_night_wash": "夜间静音洗",
+          "less_wash": "轻洗",
+          "max_rapid_wash": "极速洗",
+          "oil_net_wash": "油网洗",
+          "cloud_wash": "云程序",
+          "single_dry": "单独烘干",
+          "single_disinfect": "单独消毒",
+          "high_temp_wash": "高温洗",
+          "wash_dry": "洗烘",
           "anion1": "离子除味"
         }
       },
       "dishwasher_status": {
-        "name": "状态"
+        "name": "状态",
+        "state": {
+          "power_off": "关机",
+          "cancel": "空闲",
+          "delay": "预约启动",
+          "running": "运行中",
+          "error": "故障"
+        }
       },
       "dishwasher_progress": {
-        "name": "当前程序"
+        "name": "当前程序",
+        "state": {
+          "idle": "空闲",
+          "pre_wash": "预洗",
+          "wash": "主洗",
+          "rinse": "漂洗",
+          "dry": "烘干",
+          "complete": "完成"
+        }
       },
       "operator": {
-        "name": "运行状态"
+        "name": "运行状态",
+        "state": {
+          "start": "运行中",
+          "pause": "已暂停"
+        }
       },
       "wrong_operation": {
         "name": "误操作"
@@ -2623,6 +2712,27 @@
       },
       "compressor_voltage": {
         "name": "压缩机电压"
+      },
+      "compressor_cumulative_hours": {
+        "name": "压缩机累计运行时间"
+      },
+      "defrost_phase": {
+        "name": "化霜阶段",
+        "state": {
+          "inactive": "未运行",
+          "starting": "启动中",
+          "active": "运行中",
+          "ending": "结束中"
+        }
+      },
+      "outdoor_fan_actual_speed": {
+        "name": "室外风机实际转速"
+      },
+      "outdoor_fan_target_speed": {
+        "name": "室外机风扇目标转速"
+      },
+      "compressor_current_runtime": {
+        "name": "压缩机当前运行时间（设备值）"
       },
       "compressor_power": {
         "name": "压缩机功率"
@@ -4581,9 +4691,66 @@
       },
       "tips_code": {
         "name": "提示代码"
+      },
+      "ambient_temperature": {
+        "name": "环境温度"
+      },
+      "compressor_level": {
+        "name": "压缩机档位"
+      },
+      "compressor_energy": {
+        "name": "压缩机耗电量"
+      },
+      "estimated_total_energy": {
+        "name": "估算总耗电量"
+      },
+      "uptime": {
+        "name": "运行时间"
+      },
+      "defrost_time": {
+        "name": "化霜时间"
+      },
+      "aux_load_time": {
+        "name": "辅助负载运行时间"
+      },
+      "fan_time": {
+        "name": "风机运行时间"
+      },
+      "light_time": {
+        "name": "照明时间"
+      },
+      "cabinet_sensor_raw": {
+        "name": "箱内传感器（原始值）"
+      },
+      "defrost_sensor_raw": {
+        "name": "化霜传感器（原始值）"
+      },
+      "ambient_sensor_raw": {
+        "name": "环境传感器（原始值）"
+      },
+      "heat_water_level": {
+        "name": "热水量"
+      },
+      "in_temperature": {
+        "name": "进水温度"
+      },
+      "day_water_consumption": {
+        "name": "当日用水量"
+      },
+      "volume": {
+        "name": "内胆容量"
+      },
+      "rate": {
+        "name": "额定功率"
       }
     },
     "switch": {
+      "storage_mode": {
+        "name": "快速制冷"
+      },
+      "freezing_mode": {
+        "name": "快速冷冻"
+      },
       "db_power": {
         "name": "洗衣机电源"
       },
@@ -4934,6 +5101,15 @@
       },
       "b7_lock": {
         "name": "面板锁"
+      },
+      "eplus": {
+        "name": "增容"
+      },
+      "efficient": {
+        "name": "智能省电"
+      },
+      "follow_me": {
+        "name": "随身感"
       }
     },
     "water_heater": {
@@ -4957,9 +5133,10 @@
           "sensors": "扩展传感器",
           "switches": "扩展控制",
           "customize": "自定义",
-          "account": "美的云账号（用于用水/用气量统计传感器）",
-          "password": "美的云账号密码（用于用水/用气量统计传感器）",
-          "server": "账号所属美的云服务器（用于用水/用气量统计传感器）"
+          "cloud_control": "通过美的云控制此设备（用于不支持局域网控制的设备；所有通信将经过美的服务器）",
+          "account": "美的云账号（用于用水/用气量统计传感器及云控制）",
+          "password": "美的云账号密码（用于用水/用气量统计传感器及云控制）",
+          "server": "账号所属美的云服务器（用于用水/用气量统计传感器及云控制）"
         },
         "title": "配置"
       }

@@ -3,6 +3,8 @@
 [![hacs_badge](https://img.shields.io/badge/HACS-Default-orange.svg)](https://github.com/hacs/integration)
 [![Stable](https://img.shields.io/github/v/release/wuwentao/midea_ac_lan)](https://github.com/wuwentao/midea_ac_lan/releases/latest)
 [![codecov](https://codecov.io/gh/wuwentao/midea_ac_lan/branch/main/graph/badge.svg)](https://app.codecov.io/gh/wuwentao/midea_ac_lan/tree/main)
+[![Downloads](https://img.shields.io/github/downloads/wuwentao/midea_ac_lan/total)](https://github.com/wuwentao/midea_ac_lan/releases)
+[![Stars](https://img.shields.io/github/stars/wuwentao/midea_ac_lan)](https://github.com/wuwentao/midea_ac_lan/stargazers)
 
 [English](README.md) | [简体中文](README_hans.md) | 繁體中文 | [Discord 交流群](https://discord.com/invite/ZWdd2fXndn) | [QQ 群](https://qm.qq.com/q/l53SGEwlZ6)
 
@@ -26,10 +28,12 @@
   - [8.2 更新間隔](#82-更新間隔)
   - [8.3 額外的感測器與開關實體](#83-額外的感測器與開關實體)
   - [8.4 自訂](#84-自訂)
+  - [8.5 僅雲端裝置的雲端控制](#85-僅雲端裝置的雲端控制)
 - [9. 偵錯與測試](#9-偵錯與測試)
 - [10. 貢獻指南](#10-貢獻指南)
   - [10.1 新增裝置](#101-新增裝置)
 - [11. 贊助本專案](#11-贊助本專案)
+- [12. 統計](#12-統計)
 
 透過區域網路控制你的美的 M-Smart 家電。
 
@@ -116,6 +120,7 @@ Midea AC LAN 分成三個儲存庫，各自負責不同的工作：
 | C1   | 電熱壁掛爐        | [C1.md](doc/C1.md) |
 | C2   | 馬桶              | [C2.md](doc/C2.md) |
 | C3   | 熱泵 Wi-Fi 控制器 | [C3.md](doc/C3.md) |
+| C8   | 酒櫃              | [C8.md](doc/C8.md) |
 | CA   | 冰箱              | [CA.md](doc/CA.md) |
 | CC   | MDV Wi-Fi 控制器  | [CC.md](doc/CC.md) |
 | CD   | 熱泵熱水器        | [CD.md](doc/CD.md) |
@@ -276,9 +281,23 @@ wget -O - https://github.com/wuwentao/midea_ac_lan/raw/main/scripts/install.sh |
 
 ![Customize](doc/imgs/customize.png)
 
+### 8.5 僅雲端裝置的雲端控制
+
+部分較新的家電（在記錄中標記為 TLS／`udp_version >= 4`，例如 [issue #1168](https://github.com/wuwentao/midea_ac_lan/issues/1168) 中的 0xE3 燃氣熱水器）雖然能完成區域網路握手，但不會透過區域網路回應任何控制或狀態封包；即使是官方 App 也要透過 Midea Cloud 控制它們。僅針對這類裝置，設定表單（`CONFIGURE`）會提供 **雲端控制** 開關。此開關預設關閉，且只對 TLS 裝置顯示。
+
+啟用後，本整合會透過你的美的雲端帳號傳送控制指令並讀取狀態，行為與官方 App「優先區域網路，否則走雲端」一致。一般區域網路家電不受影響，也絕不會走這條路徑。
+
+> ❗ 雲端控制依賴 Midea Cloud 與你的網際網路連線，因此比區域網路控制更慢、更不穩定。請僅對無法透過區域網路控制的家電啟用。
+
+**每個安裝僅一個美的帳號。** 雲端帳號（帳號、密碼與雲端／伺服器）在每個安裝中僅於 `.storage/midea_ac_lan/account.json` 儲存一份，並由所有使用雲端功能的家電共用——包括雲端控制與選用的雲端用量感測器（E1 濾網清洗時間、E3 每日報告）。在任一台家電的選項中填寫或更新它，其他家電都會自動預填。這取代了先前保存在每台家電選項中的各別雲端帳號。
+
+**從舊版本升級。** 大多數使用者無需任何操作。升級時，已保存在某台家電選項中的雲端帳號會自動遷移到共用的 `account.json`，並從該家電的各別選項中移除。若不同家電先前使用了不同的雲端帳號，僅保留第一個被遷移的帳號；請在任一台家電的選項中重新填寫你想使用的帳號。
+
 ## 9. 偵錯與測試
 
 如需取得偵錯記錄或修改原始碼，請參閱[偵錯與測試](doc/debug.md)。
+
+如果你的 Home Assistant 資料庫增長很快，請參閱[Recorder 資料庫大小與效能](doc/recorder.md)，瞭解如何減少記錄並回收空間。
 
 ## 10. 貢獻指南
 
@@ -313,3 +332,15 @@ cd midea_ac_lan
   <a href="https://buymeacoffee.com/wuwentao"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="40"></a>
   <a href="https://www.paypal.me/wuwentao2000"><img src="https://www.paypalobjects.com/webstatic/mktg/Logo/pp-logo-200px.png" alt="PayPal" height="40"></a>
 </p>
+
+## 12. 統計
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wuwentao/midea_ac_lan/stats/charts/downloads-by-version-dark.svg">
+  <img alt="各 release 版本的下載量" src="https://raw.githubusercontent.com/wuwentao/midea_ac_lan/stats/charts/downloads-by-version-light.svg">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wuwentao/midea_ac_lan/stats/charts/stars-dark.svg">
+  <img alt="GitHub star 數量隨時間變化" src="https://raw.githubusercontent.com/wuwentao/midea_ac_lan/stats/charts/stars-light.svg">
+</picture>

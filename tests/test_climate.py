@@ -103,6 +103,15 @@ def make_ac(
         attributes=attributes,
     )
     device.capabilities = {} if capabilities is None else capabilities
+    device.wind_ud_angles = ["off", "up", "up_mid", "middle", "down_mid", "down"]
+    device.wind_lr_angles = [
+        "off",
+        "left",
+        "left_mid",
+        "middle",
+        "right_mid",
+        "right",
+    ]
     device.temperature_step = 0.5
     return MideaACClimate(device, "main", config_entry(**options)), device, values
 
@@ -152,10 +161,14 @@ async def test_async_setup_entry_device_classes(
     device.heating_modes = ["user"]
     device.modes = ["manual"]
     hass, entry, add_entities = setup_context(device, switches=["selected"])
+    entry.options["customize"] = '{"extra_climate_attributes": true}'
     await async_setup_entry(hass, entry, add_entities)
     entities = add_entities.call_args.args[0]
     assert [type(item) for item in entities] == [expected_class, expected_class]
     assert [item._entity_key for item in entities] == ["main", "selected"]
+    for entity in entities:
+        if isinstance(entity, MideaClimate):
+            assert entity.extra_state_attributes is device.attributes
     if device_type == DeviceType.C3:
         assert [item._zone for item in entities] == [0, 1]
 
@@ -210,7 +223,7 @@ def test_base_properties_and_preset_priority(
     assert entity.native_target_temperature == pytest.approx(22.5)
     assert entity.native_current_temperature == pytest.approx(21.0)
     assert entity.preset_mode == expected
-    assert entity.extra_state_attributes is values
+    assert entity.extra_state_attributes == {}
     values["power"] = False
     assert entity.hvac_mode is HVACMode.OFF
     values["power"] = True
@@ -218,6 +231,33 @@ def test_base_properties_and_preset_priority(
     assert entity.hvac_mode is HVACMode.OFF
     values["mode"] = 2
     assert entity.hvac_mode is HVACMode.OFF
+
+
+@pytest.mark.parametrize(
+    ("customize", "expected"),
+    [
+        ('{"extra_climate_attributes": true}', True),
+        ('{"extra_climate_attributes": false}', False),
+        ('{"extra_climate_attributes": "true"}', False),
+        ('{"extra_climate_attributes": 1}', False),
+        ('{"extra_climate_attributes": null}', False),
+        ("[]", False),
+        ("invalid", False),
+        ("", False),
+    ],
+)
+def test_extra_climate_attributes_customize(
+    customize: str,
+    expected: bool,
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Restore legacy climate attributes only with an explicit JSON boolean."""
+    install_config({"main": {"type": Platform.CLIMATE}})
+    device, values = device_factory(attributes={"fan_speed": 80})
+    entity = MideaClimate(device, "main")
+    entity.configure_extra_climate_attributes(config_entry(customize=customize))
+    assert entity.extra_state_attributes == (values if expected else {})
 
 
 def test_base_commands(
@@ -842,6 +882,31 @@ def test_ac_swing_state(
         },
     )
     assert entity.swing_mode == expected
+
+
+def test_ac_swing_commands_preserve_legacy_modes(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Keep climate-card oscillation modes separate from fixed airflow angles."""
+    entity, device, _ = make_ac(device_factory, install_config)
+    assert entity.swing_modes == [
+        SWING_OFF,
+        SWING_VERTICAL,
+        SWING_HORIZONTAL,
+        SWING_BOTH,
+    ]
+    for mode, vertical, horizontal in [
+        (SWING_OFF, False, False),
+        (SWING_VERTICAL, True, False),
+        (SWING_HORIZONTAL, False, True),
+        (SWING_BOTH, True, True),
+    ]:
+        entity.set_swing_mode(mode)
+        device.set_swing.assert_called_with(
+            swing_vertical=vertical,
+            swing_horizontal=horizontal,
+        )
 
 
 @pytest.mark.parametrize("raw", [0, 0xFF, "invalid", None])

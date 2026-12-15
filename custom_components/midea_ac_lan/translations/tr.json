@@ -926,9 +926,30 @@
       },
       "menu_mark": {
         "name": "Menü işareti"
+      },
+      "fan": {
+        "name": "Fan"
+      },
+      "light": {
+        "name": "Işık"
+      },
+      "aux_load": {
+        "name": "Yardımcı Yük"
+      },
+      "half_heat": {
+        "name": "Yarım depo ısıtma"
+      },
+      "fast_hot_power": {
+        "name": "Hızlı ısıtma"
+      },
+      "water_flow": {
+        "name": "Su akışı"
       }
     },
     "button": {
+      "filter_reset": {
+        "name": "Filtre hatırlatıcısını sıfırla"
+      },
       "start_delayed": {
         "name": "Gecikmeli Başlat"
       },
@@ -1237,6 +1258,9 @@
       },
       "right_temp_set": {
         "name": "Sağ brülör: Hedef sıcaklık"
+      },
+      "target_temperature": {
+        "name": "Hedef Sıcaklık"
       }
     },
     "select": {
@@ -1411,7 +1435,12 @@
           "furring_clean": "Kireç çözme",
           "disinfect": "Dezenfeksiyon",
           "vegetable": "Sebze",
-          "chop": "Doğranmış yiyecek"
+          "chop": "Doğranmış yiyecek",
+          "none": "Manuel",
+          "red_wine": "Kırmızı Şarap",
+          "white_wine": "Beyaz Şarap",
+          "sparkling": "Köpüklü Şarap",
+          "beer": "Bira"
         }
       },
       "oscillation_angle": {
@@ -2686,6 +2715,27 @@
       },
       "compressor_voltage": {
         "name": "Kompresör Voltajı"
+      },
+      "compressor_cumulative_hours": {
+        "name": "Kompresörün birikimli çalışma süresi"
+      },
+      "defrost_phase": {
+        "name": "Buz çözme aşaması",
+        "state": {
+          "inactive": "Etkin değil",
+          "starting": "Başlıyor",
+          "active": "Aktif",
+          "ending": "Bitiyor"
+        }
+      },
+      "outdoor_fan_actual_speed": {
+        "name": "Dış ünite fanının gerçek devri"
+      },
+      "outdoor_fan_target_speed": {
+        "name": "Dış ünite fanı hedef devri"
+      },
+      "compressor_current_runtime": {
+        "name": "Mevcut kompresör çalışma süresi (cihaz değeri)"
       },
       "compressor_power": {
         "name": "Kompresör Gücü"
@@ -4641,9 +4691,66 @@
       },
       "tips_code": {
         "name": "Bilgi kodu"
+      },
+      "ambient_temperature": {
+        "name": "Ortam Sıcaklığı"
+      },
+      "compressor_level": {
+        "name": "Kompresör Seviyesi"
+      },
+      "compressor_energy": {
+        "name": "Kompresör Enerjisi"
+      },
+      "estimated_total_energy": {
+        "name": "Tahmini Toplam Enerji"
+      },
+      "uptime": {
+        "name": "Çalışma Süresi"
+      },
+      "defrost_time": {
+        "name": "Buz Çözme Süresi"
+      },
+      "aux_load_time": {
+        "name": "Yardımcı Yük Süresi"
+      },
+      "fan_time": {
+        "name": "Fan Süresi"
+      },
+      "light_time": {
+        "name": "Işık Süresi"
+      },
+      "cabinet_sensor_raw": {
+        "name": "Kabin Sensörü (Ham)"
+      },
+      "defrost_sensor_raw": {
+        "name": "Buz Çözme Sensörü (Ham)"
+      },
+      "ambient_sensor_raw": {
+        "name": "Ortam Sensörü (Ham)"
+      },
+      "heat_water_level": {
+        "name": "Sıcak su seviyesi"
+      },
+      "in_temperature": {
+        "name": "Giriş sıcaklığı"
+      },
+      "day_water_consumption": {
+        "name": "Günlük su tüketimi"
+      },
+      "volume": {
+        "name": "Depo hacmi"
+      },
+      "rate": {
+        "name": "Nominal güç"
       }
     },
     "switch": {
+      "storage_mode": {
+        "name": "Hızlı Soğutma"
+      },
+      "freezing_mode": {
+        "name": "Hızlı Dondurma"
+      },
       "db_power": {
         "name": "Çamaşır makinesi gücü"
       },
@@ -4994,6 +5101,15 @@
       },
       "b7_lock": {
         "name": "Panel kilidi"
+      },
+      "eplus": {
+        "name": "Ek kapasite"
+      },
+      "efficient": {
+        "name": "Akıllı enerji tasarrufu"
+      },
+      "follow_me": {
+        "name": "Beni takip et"
       }
     },
     "water_heater": {
@@ -5017,9 +5133,10 @@
           "sensors": "Ek sensörler",
           "switches": "Ek denetimler",
           "customize": "Özelleştir",
-          "account": "Midea bulut hesabı (kullanım istatistiği sensörleri için)",
-          "password": "Midea bulut hesabı parolası (kullanım istatistiği sensörleri için)",
-          "server": "Hesabın Midea bulut sunucusu (kullanım istatistiği sensörleri için)"
+          "cloud_control": "Bu cihazı Midea bulutu üzerinden kontrol et (LAN kontrolü olmayan cihazlar için; tüm trafiği Midea'nın sunucuları üzerinden gönderir)",
+          "account": "Midea bulut hesabı (kullanım istatistiği sensörleri ve bulut kontrolü için)",
+          "password": "Midea bulut hesabının parolası (kullanım istatistiği sensörleri ve bulut kontrolü için)",
+          "server": "Hesabın Midea bulut sunucusu (kullanım istatistiği sensörleri ve bulut kontrolü için)"
         },
         "title": "Yapılandır"
       }
