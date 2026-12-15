@@ -278,6 +278,15 @@ wget -O - https://github.com/wuwentao/midea_ac_lan/raw/main/scripts/install.sh |
 { "refresh_interval": 15, "fan_speed": 100 }
 ```
 
+由于完整的设备遥测属性可能导致每次刷新都产生 recorder 记录，climate 实体默认不再暴露
+完整属性字典。如需为某个设备暂时恢复旧版属性，请在 Customize JSON 中加入下面这个明确的
+布尔选项。这是一个 **BREAKING CHANGE（破坏性变更）** 兼容设置，同时会恢复额外的 recorder
+写入和数据库增长：
+
+```json
+{ "extra_climate_attributes": true }
+```
+
 > 是否支持`Customize`选择根据设备类型，参考对应的设备文档
 
 ![自定义](doc/imgs/customize.png)

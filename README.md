@@ -281,6 +281,16 @@ Example
 { "refresh_interval": 15, "fan_speed": 100 }
 ```
 
+Climate entities no longer expose the full device telemetry dictionary by
+default because it can create a recorder row on every refresh. To temporarily
+restore the legacy attributes for a device, add the explicit boolean option
+below to its Customize JSON. This is a **BREAKING CHANGE** compatibility
+setting: it also restores the additional recorder writes and database growth.
+
+```json
+{ "extra_climate_attributes": true }
+```
+
 > Whether `Customize` is supported depends on the appliance type. Refer to the corresponding appliance documentation.
 
 ![Customize](doc/imgs/customize.png)
