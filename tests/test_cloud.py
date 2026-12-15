@@ -25,6 +25,7 @@ from custom_components.midea_ac_lan.cloud import (
 )
 from custom_components.midea_ac_lan.const import (
     ACCOUNT_STORE_FILE,
+    CLOUD_CLIENTS,
     CLOUD_CREDENTIALS,
     CONF_ACCOUNT,
     CONF_CLOUD_CONTROL,
@@ -351,12 +352,12 @@ def test_resolve_cloud_credentials_defaults_everything() -> None:
 async def test_cloud_sender_logs_in_once_then_sends() -> None:
     """Log in lazily on the first frame and reuse the session afterwards."""
     cloud = Mock()
-    cloud.login = AsyncMock(return_value=True)
+    cloud.login_with_backoff = AsyncMock(return_value=True)
     cloud.send_transparent = AsyncMock(return_value=b"reply")
     sender = cloud_module._CloudSender(cloud, 7)
     assert await sender(b"frame-1") == b"reply"
     assert await sender(b"frame-2") == b"reply"
-    cloud.login.assert_awaited_once_with()
+    assert cloud.login_with_backoff.await_count == 2
     assert cloud.send_transparent.await_args_list == [
         call(7, b"frame-1"),
         call(7, b"frame-2"),
@@ -364,33 +365,75 @@ async def test_cloud_sender_logs_in_once_then_sends() -> None:
 
 
 async def test_cloud_sender_returns_none_when_login_fails() -> None:
-    """Send nothing and keep retrying the login on a transient failure."""
+    """Send nothing when the library login backoff suppresses a retry."""
     cloud = Mock()
-    cloud.login = AsyncMock(return_value=False)
+    cloud.login_with_backoff = AsyncMock(return_value=False)
     cloud.send_transparent = AsyncMock()
     sender = cloud_module._CloudSender(cloud, 7)
     assert await sender(b"frame") is None
     assert await sender(b"frame") is None
     cloud.send_transparent.assert_not_awaited()
-    assert cloud.login.await_count == 2
+    assert cloud.login_with_backoff.await_count == 2
 
 
-async def test_cloud_sender_reauthenticates_after_none_reply() -> None:
-    """Drop a stale session when a send answers None and log in again next time."""
+@pytest.mark.parametrize("auth_code", [40001, 40002, 44001])
+async def test_cloud_sender_reauthenticates_after_auth_error(
+    auth_code: int,
+) -> None:
+    """Drop a stale session only when the cloud reports an auth rejection."""
     cloud = Mock()
-    cloud.login = AsyncMock(return_value=True)
+    cloud.login_with_backoff = AsyncMock(return_value=True)
     cloud.send_transparent = AsyncMock(side_effect=[b"reply", None, b"reply-2"])
+    cloud.invalidate_login = Mock()
+    cloud.last_api_code = auth_code
+    cloud.session_generation = 0
     sender = cloud_module._CloudSender(cloud, 7)
     assert await sender(b"frame-1") == b"reply"
     # A None reply clears the cached login so the next frame re-authenticates.
     assert await sender(b"frame-2") is None
     assert await sender(b"frame-3") == b"reply-2"
-    assert cloud.login.await_count == 2
+    assert cloud.login_with_backoff.await_count == 3
+    cloud.invalidate_login.assert_called_once_with(0)
+    cloud.send_transparent.assert_has_awaits(
+        [call(7, b"frame-1"), call(7, b"frame-2"), call(7, b"frame-3")],
+    )
     assert cloud.send_transparent.await_count == 3
 
 
-async def test_cloud_sender_double_checked_login_under_concurrency() -> None:
-    """Log in once when two frames race the first send (double-checked lock)."""
+async def test_cloud_sender_keeps_session_for_async_send() -> None:
+    """Business code 1306 means async delivery, not an expired session."""
+    cloud = Mock()
+    cloud.login_with_backoff = AsyncMock(return_value=True)
+    cloud.send_transparent = AsyncMock(side_effect=[None, b"reply"])
+    cloud.invalidate_login = Mock()
+    cloud.last_api_code = 1306
+    cloud.session_generation = 0
+    sender = cloud_module._CloudSender(cloud, 7)
+    assert await sender(b"frame-1") is None
+    assert await sender(b"frame-2") == b"reply"
+    cloud.invalidate_login.assert_not_called()
+    cloud.send_transparent.assert_has_awaits(
+        [call(7, b"frame-1"), call(7, b"frame-2")],
+    )
+    assert cloud.login_with_backoff.await_count == 2
+
+
+async def test_cloud_sender_supports_legacy_invalidation_api() -> None:
+    """Use the no-argument invalidation API from the merged library fix."""
+    cloud = Mock()
+    cloud.login_with_backoff = AsyncMock(return_value=True)
+    cloud.send_transparent = AsyncMock(return_value=None)
+    cloud.invalidate_login = Mock()
+    cloud.last_api_code = 40001
+    del cloud.session_generation
+    sender = cloud_module._CloudSender(cloud, 7)
+    assert await sender(b"frame") is None
+    cloud.invalidate_login.assert_called_once_with()
+    cloud.send_transparent.assert_awaited_once_with(7, b"frame")
+
+
+async def test_cloud_sender_delegates_concurrent_login_backoff() -> None:
+    """Delegate concurrent authentication serialization to the library cloud."""
     cloud = Mock()
     logins = 0
 
@@ -400,7 +443,7 @@ async def test_cloud_sender_double_checked_login_under_concurrency() -> None:
         await asyncio.sleep(0)  # yield so the second caller blocks on the lock
         return True
 
-    cloud.login = login
+    cloud.login_with_backoff = login
     cloud.send_transparent = AsyncMock(return_value=b"reply")
     sender = cloud_module._CloudSender(cloud, 7)
 
@@ -409,8 +452,7 @@ async def test_cloud_sender_double_checked_login_under_concurrency() -> None:
     # gather is typed as a tuple but returns a list at runtime; coerce so the
     # strict-mypy comparison-overlap check sees list == list.
     assert list(results) == [b"reply", b"reply"]
-    # The second caller found the session already logged in and skipped login.
-    assert logins == 1
+    assert logins == 2
 
 
 @pytest.mark.parametrize(
@@ -471,6 +513,31 @@ def test_build_cloud_sender_builds_sender_for_alias_cloud() -> None:
     assert sender._cloud is cloud
     assert sender._appliance_id == 7
     assert get_cloud.call_args.args[0] == DEFAULT_CLOUD
+
+
+def test_build_cloud_sender_reuses_shared_cloud_client() -> None:
+    """Share one login/backoff state across appliances using one account."""
+    hass = Mock()
+    _cache_credentials(hass, server=DEFAULT_CLOUD)
+    entry = Mock(data={CONF_TLS: True}, options={CONF_CLOUD_CONTROL: True})
+    cloud = Mock()
+    with (
+        patch(
+            "custom_components.midea_ac_lan.cloud.async_get_clientsession",
+            return_value=object(),
+        ),
+        patch(
+            "custom_components.midea_ac_lan.cloud.get_midea_cloud",
+            return_value=cloud,
+        ) as get_cloud,
+    ):
+        first = build_cloud_sender(hass, entry, 7)
+        second = build_cloud_sender(hass, entry, 8)
+    assert isinstance(first, cloud_module._CloudSender)
+    assert isinstance(second, cloud_module._CloudSender)
+    assert first._cloud is second._cloud is cloud
+    get_cloud.assert_called_once()
+    assert len(hass.data[DOMAIN][CLOUD_CLIENTS]) == 1
 
 
 def test_build_cloud_sender_falls_back_to_default_cloud() -> None:
