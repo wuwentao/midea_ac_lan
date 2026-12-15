@@ -14,7 +14,7 @@
     "midealan"
   ],
   "requirements": [
-    "midea-lan==2026.12.1"
+    "midea-lan==2026.12.0"
   ],
   "version": "2026.11.0"
 }
