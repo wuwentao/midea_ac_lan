@@ -14,7 +14,7 @@
     "midealan"
   ],
   "requirements": [
-    "midea-lan@git+https://github.com/wuwentao/midea-lan.git@fix/issue-1168-cloud-login"
+    "midea-lan@git+https://github.com/wuwentao/midea-lan.git@61e26fec"
   ],
   "version": "2026.11.0"
 }
