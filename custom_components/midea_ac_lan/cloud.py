@@ -1,7 +1,7 @@
 """Coordinators for optional Midea cloud sensors."""
 
 import logging
-from collections.abc import Mapping
+from collections.abc import Callable, Coroutine, Mapping
 from dataclasses import fields
 from datetime import timedelta
 from pathlib import Path
