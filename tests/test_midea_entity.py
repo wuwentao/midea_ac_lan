@@ -62,8 +62,13 @@ GATED_CONTROLS = _gated_controls()
 
 
 def _control_id(control: tuple["MideaEntity", dict[str, bool], str]) -> str:
-    """Name the parametrized case after its entity id for readable output."""
-    return str(control[0].entity_id)
+    """Name the parametrized case after its device type and entity key.
+
+    HA now owns ``entity_id`` (unset until registration), so label cases by the
+    stable device type and entity key for readable parametrized output.
+    """
+    entity = control[0]
+    return f"0x{entity._device.device_type:02X}_{entity._entity_key}"
 
 
 def test_gated_controls_discovered() -> None:
