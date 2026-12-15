@@ -63,6 +63,9 @@
   },
   "entity": {
     "binary_sensor": {
+      "defrosting": {
+        "name": "Desescarche"
+      },
       "door_auto_open": {
         "name": "Apertura automática de puerta (último programa)"
       },
@@ -923,9 +926,30 @@
       },
       "menu_mark": {
         "name": "Marca de menú"
+      },
+      "fan": {
+        "name": "Ventilador"
+      },
+      "light": {
+        "name": "Luz"
+      },
+      "aux_load": {
+        "name": "Carga auxiliar"
+      },
+      "half_heat": {
+        "name": "Calentamiento de medio depósito"
+      },
+      "fast_hot_power": {
+        "name": "Calentamiento rápido"
+      },
+      "water_flow": {
+        "name": "Flujo de agua"
       }
     },
     "button": {
+      "filter_reset": {
+        "name": "Restablecer recordatorio del filtro"
+      },
       "start_delayed": {
         "name": "Inicio diferido"
       },
@@ -994,7 +1018,7 @@
       "work_status": {
         "name": "Estado de funcionamiento"
       },
-      "function_no": {
+      "function_num": {
         "name": "Número de función"
       },
       "fire_level": {
@@ -1014,6 +1038,9 @@
       },
       "curtain_position": {
         "name": "Posición"
+      },
+      "storage_set_time": {
+        "name": "Duración del almacenamiento"
       },
       "delay_minutes": {
         "name": "Retraso"
@@ -1215,6 +1242,9 @@
       },
       "right_temp_set": {
         "name": "Quemador derecho: Temperatura objetivo"
+      },
+      "target_temperature": {
+        "name": "Temperatura objetivo"
       }
     },
     "select": {
@@ -1257,6 +1287,7 @@
           "self_clean": "Limpieza automática",
           "fruit_wash": "Fruta",
           "self_define": "Personalizado",
+          "germ": "Gérmenes",
           "whisper_wash": "Susurro",
           "bowl_wash": "Cuencos",
           "kill_germ": "Higiene",
@@ -1271,7 +1302,7 @@
           "single_disinfect": "Solo desinfección",
           "high_temp_wash": "Alta temperatura",
           "wash_dry": "Lavado y secado",
-          "anion1": "Ion Dishfresh"
+          "anion1": "Desodorización iónica"
         }
       },
       "load": {
@@ -1388,7 +1419,12 @@
           "furring_clean": "Descalcificar",
           "disinfect": "Desinfectar",
           "vegetable": "Verdura",
-          "chop": "Alimentos picados"
+          "chop": "Alimentos picados",
+          "none": "Manual",
+          "red_wine": "Vino tinto",
+          "white_wine": "Vino blanco",
+          "sparkling": "Vino espumoso",
+          "beer": "Cerveza"
         }
       },
       "oscillation_angle": {
@@ -1431,6 +1467,7 @@
           "self_clean": "Limpieza automática",
           "fruit_wash": "Fruta",
           "self_define": "Personalizado",
+          "germ": "Gérmenes",
           "whisper_wash": "Susurro",
           "bowl_wash": "Cuencos",
           "kill_germ": "Higiene",
@@ -1445,7 +1482,7 @@
           "single_disinfect": "Solo desinfección",
           "high_temp_wash": "Alta temperatura",
           "wash_dry": "Lavado y secado",
-          "anion1": "Ion Dishfresh"
+          "anion1": "Desodorización iónica"
         }
       },
       "water_level_set": {
@@ -1858,6 +1895,7 @@
           "self_clean": "Limpieza automática",
           "fruit_wash": "Fruta",
           "self_define": "Personalizado",
+          "germ": "Gérmenes",
           "whisper_wash": "Susurro",
           "bowl_wash": "Cuencos",
           "kill_germ": "Higiene",
@@ -1872,7 +1910,7 @@
           "single_disinfect": "Solo desinfección",
           "high_temp_wash": "Alta temperatura",
           "wash_dry": "Lavado y secado",
-          "anion1": "Ion Dishfresh"
+          "anion1": "Desodorización iónica"
         }
       },
       "dishwasher_status": {
@@ -1905,6 +1943,9 @@
       },
       "wrong_operation": {
         "name": "Operación incorrecta"
+      },
+      "filter_wash_time": {
+        "name": "Tiempo acumulado de lavado desde la limpieza del filtro"
       },
       "dry_set_min": {
         "name": "Tiempo de secado"
@@ -2654,6 +2695,27 @@
       },
       "compressor_voltage": {
         "name": "Voltaje del compresor"
+      },
+      "compressor_cumulative_hours": {
+        "name": "Tiempo acumulado de funcionamiento del compresor"
+      },
+      "defrost_phase": {
+        "name": "Fase de desescarche",
+        "state": {
+          "inactive": "Inactivo",
+          "starting": "Iniciando",
+          "active": "Activo",
+          "ending": "Finalizando"
+        }
+      },
+      "outdoor_fan_actual_speed": {
+        "name": "Velocidad real del ventilador exterior"
+      },
+      "outdoor_fan_target_speed": {
+        "name": "Velocidad objetivo del ventilador exterior"
+      },
+      "compressor_current_runtime": {
+        "name": "Tiempo de funcionamiento actual del compresor (valor del dispositivo)"
       },
       "compressor_power": {
         "name": "Potencia del compresor"
@@ -4595,9 +4657,66 @@
       },
       "tips_code": {
         "name": "Código de aviso"
+      },
+      "ambient_temperature": {
+        "name": "Temperatura ambiente"
+      },
+      "compressor_level": {
+        "name": "Nivel del compresor"
+      },
+      "compressor_energy": {
+        "name": "Energía del compresor"
+      },
+      "estimated_total_energy": {
+        "name": "Energía total estimada"
+      },
+      "uptime": {
+        "name": "Tiempo de funcionamiento"
+      },
+      "defrost_time": {
+        "name": "Tiempo de descongelación"
+      },
+      "aux_load_time": {
+        "name": "Tiempo de la carga auxiliar"
+      },
+      "fan_time": {
+        "name": "Tiempo del ventilador"
+      },
+      "light_time": {
+        "name": "Tiempo de la luz"
+      },
+      "cabinet_sensor_raw": {
+        "name": "Sensor de la cámara (sin procesar)"
+      },
+      "defrost_sensor_raw": {
+        "name": "Sensor de descongelación (sin procesar)"
+      },
+      "ambient_sensor_raw": {
+        "name": "Sensor ambiente (sin procesar)"
+      },
+      "heat_water_level": {
+        "name": "Nivel de agua caliente"
+      },
+      "in_temperature": {
+        "name": "Temperatura de entrada"
+      },
+      "day_water_consumption": {
+        "name": "Consumo diario de agua"
+      },
+      "volume": {
+        "name": "Volumen del depósito"
+      },
+      "rate": {
+        "name": "Potencia nominal"
       }
     },
     "switch": {
+      "storage_mode": {
+        "name": "Enfriamiento rápido"
+      },
+      "freezing_mode": {
+        "name": "Congelación rápida"
+      },
       "db_power": {
         "name": "Encendido de la lavadora"
       },
@@ -4787,6 +4906,12 @@
       "sterilization": {
         "name": "Esterilización"
       },
+      "dry_setting": {
+        "name": "Interruptor de secado"
+      },
+      "dry_setting_7600644c": {
+        "name": "Desinfección y secado"
+      },
       "storage": {
         "name": "Almacenamiento"
       },
@@ -4942,6 +5067,15 @@
       },
       "b7_lock": {
         "name": "Bloqueo del panel"
+      },
+      "eplus": {
+        "name": "Capacidad extra"
+      },
+      "efficient": {
+        "name": "Ahorro de energía inteligente"
+      },
+      "follow_me": {
+        "name": "Sígueme"
       }
     },
     "water_heater": {
@@ -4964,7 +5098,11 @@
           "refresh_interval": "Intervalo de actualización (0 significa no actualizar activamente)",
           "sensors": "Sensores extra",
           "switches": "Controles extra",
-          "customize": "Personalizar"
+          "customize": "Personalizar",
+          "cloud_control": "Controlar este dispositivo a través de la nube de Midea (para dispositivos sin control por LAN; envía todo el tráfico a través de los servidores de Midea)",
+          "account": "Cuenta de la nube de Midea (para los sensores de estadísticas de uso y el control por la nube)",
+          "password": "Contraseña de la cuenta de la nube de Midea (para los sensores de estadísticas de uso y el control por la nube)",
+          "server": "Servidor de la nube de Midea de la cuenta (para los sensores de estadísticas de uso y el control por la nube)"
         },
         "title": "Configurar"
       }

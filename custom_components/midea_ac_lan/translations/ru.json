@@ -63,6 +63,9 @@
   },
   "entity": {
     "binary_sensor": {
+      "defrosting": {
+        "name": "Оттаивание"
+      },
       "door_auto_open": {
         "name": "Автооткрывание двери (последняя программа)"
       },
@@ -923,9 +926,30 @@
       },
       "menu_mark": {
         "name": "Метка меню"
+      },
+      "fan": {
+        "name": "Вентилятор"
+      },
+      "light": {
+        "name": "Освещение"
+      },
+      "aux_load": {
+        "name": "Дополнительная нагрузка"
+      },
+      "half_heat": {
+        "name": "Нагрев половины бака"
+      },
+      "fast_hot_power": {
+        "name": "Быстрый нагрев"
+      },
+      "water_flow": {
+        "name": "Поток воды"
       }
     },
     "button": {
+      "filter_reset": {
+        "name": "Сбросить напоминание о фильтре"
+      },
       "start_delayed": {
         "name": "Отложенный старт"
       },
@@ -994,7 +1018,7 @@
       "work_status": {
         "name": "Рабочий статус"
       },
-      "function_no": {
+      "function_num": {
         "name": "Номер функции"
       },
       "fire_level": {
@@ -1014,6 +1038,9 @@
       },
       "curtain_position": {
         "name": "Положение"
+      },
+      "storage_set_time": {
+        "name": "Длительность хранения"
       },
       "delay_minutes": {
         "name": "Задержка"
@@ -1215,6 +1242,9 @@
       },
       "right_temp_set": {
         "name": "Правая конфорка: Заданная температура"
+      },
+      "target_temperature": {
+        "name": "Целевая температура"
       }
     },
     "select": {
@@ -1244,7 +1274,6 @@
       "program": {
         "name": "Программа",
         "state": {
-          "neutral_gear": "Нет",
           "auto_wash": "Авто",
           "strong_wash": "Интенсивная",
           "standard_wash": "Стандартная",
@@ -1256,10 +1285,24 @@
           "soak_wash": "Замачивание",
           "90min": "90 мин",
           "self_clean": "Самоочистка",
+          "fruit_wash": "Фрукты",
+          "self_define": "Пользовательская",
           "germ": "Обеззараживание",
           "whisper_wash": "Ночная",
+          "bowl_wash": "Посуда",
           "kill_germ": "Гигиена",
-          "anion1": "Ion Dishfresh"
+          "sea_food_wash": "Морепродукты",
+          "hot_pot_wash": "Горячая кастрюля",
+          "quiet_night_wash": "Тихая ночь",
+          "less_wash": "Лёгкая",
+          "max_rapid_wash": "Максимально быстрая",
+          "oil_net_wash": "Жировой фильтр",
+          "cloud_wash": "Облачная программа",
+          "single_dry": "Только сушка",
+          "single_disinfect": "Только дезинфекция",
+          "high_temp_wash": "Высокая температура",
+          "wash_dry": "Мойка и сушка",
+          "anion1": "Ионное освежение"
         }
       },
       "load": {
@@ -1376,7 +1419,12 @@
           "furring_clean": "Удаление накипи",
           "disinfect": "Дезинфекция",
           "vegetable": "Овощи",
-          "chop": "Измельчённые продукты"
+          "chop": "Измельчённые продукты",
+          "none": "Ручной",
+          "red_wine": "Красное вино",
+          "white_wine": "Белое вино",
+          "sparkling": "Игристое вино",
+          "beer": "Пиво"
         }
       },
       "oscillation_angle": {
@@ -1417,10 +1465,24 @@
           "soak_wash": "Замачивание",
           "90min": "90 мин",
           "self_clean": "Самоочистка",
+          "fruit_wash": "Фрукты",
+          "self_define": "Пользовательская",
           "germ": "Обеззараживание",
           "whisper_wash": "Ночная",
+          "bowl_wash": "Посуда",
           "kill_germ": "Гигиена",
-          "anion1": "Ion Dishfresh"
+          "sea_food_wash": "Морепродукты",
+          "hot_pot_wash": "Горячая кастрюля",
+          "quiet_night_wash": "Тихая ночь",
+          "less_wash": "Лёгкая",
+          "max_rapid_wash": "Максимально быстрая",
+          "oil_net_wash": "Жировой фильтр",
+          "cloud_wash": "Облачная программа",
+          "single_dry": "Только сушка",
+          "single_disinfect": "Только дезинфекция",
+          "high_temp_wash": "Высокая температура",
+          "wash_dry": "Мойка и сушка",
+          "anion1": "Ионное освежение"
         }
       },
       "water_level_set": {
@@ -1831,23 +1893,59 @@
           "soak_wash": "Замачивание",
           "90min": "90 мин",
           "self_clean": "Самоочистка",
+          "fruit_wash": "Фрукты",
+          "self_define": "Пользовательская",
           "germ": "Обеззараживание",
           "whisper_wash": "Ночная",
+          "bowl_wash": "Посуда",
           "kill_germ": "Гигиена",
-          "anion1": "Ion Dishfresh"
+          "sea_food_wash": "Морепродукты",
+          "hot_pot_wash": "Горячая кастрюля",
+          "quiet_night_wash": "Тихая ночь",
+          "less_wash": "Лёгкая",
+          "max_rapid_wash": "Максимально быстрая",
+          "oil_net_wash": "Жировой фильтр",
+          "cloud_wash": "Облачная программа",
+          "single_dry": "Только сушка",
+          "single_disinfect": "Только дезинфекция",
+          "high_temp_wash": "Высокая температура",
+          "wash_dry": "Мойка и сушка",
+          "anion1": "Ионное освежение"
         }
       },
       "dishwasher_status": {
-        "name": "Статус"
+        "name": "Статус",
+        "state": {
+          "power_off": "Выключено",
+          "cancel": "Ожидание",
+          "delay": "Отложенный старт",
+          "running": "Работает",
+          "error": "Ошибка"
+        }
       },
       "dishwasher_progress": {
-        "name": "Этап"
+        "name": "Этап",
+        "state": {
+          "idle": "Ожидание",
+          "pre_wash": "Предварительная мойка",
+          "wash": "Мойка",
+          "rinse": "Полоскание",
+          "dry": "Сушка",
+          "complete": "Завершено"
+        }
       },
       "operator": {
-        "name": "Состояние работы"
+        "name": "Состояние работы",
+        "state": {
+          "start": "Работает",
+          "pause": "Пауза"
+        }
       },
       "wrong_operation": {
         "name": "Неверная операция"
+      },
+      "filter_wash_time": {
+        "name": "Суммарное время мойки после очистки фильтра"
       },
       "dry_set_min": {
         "name": "Время сушки"
@@ -2597,6 +2695,27 @@
       },
       "compressor_voltage": {
         "name": "Напряжение компрессора"
+      },
+      "compressor_cumulative_hours": {
+        "name": "Накопленное время работы компрессора"
+      },
+      "defrost_phase": {
+        "name": "Фаза оттайки",
+        "state": {
+          "inactive": "Неактивно",
+          "starting": "Запуск",
+          "active": "Активно",
+          "ending": "Завершение"
+        }
+      },
+      "outdoor_fan_actual_speed": {
+        "name": "Фактическая частота вращения наружного вентилятора"
+      },
+      "outdoor_fan_target_speed": {
+        "name": "Целевая скорость наружного вентилятора"
+      },
+      "compressor_current_runtime": {
+        "name": "Текущее время работы компрессора (значение устройства)"
       },
       "compressor_power": {
         "name": "Мощность компрессора"
@@ -4538,9 +4657,66 @@
       },
       "tips_code": {
         "name": "Код уведомления"
+      },
+      "ambient_temperature": {
+        "name": "Температура окружающей среды"
+      },
+      "compressor_level": {
+        "name": "Уровень компрессора"
+      },
+      "compressor_energy": {
+        "name": "Энергия компрессора"
+      },
+      "estimated_total_energy": {
+        "name": "Расчётная общая энергия"
+      },
+      "uptime": {
+        "name": "Время работы"
+      },
+      "defrost_time": {
+        "name": "Время оттаивания"
+      },
+      "aux_load_time": {
+        "name": "Время дополнительной нагрузки"
+      },
+      "fan_time": {
+        "name": "Время работы вентилятора"
+      },
+      "light_time": {
+        "name": "Время работы освещения"
+      },
+      "cabinet_sensor_raw": {
+        "name": "Датчик камеры (сырой)"
+      },
+      "defrost_sensor_raw": {
+        "name": "Датчик оттаивания (сырой)"
+      },
+      "ambient_sensor_raw": {
+        "name": "Датчик окружающей среды (сырой)"
+      },
+      "heat_water_level": {
+        "name": "Уровень горячей воды"
+      },
+      "in_temperature": {
+        "name": "Температура на входе"
+      },
+      "day_water_consumption": {
+        "name": "Суточный расход воды"
+      },
+      "volume": {
+        "name": "Объём бака"
+      },
+      "rate": {
+        "name": "Номинальная мощность"
       }
     },
     "switch": {
+      "storage_mode": {
+        "name": "Быстрое охлаждение"
+      },
+      "freezing_mode": {
+        "name": "Быстрая заморозка"
+      },
       "db_power": {
         "name": "Питание стиральной машины"
       },
@@ -4727,6 +4903,12 @@
       "sterilization": {
         "name": "Стерилизация"
       },
+      "dry_setting": {
+        "name": "Переключатель сушки"
+      },
+      "dry_setting_7600644c": {
+        "name": "Дезинфекция и сушка"
+      },
       "storage": {
         "name": "Storage"
       },
@@ -4882,6 +5064,15 @@
       },
       "b7_lock": {
         "name": "Блокировка панели"
+      },
+      "eplus": {
+        "name": "Увеличенная ёмкость"
+      },
+      "efficient": {
+        "name": "Интеллектуальное энергосбережение"
+      },
+      "follow_me": {
+        "name": "Следуй за мной"
       }
     },
     "water_heater": {
@@ -4904,7 +5095,11 @@
           "refresh_interval": "Интервал обновления (0 не выполняет активное обновление)",
           "sensors": "Дополнительные сенсоры",
           "switches": "Дополнительные элементы управления",
-          "customize": "Настроить"
+          "customize": "Настроить",
+          "cloud_control": "Управлять этим устройством через облако Midea (для устройств без управления по локальной сети; весь трафик идёт через серверы Midea)",
+          "account": "Учётная запись облака Midea (для датчиков статистики использования и облачного управления)",
+          "password": "Пароль учётной записи облака Midea (для датчиков статистики использования и облачного управления)",
+          "server": "Сервер облака Midea для учётной записи (для датчиков статистики использования и облачного управления)"
         },
         "title": "Конфигурация"
       }

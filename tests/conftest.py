@@ -1,10 +1,19 @@
 """Home Assistant fixtures with only the external Midea device mocked."""
 
+import asyncio
+import inspect
+import sys
 from collections.abc import Callable, Generator
+from pathlib import Path
 from typing import Any
 from unittest.mock import Mock, patch
 
 import pytest
+
+try:
+    from pytest_homeassistant_custom_component import plugins as ha_test_plugins
+except ModuleNotFoundError:
+    ha_test_plugins = None
 from homeassistant.const import (
     CONF_DEVICE_ID,
     CONF_IP_ADDRESS,
@@ -18,20 +27,65 @@ from homeassistant.core import HomeAssistant
 from midealan.device import DeviceType, MideaDevice, ProtocolVersion
 
 from custom_components.midea_ac_lan.const import (
+    ACCOUNT_STORE_FILE,
     CONF_MAC,
     CONF_MODEL,
     CONF_SN,
     CONF_SUBTYPE,
     DOMAIN,
+    STORAGE_PATH,
 )
 
-from .ha import MockConfigEntry
+from .ha import MockConfigEntry, get_test_config_dir
 
 pytest_plugins = ["tests.helpers"]
 
 TEST_DEVICE_ID = 123456
 TEST_MAC = "02:00:00:00:00:01"
 TEST_SN = "00000000000000000000000000000000"
+
+
+# The HA 2026.3 test harness predates Python 3.14's removal of the implicit
+# current event loop. Use pytest-asyncio's runner while retaining its cleanup.
+if (
+    ha_test_plugins is not None
+    and sys.version_info >= (3, 14)
+    and not inspect.iscoroutinefunction(
+        ha_test_plugins.enable_event_loop_debug.__wrapped__,
+    )
+):
+
+    @pytest.fixture(autouse=True)
+    async def enable_event_loop_debug() -> None:
+        """Enable debug mode on pytest-asyncio's active event loop."""
+        asyncio.get_running_loop().set_debug(True)
+
+    @pytest.fixture(autouse=True)
+    def verify_cleanup(
+        expected_lingering_tasks: bool,
+        expected_lingering_timers: bool,
+    ) -> Generator[None]:
+        """Run the legacy HA cleanup fixture with an active event loop."""
+        yield from ha_test_plugins.verify_cleanup.__wrapped__(
+            expected_lingering_tasks,
+            expected_lingering_timers,
+        )
+
+
+@pytest.fixture(autouse=True)
+def _isolate_account_store() -> Generator[None]:
+    """Remove the shared cloud credential file around every test.
+
+    The integration persists credentials with a raw ``save_json`` to
+    ``hass.config.path(STORAGE_PATH, ACCOUNT_STORE_FILE)``. Under the real
+    Home Assistant fixture that path resolves to the packaged test config
+    directory, which is reused across the whole run, so a credentialed test
+    would otherwise leak its account into later ones.
+    """
+    store = Path(get_test_config_dir(STORAGE_PATH, ACCOUNT_STORE_FILE))
+    store.unlink(missing_ok=True)
+    yield
+    store.unlink(missing_ok=True)
 
 
 @pytest.fixture

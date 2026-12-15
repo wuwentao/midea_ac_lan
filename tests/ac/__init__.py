@@ -1,1 +1,1 @@
-"""AC-specific climate tests."""
+"""AC device tests."""

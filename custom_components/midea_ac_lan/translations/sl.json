@@ -63,6 +63,9 @@
   },
   "entity": {
     "binary_sensor": {
+      "defrosting": {
+        "name": "Odtaljevanje"
+      },
       "door_auto_open": {
         "name": "Samodejno odpiranje vrat ob koncu programa"
       },
@@ -923,9 +926,30 @@
       },
       "menu_mark": {
         "name": "Oznaka menija"
+      },
+      "fan": {
+        "name": "Ventilator"
+      },
+      "light": {
+        "name": "Luč"
+      },
+      "aux_load": {
+        "name": "Pomožni porabnik"
+      },
+      "half_heat": {
+        "name": "Ogrevanje polovice rezervoarja"
+      },
+      "fast_hot_power": {
+        "name": "Hitro ogrevanje"
+      },
+      "water_flow": {
+        "name": "Pretok vode"
       }
     },
     "button": {
+      "filter_reset": {
+        "name": "Ponastavi opomnik za filter"
+      },
       "start_delayed": {
         "name": "Zakasnjen zagon"
       },
@@ -1010,7 +1034,7 @@
       "work_status": {
         "name": "Stanje delovanja"
       },
-      "function_no": {
+      "function_num": {
         "name": "Številka funkcije"
       },
       "fire_level": {
@@ -1030,6 +1054,9 @@
       },
       "curtain_position": {
         "name": "Položaj"
+      },
+      "storage_set_time": {
+        "name": "Trajanje shranjevanja"
       },
       "delay_minutes": {
         "name": "Zakasnitev"
@@ -1231,6 +1258,9 @@
       },
       "right_temp_set": {
         "name": "Desni gorilnik: Ciljna temperatura"
+      },
+      "target_temperature": {
+        "name": "Ciljna temperatura"
       }
     },
     "select": {
@@ -1405,7 +1435,12 @@
           "furring_clean": "Odstranjevanje vodnega kamna",
           "disinfect": "Razkuževanje",
           "vegetable": "Zelenjava",
-          "chop": "Sesekljana hrana"
+          "chop": "Sesekljana hrana",
+          "none": "Ročno",
+          "red_wine": "Rdeče vino",
+          "white_wine": "Belo vino",
+          "sparkling": "Peneče vino",
+          "beer": "Pivo"
         }
       },
       "oscillation_angle": {
@@ -1924,6 +1959,9 @@
       },
       "wrong_operation": {
         "name": "Napačno delovanje"
+      },
+      "filter_wash_time": {
+        "name": "Skupni čas pomivanja od čiščenja filtra"
       },
       "dry_set_min": {
         "name": "Nastavljeni čas sušenja"
@@ -2677,6 +2715,27 @@
       },
       "compressor_voltage": {
         "name": "Napetost kompresorja"
+      },
+      "compressor_cumulative_hours": {
+        "name": "Skupni čas delovanja kompresorja"
+      },
+      "defrost_phase": {
+        "name": "Faza odtaljevanja",
+        "state": {
+          "inactive": "Neaktivno",
+          "starting": "Začetek",
+          "active": "Aktivno",
+          "ending": "Končanje"
+        }
+      },
+      "outdoor_fan_actual_speed": {
+        "name": "Dejanska hitrost zunanjega ventilatorja"
+      },
+      "outdoor_fan_target_speed": {
+        "name": "Ciljna hitrost zunanjega ventilatorja"
+      },
+      "compressor_current_runtime": {
+        "name": "Trenutni čas delovanja kompresorja (vrednost naprave)"
       },
       "compressor_power": {
         "name": "Moč kompresorja"
@@ -4632,9 +4691,66 @@
       },
       "tips_code": {
         "name": "Koda obvestila"
+      },
+      "ambient_temperature": {
+        "name": "Temperatura okolice"
+      },
+      "compressor_level": {
+        "name": "Stopnja kompresorja"
+      },
+      "compressor_energy": {
+        "name": "Energija kompresorja"
+      },
+      "estimated_total_energy": {
+        "name": "Ocenjena skupna energija"
+      },
+      "uptime": {
+        "name": "Čas delovanja"
+      },
+      "defrost_time": {
+        "name": "Čas odtaljevanja"
+      },
+      "aux_load_time": {
+        "name": "Čas pomožnega porabnika"
+      },
+      "fan_time": {
+        "name": "Čas ventilatorja"
+      },
+      "light_time": {
+        "name": "Čas luči"
+      },
+      "cabinet_sensor_raw": {
+        "name": "Senzor notranjosti (surovo)"
+      },
+      "defrost_sensor_raw": {
+        "name": "Senzor odtaljevanja (surovo)"
+      },
+      "ambient_sensor_raw": {
+        "name": "Senzor okolice (surovo)"
+      },
+      "heat_water_level": {
+        "name": "Raven tople vode"
+      },
+      "in_temperature": {
+        "name": "Vhodna temperatura"
+      },
+      "day_water_consumption": {
+        "name": "Dnevna poraba vode"
+      },
+      "volume": {
+        "name": "Prostornina rezervoarja"
+      },
+      "rate": {
+        "name": "Nazivna moč"
       }
     },
     "switch": {
+      "storage_mode": {
+        "name": "Hitro hlajenje"
+      },
+      "freezing_mode": {
+        "name": "Hitro zamrzovanje"
+      },
       "db_power": {
         "name": "Moč pralnega stroja"
       },
@@ -4824,6 +4940,12 @@
       "sterilization": {
         "name": "Sterilizacija"
       },
+      "dry_setting": {
+        "name": "Stikalo za sušenje"
+      },
+      "dry_setting_7600644c": {
+        "name": "Razkuževanje in sušenje"
+      },
       "storage": {
         "name": "Shranjevanje"
       },
@@ -4979,6 +5101,15 @@
       },
       "b7_lock": {
         "name": "Zaklep plošče"
+      },
+      "eplus": {
+        "name": "Dodatna zmogljivost"
+      },
+      "efficient": {
+        "name": "Pametno varčevanje z energijo"
+      },
+      "follow_me": {
+        "name": "Sledi mi"
       }
     },
     "water_heater": {
@@ -5002,9 +5133,10 @@
           "sensors": "Dodatni senzorji",
           "switches": "Dodatni krmilniki",
           "customize": "Prilagodi",
-          "account": "Oblačni račun Midea (za senzorje statistike porabe)",
-          "password": "Geslo oblačnega računa Midea (za senzorje statistike porabe)",
-          "server": "Oblačni strežnik računa Midea (za senzorje statistike porabe)"
+          "cloud_control": "Upravljanje te naprave prek oblaka Midea (za naprave brez upravljanja prek omrežja LAN; ves promet poteka prek Mideinih strežnikov)",
+          "account": "Račun oblaka Midea (za senzorje statistike uporabe in upravljanje prek oblaka)",
+          "password": "Geslo računa oblaka Midea (za senzorje statistike uporabe in upravljanje prek oblaka)",
+          "server": "Strežnik oblaka Midea za račun (za senzorje statistike uporabe in upravljanje prek oblaka)"
         },
         "title": "Konfiguriraj"
       }

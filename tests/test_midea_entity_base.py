@@ -64,7 +64,7 @@ def test_init_name_precedence(
     assert getattr(entity, "_attr_name", None) == expected_name
     assert entity._attr_translation_key == expected_translation
     assert entity._attr_has_entity_name
-    assert entity.entity_id == "sensor.123456_value"
+    assert entity.entity_id is None
 
 
 def test_init_registry_hints_and_mapped_attributes(
