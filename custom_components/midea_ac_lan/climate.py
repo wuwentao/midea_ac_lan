@@ -114,6 +114,9 @@ async def async_setup_entry(
                 devs.append(MideaFBClimate(device, entity_key))
             elif device.device_type == DeviceType.ED:
                 devs.append(MideaEDTeaBarClimate(device, entity_key))
+    for entity in devs:
+        if isinstance(entity, MideaClimate):
+            entity.configure_extra_climate_attributes(config_entry)
     async_add_entities(devs)
 
 
@@ -142,6 +145,7 @@ class MideaClimate(NativeTemperatureCompat, MideaEntity, ClimateEntity):
     def __init__(self, device: MideaClimateDevice, entity_key: str) -> None:
         """Midea Climate entity init."""
         super().__init__(device, entity_key)
+        self._expose_extra_climate_attributes = False
 
     @property
     def supported_features(self) -> ClimateEntityFeature:
@@ -198,7 +202,8 @@ class MideaClimate(NativeTemperatureCompat, MideaEntity, ClimateEntity):
     def extra_state_attributes(self) -> dict:
         """Midea Climate extra state attributes.
 
-        Intentionally empty. Returning the whole device attribute dict rewrote
+        By default, this is intentionally empty. Returning the whole device
+        attribute dict rewrote
         this control entity's recorder row whenever any telemetry value
         (indoor/outdoor temperature, compressor, power, energy, ...) drifted,
         even while the climate state itself was unchanged. The control-relevant
@@ -206,7 +211,23 @@ class MideaClimate(NativeTemperatureCompat, MideaEntity, ClimateEntity):
         (hvac_mode/action, target/current temperature, fan, swing, preset) and
         by the dedicated per-attribute sensor entities, so expose nothing extra.
         """
+        if self._expose_extra_climate_attributes:
+            return cast("dict", self._device.attributes)
         return {}
+
+    def configure_extra_climate_attributes(self, config_entry: ConfigEntry) -> None:
+        """Parse the opt-in legacy climate attribute compatibility setting."""
+        customize = config_entry.options.get(CONF_CUSTOMIZE, "")
+        if not customize:
+            return
+        try:
+            params = json.loads(customize)
+        except (ValueError, TypeError):
+            return
+        if isinstance(params, dict):
+            self._expose_extra_climate_attributes = (
+                params.get("extra_climate_attributes") is True
+            )
 
     def turn_on(self, **kwargs: Any) -> None:  # ruff:ignore[any-type, unused-method-argument]
         """Midea Climate turn on."""
