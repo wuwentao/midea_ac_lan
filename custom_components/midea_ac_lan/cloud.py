@@ -1,11 +1,11 @@
 """Coordinators for optional Midea cloud sensors."""
 
 import logging
-from collections.abc import Callable, Coroutine, Mapping
+from collections.abc import Mapping
 from dataclasses import fields
 from datetime import timedelta
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_PASSWORD, MAJOR_VERSION, MINOR_VERSION
@@ -414,20 +414,24 @@ class _CloudSender:
         supervisor exactly like a LAN timeout (the probe retries).
 
         """
-        if not await self._cloud.login_with_backoff():
+        cloud = cast(Any, self._cloud)
+        login_with_backoff = cloud.login_with_backoff
+        if not await login_with_backoff():
             return None
         session_generation = getattr(self._cloud, "session_generation", None)
         reply = await self._cloud.send_transparent(self._appliance_id, frame)
-        if reply is None and self._cloud.last_api_code in AUTH_ERROR_CODES:
+        if reply is None and cloud.last_api_code in AUTH_ERROR_CODES:
             # A None reply can mean the cloud rejected the session after login
             # (send_transparent returns None on an auth error), not just an
             # async set with no synchronous answer (business code 1306). Drop
             # the cached login only for an actual auth rejection so the next
             # frame re-authenticates; a healthy session is kept for 1306.
             if session_generation is None:
-                self._cloud.invalidate_login()
+                cloud.invalidate_login()
             else:
-                self._cloud.invalidate_login(session_generation)
+                # ``expected_generation`` is available in the follow-up library
+                # fix; keep compatibility with the merged no-argument API.
+                cloud.invalidate_login(session_generation)
         return reply
 
 
