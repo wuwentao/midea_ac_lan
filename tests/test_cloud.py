@@ -386,13 +386,14 @@ async def test_cloud_sender_reauthenticates_after_auth_error(
     cloud.send_transparent = AsyncMock(side_effect=[b"reply", None, b"reply-2"])
     cloud.invalidate_login = Mock()
     cloud.last_api_code = auth_code
+    cloud.session_generation = 0
     sender = cloud_module._CloudSender(cloud, 7)
     assert await sender(b"frame-1") == b"reply"
     # A None reply clears the cached login so the next frame re-authenticates.
     assert await sender(b"frame-2") is None
     assert await sender(b"frame-3") == b"reply-2"
     assert cloud.login_with_backoff.await_count == 3
-    cloud.invalidate_login.assert_called_once_with()
+    cloud.invalidate_login.assert_called_once_with(0)
     assert cloud.send_transparent.await_count == 3
 
 
@@ -403,6 +404,7 @@ async def test_cloud_sender_keeps_session_for_async_send() -> None:
     cloud.send_transparent = AsyncMock(side_effect=[None, b"reply"])
     cloud.invalidate_login = Mock()
     cloud.last_api_code = 1306
+    cloud.session_generation = 0
     sender = cloud_module._CloudSender(cloud, 7)
     assert await sender(b"frame-1") is None
     assert await sender(b"frame-2") == b"reply"
