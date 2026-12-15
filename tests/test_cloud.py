@@ -394,6 +394,9 @@ async def test_cloud_sender_reauthenticates_after_auth_error(
     assert await sender(b"frame-3") == b"reply-2"
     assert cloud.login_with_backoff.await_count == 3
     cloud.invalidate_login.assert_called_once_with(0)
+    cloud.send_transparent.assert_has_awaits(
+        [call(7, b"frame-1"), call(7, b"frame-2"), call(7, b"frame-3")]
+    )
     assert cloud.send_transparent.await_count == 3
 
 
@@ -409,6 +412,9 @@ async def test_cloud_sender_keeps_session_for_async_send() -> None:
     assert await sender(b"frame-1") is None
     assert await sender(b"frame-2") == b"reply"
     cloud.invalidate_login.assert_not_called()
+    cloud.send_transparent.assert_has_awaits(
+        [call(7, b"frame-1"), call(7, b"frame-2")]
+    )
     assert cloud.login_with_backoff.await_count == 2
 
 
@@ -423,6 +429,7 @@ async def test_cloud_sender_supports_legacy_invalidation_api() -> None:
     sender = cloud_module._CloudSender(cloud, 7)
     assert await sender(b"frame") is None
     cloud.invalidate_login.assert_called_once_with()
+    cloud.send_transparent.assert_awaited_once_with(7, b"frame")
 
 
 async def test_cloud_sender_delegates_concurrent_login_backoff() -> None:
