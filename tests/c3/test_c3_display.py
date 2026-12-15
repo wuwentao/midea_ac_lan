@@ -1,11 +1,14 @@
-"""C3 display values and model-scoped controls for native model 17100007."""
+"""C3 display values and model-scoped controls."""
 
 from typing import Any, cast
 from unittest.mock import Mock
 
 import pytest
+from homeassistant.components.climate import HVACMode
 from homeassistant.const import PRECISION_TENTHS
+from midealan.const import ProtocolVersion
 from midealan.devices.c3 import DeviceAttributes as C3Attributes
+from midealan.devices.c3 import MideaC3Device
 
 from custom_components.midea_ac_lan.climate import MideaC3Climate
 from custom_components.midea_ac_lan.const import supports_device
@@ -31,6 +34,32 @@ def controller(attributes: dict[str, Any], model: str = "17100007") -> Mock:
 
 WATER = True
 ROOM = False
+
+
+def test_c3_heat_limits_with_stale_auto_cooling() -> None:
+    """A 171H120F heating target must fall within the limits exposed to HA."""
+    device = MideaC3Device(
+        name="Offline C3",
+        device_id=1,
+        ip_address="127.0.0.1",
+        port=6444,
+        token="",
+        key="",
+        device_protocol=ProtocolVersion.V1,
+        model="171H120F",
+        subtype=0,
+        customize="",
+    )
+    # Synthetic X01 reply. run_mode_set is HEAT and runmode_under_auto is COOL.
+    device.process_message(
+        bytes.fromhex(
+            "aa23c300000000000303010118000302231e372b37191905321414073c22411e2d000099",
+        ),
+    )
+    zone = MideaC3Climate(device, "climate_zone1", 0)
+    assert zone.hvac_mode == HVACMode.HEAT
+    assert zone.native_target_temperature == 35
+    assert (zone.min_temp, zone.max_temp) == (25, 55)
 
 
 @pytest.mark.parametrize("power", [True, False], ids=["on", "off"])
