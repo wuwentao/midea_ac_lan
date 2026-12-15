@@ -681,11 +681,41 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
         -------
         Device metadata, or ``None`` when the device is absent.
 
+        Raises
+        ------
+        CloudError
+            If the account ownership lookup cannot be completed.
+
         """
         if self.cloud is None:
             return None
         if account_binding_required:
-            return await self.cloud.get_account_device_info(device_id)
+            # Newer midea-lan versions distinguish a failed ownership lookup
+            # from a successful lookup that confirms the appliance is absent.
+            # Keep compatibility with upstream releases until that API lands.
+            get_account_device_info = getattr(
+                self.cloud,
+                "get_account_device_info",
+                None,
+            )
+            if callable(get_account_device_info):
+                return cast(
+                    "dict[str, Any] | None",
+                    await get_account_device_info(device_id),
+                )
+            list_home = getattr(self.cloud, "list_home", None)
+            list_appliances = getattr(self.cloud, "list_appliances", None)
+            if callable(list_home) and callable(list_appliances):
+                homes = await list_home()
+                if homes is None:
+                    raise CloudError("Unable to verify appliance ownership")
+                for home_id in homes:
+                    appliances = await list_appliances(str(home_id))
+                    if appliances is None:
+                        raise CloudError("Unable to verify appliance ownership")
+                    if device_info := appliances.get(int(device_id)):
+                        return cast("dict[str, Any]", device_info)
+                return None
         return await self.cloud.get_device_info(device_id)
 
     @staticmethod

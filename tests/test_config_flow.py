@@ -548,6 +548,7 @@ async def test_cloud_key_helper() -> None:
             "token": "44",
             "key": "55",
         }
+        assert flow._try_connect_device.await_count == 3
 
         flow._try_connect_device = AsyncMock(side_effect=[False, True])
         assert await flow._check_key_from_cloud(
@@ -735,9 +736,10 @@ async def test_auto_v3_key_success_paths() -> None:
     assert await flow.async_step_auto({CONF_DEVICE: DEVICE_ID}) == "manual"
     assert flow.found_device[CONF_KEY] == "33"
     flow._check_cloud_login.assert_awaited_once_with(force_login=True)
-    assert flow._check_key_from_cloud.await_args_list[-1].kwargs == {
-        "default_key": False,
-    }
+    assert flow._check_key_from_cloud.await_args_list == [
+        call(DEVICE_ID),
+        call(DEVICE_ID, default_key=False),
+    ]
 
 
 async def test_auto_v3_retry_restores_user_cloud_after_preset_fallback() -> None:
@@ -866,7 +868,7 @@ async def test_auto_v3_requires_device_bound_to_account(cloud_name: str) -> None
             "login_mode": "input",
         },
     }
-    flow.cloud = Mock()
+    flow.cloud = Mock(spec=["list_home", "list_appliances"])
     flow.cloud.get_account_device_info = AsyncMock(return_value=None)
     flow._check_key_from_cloud = AsyncMock()
     flow._check_cloud_login = AsyncMock()
@@ -928,6 +930,68 @@ async def test_cloud_device_info_without_cloud_returns_none() -> None:
         )
         is None
     )
+
+
+async def test_cloud_device_info_fallback_lists_owned_devices() -> None:
+    """Use the upstream cloud list API when strict lookup is unavailable."""
+    flow = make_flow()
+    flow.cloud = Mock(spec=["list_home", "list_appliances"])
+    flow.cloud.list_home = AsyncMock(return_value={1: "Home"})
+    flow.cloud.list_appliances = AsyncMock(
+        return_value={DEVICE_ID: {"name": "Device"}},
+    )
+
+    assert await flow._get_cloud_device_info(
+        DEVICE_ID,
+        account_binding_required=True,
+    ) == {"name": "Device"}
+    flow.cloud.list_appliances.assert_awaited_once_with("1")
+
+
+async def test_cloud_device_info_fallback_returns_none_for_missing_device() -> None:
+    """Return no device only after a successful account list."""
+    flow = make_flow()
+    flow.cloud = Mock(spec=["list_home", "list_appliances"])
+    flow.cloud.list_home = AsyncMock(return_value={1: "Home"})
+    flow.cloud.list_appliances = AsyncMock(return_value={})
+
+    assert (
+        await flow._get_cloud_device_info(
+            DEVICE_ID,
+            account_binding_required=True,
+        )
+        is None
+    )
+
+
+@pytest.mark.parametrize("homes", [None, {1: "Home"}])
+async def test_cloud_device_info_fallback_raises_on_list_failure(
+    homes: dict[int, str] | None,
+) -> None:
+    """Raise when the account ownership list cannot be retrieved."""
+    flow = make_flow()
+    flow.cloud = Mock(spec=["list_home", "list_appliances"])
+    flow.cloud.list_home = AsyncMock(return_value=homes)
+    flow.cloud.list_appliances = AsyncMock(return_value=None)
+
+    with pytest.raises(CloudError, match="Unable to verify appliance ownership"):
+        await flow._get_cloud_device_info(
+            DEVICE_ID,
+            account_binding_required=True,
+        )
+
+
+async def test_cloud_device_info_uses_generic_lookup_without_list_api() -> None:
+    """Use the legacy generic lookup for minimal cloud implementations."""
+    flow = make_flow()
+    flow.cloud = Mock(spec=["get_device_info"])
+    flow.cloud.get_device_info = AsyncMock(return_value={"name": "Device"})
+
+    assert await flow._get_cloud_device_info(
+        DEVICE_ID,
+        account_binding_required=True,
+    ) == {"name": "Device"}
+    flow.cloud.get_device_info.assert_awaited_once_with(DEVICE_ID)
 
 
 @pytest.mark.parametrize("cloud_name", ["SmartHome", "美的美居"])
