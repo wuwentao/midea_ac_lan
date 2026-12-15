@@ -284,7 +284,7 @@ async def test_auto_step_routes_tls_device() -> None:
     """async_step_auto dispatches a discovered TLS device to the TLS add path."""
     flow = _flow()
     flow.cloud = Mock()
-    flow.cloud.get_device_info = AsyncMock(return_value=None)
+    flow.cloud.get_account_device_info = AsyncMock(return_value={"model_number": 3})
     flow._check_cloud_login = AsyncMock(return_value=True)  # type: ignore[method-assign]
     with (
         patch.object(
@@ -400,7 +400,7 @@ async def test_auto_step_reprovisions_damaged_tls_certificate() -> None:
     """A damaged TLS record never falls back to classic token/key setup."""
     flow = _flow()
     flow.cloud = Mock()
-    flow.cloud.get_device_info = AsyncMock(return_value=None)
+    flow.cloud.get_account_device_info = AsyncMock(return_value={"model_number": 3})
     storage = {
         CONF_NAME: "Stored TLS device",
         CONF_SUBTYPE: 3,
@@ -439,7 +439,7 @@ async def test_auto_step_merges_partial_cloud_tls_metadata() -> None:
     """Fresh cloud values override stored TLS metadata without erasing fallbacks."""
     flow = _flow()
     flow.cloud = Mock()
-    flow.cloud.get_device_info = AsyncMock(
+    flow.cloud.get_account_device_info = AsyncMock(
         return_value={
             "name": "Cloud TLS device",
             "model_number": None,
