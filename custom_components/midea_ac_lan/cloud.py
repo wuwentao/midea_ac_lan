@@ -414,7 +414,7 @@ class _CloudSender:
         supervisor exactly like a LAN timeout (the probe retries).
 
         """
-        cloud = cast(Any, self._cloud)
+        cloud = cast("Any", self._cloud)
         login_with_backoff = cloud.login_with_backoff
         if not await login_with_backoff():
             return None
