@@ -376,12 +376,16 @@ async def test_cloud_sender_returns_none_when_login_fails() -> None:
     assert cloud.login_with_backoff.await_count == 2
 
 
-async def test_cloud_sender_reauthenticates_after_none_reply() -> None:
-    """Drop a stale session when a send answers None and log in again next time."""
+@pytest.mark.parametrize("auth_code", [40001, 40002, 44001])
+async def test_cloud_sender_reauthenticates_after_auth_error(
+    auth_code: int,
+) -> None:
+    """Drop a stale session only when the cloud reports an auth rejection."""
     cloud = Mock()
     cloud.login_with_backoff = AsyncMock(return_value=True)
     cloud.send_transparent = AsyncMock(side_effect=[b"reply", None, b"reply-2"])
     cloud.invalidate_login = Mock()
+    cloud.last_api_code = auth_code
     sender = cloud_module._CloudSender(cloud, 7)
     assert await sender(b"frame-1") == b"reply"
     # A None reply clears the cached login so the next frame re-authenticates.
@@ -390,6 +394,20 @@ async def test_cloud_sender_reauthenticates_after_none_reply() -> None:
     assert cloud.login_with_backoff.await_count == 3
     cloud.invalidate_login.assert_called_once_with()
     assert cloud.send_transparent.await_count == 3
+
+
+async def test_cloud_sender_keeps_session_for_async_send() -> None:
+    """Business code 1306 means async delivery, not an expired session."""
+    cloud = Mock()
+    cloud.login_with_backoff = AsyncMock(return_value=True)
+    cloud.send_transparent = AsyncMock(side_effect=[None, b"reply"])
+    cloud.invalidate_login = Mock()
+    cloud.last_api_code = 1306
+    sender = cloud_module._CloudSender(cloud, 7)
+    assert await sender(b"frame-1") is None
+    assert await sender(b"frame-2") == b"reply"
+    cloud.invalidate_login.assert_not_called()
+    assert cloud.login_with_backoff.await_count == 2
 
 
 async def test_cloud_sender_delegates_concurrent_login_backoff() -> None:
