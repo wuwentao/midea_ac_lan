@@ -64,14 +64,13 @@ reviews:
   path_instructions:
     - path: "custom_components/midea_ac_lan/manifest.json"
       instructions: >-
-        The midea-lan requirement intentionally alternates between a released
-        wheel/tag and upstream @main. Before an integration release it may use
-        the released version; during development it may switch back to @main so
-        integration PRs can test unreleased midea-lan changes without waiting
-        for a library wheel publication. Treat either form and the release-time
-        transition between them as expected. Do not report @main as an invalid
-        dependency version or require a published release when the integration
-        is using the development baseline.
+        The midea-lan requirement intentionally differs by PR type. Development
+        PRs may use upstream @main so integration changes can test unreleased
+        midea-lan code without waiting for a library wheel publication. Release
+        PRs must use a released midea-lan wheel/tag and must not leave @main in
+        the manifest. Treat the transition between these forms as expected, but
+        enforce the released version on release PRs. Do not report @main as an
+        invalid dependency version on development PRs.
     - path: ".github/renovate.json"
       instructions: >-
         The runtime midea-lan requirement intentionally uses the upstream @main
