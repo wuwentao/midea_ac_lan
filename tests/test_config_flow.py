@@ -1134,6 +1134,8 @@ async def test_manual_connection_success_and_failure() -> None:
     assert result["data"][CONF_TOKEN] == "00"
     assert result["data"][CONF_CLOUD_NAME] == "SmartHome"
     assert result["data"][CONF_SN8] == "12345678"
+    tested_device = flow._try_connect_device.await_args_list[0].args[0]
+    assert tested_device.serial_number == result["data"][CONF_SN]
     flow.hass.async_add_executor_job.assert_any_await(
         flow._save_device_config,
         result["data"],
