@@ -26,7 +26,7 @@ dev = [
   "ruff==0.17.7",
   "mypy==2.4.1",
   "pylint==4.2.0",
-  "pre-commit==4.7.0",
+  "prek",
   # pydantic is required by dev/CI: mypy loads it as a plugin (mypy.ini ->
   # `plugins = pydantic.mypy`), so it must stay installed for `scripts/mypy.sh`.
   "pydantic==2.14.2",
