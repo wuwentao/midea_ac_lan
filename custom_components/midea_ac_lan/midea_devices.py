@@ -4293,9 +4293,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "translation_key": "anion",
                 "name": "Anion",
                 "icon": "mdi:vanish",
-                # msmart-ng maps 0x021E to the B5 anion capability. Keep the
-                # live A0/C0 state readable, but do not expose a writable
-                # switch on firmware that omits this LAN-control capability.
+                # Require the B5 anion capability for this switch.
                 "available_capability": "anion",
             },
             ACAttributes.sound: {
