@@ -62,6 +62,16 @@ reviews:
     - "!custom_components/midea_ac_lan/translations/zh-Hant.json"
 
   path_instructions:
+    - path: "custom_components/midea_ac_lan/manifest.json"
+      instructions: >-
+        The midea-lan requirement intentionally alternates between a released
+        wheel/tag and upstream @main. Before an integration release it may use
+        the released version; during development it may switch back to @main so
+        integration PRs can test unreleased midea-lan changes without waiting
+        for a library wheel publication. Treat either form and the release-time
+        transition between them as expected. Do not report @main as an invalid
+        dependency version or require a published release when the integration
+        is using the development baseline.
     - path: ".github/renovate.json"
       instructions: >-
         The runtime midea-lan requirement intentionally uses the upstream @main
