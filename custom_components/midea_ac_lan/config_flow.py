@@ -1307,6 +1307,14 @@ class MideaLanOptionsFlowHandler(OptionsFlow):
                 self._config_entry.data.get(CONF_MANUFACTURER_CODE),
             ):
                 continue
+            if (
+                device is not None
+                and attribute_config.get("available_capability") is not None
+                and not getattr(device, "capabilities", {}).get(
+                    attribute_config["available_capability"],
+                )
+            ):
+                continue
             attribute_name = (
                 attribute if isinstance(attribute, str) else attribute.value
             )
