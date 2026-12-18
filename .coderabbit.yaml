@@ -62,6 +62,14 @@ reviews:
     - "!custom_components/midea_ac_lan/translations/zh-Hant.json"
 
   path_instructions:
+    - path: ".github/renovate.json"
+      instructions: >-
+        The runtime midea-lan requirement intentionally uses the upstream @main
+        branch during development. This lets integration PRs run against
+        unreleased library changes before a midea-lan wheel is published. Do not
+        report the @main reference as an invalid Renovate version or require a
+        released-tag baseline; the custom manager intentionally matches only
+        released vYYYY... tags and ignores this development reference.
     - path: "custom_components/midea_ac_lan/**/*.py"
       instructions: >-
         This is a thin Home Assistant glue layer; all device protocol, discovery,
