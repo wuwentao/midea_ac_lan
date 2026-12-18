@@ -10,13 +10,17 @@
       "customType": "regex",
       "fileMatch": ["^custom_components/midea_ac_lan/manifest\\.json$"],
       "matchStrings": [
-        "midea-lan@git\\+https://github\\.com/(?<depName>wuwentao/midea-lan)\\.git@(?<currentValue>[^\\\"]+)"
+        "midea-lan@git\\+https://github\\.com/(?<depName>wuwentao/midea-lan)\\.git@(?<currentValue>v\\d+(?:\\.\\d+){1,2})"
       ],
       "datasourceTemplate": "github-tags",
       "versioningTemplate": "loose"
     }
   ],
   "packageRules": [
+    {
+      "matchPackageNames": ["homeassistant"],
+      "enabled": false
+    },
     {
       "matchPackageNames": ["*"],
       "addLabels": ["dependencies"]
