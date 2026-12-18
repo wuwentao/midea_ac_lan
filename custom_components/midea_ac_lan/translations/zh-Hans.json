@@ -4964,6 +4964,9 @@
       "ieco": {
         "name": "iECO 节能"
       },
+      "cool_power_saving": {
+        "name": "酷省电"
+      },
       "sound": {
         "name": "Sound"
       },
