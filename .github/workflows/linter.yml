@@ -11,6 +11,8 @@ jobs:
   build:
     name: Lint
     runs-on: ${{ matrix.os }}
+    env:
+      PREK_HOME: ${{ github.workspace }}/.prek-cache
     strategy:
       matrix:
         # python-version: ["3.12", "3.13", "3.14"]
@@ -45,7 +47,7 @@ jobs:
       - name: Cache prek
         uses: actions/cache@v6
         with:
-          path: ~/.cache/prek
+          path: .prek-cache
           key: >-
             prek-${{ runner.os }}-py${{ matrix.python-version }}-${{
             hashFiles('.pre-commit-config.yaml') }}
