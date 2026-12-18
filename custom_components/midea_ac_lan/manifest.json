@@ -14,7 +14,7 @@
     "midealan"
   ],
   "requirements": [
-    "midea-lan@git+https://github.com/wuwentao/midea-lan.git@main"
+    "midea-lan@git+https://github.com/wuwentao/midea-lan.git@feat/x26-light-controls"
   ],
   "version": "2026.12.0"
 }
