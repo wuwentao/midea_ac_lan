@@ -1245,6 +1245,12 @@
       },
       "target_temperature": {
         "name": "Zieltemperatur"
+      },
+      "main_light_brightness": {
+        "name": "Main Light Brightness"
+      },
+      "night_light_brightness": {
+        "name": "Night Light Brightness"
       }
     },
     "select": {
