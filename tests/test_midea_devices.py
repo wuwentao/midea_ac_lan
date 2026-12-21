@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Any, cast
+from typing import cast
 
 import homeassistant.const as ha_const
 import pytest
@@ -137,7 +137,7 @@ def test_x44_translations_cover_every_locale() -> None:
 def test_ed_water_output_switch_is_limited_to_verified_model() -> None:
     """Expose faucet control only to the verified model and subtype."""
     entities = cast(
-        "dict[EDAttributes, dict[str, Any]]",
+        "dict[EDAttributes, dict[str, object]]",
         MIDEA_DEVICES[DeviceType.ED]["entities"],
     )
     config = entities[EDAttributes.water_output]
