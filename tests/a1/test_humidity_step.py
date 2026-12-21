@@ -44,11 +44,11 @@ def test_a1_humidifier_rounds_custom_humidity_step(
     device.set_attribute.assert_called_once_with("target_humidity", expected)
 
 
-def test_a1_humidifier_clamps_custom_step_to_maximum(
+def test_a1_humidifier_uses_highest_valid_custom_step(
     device_factory: DeviceFactory,
     install_config: InstallConfig,
 ) -> None:
-    """Keep a large custom step from sending above the A1 maximum."""
+    """Keep a rounded custom step within the A1 range and step size."""
     install_config({"main": {"type": Platform.HUMIDIFIER}}, DeviceType.A1)
     device, _ = device_factory(device_type=DeviceType.A1)
     device.humidity_step = 10.0
@@ -56,4 +56,4 @@ def test_a1_humidifier_clamps_custom_step_to_maximum(
 
     entity.set_humidity(85)
 
-    device.set_attribute.assert_called_once_with("target_humidity", 85)
+    device.set_attribute.assert_called_once_with("target_humidity", 80)

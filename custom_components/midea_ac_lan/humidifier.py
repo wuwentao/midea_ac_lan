@@ -111,11 +111,13 @@ class MideaHumidifier(MideaEntity, HumidifierEntity):
         """Midea Humidifier set humidity."""
         step = self.target_humidity_step
         if step > 1:
-            humidity = int((humidity / step) + 0.5) * int(step)
-            humidity = max(
-                int(self.min_humidity),
-                min(int(self.max_humidity), humidity),
-            )
+            step_value = int(step)
+            humidity = int((humidity / step_value) + 0.5) * step_value
+            minimum = int(self.min_humidity)
+            maximum = int(self.max_humidity)
+            first_valid_step = ((minimum + step_value - 1) // step_value) * step_value
+            last_valid_step = (maximum // step_value) * step_value
+            humidity = max(first_valid_step, min(last_valid_step, humidity))
         self._device.set_attribute("target_humidity", humidity)
 
     def set_mode(self, mode: str) -> None:
