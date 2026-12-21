@@ -112,13 +112,32 @@
 
 ### 空调功耗分析方法
 
+> **需要硬件支持：** 这些功耗属性依赖空调内置的额外计量硬件，并不是纯软件
+> 功能，也不是所有型号都支持。启用前请确认你的空调硬件和美的美居/云端应用
+> 确实能上报这些数据。如果这些属性始终为 `0`、不可用，或美的美居/云端应用
+> 也不提供对应功能，请在 `midea_ac_lan` 中移除或禁用该设备的这些属性。
+
 空调功耗数据有 5 种不同的解析方式，但无法预先判断哪一种适合你的设备。如果
-功率或能耗数据看起来不正确，可以尝试切换其它方法。
+解析方式只会改变已上报字节的解码方式，无法为不具备计量硬件的设备增加功耗支持。
+请先确认硬件和美的美居/云端应用支持，再尝试切换其它方法。
 
 默认值：`1`
 
-支持的值：`1`（二进制）、`2`（BCD）、`3`（100 进制）、`12`（类似 `2`，但能耗
-值额外除以 `10`）、`101`（能耗值使用 BCD，实时功率使用二进制）。
+下面的方法仅适用于 C1 分组 `0x44` 的能耗和实时功率字段，不适用于 AC A5
+通知报文。库会直接将 A5 的 `realtime_power` 解码为瓦特，且不会对其使用
+`power_analysis_method`。
+
+|    值 | 能耗解码                            | 实时功率解码 |
+| ----: | ----------------------------------- | ------------ |
+|   `1` | BCD（每个解码单位 `0.01 kWh`）      | BCD          |
+|   `2` | 二进制（每个解码单位 `0.1 kWh`）    | 二进制       |
+|   `3` | 100 进制（每个解码单位 `0.01 kWh`） | 100 进制     |
+|  `12` | 二进制（每个解码单位 `0.01 kWh`）   | 二进制       |
+| `101` | BCD（每个解码单位 `0.01 kWh`）      | 二进制       |
+
+模式 `12` 与模式 `2` 一样使用二进制解码，但最终能耗单位为每个解码单位
+`0.01 kWh`，是模式 `2` 的 `0.1 kWh` 的十分之一。实时功率单位为每个解码
+单位 `0.1 W`。
 
 ```json
 { "power_analysis_method": 2 }
@@ -152,6 +171,8 @@
 | sensor.{DEVICEID}\_total_energy_consumption    | sensor        | Total Energy Consumption                  | 总能耗                       |
 | sensor.{DEVICEID}\_current_energy_consumption  | sensor        | Current Energy Consumption                | 当前能耗                     |
 | sensor.{DEVICEID}\_realtime_power              | sensor        | Realtime Power                            | 实时功率                     |
+| sensor.{DEVICEID}\_pmv                         | sensor        | PMV (Predicted Mean Vote)                 | PMV（预测平均投票）          |
+| sensor.{DEVICEID}\_error_code                  | sensor        | Error Code                                | 错误代码                     |
 | sensor.{DEVICEID}\_compressor_frequency        | sensor        | Compressor Frequency                      | 压缩机频率                   |
 | sensor.{DEVICEID}\_target_compressor_frequency | sensor        | Target Compressor Frequency               | 压缩机目标频率               |
 | sensor.{DEVICEID}\_compressor_current          | sensor        | Compressor Current                        | 压缩机电流                   |
@@ -176,6 +197,7 @@
 | select.{DEVICEID}\_fresh_air_mode              | select        | Fresh Air Speed                           | 新风风速                     |
 | select.{DEVICEID}\_fresh_air_exhaust_mode      | select        | Fresh Air Exhaust Speed                   | 排风风速                     |
 | select.{DEVICEID}\_aux_heat_mode               | select        | Aux Heat Mode                             | 电辅热模式                   |
+| switch.{DEVICEID}\_anion                       | switch        | Anion (Ionizer)                           | 负离子                       |
 | switch.{DEVICEID}\_aux_heating                 | switch        | Aux Heating                               | 电辅热                       |
 | switch.{DEVICEID}\_boost_mode                  | switch        | Boost Mode                                | 强劲模式                     |
 | switch.{DEVICEID}\_breezeless                  | switch        | Breezeless                                | 无风感                       |
@@ -191,7 +213,9 @@
 | switch.{DEVICEID}\_power                       | switch        | Power                                     | 电源开关                     |
 | switch.{DEVICEID}\_screen_display              | switch        | Screen Display                            | 屏幕显示                     |
 | switch.{DEVICEID}\_screen_display_alternate    | switch        | Screen Display Alternate                  | 屏幕显示备用开关             |
+| switch.{DEVICEID}\_self_clean                  | switch        | Self Clean                                | 自清洁                       |
 | switch.{DEVICEID}\_smart_eye                   | switch        | Smart Eye                                 | 智慧眼                       |
+| switch.{DEVICEID}\_sound                       | switch        | Sound                                     | 声音                         |
 | switch.{DEVICEID}\_swing_horizontal            | switch        | Swing Horizontal                          | 水平摆风                     |
 | switch.{DEVICEID}\_swing_vertical              | switch        | Swing Vertical                            | 垂直摆风                     |
 | switch.{DEVICEID}\_wind_lr_angle               | select        | Airflow Horizontal                        | 水平出风                     |

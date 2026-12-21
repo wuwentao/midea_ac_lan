@@ -126,15 +126,37 @@ them to use the auto-detected set.
 
 ### Power consumption analysis method
 
+> **Hardware support required:** These power-consumption attributes depend on
+> additional metering hardware in the AC. They are not software-only features
+> and are not supported by every model. Confirm that your appliance and the
+> Midea Cloud app report these values before enabling them. If the attributes
+> always report `0`, remain unavailable, or are not available in the Midea Cloud
+> app, remove or disable them in `midea_ac_lan` for that appliance.
+
 There are 5 different methods to decode the consumption of an AC, but we don't
-know which is right for your device. If the power and/or energy consumption data
-looks incorrect, try another method.
+know which is right for your device. The method only changes how reported bytes
+are decoded; it cannot add metering support that the hardware does not provide.
+If the power and/or energy consumption data looks incorrect, first confirm
+hardware and Midea Cloud support, then try another method.
 
 Default mode: `1`
 
-Supported values: `1` (binary), `2` (BCD), `3` (base/radix 100), `12` (BCD like
-`2`, but with an additional `/10` divider for the energy values), `101` (BCD
-energy values with binary real-time power).
+The methods below apply to the C1 group `0x44` energy and real-time power
+fields. They do not apply to AC A5 notification frames: the library decodes an
+A5 `realtime_power` value directly in watts and does not use
+`power_analysis_method` for it.
+
+| Value | Energy decoding                  | Real-time power decoding |
+| ----: | -------------------------------- | ------------------------ |
+|   `1` | BCD (`0.01 kWh/unit`)            | BCD                      |
+|   `2` | Binary (`0.1 kWh/unit`)          | Binary                   |
+|   `3` | Base/radix 100 (`0.01 kWh/unit`) | Base/radix 100           |
+|  `12` | Binary (`0.01 kWh/unit`)         | Binary                   |
+| `101` | BCD (`0.01 kWh/unit`)            | Binary                   |
+
+Mode `12` uses the binary decoder like mode `2`, but its final energy scale is
+`0.01 kWh` per decoded unit, one tenth of mode `2`'s `0.1 kWh` scale. Real-time
+power uses `0.1 W` per decoded unit.
 
 ```json
 { "power_analysis_method": 2 }
@@ -160,7 +182,6 @@ Known settings:
 | EntityID                                       | Class         | Description                               |
 | ---------------------------------------------- | ------------- | ----------------------------------------- |
 | sensor.{DEVICEID}\_full_dust                   | binary_sensor | Full of Dust                              |
-| sensor.{DEVICEID}\_self_clean_active           | binary_sensor | Self Clean Active                         |
 | sensor.{DEVICEID}\_indoor_humidity             | sensor        | Indoor humidity                           |
 | binary_sensor.{DEVICEID}\_humidify             | binary_sensor | Humidify                                  |
 | sensor.{DEVICEID}\_target_humidity             | sensor        | Target Humidity                           |
