@@ -4901,6 +4901,9 @@
       "water_way": {
         "name": "Put vode"
       },
+      "water_output": {
+        "name": "Ispuštanje vode"
+      },
       "screen_display": {
         "name": "Prikaz zaslona"
       },

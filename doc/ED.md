@@ -136,11 +136,12 @@ This is a display priority, not a guarantee that device flags are exclusive.
 
 ##### Switches
 
-| EntityID                      | Class  | Description                                      |
-| ----------------------------- | ------ | ------------------------------------------------ |
-| switch.{DEVICEID}\_wash       | switch | Start a filter wash cycle (fixed 60 s duration). |
-| switch.{DEVICEID}\_antifreeze | switch | Toggle antifreeze protection.                    |
-| switch.{DEVICEID}\_heat       | switch | Turn the heating on or off.                      |
+| EntityID                        | Class  | Description                                             |
+| ------------------------------- | ------ | ------------------------------------------------------- |
+| switch.{DEVICEID}\_wash         | switch | Start a filter wash cycle (fixed 60 s duration).        |
+| switch.{DEVICEID}\_antifreeze   | switch | Toggle antifreeze protection.                           |
+| switch.{DEVICEID}\_heat         | switch | Turn the heating on or off.                             |
+| switch.{DEVICEID}\_water_output | switch | Start or stop water output on model 632009GC/subtype 0. |
 
 ##### Select
 

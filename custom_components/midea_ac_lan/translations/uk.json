@@ -4901,6 +4901,9 @@
       "water_way": {
         "name": "Шлях води"
       },
+      "water_output": {
+        "name": "Подача води"
+      },
       "screen_display": {
         "name": "Відображення на екрані"
       },

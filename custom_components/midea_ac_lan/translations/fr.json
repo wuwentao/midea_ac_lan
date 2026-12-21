@@ -4864,6 +4864,9 @@
       "water_way": {
         "name": "Voie d'eau"
       },
+      "water_output": {
+        "name": "Sortie d'eau"
+      },
       "screen_display": {
         "name": "Screen Display"
       },

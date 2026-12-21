@@ -162,6 +162,8 @@ FRESH_AIR_EXHAUST_SPEED = "fresh_air_exhaust_speed"
 ED_TEA_BAR_SUBTYPES = [395]
 ED_TEA_BAR_MODELS = ["63000622"]
 ED_TEA_BAR_DEVICES = [(ED_TEA_BAR_MODELS[0], ED_TEA_BAR_SUBTYPES[0])]
+ED_WATER_OUTPUT_SUBTYPES = [0]
+ED_WATER_OUTPUT_MODELS = ["632009GC"]
 ED_SOFT_WATER_SUBTYPES = [703]
 BF_WORK_MODES = list(BF_WORK_MODE_MAP)
 BF_FIRE_POWERS = list(BFFirePower.__members__)
@@ -11593,6 +11595,16 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "name": "Out Water",
                 "icon": "mdi:water-pump",
                 "device_class": BinarySensorDeviceClass.RUNNING,
+            },
+            EDAttributes.water_output: {
+                "type": Platform.SWITCH,
+                "translation_key": "water_output",
+                "name": "Water Output",
+                "icon": "mdi:water-pump",
+                "default": True,
+                "required_attribute": EDAttributes.water_output,
+                "models": ED_WATER_OUTPUT_MODELS,
+                "subtypes": ED_WATER_OUTPUT_SUBTYPES,
             },
             EDAttributes.out_hot_water: {
                 "type": Platform.BINARY_SENSOR,

@@ -4901,6 +4901,9 @@
       "water_way": {
         "name": "Cesta vody"
       },
+      "water_output": {
+        "name": "Výdej vody"
+      },
       "screen_display": {
         "name": "Displej"
       },

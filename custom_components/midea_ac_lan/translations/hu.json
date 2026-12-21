@@ -4864,6 +4864,9 @@
       "water_way": {
         "name": "Vízi út"
       },
+      "water_output": {
+        "name": "Vízadagolás"
+      },
       "screen_display": {
         "name": "Screen Display"
       },

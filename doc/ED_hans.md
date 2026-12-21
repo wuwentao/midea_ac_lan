@@ -133,11 +133,12 @@
 
 ##### 开关
 
-| EntityID                      | 类型   | 名称        | 描述                         |
-| ----------------------------- | ------ | ----------- | ---------------------------- |
-| switch.{DEVICEID}\_wash       | switch | Filter Wash | 启动滤芯冲洗（固定 60 秒）。 |
-| switch.{DEVICEID}\_antifreeze | switch | Antifreeze  | 切换防冻保护。               |
-| switch.{DEVICEID}\_heat       | switch | Heat        | 开启/关闭加热功能。          |
+| EntityID                        | 类型   | 名称         | 描述                                    |
+| ------------------------------- | ------ | ------------ | --------------------------------------- |
+| switch.{DEVICEID}\_wash         | switch | Filter Wash  | 启动滤芯冲洗（固定 60 秒）。            |
+| switch.{DEVICEID}\_antifreeze   | switch | Antifreeze   | 切换防冻保护。                          |
+| switch.{DEVICEID}\_heat         | switch | Heat         | 开启/关闭加热功能。                     |
+| switch.{DEVICEID}\_water_output | switch | Water Output | 控制 632009GC（子型号 0）净水机的出水。 |
 
 ##### 下拉选择
 

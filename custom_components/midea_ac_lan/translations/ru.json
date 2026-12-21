@@ -4864,6 +4864,9 @@
       "water_way": {
         "name": "Водный путь"
       },
+      "water_output": {
+        "name": "Подача воды"
+      },
       "screen_display": {
         "name": "Screen Display"
       },

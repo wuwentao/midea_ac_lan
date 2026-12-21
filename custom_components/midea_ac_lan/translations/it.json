@@ -4858,6 +4858,9 @@
       "water_way": {
         "name": "Circuito Acqua"
       },
+      "water_output": {
+        "name": "Erogazione dell'acqua"
+      },
       "screen_display": {
         "name": "Display Schermo"
       },

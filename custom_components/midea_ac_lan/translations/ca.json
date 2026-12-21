@@ -4901,6 +4901,9 @@
       "water_way": {
         "name": "Via de l'aigua"
       },
+      "water_output": {
+        "name": "Sortida d'aigua"
+      },
       "screen_display": {
         "name": "Visualització de la pantalla"
       },

@@ -4901,6 +4901,9 @@
       "water_way": {
         "name": "Obieg wody"
       },
+      "water_output": {
+        "name": "Wydawanie wody"
+      },
       "screen_display": {
         "name": "Wyświetlacz"
       },

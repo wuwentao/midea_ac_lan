@@ -4901,6 +4901,9 @@
       "water_way": {
         "name": "給水経路"
       },
+      "water_output": {
+        "name": "出水制御"
+      },
       "screen_display": {
         "name": "画面表示"
       },

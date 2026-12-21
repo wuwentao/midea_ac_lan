@@ -4901,6 +4901,9 @@
       "water_way": {
         "name": "급수 방식"
       },
+      "water_output": {
+        "name": "물 출수"
+      },
       "screen_display": {
         "name": "화면 표시"
       },

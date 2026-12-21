@@ -4867,6 +4867,9 @@
       "water_way": {
         "name": "Vodná cesta"
       },
+      "water_output": {
+        "name": "Výdaj vody"
+      },
       "screen_display": {
         "name": "Screen Display"
       },
