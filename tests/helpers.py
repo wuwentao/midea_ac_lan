@@ -64,6 +64,7 @@ def device_factory() -> DeviceFactory:
         device.subtype = subtype
         device.available = available
         device.attributes = values
+        device.humidity_step = 1.0
         device.mac = "AABBCCDDEEFF"
         device.serial_number = "00000000000000000000000000000000"
 

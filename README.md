@@ -281,6 +281,19 @@ Example
 { "refresh_interval": 15, "fan_speed": 100 }
 ```
 
+For A1 dehumidifiers whose target humidity changes in 5% increments, add
+`humidity_step` to the Customize JSON:
+
+```json
+{ "humidity_step": 5 }
+```
+
+The default is 1%. With a step of 5, the library rounds outgoing target
+humidity commands to the nearest whole 5% value (for example, 53% becomes
+55% and 52% becomes 50%). This is useful for Midea Cube models described in
+[issue #570](https://github.com/wuwentao/midea_ac_lan/issues/570); only enable it
+when the appliance accepts 5% target-humidity values.
+
 Climate entities no longer expose the full device telemetry dictionary by
 default because it can create a recorder row on every refresh. To temporarily
 restore the legacy attributes for a device, add the explicit boolean option

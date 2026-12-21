@@ -72,6 +72,11 @@ class MideaHumidifier(MideaEntity, HumidifierEntity):
         return cast("float", self._device.get_attribute("target_humidity"))
 
     @property
+    def target_humidity_step(self) -> float:
+        """Midea Humidifier target humidity step."""
+        return 1.0
+
+    @property
     def mode(self) -> str:
         """Midea Humidifier mode."""
         return cast("str", self._device.get_attribute("mode"))
@@ -94,6 +99,7 @@ class MideaHumidifier(MideaEntity, HumidifierEntity):
         # For other devices (like FD), assume 100 or more means the tank is full.
         if self._device.device_type == DeviceType.A1:
             attrs["tank_full"] = self._device.get_attribute("tank_full")
+            attrs["humidity_step"] = self.target_humidity_step
         else:
             attrs["tank_full"] = (
                 isinstance(tank, (int, float)) and tank >= TANK_FULL_LEVEL
@@ -103,6 +109,9 @@ class MideaHumidifier(MideaEntity, HumidifierEntity):
 
     def set_humidity(self, humidity: int) -> None:
         """Midea Humidifier set humidity."""
+        step = self.target_humidity_step
+        if step > 1:
+            humidity = int((humidity / step) + 0.5) * int(step)
         self._device.set_attribute("target_humidity", humidity)
 
     def set_mode(self, mode: str) -> None:
@@ -146,6 +155,11 @@ class MideaA1Humidifier(MideaHumidifier):
         self._attr_max_humidity: float = 85
         self._attr_device_class = HumidifierDeviceClass.DEHUMIDIFIER
         self._attr_supported_features = HumidifierEntityFeature.MODES
+
+    @property
+    def target_humidity_step(self) -> float:
+        """Midea A1 target humidity step from library customization."""
+        return float(self._device.humidity_step)
 
 
 class MideaFDHumidifier(MideaHumidifier):

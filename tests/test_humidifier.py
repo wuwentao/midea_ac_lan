@@ -98,6 +98,7 @@ def test_humidifier_properties_and_commands(
     assert entity.is_on
     assert entity._attr_min_humidity == 35
     assert entity._attr_max_humidity == 85
+    assert entity.target_humidity_step == pytest.approx(1.0)
     assert entity._attr_device_class is device_class
     assert entity._attr_supported_features is HumidifierEntityFeature.MODES
     entity.set_humidity(60)
@@ -112,6 +113,42 @@ def test_humidifier_properties_and_commands(
     ]
     values["power"] = False
     assert not entity.is_on
+
+
+def test_a1_humidifier_exposes_custom_humidity_step(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Expose the A1 library customization for diagnostics and future HA UI use."""
+    install_config({"main": {"type": Platform.HUMIDIFIER}}, DeviceType.A1)
+    device, _ = device_factory(device_type=DeviceType.A1)
+    device.humidity_step = 5.0
+
+    entity = MideaA1Humidifier(device, "main")
+
+    assert entity.target_humidity_step == pytest.approx(5.0)
+    assert entity.extra_state_attributes["humidity_step"] == pytest.approx(5.0)
+
+
+@pytest.mark.parametrize(
+    ("requested", "expected"),
+    [(51, 50), (52, 50), (53, 55), (54, 55), (58, 60)],
+)
+def test_a1_humidifier_rounds_custom_humidity_step(
+    requested: int,
+    expected: int,
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Send only whole-step target humidity values to the A1 library."""
+    install_config({"main": {"type": Platform.HUMIDIFIER}}, DeviceType.A1)
+    device, _ = device_factory(device_type=DeviceType.A1)
+    device.humidity_step = 5.0
+    entity = MideaA1Humidifier(device, "main")
+
+    entity.set_humidity(requested)
+
+    device.set_attribute.assert_called_once_with("target_humidity", expected)
 
 
 def test_update_state_attached_and_detached(
