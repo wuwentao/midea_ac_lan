@@ -141,13 +141,18 @@ hardware and Midea Cloud support, then try another method.
 
 Default mode: `1`
 
-| Value | Energy values          | Real-time power |
-| ----: | ---------------------- | --------------- |
-|   `1` | Binary                 | Binary          |
-|   `2` | BCD                    | BCD             |
-|   `3` | Base/radix 100         | Base/radix 100  |
-|  `12` | BCD, then divide by 10 | BCD             |
-| `101` | BCD                    | Binary          |
+| Value | Energy decoding | Real-time power decoding |
+| ----: | --------------- | ------------------------ |
+|   `1` | BCD             | BCD                      |
+|   `2` | Binary          | Binary                   |
+|   `3` | Base/radix 100  | Base/radix 100           |
+|  `12` | Binary, `/10`   | Binary                   |
+| `101` | BCD             | Binary                   |
+
+Mode `12` uses the binary decoder like mode `2`, with an additional `/10`
+divider for the energy values. The parser applies the normal scale factors
+after decoding: energy is generally in `0.01 kWh` units, except mode `2`
+(`0.1 kWh`), while real-time power uses `0.1 W` units.
 
 ```json
 { "power_analysis_method": 2 }
@@ -173,7 +178,6 @@ Known settings:
 | EntityID                                       | Class         | Description                               |
 | ---------------------------------------------- | ------------- | ----------------------------------------- |
 | sensor.{DEVICEID}\_full_dust                   | binary_sensor | Full of Dust                              |
-| sensor.{DEVICEID}\_self_clean_active           | binary_sensor | Self Clean Active                         |
 | sensor.{DEVICEID}\_indoor_humidity             | sensor        | Indoor humidity                           |
 | binary_sensor.{DEVICEID}\_humidify             | binary_sensor | Humidify                                  |
 | sensor.{DEVICEID}\_target_humidity             | sensor        | Target Humidity                           |

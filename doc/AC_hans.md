@@ -123,13 +123,17 @@
 
 默认值：`1`
 
-|    值 | 能耗值         | 实时功率 |
-| ----: | -------------- | -------- |
-|   `1` | 二进制         | 二进制   |
-|   `2` | BCD            | BCD      |
-|   `3` | 100 进制       | 100 进制 |
-|  `12` | BCD，再除以 10 | BCD      |
-| `101` | BCD            | 二进制   |
+|    值 | 能耗解码          | 实时功率解码 |
+| ----: | ----------------- | ------------ |
+|   `1` | BCD               | BCD          |
+|   `2` | 二进制            | 二进制       |
+|   `3` | 100 进制          | 100 进制     |
+|  `12` | 二进制，再除以 10 | 二进制       |
+| `101` | BCD               | 二进制       |
+
+模式 `12` 与模式 `2` 一样使用二进制解码，但能耗值会额外除以 `10`。解码后，
+解析器通常以 `0.01 kWh` 为能耗单位；模式 `2` 使用 `0.1 kWh`，实时功率使用
+`0.1 W`。
 
 ```json
 { "power_analysis_method": 2 }
@@ -155,7 +159,6 @@
 | EntityID                                       | 类型          | 名称                                      | 描述                         |
 | ---------------------------------------------- | ------------- | ----------------------------------------- | ---------------------------- |
 | sensor.{DEVICEID}\_full_dust                   | binary_sensor | Full of Dust                              | 尘满                         |
-| sensor.{DEVICEID}\_self_clean_active           | binary_sensor | Self Clean Active                         | 自清洁运行中                 |
 | sensor.{DEVICEID}\_indoor_humidity             | sensor        | Indoor humidity                           | 湿度                         |
 | binary_sensor.{DEVICEID}\_humidify             | binary_sensor | Humidify                                  | 加湿                         |
 | sensor.{DEVICEID}\_target_humidity             | sensor        | Target Humidity                           | 目标湿度                     |
