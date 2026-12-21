@@ -141,6 +141,11 @@ hardware and Midea Cloud support, then try another method.
 
 Default mode: `1`
 
+The methods below apply to the C1 group `0x44` energy and real-time power
+fields. They do not apply to AC A5 notification frames: the library decodes an
+A5 `realtime_power` value directly in watts and does not use
+`power_analysis_method` for it.
+
 | Value | Energy decoding                  | Real-time power decoding |
 | ----: | -------------------------------- | ------------------------ |
 |   `1` | BCD (`0.01 kWh/unit`)            | BCD                      |
