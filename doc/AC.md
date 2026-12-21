@@ -126,15 +126,28 @@ them to use the auto-detected set.
 
 ### Power consumption analysis method
 
+> **Hardware support required:** These power-consumption attributes depend on
+> additional metering hardware in the AC. They are not software-only features
+> and are not supported by every model. Confirm that your appliance and the
+> Midea Cloud app report these values before enabling them. If the attributes
+> always report `0`, remain unavailable, or are not available in the Midea Cloud
+> app, remove or disable them in `midea_ac_lan` for that appliance.
+
 There are 5 different methods to decode the consumption of an AC, but we don't
-know which is right for your device. If the power and/or energy consumption data
-looks incorrect, try another method.
+know which is right for your device. The method only changes how reported bytes
+are decoded; it cannot add metering support that the hardware does not provide.
+If the power and/or energy consumption data looks incorrect, first confirm
+hardware and Midea Cloud support, then try another method.
 
 Default mode: `1`
 
-Supported values: `1` (binary), `2` (BCD), `3` (base/radix 100), `12` (BCD like
-`2`, but with an additional `/10` divider for the energy values), `101` (BCD
-energy values with binary real-time power).
+| Value | Energy values          | Real-time power |
+| ----: | ---------------------- | --------------- |
+|   `1` | Binary                 | Binary          |
+|   `2` | BCD                    | BCD             |
+|   `3` | Base/radix 100         | Base/radix 100  |
+|  `12` | BCD, then divide by 10 | BCD             |
+| `101` | BCD                    | Binary          |
 
 ```json
 { "power_analysis_method": 2 }
