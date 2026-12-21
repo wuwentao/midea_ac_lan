@@ -141,18 +141,17 @@ hardware and Midea Cloud support, then try another method.
 
 Default mode: `1`
 
-| Value | Energy decoding | Real-time power decoding |
-| ----: | --------------- | ------------------------ |
-|   `1` | BCD             | BCD                      |
-|   `2` | Binary          | Binary                   |
-|   `3` | Base/radix 100  | Base/radix 100           |
-|  `12` | Binary, `/10`   | Binary                   |
-| `101` | BCD             | Binary                   |
+| Value | Energy decoding                  | Real-time power decoding |
+| ----: | -------------------------------- | ------------------------ |
+|   `1` | BCD (`0.01 kWh/unit`)            | BCD                      |
+|   `2` | Binary (`0.1 kWh/unit`)          | Binary                   |
+|   `3` | Base/radix 100 (`0.01 kWh/unit`) | Base/radix 100           |
+|  `12` | Binary (`0.01 kWh/unit`)         | Binary                   |
+| `101` | BCD (`0.01 kWh/unit`)            | Binary                   |
 
-Mode `12` uses the binary decoder like mode `2`, with an additional `/10`
-divider for the energy values. The parser applies the normal scale factors
-after decoding: energy is generally in `0.01 kWh` units, except mode `2`
-(`0.1 kWh`), while real-time power uses `0.1 W` units.
+Mode `12` uses the binary decoder like mode `2`, but its final energy scale is
+`0.01 kWh` per decoded unit, one tenth of mode `2`'s `0.1 kWh` scale. Real-time
+power uses `0.1 W` per decoded unit.
 
 ```json
 { "power_analysis_method": 2 }
