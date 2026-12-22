@@ -222,6 +222,64 @@ async def update_listener(hass: HomeAssistant, config_entry: ConfigEntry) -> Non
     await hass.config_entries.async_reload(config_entry.entry_id)
 
 
+async def _async_apply_service_attribute(
+    hass: HomeAssistant,
+    device_id: int,
+    dev: MideaDevice,
+    requested_attr: str,
+    value: bool | int | str,
+) -> None:
+    """Validate and forward one set_attribute service call."""
+    attr = _ATTRIBUTE_ALIASES.get(dev.device_type, {}).get(
+        requested_attr,
+        requested_attr,
+    )
+    if attr == "fan_speed" and value == "auto":
+        value = 102
+    item = None
+    if dev_ := MIDEA_DEVICES.get(dev.device_type):
+        item = cast("dict", dev_["entities"]).get(attr)
+    if item is not None and not supports_device(
+        dev.model,
+        dev.subtype,
+        item,
+        dev.manufacturer_code,
+    ):
+        _LOGGER.error(
+            "Appliance [%s] does not support attribute %s",
+            device_id,
+            requested_attr,
+        )
+        return
+    if item is not None and item.get("type") in EXTRA_SWITCH:
+        if item.get("off_only_when_active"):
+            await hass.async_add_executor_job(
+                set_guarded_mode_attribute,
+                dev,
+                item.get("attribute", attr),
+                item.get("state_attribute", attr),
+                value,
+                item,
+            )
+        elif dev.device_type == DeviceType.CA:
+            await dev.async_set_attribute(
+                attr=item.get("attribute", attr),
+                value=value,
+            )
+        else:
+            dev.set_attribute(attr=item.get("attribute", attr), value=value)
+    elif (
+        dev.device_type == DeviceType.AC and attr == "fan_speed" and value in range(103)
+    ):
+        dev.set_attribute(attr=attr, value=value)
+    else:
+        _LOGGER.error(
+            "Appliance [%s] has no attribute %s or value is invalid",
+            device_id,
+            requested_attr,
+        )
+
+
 async def async_setup(
     hass: HomeAssistant,
     _config: ConfigType,
@@ -258,48 +316,15 @@ async def async_setup(
     async def service_set_attribute(service: Any) -> None:  # ruff:ignore[any-type]
         """Set service attribute func."""
         device_id: int = service.data["device_id"]
-        requested_attr = service.data["attribute"]
-        value = service.data["value"]
         dev: MideaDevice = hass.data[DOMAIN][DEVICES].get(device_id)
         if dev:
-            attr = _ATTRIBUTE_ALIASES.get(dev.device_type, {}).get(
-                requested_attr,
-                requested_attr,
+            await _async_apply_service_attribute(
+                hass,
+                device_id,
+                dev,
+                service.data["attribute"],
+                service.data["value"],
             )
-            if attr == "fan_speed" and value == "auto":
-                value = 102
-            item = None
-            if dev_ := MIDEA_DEVICES.get(dev.device_type):
-                item = cast("dict", dev_["entities"]).get(attr)
-            if item is not None and item.get("type") in EXTRA_SWITCH:
-                if item.get("off_only_when_active"):
-                    await hass.async_add_executor_job(
-                        set_guarded_mode_attribute,
-                        dev,
-                        item.get("attribute", attr),
-                        item.get("state_attribute", attr),
-                        value,
-                        item,
-                    )
-                elif dev.device_type == DeviceType.CA:
-                    await dev.async_set_attribute(
-                        attr=item.get("attribute", attr),
-                        value=value,
-                    )
-                else:
-                    dev.set_attribute(attr=item.get("attribute", attr), value=value)
-            elif (
-                dev.device_type == DeviceType.AC
-                and attr == "fan_speed"
-                and value in range(103)
-            ):
-                dev.set_attribute(attr=attr, value=value)
-            else:
-                _LOGGER.error(
-                    "Appliance [%s] has no attribute %s or value is invalid",
-                    device_id,
-                    requested_attr,
-                )
 
     def service_send_command(service: Any) -> None:  # ruff:ignore[any-type]
         """Send command to service func."""

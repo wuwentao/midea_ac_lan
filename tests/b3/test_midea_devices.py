@@ -67,13 +67,24 @@ def test_b3_control_entities_restricted_to_calibrated_model() -> None:
         assert supports_device("0090Q15S", 99, config) is False
 
 
-def test_b3_middle_compartment_excluded_on_calibrated_model() -> None:
-    """The six middle-compartment entities are excluded on 0090Q15S subtype 3."""
+def test_b3_middle_compartment_entities_are_opt_in() -> None:
+    """Middle-compartment entities stay opt-in so setup never removes entries."""
     entities = b3_entities()
     middle = {k: v for k, v in entities.items() if "middle_compartment" in str(k)}
     assert len(middle) == 6
     for config in middle.values():
-        assert supports_device("0090Q15S", 3, config) is False
+        assert not config.get("default")
+        assert "excluded_devices" not in config
+        assert supports_device("0090Q15S", 3, config) is True
+    top_bottom = {
+        k: v
+        for k, v in entities.items()
+        if "middle_compartment" not in str(k)
+        and v["type"] in {Platform.SENSOR, Platform.BINARY_SENSOR}
+    }
+    assert len(top_bottom) == 12
+    for config in top_bottom.values():
+        assert config.get("default") is True
 
 
 def test_b3_translations_cover_controls_in_all_locales() -> None:

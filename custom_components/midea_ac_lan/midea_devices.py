@@ -5034,8 +5034,6 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "device_class": BinarySensorDeviceClass.RUNNING,
             },
             B3Attributes.middle_compartment_door: {
-                "excluded_devices": [("0090Q15S", 3)],
-                "default": True,
                 "type": Platform.BINARY_SENSOR,
                 "translation_key": "middle_compartment_door",
                 "name": "Middle Compartment Door",
@@ -5043,8 +5041,6 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "device_class": BinarySensorDeviceClass.DOOR,
             },
             B3Attributes.middle_compartment_preheating: {
-                "excluded_devices": [("0090Q15S", 3)],
-                "default": True,
                 "type": Platform.BINARY_SENSOR,
                 "translation_key": "middle_compartment_preheating",
                 "name": "Middle Compartment Preheating",
@@ -5052,8 +5048,6 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "device_class": BinarySensorDeviceClass.RUNNING,
             },
             B3Attributes.middle_compartment_cooling: {
-                "excluded_devices": [("0090Q15S", 3)],
-                "default": True,
                 "type": Platform.BINARY_SENSOR,
                 "translation_key": "middle_compartment_cooling",
                 "name": "Middle Compartment Cooling",
@@ -5109,16 +5103,12 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "state_class": SensorStateClass.MEASUREMENT,
             },
             B3Attributes.middle_compartment_status: {
-                "excluded_devices": [("0090Q15S", 3)],
-                "default": True,
                 "type": Platform.SENSOR,
                 "translation_key": "middle_compartment_status",
                 "name": "Middle Compartment Status",
                 "icon": "mdi:information",
             },
             B3Attributes.middle_compartment_temperature: {
-                "excluded_devices": [("0090Q15S", 3)],
-                "default": True,
                 "type": Platform.SENSOR,
                 "translation_key": "middle_compartment_temperature",
                 "name": "Middle Compartment Temperature",
@@ -5127,8 +5117,6 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "state_class": SensorStateClass.MEASUREMENT,
             },
             B3Attributes.middle_compartment_remaining: {
-                "excluded_devices": [("0090Q15S", 3)],
-                "default": True,
                 "type": Platform.SENSOR,
                 "translation_key": "middle_compartment_remaining",
                 "name": "Middle Compartment Remaining",
