@@ -5010,6 +5010,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
         "name": "Dish Sterilizer",
         "entities": {
             B3Attributes.top_compartment_door: {
+                "default": True,
                 "type": Platform.BINARY_SENSOR,
                 "translation_key": "top_compartment_door",
                 "name": "Top Compartment Door",
@@ -5017,6 +5018,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "device_class": BinarySensorDeviceClass.DOOR,
             },
             B3Attributes.top_compartment_preheating: {
+                "default": True,
                 "type": Platform.BINARY_SENSOR,
                 "translation_key": "top_compartment_preheating",
                 "name": "Top Compartment Preheating",
@@ -5024,6 +5026,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "device_class": BinarySensorDeviceClass.RUNNING,
             },
             B3Attributes.top_compartment_cooling: {
+                "default": True,
                 "type": Platform.BINARY_SENSOR,
                 "translation_key": "top_compartment_cooling",
                 "name": "Top Compartment Cooling",
@@ -5031,6 +5034,8 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "device_class": BinarySensorDeviceClass.RUNNING,
             },
             B3Attributes.middle_compartment_door: {
+                "excluded_devices": [("0090Q15S", 3)],
+                "default": True,
                 "type": Platform.BINARY_SENSOR,
                 "translation_key": "middle_compartment_door",
                 "name": "Middle Compartment Door",
@@ -5038,6 +5043,8 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "device_class": BinarySensorDeviceClass.DOOR,
             },
             B3Attributes.middle_compartment_preheating: {
+                "excluded_devices": [("0090Q15S", 3)],
+                "default": True,
                 "type": Platform.BINARY_SENSOR,
                 "translation_key": "middle_compartment_preheating",
                 "name": "Middle Compartment Preheating",
@@ -5045,6 +5052,8 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "device_class": BinarySensorDeviceClass.RUNNING,
             },
             B3Attributes.middle_compartment_cooling: {
+                "excluded_devices": [("0090Q15S", 3)],
+                "default": True,
                 "type": Platform.BINARY_SENSOR,
                 "translation_key": "middle_compartment_cooling",
                 "name": "Middle Compartment Cooling",
@@ -5052,6 +5061,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "device_class": BinarySensorDeviceClass.RUNNING,
             },
             B3Attributes.bottom_compartment_door: {
+                "default": True,
                 "type": Platform.BINARY_SENSOR,
                 "translation_key": "bottom_compartment_door",
                 "name": "Bottom Compartment Door",
@@ -5059,6 +5069,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "device_class": BinarySensorDeviceClass.DOOR,
             },
             B3Attributes.bottom_compartment_preheating: {
+                "default": True,
                 "type": Platform.BINARY_SENSOR,
                 "translation_key": "bottom_compartment_preheating",
                 "name": "Bottom Compartment Preheating",
@@ -5066,6 +5077,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "device_class": BinarySensorDeviceClass.RUNNING,
             },
             B3Attributes.bottom_compartment_cooling: {
+                "default": True,
                 "type": Platform.BINARY_SENSOR,
                 "translation_key": "bottom_compartment_cooling",
                 "name": "Bottom Compartment Cooling",
@@ -5073,12 +5085,14 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "device_class": BinarySensorDeviceClass.RUNNING,
             },
             B3Attributes.top_compartment_status: {
+                "default": True,
                 "type": Platform.SENSOR,
                 "translation_key": "top_compartment_status",
                 "name": "Top Compartment Status",
                 "icon": "mdi:information",
             },
             B3Attributes.top_compartment_temperature: {
+                "default": True,
                 "type": Platform.SENSOR,
                 "translation_key": "top_compartment_temperature",
                 "name": "Top Compartment Temperature",
@@ -5087,6 +5101,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "state_class": SensorStateClass.MEASUREMENT,
             },
             B3Attributes.top_compartment_remaining: {
+                "default": True,
                 "type": Platform.SENSOR,
                 "translation_key": "top_compartment_remaining",
                 "name": "Top Compartment Remaining",
@@ -5094,12 +5109,16 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "state_class": SensorStateClass.MEASUREMENT,
             },
             B3Attributes.middle_compartment_status: {
+                "excluded_devices": [("0090Q15S", 3)],
+                "default": True,
                 "type": Platform.SENSOR,
                 "translation_key": "middle_compartment_status",
                 "name": "Middle Compartment Status",
                 "icon": "mdi:information",
             },
             B3Attributes.middle_compartment_temperature: {
+                "excluded_devices": [("0090Q15S", 3)],
+                "default": True,
                 "type": Platform.SENSOR,
                 "translation_key": "middle_compartment_temperature",
                 "name": "Middle Compartment Temperature",
@@ -5108,6 +5127,8 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "state_class": SensorStateClass.MEASUREMENT,
             },
             B3Attributes.middle_compartment_remaining: {
+                "excluded_devices": [("0090Q15S", 3)],
+                "default": True,
                 "type": Platform.SENSOR,
                 "translation_key": "middle_compartment_remaining",
                 "name": "Middle Compartment Remaining",
@@ -5115,12 +5136,14 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "state_class": SensorStateClass.MEASUREMENT,
             },
             B3Attributes.bottom_compartment_status: {
+                "default": True,
                 "type": Platform.SENSOR,
                 "translation_key": "bottom_compartment_status",
                 "name": "Bottom Compartment Status",
                 "icon": "mdi:information",
             },
             B3Attributes.bottom_compartment_temperature: {
+                "default": True,
                 "type": Platform.SENSOR,
                 "translation_key": "bottom_compartment_temperature",
                 "name": "Bottom Compartment Temperature",
@@ -5129,6 +5152,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "state_class": SensorStateClass.MEASUREMENT,
             },
             B3Attributes.bottom_compartment_remaining: {
+                "default": True,
                 "type": Platform.SENSOR,
                 "translation_key": "bottom_compartment_remaining",
                 "name": "Bottom Compartment Remaining",

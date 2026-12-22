@@ -14,7 +14,7 @@
     "midealan"
   ],
   "requirements": [
-    "midea-lan@git+https://github.com/bokeylee-tk/midea-lan.git@feat/b3-sterilizer-control"
+    "midea-lan @ file:///config/custom_components/midea_ac_lan/wheels/midea_lan-2026.12.0-py3-none-any.whl"
   ],
   "version": "2026.12.0"
 }
