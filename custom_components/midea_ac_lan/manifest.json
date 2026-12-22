@@ -14,7 +14,7 @@
     "midealan"
   ],
   "requirements": [
-    "midea-lan@git+https://github.com/wuwentao/midea-lan.git@main"
+    "midea-lan@git+https://github.com/bokeylee-tk/midea-lan.git@feat/b3-sterilizer-control"
   ],
   "version": "2026.12.0"
 }

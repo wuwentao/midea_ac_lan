@@ -1758,6 +1758,40 @@
           "hot_drink": "Vrući napitak",
           "warm_drink": "Topli napitak"
         }
+      },
+      "top_compartment_program": {
+        "name": "Top Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "bottom_compartment_program": {
+        "name": "Bottom Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "top_compartment_power": {
+        "name": "Top Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby"
+        }
+      },
+      "bottom_compartment_power": {
+        "name": "Bottom Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby"
+        }
       }
     },
     "time": {

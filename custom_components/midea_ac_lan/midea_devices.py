@@ -52,6 +52,7 @@ from midealan.devices.b1 import DeviceAttributes as B1Attributes
 from midealan.devices.b2 import DeviceAttributes as B2Attributes
 from midealan.devices.b2 import message as b2_message
 from midealan.devices.b3 import DeviceAttributes as B3Attributes
+from midealan.devices.b3 import message as b3_message
 from midealan.devices.b4 import DeviceAttributes as B4Attributes
 from midealan.devices.b6 import DeviceAttributes as B6Attributes
 from midealan.devices.b7 import DeviceAttributes as B7Attributes
@@ -5133,6 +5134,63 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "name": "Bottom Compartment Remaining",
                 "unit": UnitOfTime.SECONDS,
                 "state_class": SensorStateClass.MEASUREMENT,
+            },
+            # Controls (calibrated from model 0090Q15S / Lua 0xB3 protocol).
+            "top_compartment_program": {
+                "type": Platform.SELECT,
+                "attribute": B3Attributes.top_compartment_mode,
+                "default": True,
+                "translation_key": "top_compartment_program",
+                "name": "Top Compartment Program",
+                "icon": "mdi:select",
+                "options": b3_message.MODE_NAMES,
+            },
+            "bottom_compartment_program": {
+                "type": Platform.SELECT,
+                "attribute": B3Attributes.bottom_compartment_mode,
+                "default": True,
+                "translation_key": "bottom_compartment_program",
+                "name": "Bottom Compartment Program",
+                "icon": "mdi:select",
+                "options": b3_message.MODE_NAMES,
+            },
+            "top_compartment_power": {
+                "type": Platform.SELECT,
+                "attribute": B3Attributes.top_compartment_status,
+                "default": True,
+                "translation_key": "top_compartment_power",
+                "name": "Top Compartment Power",
+                "icon": "mdi:power",
+                "state_map": {
+                    "off": "off",
+                    "standby": "standby",
+                    "working": "standby",
+                    "delay": "standby",
+                    "finished": "standby",
+                },
+                "options": {
+                    "off": "off",
+                    "standby": "standby",
+                },
+            },
+            "bottom_compartment_power": {
+                "type": Platform.SELECT,
+                "attribute": B3Attributes.bottom_compartment_status,
+                "default": True,
+                "translation_key": "bottom_compartment_power",
+                "name": "Bottom Compartment Power",
+                "icon": "mdi:power",
+                "state_map": {
+                    "off": "off",
+                    "standby": "standby",
+                    "working": "standby",
+                    "delay": "standby",
+                    "finished": "standby",
+                },
+                "options": {
+                    "off": "off",
+                    "standby": "standby",
+                },
             },
         },
     },

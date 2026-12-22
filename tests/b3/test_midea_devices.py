@@ -1,0 +1,67 @@
+"""Tests for the 0xB3 dish sterilizer control entity registry."""
+
+import json
+from pathlib import Path
+from typing import Any, cast
+
+from homeassistant.const import Platform
+from midealan.const import DeviceType
+from midealan.devices.b3 import DeviceAttributes
+from midealan.devices.b3.message import MODE_NAMES
+
+from custom_components.midea_ac_lan.midea_devices import MIDEA_DEVICES
+
+TRANSLATIONS_DIR = (
+    Path(__file__).parents[2] / "custom_components" / "midea_ac_lan" / "translations"
+)
+
+
+def b3_entities() -> dict[DeviceAttributes | str, dict[str, Any]]:
+    """Return the 0xB3 registry mapping with precise test typing."""
+    return cast(
+        "dict[DeviceAttributes | str, dict[str, Any]]",
+        MIDEA_DEVICES[DeviceType.B3]["entities"],
+    )
+
+
+def test_b3_control_entities_match_library() -> None:
+    """Verify select controls bind to the right attributes and mode codes."""
+    entities = b3_entities()
+    for compartment in ("top", "bottom"):
+        program = entities[f"{compartment}_compartment_program"]
+        assert program["type"] is Platform.SELECT
+        assert program["default"] is True
+        assert program["attribute"] == getattr(
+            DeviceAttributes,
+            f"{compartment}_compartment_mode",
+        )
+        assert program["options"] == MODE_NAMES
+
+        power = entities[f"{compartment}_compartment_power"]
+        assert power["type"] is Platform.SELECT
+        assert power["default"] is True
+        assert power["attribute"] == getattr(
+            DeviceAttributes,
+            f"{compartment}_compartment_status",
+        )
+        assert set(power["state_map"]) >= {"off", "standby", "working"}
+        assert set(power["options"]) == {"off", "standby"}
+
+
+def test_b3_translations_cover_controls_in_all_locales() -> None:
+    """Ensure every control option has a translation in every locale."""
+    entities = b3_entities()
+    controls = {
+        key: cfg for key, cfg in entities.items() if cfg["type"] is Platform.SELECT
+    }
+    translation_files = sorted(TRANSLATIONS_DIR.glob("*.json"))
+    assert translation_files
+    for translation_file in translation_files:
+        translations = json.loads(translation_file.read_text(encoding="utf-8"))[
+            "entity"
+        ]["select"]
+        for config in controls.values():
+            entry = translations[config["translation_key"]]
+            assert entry["name"].strip()
+            for option in config["options"].values():
+                assert entry["state"][option].strip()
