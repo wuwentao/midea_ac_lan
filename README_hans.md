@@ -278,17 +278,6 @@ wget -O - https://github.com/wuwentao/midea_ac_lan/raw/main/scripts/install.sh |
 { "refresh_interval": 15, "fan_speed": 100 }
 ```
 
-对于目标湿度只能按 5% 步进变化的 A1 除湿机，可以在 Customize JSON 中添加
-`humidity_step`：
-
-```json
-{ "humidity_step": 5 }
-```
-
-默认步进为 1%。设置为 5 后，组件会将发送的目标湿度舍入到最近的 5%（例如 53% 变为
-55%，52% 变为 50%）。这适用于 [issue #570](https://github.com/wuwentao/midea_ac_lan/issues/570)
-中提到的 Midea Cube 型号；只有在设备确实接受 5% 目标湿度时才应启用此设置。
-
 由于完整的设备遥测属性可能导致每次刷新都产生 recorder 记录，climate 实体默认不再暴露
 完整属性字典。如需为某个设备暂时恢复旧版属性，请在 Customize JSON 中加入下面这个明确的
 布尔选项。这是一个 **BREAKING CHANGE（破坏性变更）** 兼容设置，同时会恢复额外的 recorder

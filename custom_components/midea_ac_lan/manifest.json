@@ -14,7 +14,7 @@
     "midealan"
   ],
   "requirements": [
-    "midea-lan@git+https://github.com/wuwentao/midea-lan.git@fix/issue570-humidity-step"
+    "midea-lan@git+https://github.com/wuwentao/midea-lan.git@main"
   ],
   "version": "2026.12.0"
 }
