@@ -9,6 +9,7 @@ from midealan.const import DeviceType
 from midealan.devices.b3 import DeviceAttributes
 from midealan.devices.b3.message import MODE_NAMES
 
+from custom_components.midea_ac_lan.const import supports_device
 from custom_components.midea_ac_lan.midea_devices import MIDEA_DEVICES
 
 TRANSLATIONS_DIR = (
@@ -36,16 +37,43 @@ def test_b3_control_entities_match_library() -> None:
             f"{compartment}_compartment_mode",
         )
         assert program["options"] == MODE_NAMES
+        assert program["models"] == ["0090Q15S"]
+        assert program["subtypes"] == [3]
 
         power = entities[f"{compartment}_compartment_power"]
         assert power["type"] is Platform.SELECT
         assert power["default"] is True
+        assert power["models"] == ["0090Q15S"]
+        assert power["subtypes"] == [3]
         assert power["attribute"] == getattr(
             DeviceAttributes,
             f"{compartment}_compartment_status",
         )
-        assert set(power["state_map"]) >= {"off", "standby", "working"}
-        assert set(power["options"]) == {"off", "standby"}
+        assert power["state_map"]["delay"] == "working"
+        assert power["state_map"]["finished"] == "working"
+        assert set(power["options"]) == {"off", "standby", "working"}
+
+
+def test_b3_control_entities_restricted_to_calibrated_model() -> None:
+    """Calibrated controls are only enabled for 0090Q15S subtype 3."""
+    entities = b3_entities()
+    controls = {
+        key: cfg for key, cfg in entities.items() if cfg["type"] is Platform.SELECT
+    }
+    assert len(controls) == 4
+    for config in controls.values():
+        assert supports_device("0090Q15S", 3, config) is True
+        assert supports_device("OTHER_MODEL", 3, config) is False
+        assert supports_device("0090Q15S", 99, config) is False
+
+
+def test_b3_middle_compartment_excluded_on_calibrated_model() -> None:
+    """The six middle-compartment entities are excluded on 0090Q15S subtype 3."""
+    entities = b3_entities()
+    middle = {k: v for k, v in entities.items() if "middle_compartment" in str(k)}
+    assert len(middle) == 6
+    for config in middle.values():
+        assert supports_device("0090Q15S", 3, config) is False
 
 
 def test_b3_translations_cover_controls_in_all_locales() -> None:

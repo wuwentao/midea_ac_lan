@@ -1783,14 +1783,16 @@
         "name": "Top Compartment Power",
         "state": {
           "off": "Off",
-          "standby": "Standby"
+          "standby": "Standby",
+          "working": "Working"
         }
       },
       "bottom_compartment_power": {
         "name": "Bottom Compartment Power",
         "state": {
           "off": "Off",
-          "standby": "Standby"
+          "standby": "Standby",
+          "working": "Working"
         }
       }
     },

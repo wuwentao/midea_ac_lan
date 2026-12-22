@@ -1783,14 +1783,16 @@
         "name": "上層電源",
         "state": {
           "off": "關機",
-          "standby": "開機待機"
+          "standby": "開機待機",
+          "working": "運行中"
         }
       },
       "bottom_compartment_power": {
         "name": "下層電源",
         "state": {
           "off": "關機",
-          "standby": "開機待機"
+          "standby": "開機待機",
+          "working": "運行中"
         }
       }
     },
