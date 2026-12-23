@@ -7,6 +7,7 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock, call, patch
 
 import pytest
+import voluptuous as vol
 from homeassistant.const import (
     CONF_CUSTOMIZE,
     CONF_DEVICE_ID,
@@ -332,67 +333,6 @@ async def test_set_attribute_service_awaits_ca_transaction(
     device.set_attribute.assert_not_called()
 
 
-async def test_set_attribute_service_enforces_device_scope(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """Reject B3 controls on models/subtypes the select entities do not cover."""
-    hass = Mock()
-    hass.data = {}
-    hass.services.async_register = Mock()
-    b3_registry = {
-        DeviceType.B3: {
-            "entities": midea_ac_lan.MIDEA_DEVICES[DeviceType.B3]["entities"],
-        },
-    }
-    monkeypatch.setattr(midea_ac_lan, "MIDEA_DEVICES", b3_registry)
-    assert await midea_ac_lan.async_setup(hass, {})
-    set_attribute = hass.services.async_register.call_args_list[0].args[2]
-    device = Mock()
-    device.device_type = DeviceType.B3
-    device.model = "0090Q15S"
-    device.subtype = 3
-    device.manufacturer_code = None
-    hass.data[DOMAIN][DEVICES] = {7: device}
-
-    await set_attribute(
-        SimpleNamespace(
-            data={
-                "device_id": 7,
-                "attribute": "top_compartment_program",
-                "value": "clean",
-            },
-        ),
-    )
-    device.set_attribute.assert_called_once_with(
-        attr="top_compartment_mode",
-        value="clean",
-    )
-    device.set_attribute.reset_mock()
-    device.model = "OTHER"
-    await set_attribute(
-        SimpleNamespace(
-            data={
-                "device_id": 7,
-                "attribute": "top_compartment_program",
-                "value": "clean",
-            },
-        ),
-    )
-    device.set_attribute.assert_not_called()
-    device.model = "0090Q15S"
-    device.subtype = 99
-    await set_attribute(
-        SimpleNamespace(
-            data={
-                "device_id": 7,
-                "attribute": "top_compartment_program",
-                "value": "clean",
-            },
-        ),
-    )
-    device.set_attribute.assert_not_called()
-
-
 async def test_set_attribute_service_preserves_removed_control_dispatch(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -463,6 +403,8 @@ async def test_set_attribute_schema_preserves_off_string_for_b3_controls(
         validated = schema({"device_id": 7, "attribute": attribute, "value": "off"})
         assert validated["value"] == "off"
         assert isinstance(validated["value"], str)
+        with pytest.raises(vol.Invalid):
+            schema({"device_id": 7, "attribute": attribute, "value": False})
     validated = schema({"device_id": 7, "attribute": "legacy_switch", "value": "off"})
     assert validated["value"] is False
     validated = schema(

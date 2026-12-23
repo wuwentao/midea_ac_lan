@@ -343,10 +343,18 @@ async def async_setup(
         -------
         Validated service data mapping.
 
+        Raises
+        ------
+        Invalid
+            If the service data or value is invalid.
+
         """
         validated = set_attribute_base_schema(data)
         raw_value = validated["value"]
         if validated["attribute"] in _STRING_VALUE_ATTRIBUTES:
+            if isinstance(raw_value, bool):
+                msg = "B3 select values must be strings"
+                raise vol.Invalid(msg)
             validated["value"] = vol.Any(str, int)(raw_value)
         else:
             validated["value"] = vol.Any(int, cv.boolean, str)(raw_value)
