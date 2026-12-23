@@ -393,6 +393,84 @@ async def test_set_attribute_service_enforces_device_scope(
     device.set_attribute.assert_not_called()
 
 
+async def test_set_attribute_service_preserves_removed_control_dispatch(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Keep forwarding retired registry controls accepted by the base schema."""
+    hass = Mock()
+    hass.data = {}
+    hass.services.async_register = Mock()
+    monkeypatch.setattr(
+        midea_ac_lan,
+        "MIDEA_DEVICES",
+        {
+            DeviceType.ED: {
+                "entities": {
+                    "boiling": {
+                        "type": Platform.SWITCH,
+                        "models": ["OTHER"],
+                        "removed": True,
+                    },
+                },
+            },
+        },
+    )
+    assert await midea_ac_lan.async_setup(hass, {})
+    set_attribute = hass.services.async_register.call_args_list[0].args[2]
+    device = Mock()
+    device.device_type = DeviceType.ED
+    device.model = "MODEL"
+    device.subtype = 1
+    device.manufacturer_code = None
+    hass.data[DOMAIN][DEVICES] = {7: device}
+
+    await set_attribute(
+        SimpleNamespace(
+            data={"device_id": 7, "attribute": "boiling", "value": False},
+        ),
+    )
+    device.set_attribute.assert_called_once_with(attr="boiling", value=False)
+
+
+async def test_set_attribute_schema_preserves_off_string_for_b3_controls(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Schema keeps protocol 'off' strings while switches still coerce booleans."""
+    hass = Mock()
+    hass.data = {}
+    hass.services.async_register = Mock()
+    b3_entities = midea_ac_lan.MIDEA_DEVICES[DeviceType.B3]["entities"]
+    monkeypatch.setattr(
+        midea_ac_lan,
+        "MIDEA_DEVICES",
+        {
+            DeviceType.B3: {
+                "entities": {
+                    **b3_entities,
+                    "legacy_switch": {"type": Platform.SWITCH},
+                },
+            },
+        },
+    )
+    assert await midea_ac_lan.async_setup(hass, {})
+    schema = hass.services.async_register.call_args_list[0].kwargs["schema"]
+    for attribute in (
+        "top_compartment_program",
+        "bottom_compartment_program",
+        "top_compartment_power",
+        "bottom_compartment_power",
+    ):
+        validated = schema({"device_id": 7, "attribute": attribute, "value": "off"})
+        assert validated["value"] == "off"
+        assert isinstance(validated["value"], str)
+    validated = schema({"device_id": 7, "attribute": "legacy_switch", "value": "off"})
+    assert validated["value"] is False
+    validated = schema(
+        {"device_id": 7, "attribute": "top_compartment_program", "value": "clean"},
+    )
+    assert validated["value"] == "clean"
+
+
 @pytest.mark.parametrize("value", [True, False, 1, 0, "invalid", 2])
 def test_normalize_mode_value(value: object) -> None:
     """Track booleans and integer 0/1 without coercing unrelated service values."""

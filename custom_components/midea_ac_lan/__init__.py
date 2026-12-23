@@ -90,6 +90,17 @@ _ATTRIBUTE_ALIASES: dict[int, dict[str, str]] = {
     DeviceType.EB: {"function_no": "function_num"},
 }
 
+# cv.boolean treats "off"/"on" as booleans; these select controls use those
+# words as protocol option values and must keep them as strings.
+_STRING_VALUE_ATTRIBUTES = frozenset(
+    {
+        "top_compartment_program",
+        "bottom_compartment_program",
+        "top_compartment_power",
+        "bottom_compartment_power",
+    },
+)
+
 
 async def _close_device(device: MideaDevice) -> None:
     """Close a Midea device connection without failing unload/setup cleanup."""
@@ -239,11 +250,15 @@ async def _async_apply_service_attribute(
     item = None
     if dev_ := MIDEA_DEVICES.get(dev.device_type):
         item = cast("dict", dev_["entities"]).get(attr)
-    if item is not None and not supports_device(
-        dev.model,
-        dev.subtype,
-        item,
-        dev.manufacturer_code,
+    if (
+        item is not None
+        and not item.get("removed")
+        and not supports_device(
+            dev.model,
+            dev.subtype,
+            item,
+            dev.manufacturer_code,
+        )
     ):
         _LOGGER.error(
             "Appliance [%s] does not support attribute %s",
@@ -313,6 +328,30 @@ async def async_setup(
             if legacy_attribute not in attributes:
                 attributes.append(legacy_attribute)
 
+    set_attribute_base_schema = vol.Schema(
+        {
+            vol.Required("device_id"): vol.Coerce(int),
+            vol.Required("attribute"): vol.In(attributes),
+            vol.Required("value"): object,
+        },
+    )
+
+    def validate_set_attribute_data(data: dict[str, Any]) -> dict[str, Any]:
+        """Validate set_attribute data without coercing B3 string options.
+
+        Returns
+        -------
+        Validated service data mapping.
+
+        """
+        validated = set_attribute_base_schema(data)
+        raw_value = validated["value"]
+        if validated["attribute"] in _STRING_VALUE_ATTRIBUTES:
+            validated["value"] = vol.Any(str, int)(raw_value)
+        else:
+            validated["value"] = vol.Any(int, cv.boolean, str)(raw_value)
+        return validated
+
     async def service_set_attribute(service: Any) -> None:  # ruff:ignore[any-type]
         """Set service attribute func."""
         device_id: int = service.data["device_id"]
@@ -349,13 +388,7 @@ async def async_setup(
         DOMAIN,
         "set_attribute",
         service_set_attribute,
-        schema=vol.Schema(
-            {
-                vol.Required("device_id"): vol.Coerce(int),
-                vol.Required("attribute"): vol.In(attributes),
-                vol.Required("value"): vol.Any(int, cv.boolean, str),
-            },
-        ),
+        schema=vol.Schema(validate_set_attribute_data),
     )
 
     # register service func calls:
