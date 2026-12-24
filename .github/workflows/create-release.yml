@@ -80,8 +80,16 @@ jobs:
           # Extract the section for this version from CHANGELOG.md
           VERSION="${{ steps.version.outputs.version }}"
 
-          # Find the section between this version and the next heading
-          CHANGELOG=$(sed -n "/## \[${VERSION}\]/,/^## \[/p" CHANGELOG.md | sed '1d;$d')
+          # Extract the complete section, including any leading breaking-changes group.
+          # Accept both linked headings and the unlinked heading used for a first release.
+          CHANGELOG=$(awk -v version="${VERSION}" '
+            $0 == "## " version || index($0, "## " version " ") == 1 || index($0, "## [" version "]") == 1 {
+              found = 1
+              next
+            }
+            found && /^## / { exit }
+            found { print }
+          ' CHANGELOG.md)
 
           if [ -z "$CHANGELOG" ]; then
             echo "Warning: Could not extract changelog for version ${VERSION}, using fallback"
