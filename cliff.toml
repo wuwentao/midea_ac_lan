@@ -25,8 +25,7 @@ body = """
     ### {{ group | striptags | trim | upper_first }}
     {% for commit in commits -%}
     - {% if commit.scope %}**{{ commit.scope }}:** {% endif %}\
-        {{ commit.message | upper_first | trim }}\
-        {% if commit.breaking %} [**BREAKING**]{% endif %}\
+        {% if commit.breaking_description %}{{ commit.breaking_description | replace(from="\n", to=" ") | upper_first | trim }}{% else %}{{ commit.message | upper_first | trim }}{% endif %}\
         {% if commit.links | length > 0 %} ({% for link in commit.links %}[#{{ link.text }}]({{ link.href }}){% if not loop.last %}, {% endif %}{% endfor %}){% endif %}\
         {% if commit.remote.pr_author %} by [@{{ commit.remote.pr_author }}](https://github.com/{{ commit.remote.pr_author }}){% endif %} \
         ([{{ commit.id | truncate(length=7, end="") }}](https://github.com/wuwentao/midea_ac_lan/commit/{{ commit.id }}))
@@ -56,6 +55,8 @@ commit_preprocessors = [
 ]
 # regex for parsing and grouping commits
 commit_parsers = [
+  # Keep breaking changes in a dedicated, first section of every release.
+  { field = "breaking", pattern = "true", group = "<!-- -1 -->⚠ BREAKING CHANGES" },
   { message = "^feat", group = "<!-- 0 -->Features" },
   { message = "^fix", group = "<!-- 1 -->Bug Fixes" },
   { message = "^perf", group = "<!-- 2 -->Performance" },
