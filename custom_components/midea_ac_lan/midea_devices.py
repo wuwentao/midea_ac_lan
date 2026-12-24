@@ -231,7 +231,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "icon": "mdi:fan",
                 "default": True,
                 # The library exposes fan registers only for this layout.
-                "models": ["M0200008"],
+                "models": ["M0200008", "79010863"],
                 "subtypes": [0],
             },
         },
