@@ -282,7 +282,7 @@ async def async_setup(  # ruff: ignore[complex-structure, too-many-statements]
             validated["value"] = vol.Any(str, int)(raw_value)
         else:
             validated["value"] = vol.Any(int, cv.boolean, str)(raw_value)
-        return validated
+        return cast("dict[str, Any]", validated)
 
     async def service_set_attribute(service: Any) -> None:  # ruff:ignore[any-type]
         """Set service attribute func."""

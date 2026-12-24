@@ -4,6 +4,7 @@ import asyncio
 import logging
 from enum import StrEnum
 from types import SimpleNamespace
+from typing import Any, cast
 from unittest.mock import AsyncMock, Mock, call, patch
 
 import pytest
@@ -379,7 +380,10 @@ async def test_set_attribute_schema_preserves_off_string_for_b3_controls(
     hass = Mock()
     hass.data = {}
     hass.services.async_register = Mock()
-    b3_entities = midea_ac_lan.MIDEA_DEVICES[DeviceType.B3]["entities"]
+    b3_entities = cast(
+        "dict[str, dict[str, Any]]",
+        midea_ac_lan.MIDEA_DEVICES[DeviceType.B3]["entities"],
+    )
     monkeypatch.setattr(
         midea_ac_lan,
         "MIDEA_DEVICES",
