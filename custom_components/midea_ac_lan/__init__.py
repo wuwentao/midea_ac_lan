@@ -90,17 +90,6 @@ _ATTRIBUTE_ALIASES: dict[int, dict[str, str]] = {
     DeviceType.EB: {"function_no": "function_num"},
 }
 
-# cv.boolean treats "off"/"on" as booleans; these select controls use those
-# words as protocol option values and must keep them as strings.
-_STRING_VALUE_ATTRIBUTES = frozenset(
-    {
-        "top_compartment_program",
-        "bottom_compartment_program",
-        "top_compartment_power",
-        "bottom_compartment_power",
-    },
-)
-
 
 async def _close_device(device: MideaDevice) -> None:
     """Close a Midea device connection without failing unload/setup cleanup."""
@@ -233,69 +222,7 @@ async def update_listener(hass: HomeAssistant, config_entry: ConfigEntry) -> Non
     await hass.config_entries.async_reload(config_entry.entry_id)
 
 
-async def _async_apply_service_attribute(
-    hass: HomeAssistant,
-    device_id: int,
-    dev: MideaDevice,
-    requested_attr: str,
-    value: bool | int | str,
-) -> None:
-    """Validate and forward one set_attribute service call."""
-    attr = _ATTRIBUTE_ALIASES.get(dev.device_type, {}).get(
-        requested_attr,
-        requested_attr,
-    )
-    if attr == "fan_speed" and value == "auto":
-        value = 102
-    item = None
-    if dev_ := MIDEA_DEVICES.get(dev.device_type):
-        item = cast("dict", dev_["entities"]).get(attr)
-    if (
-        item is not None
-        and not item.get("removed")
-        and not supports_device(
-            dev.model,
-            dev.subtype,
-            item,
-            dev.manufacturer_code,
-        )
-    ):
-        _LOGGER.error(
-            "Appliance [%s] does not support attribute %s",
-            device_id,
-            requested_attr,
-        )
-        return
-    if item is not None and item.get("type") in EXTRA_SWITCH:
-        if item.get("off_only_when_active"):
-            await hass.async_add_executor_job(
-                set_guarded_mode_attribute,
-                dev,
-                item.get("attribute", attr),
-                item.get("state_attribute", attr),
-                value,
-                item,
-            )
-        elif dev.device_type == DeviceType.CA:
-            await dev.async_set_attribute(
-                attr=item.get("attribute", attr),
-                value=value,
-            )
-        else:
-            dev.set_attribute(attr=item.get("attribute", attr), value=value)
-    elif (
-        dev.device_type == DeviceType.AC and attr == "fan_speed" and value in range(103)
-    ):
-        dev.set_attribute(attr=attr, value=value)
-    else:
-        _LOGGER.error(
-            "Appliance [%s] has no attribute %s or value is invalid",
-            device_id,
-            requested_attr,
-        )
-
-
-async def async_setup(
+async def async_setup(  # ruff: ignore[complex-structure, too-many-statements]
     hass: HomeAssistant,
     _config: ConfigType,
 ) -> bool:
@@ -328,6 +255,16 @@ async def async_setup(
             if legacy_attribute not in attributes:
                 attributes.append(legacy_attribute)
 
+    # Preserve B3 protocol strings such as ``off`` instead of coercing them
+    # through Home Assistant's boolean validator.
+    b3_string_attributes = frozenset(
+        {
+            "top_compartment_program",
+            "bottom_compartment_program",
+            "top_compartment_power",
+            "bottom_compartment_power",
+        },
+    )
     set_attribute_base_schema = vol.Schema(
         {
             vol.Required("device_id"): vol.Coerce(int),
@@ -337,24 +274,11 @@ async def async_setup(
     )
 
     def validate_set_attribute_data(data: dict[str, Any]) -> dict[str, Any]:
-        """Validate set_attribute data without coercing B3 string options.
-
-        Returns
-        -------
-        Validated service data mapping.
-
-        Raises
-        ------
-        Invalid
-            If the service data or value is invalid.
-
-        """
         validated = set_attribute_base_schema(data)
         raw_value = validated["value"]
-        if validated["attribute"] in _STRING_VALUE_ATTRIBUTES:
+        if validated["attribute"] in b3_string_attributes:
             if isinstance(raw_value, bool):
-                msg = "B3 select values must be strings"
-                raise vol.Invalid(msg)
+                raise vol.Invalid("B3 select values must be strings")
             validated["value"] = vol.Any(str, int)(raw_value)
         else:
             validated["value"] = vol.Any(int, cv.boolean, str)(raw_value)
@@ -363,15 +287,64 @@ async def async_setup(
     async def service_set_attribute(service: Any) -> None:  # ruff:ignore[any-type]
         """Set service attribute func."""
         device_id: int = service.data["device_id"]
+        requested_attr = service.data["attribute"]
+        value = service.data["value"]
         dev: MideaDevice = hass.data[DOMAIN][DEVICES].get(device_id)
         if dev:
-            await _async_apply_service_attribute(
-                hass,
-                device_id,
-                dev,
-                service.data["attribute"],
-                service.data["value"],
+            attr = _ATTRIBUTE_ALIASES.get(dev.device_type, {}).get(
+                requested_attr,
+                requested_attr,
             )
+            if attr == "fan_speed" and value == "auto":
+                value = 102
+            item = None
+            if dev_ := MIDEA_DEVICES.get(dev.device_type):
+                item = cast("dict", dev_["entities"]).get(attr)
+            if (
+                item is not None
+                and not item.get("removed")
+                and not supports_device(
+                    dev.model,
+                    dev.subtype,
+                    item,
+                    dev.manufacturer_code,
+                )
+            ):
+                _LOGGER.error(
+                    "Appliance [%s] does not support attribute %s",
+                    device_id,
+                    requested_attr,
+                )
+                return
+            if item is not None and item.get("type") in EXTRA_SWITCH:
+                if item.get("off_only_when_active"):
+                    await hass.async_add_executor_job(
+                        set_guarded_mode_attribute,
+                        dev,
+                        item.get("attribute", attr),
+                        item.get("state_attribute", attr),
+                        value,
+                        item,
+                    )
+                elif dev.device_type == DeviceType.CA:
+                    await dev.async_set_attribute(
+                        attr=item.get("attribute", attr),
+                        value=value,
+                    )
+                else:
+                    dev.set_attribute(attr=item.get("attribute", attr), value=value)
+            elif (
+                dev.device_type == DeviceType.AC
+                and attr == "fan_speed"
+                and value in range(103)
+            ):
+                dev.set_attribute(attr=attr, value=value)
+            else:
+                _LOGGER.error(
+                    "Appliance [%s] has no attribute %s or value is invalid",
+                    device_id,
+                    requested_attr,
+                )
 
     def service_send_command(service: Any) -> None:  # ruff:ignore[any-type]
         """Send command to service func."""

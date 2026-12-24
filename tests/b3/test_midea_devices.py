@@ -31,7 +31,7 @@ def test_b3_control_entities_match_library() -> None:
     for compartment in ("top", "bottom"):
         program = entities[f"{compartment}_compartment_program"]
         assert program["type"] is Platform.SELECT
-        assert program["default"] is True
+        assert not program.get("default")
         assert program["attribute"] == getattr(
             DeviceAttributes,
             f"{compartment}_compartment_mode",
@@ -42,7 +42,7 @@ def test_b3_control_entities_match_library() -> None:
 
         power = entities[f"{compartment}_compartment_power"]
         assert power["type"] is Platform.SELECT
-        assert power["default"] is True
+        assert not power.get("default")
         assert power["models"] == ["0090Q15S"]
         assert power["subtypes"] == [3]
         assert power["attribute"] == getattr(
@@ -84,7 +84,7 @@ def test_b3_middle_compartment_entities_are_opt_in() -> None:
     }
     assert len(top_bottom) == 12
     for config in top_bottom.values():
-        assert config.get("default") is True
+        assert not config.get("default")
 
 
 def test_b3_translations_cover_controls_in_all_locales() -> None:

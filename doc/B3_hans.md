@@ -4,7 +4,8 @@
 
 ### 默认实体
 
-上层与下层仓实体默认启用。
+没有默认实体。所有 B3 实体均保持可选，用户可在集成选项中启用或禁用。
+以下 4 个控制实体仅针对型号 `0090Q15S`、subtype `3` 标定。
 
 | EntityID                                                | 类型          | 名称                           | 描述         |
 | ------------------------------------------------------- | ------------- | ------------------------------ | ------------ |
@@ -21,7 +22,7 @@
 | sensor.{DEVICEID}\_bottom_compartment_temperature       | sensor        | Bottom Compartment Temperature | 下层温度     |
 | sensor.{DEVICEID}\_bottom_compartment_remaining         | sensor        | Bottom Compartment Remaining   | 下层剩余时间 |
 
-### 可选实体
+### 扩展实体
 
 6 个 `middle_compartment_*` 中层实体为可选实体（默认不启用），可在集成选项中开启。型号 `0090Q15S`（subtype 3）仅有上下两层，因此这些实体对该型号没有实际用途；保留给带中层的其他 B3 型号使用。
 
