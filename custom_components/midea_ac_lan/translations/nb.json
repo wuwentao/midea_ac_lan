@@ -1279,6 +1279,15 @@
           "reverse": "Omvendt"
         }
       },
+      "breeze_mode": {
+        "name": "Brismodus",
+        "state": {
+          "off": "Av",
+          "breeze_away": "Indirekte bris",
+          "breeze_mild": "Myk bris",
+          "breezeless": "Trekkfritt"
+        }
+      },
       "aux_heat_mode": {
         "name": "Tilleggsvarmemodus",
         "state": {
@@ -4759,6 +4768,9 @@
       },
       "door_auto_open_setting": {
         "name": "Automatisk døråpning"
+      },
+      "ac_anion": {
+        "name": "Air Magic / Anion"
       },
       "anion": {
         "name": "Anion"

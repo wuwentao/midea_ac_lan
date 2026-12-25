@@ -35,10 +35,13 @@ from homeassistant.const import (
     Platform,
 )
 from homeassistant.core import Event, HomeAssistant
+from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.util.json import load_json
 from midealan.device import DeviceType, MideaDevice, ProtocolVersion
 from midealan.devices import device_selector
+from midealan.devices.ac import DeviceAttributes as ACAttributes
+from midealan.devices.ac.message import BREEZE_MODE_CODES
 from midealan.discover import discover
 
 from .cloud import (
@@ -222,18 +225,15 @@ async def update_listener(hass: HomeAssistant, config_entry: ConfigEntry) -> Non
     await hass.config_entries.async_reload(config_entry.entry_id)
 
 
-async def async_setup(
-    hass: HomeAssistant,
-    _config: ConfigType,
-) -> bool:
-    """Set up midea_lan component when load this integration.
+def _generic_service_attribute_names() -> list[str]:
+    """Collect attributes that use the service's generic value conversion.
 
     Returns
     -------
-    True if entry is configured.
+    list[str]
+        The configured control attributes and their legacy aliases.
 
     """
-    hass.data.setdefault(DOMAIN, {})
     attributes = []
     for device_entities in MIDEA_DEVICES.values():
         for attribute_name, attribute in cast(
@@ -254,9 +254,31 @@ async def async_setup(
         for legacy_attribute in aliases:
             if legacy_attribute not in attributes:
                 attributes.append(legacy_attribute)
+    return [attr for attr in attributes if attr != ACAttributes.breeze_mode]
+
+
+async def async_setup(
+    hass: HomeAssistant,
+    _config: ConfigType,
+) -> bool:
+    """Set up midea_lan component when load this integration.
+
+    Returns
+    -------
+    True if entry is configured.
+
+    """
+    hass.data.setdefault(DOMAIN, {})
 
     async def service_set_attribute(service: Any) -> None:  # ruff:ignore[any-type]
-        """Set service attribute func."""
+        """Set a device attribute.
+
+        Raises
+        ------
+        ServiceValidationError
+            If the air conditioner has not reported a Breeze Mode.
+
+        """
         device_id: int = service.data["device_id"]
         requested_attr = service.data["attribute"]
         value = service.data["value"]
@@ -272,6 +294,12 @@ async def async_setup(
             if dev_ := MIDEA_DEVICES.get(dev.device_type):
                 item = cast("dict", dev_["entities"]).get(attr)
             if item is not None and item.get("type") in EXTRA_SWITCH:
+                if (
+                    attr == ACAttributes.breeze_mode
+                    and dev.get_attribute(ACAttributes.breeze_mode) is None
+                ):
+                    msg = "This air conditioner has not reported a Breeze Mode"
+                    raise ServiceValidationError(msg)
                 if item.get("off_only_when_active"):
                     await hass.async_add_executor_job(
                         set_guarded_mode_attribute,
@@ -320,14 +348,21 @@ async def async_setup(
 
     # register service func calls:
     # `service_set_attribute`, service.yaml key: `set_attribute`
+    device_id_field = {vol.Required("device_id"): vol.Coerce(int)}
     hass.services.async_register(
         DOMAIN,
         "set_attribute",
         service_set_attribute,
-        schema=vol.Schema(
+        schema=vol.Any(
+            # Preserve the Breeze option "off" instead of coercing it to False.
             {
-                vol.Required("device_id"): vol.Coerce(int),
-                vol.Required("attribute"): vol.In(attributes),
+                **device_id_field,
+                vol.Required("attribute"): ACAttributes.breeze_mode.value,
+                vol.Required("value"): vol.In(BREEZE_MODE_CODES),
+            },
+            {
+                **device_id_field,
+                vol.Required("attribute"): vol.In(_generic_service_attribute_names()),
                 vol.Required("value"): vol.Any(int, cv.boolean, str),
             },
         ),

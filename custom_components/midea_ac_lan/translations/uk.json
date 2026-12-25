@@ -1279,6 +1279,15 @@
           "reverse": "Зворотний"
         }
       },
+      "breeze_mode": {
+        "name": "Режим обдування",
+        "state": {
+          "off": "Вимк",
+          "breeze_away": "Непряме обдування",
+          "breeze_mild": "М’яке обдування",
+          "breezeless": "Без протягів"
+        }
+      },
       "aux_heat_mode": {
         "name": "Режим допоміжного нагріву",
         "state": {
@@ -4759,6 +4768,9 @@
       },
       "door_auto_open_setting": {
         "name": "Автовідкривання дверцят"
+      },
+      "ac_anion": {
+        "name": "Air Magic / Аніони"
       },
       "anion": {
         "name": "Аніони"

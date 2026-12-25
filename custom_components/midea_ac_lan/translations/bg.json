@@ -1279,6 +1279,15 @@
           "reverse": "Обратна"
         }
       },
+      "breeze_mode": {
+        "name": "Режим на въздушната струя",
+        "state": {
+          "off": "Изключено",
+          "breeze_away": "Непряка струя",
+          "breeze_mild": "Мека струя",
+          "breezeless": "Без течение"
+        }
+      },
       "aux_heat_mode": {
         "name": "Режим на допълнително отопление",
         "state": {
@@ -4759,6 +4768,9 @@
       },
       "door_auto_open_setting": {
         "name": "Автоматично отваряне на вратата"
+      },
+      "ac_anion": {
+        "name": "Air Magic / Анион"
       },
       "anion": {
         "name": "Анион"

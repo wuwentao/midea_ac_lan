@@ -160,6 +160,10 @@
 
 ### 额外生成实体
 
+空调回报组合风感控制能力和当前模式后，可在设备选项中启用**风感模式**。下拉框包含关闭、防直吹、柔风感和无风感，已有的无风感开关会同步显示状态。
+
+支持负离子的空调可以启用 **Air Magic / 负离子**，控制 SmartHome 中称为 Air Magic 的功能。此选项沿用已有的负离子开关。
+
 | EntityID                                       | 类型          | 名称                                      | 描述                         |
 | ---------------------------------------------- | ------------- | ----------------------------------------- | ---------------------------- |
 | sensor.{DEVICEID}\_full_dust                   | binary_sensor | Full of Dust                              | 尘满                         |
@@ -197,7 +201,8 @@
 | select.{DEVICEID}\_fresh_air_mode              | select        | Fresh Air Speed                           | 新风风速                     |
 | select.{DEVICEID}\_fresh_air_exhaust_mode      | select        | Fresh Air Exhaust Speed                   | 排风风速                     |
 | select.{DEVICEID}\_aux_heat_mode               | select        | Aux Heat Mode                             | 电辅热模式                   |
-| switch.{DEVICEID}\_anion                       | switch        | Anion (Ionizer)                           | 负离子                       |
+| select.{DEVICEID}\_breeze_mode                 | select        | Breeze Mode                               | 风感模式                     |
+| switch.{DEVICEID}\_anion                       | switch        | Air Magic / Anion                         | Air Magic / 负离子           |
 | switch.{DEVICEID}\_aux_heating                 | switch        | Aux Heating                               | 电辅热                       |
 | switch.{DEVICEID}\_boost_mode                  | switch        | Boost Mode                                | 强劲模式                     |
 | switch.{DEVICEID}\_breezeless                  | switch        | Breezeless                                | 无风感                       |
@@ -260,11 +265,11 @@
 
 设置设备属性, 服务数据:
 
-| 名称      | 描述                                                                                                                                                                                                                                                                                                         |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| device_id | 设备的编号(Device ID)                                                                                                                                                                                                                                                                                        |
-| attribute | "aux_heating"<br/>"aux_heat_mode"<br/>"breezeless"<br/>"comfort_mode"<br/>"dry"<br/>"eco_mode"<br/>"follow_me"<br/>"indirect_wind"<br/>"natural_wind"<br/>"prompt_tone"<br/>"power"<br/>"screen_display"<br/>"screen_display_2"<br/>"smart_eye"<br/>"swing_horizontal"<br/>"swing_vertical"<br/>"turbo_mode" |
-| value     | 开关类为 true 或 false；"aux_heat_mode" 取值为 "off" / "aux_heat" / "aux_only"                                                                                                                                                                                                                               |
+| 名称      | 描述                                                                                                                                                                                                                                                                                                                                       |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| device_id | 设备的编号(Device ID)                                                                                                                                                                                                                                                                                                                      |
+| attribute | "anion"<br/>"aux_heating"<br/>"aux_heat_mode"<br/>"breeze_mode"<br/>"breezeless"<br/>"comfort_mode"<br/>"dry"<br/>"eco_mode"<br/>"follow_me"<br/>"indirect_wind"<br/>"natural_wind"<br/>"prompt_tone"<br/>"power"<br/>"screen_display"<br/>"screen_display_2"<br/>"smart_eye"<br/>"swing_horizontal"<br/>"swing_vertical"<br/>"turbo_mode" |
+| value     | 开关类为 true 或 false。"aux_heat_mode" 取值为 "off"、"aux_heat" 或 "aux_only"。空调回报当前风感模式后，"breeze_mode" 取值为 "off"、"breeze_away"、"breeze_mild" 或 "breezeless"。                                                                                                                                                         |
 
 | 名称      | 描述                  |
 | --------- | --------------------- |

@@ -14,7 +14,7 @@
     "midealan"
   ],
   "requirements": [
-    "midea-lan@git+https://github.com/wuwentao/midea-lan.git@main"
+    "midea-lan@git+https://github.com/wuwentao/midea-lan.git@7ea694102ff9356fee25819e092d9e80a000cce7"
   ],
   "version": "2026.12.0"
 }

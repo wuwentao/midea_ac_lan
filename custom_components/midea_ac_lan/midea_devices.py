@@ -46,6 +46,7 @@ else:
     )
 from midealan.devices.a1 import DeviceAttributes as A1Attributes
 from midealan.devices.ac import DeviceAttributes as ACAttributes
+from midealan.devices.ac.message import BREEZE_MODE_CODES
 from midealan.devices.ad import DeviceAttributes as ADAttributes
 from midealan.devices.b0 import DeviceAttributes as B0Attributes
 from midealan.devices.b1 import DeviceAttributes as B1Attributes
@@ -4185,6 +4186,15 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "name": "Boost Mode",
                 "icon": "mdi:turbine",
             },
+            ACAttributes.breeze_mode: {
+                "type": Platform.SELECT,
+                "translation_key": "breeze_mode",
+                "name": "Breeze Mode",
+                "icon": "mdi:tailwind",
+                "options": list(BREEZE_MODE_CODES),
+                "required_attribute": ACAttributes.breeze_mode,
+                "available_value_attribute": ACAttributes.breeze_mode,
+            },
             ACAttributes.breezeless: {
                 "type": Platform.SWITCH,
                 "translation_key": "breezeless",
@@ -4290,8 +4300,8 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
             },
             ACAttributes.anion: {
                 "type": Platform.SWITCH,
-                "translation_key": "anion",
-                "name": "Anion",
+                "translation_key": "ac_anion",
+                "name": "Air Magic / Anion",
                 "icon": "mdi:vanish",
             },
             ACAttributes.sound: {

@@ -1279,6 +1279,15 @@
           "reverse": "Inversă"
         }
       },
+      "breeze_mode": {
+        "name": "Mod de adiere",
+        "state": {
+          "off": "Oprit",
+          "breeze_away": "Adiere indirectă",
+          "breeze_mild": "Adiere ușoară",
+          "breezeless": "Fără curent de aer"
+        }
+      },
       "aux_heat_mode": {
         "name": "Mod încălzire auxiliară",
         "state": {
@@ -4759,6 +4768,9 @@
       },
       "door_auto_open_setting": {
         "name": "Deschidere automată ușă"
+      },
+      "ac_anion": {
+        "name": "Air Magic / Anioni"
       },
       "anion": {
         "name": "Anioni"

@@ -1263,6 +1263,15 @@
           "reverse": "Inversa"
         }
       },
+      "breeze_mode": {
+        "name": "Modalità brezza",
+        "state": {
+          "off": "Spento",
+          "breeze_away": "Brezza indiretta",
+          "breeze_mild": "Brezza delicata",
+          "breezeless": "Senza Corrente d’Aria"
+        }
+      },
       "aux_heat_mode": {
         "name": "Modalità riscaldamento ausiliario",
         "state": {
@@ -4719,6 +4728,9 @@
       },
       "door_auto_open_setting": {
         "name": "Apertura automatica della porta"
+      },
+      "ac_anion": {
+        "name": "Air Magic / Anioni"
       },
       "anion": {
         "name": "Anioni"

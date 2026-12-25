@@ -179,6 +179,14 @@ Known settings:
 
 ### Extra entities
 
+In the device options, enable **Breeze Mode** once the AC reports support for
+the combined Breeze control and its current mode. The select offers Off, Breeze
+Away, Breeze Mild, and Breezeless. An existing Breezeless switch reflects the
+selected mode.
+
+On ACs with the ionizer, enable **Air Magic / Anion** to control the function
+called Air Magic in SmartHome. This uses the existing Anion switch.
+
 | EntityID                                       | Class         | Description                               |
 | ---------------------------------------------- | ------------- | ----------------------------------------- |
 | sensor.{DEVICEID}\_full_dust                   | binary_sensor | Full of Dust                              |
@@ -216,7 +224,8 @@ Known settings:
 | select.{DEVICEID}\_fresh_air_mode              | select        | Fresh Air Speed                           |
 | select.{DEVICEID}\_fresh_air_exhaust_mode      | select        | Fresh Air Exhaust Speed                   |
 | select.{DEVICEID}\_aux_heat_mode               | select        | Aux Heat Mode                             |
-| switch.{DEVICEID}\_anion                       | switch        | Anion (Ionizer)                           |
+| select.{DEVICEID}\_breeze_mode                 | select        | Breeze Mode                               |
+| switch.{DEVICEID}\_anion                       | switch        | Air Magic / Anion                         |
 | switch.{DEVICEID}\_aux_heating                 | switch        | Aux Heating                               |
 | switch.{DEVICEID}\_boost_mode                  | switch        | Boost Mode                                |
 | switch.{DEVICEID}\_breezeless                  | switch        | Breezeless                                |
@@ -287,11 +296,11 @@ Some Midea appliance be named "Fresh Air Appliance", the protocol that actually 
 
 Set the attribute of appliance. Service data:
 
-| Name      | Description                                                                                                                                                                                                                                                                                                  |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| device_id | The Appliance code (Device ID) of appliance                                                                                                                                                                                                                                                                  |
-| attribute | "aux_heating"<br/>"aux_heat_mode"<br/>"breezeless"<br/>"comfort_mode"<br/>"dry"<br/>"eco_mode"<br/>"follow_me"<br/>"indirect_wind"<br/>"natural_wind"<br/>"prompt_tone"<br/>"power"<br/>"screen_display"<br/>"screen_display_2"<br/>"smart_eye"<br/>"swing_horizontal"<br/>"swing_vertical"<br/>"turbo_mode" |
-| value     | true or false for switches; for "aux_heat_mode" one of "off" / "aux_heat" / "aux_only"                                                                                                                                                                                                                       |
+| Name      | Description                                                                                                                                                                                                                                                                                                                                |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| device_id | The Appliance code (Device ID) of appliance                                                                                                                                                                                                                                                                                                |
+| attribute | "anion"<br/>"aux_heating"<br/>"aux_heat_mode"<br/>"breeze_mode"<br/>"breezeless"<br/>"comfort_mode"<br/>"dry"<br/>"eco_mode"<br/>"follow_me"<br/>"indirect_wind"<br/>"natural_wind"<br/>"prompt_tone"<br/>"power"<br/>"screen_display"<br/>"screen_display_2"<br/>"smart_eye"<br/>"swing_horizontal"<br/>"swing_vertical"<br/>"turbo_mode" |
+| value     | true or false for switches. For "aux_heat_mode", use "off", "aux_heat", or "aux_only". For "breeze_mode", use "off", "breeze_away", "breeze_mild", or "breezeless" after the AC reports its current Breeze mode.                                                                                                                           |
 
 | Name      | Description                                 |
 | --------- | ------------------------------------------- |

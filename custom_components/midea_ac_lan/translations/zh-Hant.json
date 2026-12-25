@@ -1279,6 +1279,15 @@
           "reverse": "反向"
         }
       },
+      "breeze_mode": {
+        "name": "風感模式",
+        "state": {
+          "off": "關閉",
+          "breeze_away": "防直吹",
+          "breeze_mild": "柔風感",
+          "breezeless": "無風感"
+        }
+      },
       "aux_heat_mode": {
         "name": "電輔熱模式",
         "state": {
@@ -4759,6 +4768,9 @@
       },
       "door_auto_open_setting": {
         "name": "自動開門"
+      },
+      "ac_anion": {
+        "name": "Air Magic / 負離子"
       },
       "anion": {
         "name": "負離子"
