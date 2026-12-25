@@ -1194,6 +1194,8 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                 model=user_input[CONF_MODEL],
                 subtype=0,
                 attributes={},
+                # The V1 (SK-101) login uses the module serial number.
+                serial_number=device.get(CONF_SN),
             )
             if await self._try_connect_device(dm):
                 data = {

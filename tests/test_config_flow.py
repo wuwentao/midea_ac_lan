@@ -1134,6 +1134,8 @@ async def test_manual_connection_success_and_failure() -> None:
     assert result["data"][CONF_TOKEN] == "00"
     assert result["data"][CONF_CLOUD_NAME] == "SmartHome"
     assert result["data"][CONF_SN8] == "12345678"
+    tested_device = flow._try_connect_device.await_args_list[0].args[0]
+    assert tested_device.serial_number == result["data"][CONF_SN]
     flow.hass.async_add_executor_job.assert_any_await(
         flow._save_device_config,
         result["data"],
@@ -1144,6 +1146,26 @@ async def test_manual_connection_success_and_failure() -> None:
     flow._try_connect_device = AsyncMock(return_value=False)
     result = await flow.async_step_manually(manual_input())
     assert result["errors"] == {"base": "Device auth failed with input config"}
+
+
+async def test_manual_v1_connection_uses_serial_number() -> None:
+    """Give the serial number to the tested V1 device for the SK-101 login."""
+    serial_number = "K00DLFF2BV01500000000000"
+    flow = make_flow()
+    flow.devices = {
+        DEVICE_ID: {
+            **discovered_device(protocol=ProtocolVersion.V1),
+            CONF_SN: serial_number,
+        },
+    }
+    flow._try_connect_device = AsyncMock(return_value=True)
+    result = await flow.async_step_manually(
+        manual_input(protocol=ProtocolVersion.V1),
+    )
+    assert result["type"].value == "create_entry"
+    tested_device = flow._try_connect_device.await_args_list[0].args[0]
+    assert tested_device.serial_number == serial_number
+    assert result["data"][CONF_SN] == serial_number
 
 
 async def test_manual_cloud_name_fallback() -> None:
