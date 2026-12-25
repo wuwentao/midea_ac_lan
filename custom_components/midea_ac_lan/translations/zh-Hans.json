@@ -1758,6 +1758,42 @@
           "hot_drink": "热饮",
           "warm_drink": "温饮"
         }
+      },
+      "top_compartment_program": {
+        "name": "上层程序",
+        "state": {
+          "off": "关闭",
+          "dry": "烘干",
+          "high_temp_disinfect": "高温消毒",
+          "clean": "保洁",
+          "long_storage": "长效储存"
+        }
+      },
+      "bottom_compartment_program": {
+        "name": "下层程序",
+        "state": {
+          "off": "关闭",
+          "dry": "烘干",
+          "high_temp_disinfect": "高温消毒",
+          "clean": "保洁",
+          "long_storage": "长效储存"
+        }
+      },
+      "top_compartment_power": {
+        "name": "上层电源",
+        "state": {
+          "off": "关机",
+          "standby": "开机待机",
+          "working": "运行中"
+        }
+      },
+      "bottom_compartment_power": {
+        "name": "下层电源",
+        "state": {
+          "off": "关机",
+          "standby": "开机待机",
+          "working": "运行中"
+        }
       }
     },
     "time": {

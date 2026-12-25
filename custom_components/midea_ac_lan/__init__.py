@@ -222,7 +222,7 @@ async def update_listener(hass: HomeAssistant, config_entry: ConfigEntry) -> Non
     await hass.config_entries.async_reload(config_entry.entry_id)
 
 
-async def async_setup(
+async def async_setup(  # ruff: ignore[complex-structure, too-many-statements]
     hass: HomeAssistant,
     _config: ConfigType,
 ) -> bool:
@@ -255,6 +255,35 @@ async def async_setup(
             if legacy_attribute not in attributes:
                 attributes.append(legacy_attribute)
 
+    # Preserve B3 protocol strings such as ``off`` instead of coercing them
+    # through Home Assistant's boolean validator.
+    b3_string_attributes = frozenset(
+        {
+            "top_compartment_program",
+            "bottom_compartment_program",
+            "top_compartment_power",
+            "bottom_compartment_power",
+        },
+    )
+    set_attribute_base_schema = vol.Schema(
+        {
+            vol.Required("device_id"): vol.Coerce(int),
+            vol.Required("attribute"): vol.In(attributes),
+            vol.Required("value"): object,
+        },
+    )
+
+    def validate_set_attribute_data(data: dict[str, Any]) -> dict[str, Any]:
+        validated = set_attribute_base_schema(data)
+        raw_value = validated["value"]
+        if validated["attribute"] in b3_string_attributes:
+            if isinstance(raw_value, bool):
+                raise vol.Invalid("B3 select values must be strings")
+            validated["value"] = vol.Any(str, int)(raw_value)
+        else:
+            validated["value"] = vol.Any(int, cv.boolean, str)(raw_value)
+        return cast("dict[str, Any]", validated)
+
     async def service_set_attribute(service: Any) -> None:  # ruff:ignore[any-type]
         """Set service attribute func."""
         device_id: int = service.data["device_id"]
@@ -271,6 +300,22 @@ async def async_setup(
             item = None
             if dev_ := MIDEA_DEVICES.get(dev.device_type):
                 item = cast("dict", dev_["entities"]).get(attr)
+            if (
+                item is not None
+                and not item.get("removed")
+                and not supports_device(
+                    dev.model,
+                    dev.subtype,
+                    item,
+                    dev.manufacturer_code,
+                )
+            ):
+                _LOGGER.error(
+                    "Appliance [%s] does not support attribute %s",
+                    device_id,
+                    requested_attr,
+                )
+                return
             if item is not None and item.get("type") in EXTRA_SWITCH:
                 if item.get("off_only_when_active"):
                     await hass.async_add_executor_job(
@@ -324,13 +369,7 @@ async def async_setup(
         DOMAIN,
         "set_attribute",
         service_set_attribute,
-        schema=vol.Schema(
-            {
-                vol.Required("device_id"): vol.Coerce(int),
-                vol.Required("attribute"): vol.In(attributes),
-                vol.Required("value"): vol.Any(int, cv.boolean, str),
-            },
-        ),
+        schema=vol.Schema(validate_set_attribute_data),
     )
 
     # register service func calls:
