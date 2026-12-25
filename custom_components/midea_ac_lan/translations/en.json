@@ -5000,6 +5000,9 @@
       "ieco": {
         "name": "iECO"
       },
+      "cool_power_saving": {
+        "name": "Cool Power Saving"
+      },
       "sound": {
         "name": "Sound"
       },

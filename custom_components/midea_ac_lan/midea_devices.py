@@ -4319,6 +4319,13 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "name": "iECO",
                 "icon": "mdi:leaf",
             },
+            ACAttributes.cool_power_saving: {
+                "type": Platform.SWITCH,
+                "translation_key": "cool_power_saving",
+                "name": "Cool Power Saving",
+                "icon": "mdi:leaf-circle-outline",
+                "available_capability": "cool_power_saving",
+            },
             ACAttributes.full_dust: {
                 "type": Platform.BINARY_SENSOR,
                 "translation_key": "full_dust",
