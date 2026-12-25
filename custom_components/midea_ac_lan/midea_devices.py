@@ -4294,6 +4294,8 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "translation_key": "anion",
                 "name": "Anion",
                 "icon": "mdi:vanish",
+                # Require the B5 anion capability for this switch.
+                "available_capability": "anion",
             },
             ACAttributes.sound: {
                 "type": Platform.SWITCH,
