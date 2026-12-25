@@ -1263,6 +1263,15 @@
           "reverse": "Fordított"
         }
       },
+      "breeze_mode": {
+        "name": "Légáramlási mód",
+        "state": {
+          "off": "Ki",
+          "breeze_away": "Közvetett légáram",
+          "breeze_mild": "Enyhe légáram",
+          "breezeless": "Breezeless"
+        }
+      },
       "aux_heat_mode": {
         "name": "Kiegészítő fűtés mód",
         "state": {
@@ -4725,6 +4734,9 @@
       },
       "door_auto_open_setting": {
         "name": "Automatikus ajtónyitás"
+      },
+      "ac_anion": {
+        "name": "Air Magic / Anion"
       },
       "anion": {
         "name": "Anion"

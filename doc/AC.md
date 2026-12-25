@@ -179,6 +179,14 @@ Known settings:
 
 ### Extra entities
 
+In the device options, enable **Breeze Mode** once the AC reports support for
+the combined Breeze control and its current mode. The select offers Off, Breeze
+Away, Breeze Mild, and Breezeless. An existing Breezeless switch reflects the
+selected mode.
+
+On ACs with the ionizer, enable **Air Magic / Anion** to control the function
+called Air Magic in SmartHome. This uses the existing Anion switch.
+
 | EntityID                                       | Class         | Description                               |
 | ---------------------------------------------- | ------------- | ----------------------------------------- |
 | sensor.{DEVICEID}\_full_dust                   | binary_sensor | Full of Dust                              |
@@ -216,7 +224,8 @@ Known settings:
 | select.{DEVICEID}\_fresh_air_mode              | select        | Fresh Air Speed                           |
 | select.{DEVICEID}\_fresh_air_exhaust_mode      | select        | Fresh Air Exhaust Speed                   |
 | select.{DEVICEID}\_aux_heat_mode               | select        | Aux Heat Mode                             |
-| switch.{DEVICEID}\_anion                       | switch        | Anion (Ionizer)                           |
+| select.{DEVICEID}\_breeze_mode                 | select        | Breeze Mode                               |
+| switch.{DEVICEID}\_anion                       | switch        | Air Magic / Anion                         |
 | switch.{DEVICEID}\_aux_heating                 | switch        | Aux Heating                               |
 | switch.{DEVICEID}\_boost_mode                  | switch        | Boost Mode                                |
 | switch.{DEVICEID}\_breezeless                  | switch        | Breezeless                                |

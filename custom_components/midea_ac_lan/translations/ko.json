@@ -1279,6 +1279,15 @@
           "reverse": "역방향"
         }
       },
+      "breeze_mode": {
+        "name": "바람 모드",
+        "state": {
+          "off": "꺼짐",
+          "breeze_away": "간접풍",
+          "breeze_mild": "약한 바람",
+          "breezeless": "무풍"
+        }
+      },
       "aux_heat_mode": {
         "name": "보조 난방 모드",
         "state": {
@@ -4759,6 +4768,9 @@
       },
       "door_auto_open_setting": {
         "name": "도어 자동 열림"
+      },
+      "ac_anion": {
+        "name": "Air Magic / 음이온"
       },
       "anion": {
         "name": "음이온"

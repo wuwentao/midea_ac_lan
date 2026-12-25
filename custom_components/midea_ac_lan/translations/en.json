@@ -1279,6 +1279,15 @@
           "reverse": "Reverse"
         }
       },
+      "breeze_mode": {
+        "name": "Breeze Mode",
+        "state": {
+          "off": "Off",
+          "breeze_away": "Breeze Away",
+          "breeze_mild": "Breeze Mild",
+          "breezeless": "Breezeless"
+        }
+      },
       "aux_heat_mode": {
         "name": "Aux Heat Mode",
         "state": {
@@ -4759,6 +4768,9 @@
       },
       "door_auto_open_setting": {
         "name": "Door Auto-Open"
+      },
+      "ac_anion": {
+        "name": "Air Magic / Anion"
       },
       "anion": {
         "name": "Anion"

@@ -1279,6 +1279,15 @@
           "reverse": "Omgekeerd"
         }
       },
+      "breeze_mode": {
+        "name": "Briesmodus",
+        "state": {
+          "off": "Uit",
+          "breeze_away": "Indirecte bries",
+          "breeze_mild": "Zachte bries",
+          "breezeless": "Tochtvrij"
+        }
+      },
       "aux_heat_mode": {
         "name": "Bijverwarmingsmodus",
         "state": {
@@ -4759,6 +4768,9 @@
       },
       "door_auto_open_setting": {
         "name": "Deur automatisch openen"
+      },
+      "ac_anion": {
+        "name": "Air Magic / Anionen"
       },
       "anion": {
         "name": "Anionen"

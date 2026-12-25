@@ -1279,6 +1279,15 @@
           "reverse": "Odwrotny"
         }
       },
+      "breeze_mode": {
+        "name": "Tryb nawiewu",
+        "state": {
+          "off": "Wyłączone",
+          "breeze_away": "Nawiew pośredni",
+          "breeze_mild": "Delikatny nawiew",
+          "breezeless": "Bez przeciągów"
+        }
+      },
       "aux_heat_mode": {
         "name": "Tryb ogrzewania pomocniczego",
         "state": {
@@ -4759,6 +4768,9 @@
       },
       "door_auto_open_setting": {
         "name": "Automatyczne otwarcie drzwiczek"
+      },
+      "ac_anion": {
+        "name": "Air Magic / Anion"
       },
       "anion": {
         "name": "Anion"

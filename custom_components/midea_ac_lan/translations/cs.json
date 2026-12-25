@@ -1279,6 +1279,15 @@
           "reverse": "Opačný"
         }
       },
+      "breeze_mode": {
+        "name": "Režim proudění vzduchu",
+        "state": {
+          "off": "Vypnuto",
+          "breeze_away": "Nepřímé proudění",
+          "breeze_mild": "Jemné proudění",
+          "breezeless": "Bez průvanu"
+        }
+      },
       "aux_heat_mode": {
         "name": "Režim přídavného topení",
         "state": {
@@ -4759,6 +4768,9 @@
       },
       "door_auto_open_setting": {
         "name": "Automatické otevření dvířek"
+      },
+      "ac_anion": {
+        "name": "Air Magic / Anion"
       },
       "anion": {
         "name": "Anion"

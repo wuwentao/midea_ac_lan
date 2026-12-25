@@ -1279,6 +1279,15 @@
           "reverse": "Obratna"
         }
       },
+      "breeze_mode": {
+        "name": "Način pretoka zraka",
+        "state": {
+          "off": "Izklopljeno",
+          "breeze_away": "Posredno pihanje",
+          "breeze_mild": "Nežno pihanje",
+          "breezeless": "Brez prepiha"
+        }
+      },
       "aux_heat_mode": {
         "name": "Način pomožnega ogrevanja",
         "state": {
@@ -4759,6 +4768,9 @@
       },
       "door_auto_open_setting": {
         "name": "Samodejno odpiranje vrat"
+      },
+      "ac_anion": {
+        "name": "Air Magic / Anion"
       },
       "anion": {
         "name": "Anion"

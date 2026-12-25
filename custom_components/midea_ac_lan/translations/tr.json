@@ -1279,6 +1279,15 @@
           "reverse": "Ters"
         }
       },
+      "breeze_mode": {
+        "name": "Esinti modu",
+        "state": {
+          "off": "Kapalı",
+          "breeze_away": "Dolaylı esinti",
+          "breeze_mild": "Hafif esinti",
+          "breezeless": "Esintisiz"
+        }
+      },
       "aux_heat_mode": {
         "name": "Yardımcı ısıtma modu",
         "state": {
@@ -4759,6 +4768,9 @@
       },
       "door_auto_open_setting": {
         "name": "Kapı Otomatik Açılma"
+      },
+      "ac_anion": {
+        "name": "Air Magic / Anyon"
       },
       "anion": {
         "name": "Anyon"

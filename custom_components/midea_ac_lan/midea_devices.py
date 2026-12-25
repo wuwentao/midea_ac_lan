@@ -4185,6 +4185,15 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "name": "Boost Mode",
                 "icon": "mdi:turbine",
             },
+            ACAttributes.breeze_mode: {
+                "type": Platform.SELECT,
+                "translation_key": "breeze_mode",
+                "name": "Breeze Mode",
+                "icon": "mdi:tailwind",
+                "options": ["off", "breeze_away", "breeze_mild", "breezeless"],
+                "required_attribute": ACAttributes.breeze_mode,
+                "available_value_attribute": ACAttributes.breeze_mode,
+            },
             ACAttributes.breezeless: {
                 "type": Platform.SWITCH,
                 "translation_key": "breezeless",
@@ -4290,8 +4299,8 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
             },
             ACAttributes.anion: {
                 "type": Platform.SWITCH,
-                "translation_key": "anion",
-                "name": "Anion",
+                "translation_key": "ac_anion",
+                "name": "Air Magic / Anion",
                 "icon": "mdi:vanish",
             },
             ACAttributes.sound: {

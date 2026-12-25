@@ -1279,6 +1279,15 @@
           "reverse": "Обратна"
         }
       },
+      "breeze_mode": {
+        "name": "Режим на струење на воздухот",
+        "state": {
+          "off": "Исклучено",
+          "breeze_away": "Индиректно струење",
+          "breeze_mild": "Благо струење",
+          "breezeless": "Без провев"
+        }
+      },
       "aux_heat_mode": {
         "name": "Режим на помошно греење",
         "state": {
@@ -4759,6 +4768,9 @@
       },
       "door_auto_open_setting": {
         "name": "Автоматско отворање на вратата"
+      },
+      "ac_anion": {
+        "name": "Air Magic / Анјони"
       },
       "anion": {
         "name": "Анјони"
