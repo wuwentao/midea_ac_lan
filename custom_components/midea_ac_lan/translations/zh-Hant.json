@@ -4937,6 +4937,9 @@
       "water_way": {
         "name": "出水方式"
       },
+      "water_output": {
+        "name": "出水控制"
+      },
       "screen_display": {
         "name": "螢幕顯示"
       },

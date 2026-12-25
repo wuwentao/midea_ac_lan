@@ -4937,6 +4937,9 @@
       "water_way": {
         "name": "Vannvei"
       },
+      "water_output": {
+        "name": "Vannutløp"
+      },
       "screen_display": {
         "name": "Skjermvisning"
       },

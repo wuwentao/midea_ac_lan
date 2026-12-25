@@ -4937,6 +4937,9 @@
       "water_way": {
         "name": "Water Way"
       },
+      "water_output": {
+        "name": "Water Output"
+      },
       "screen_display": {
         "name": "Screen Display"
       },

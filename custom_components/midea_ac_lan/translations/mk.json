@@ -4937,6 +4937,9 @@
       "water_way": {
         "name": "Начин на вода"
       },
+      "water_output": {
+        "name": "Испуштање вода"
+      },
       "screen_display": {
         "name": "Приказ на екранот"
       },

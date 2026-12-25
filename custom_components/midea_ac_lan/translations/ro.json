@@ -4937,6 +4937,9 @@
       "water_way": {
         "name": "Mod apă"
       },
+      "water_output": {
+        "name": "Evacuare apă"
+      },
       "screen_display": {
         "name": "Afișaj ecran"
       },

@@ -4937,6 +4937,9 @@
       "water_way": {
         "name": "Pot vode"
       },
+      "water_output": {
+        "name": "Izhod vode"
+      },
       "screen_display": {
         "name": "Prikaz na zaslonu"
       },

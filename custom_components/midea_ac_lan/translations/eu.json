@@ -4937,6 +4937,9 @@
       "water_way": {
         "name": "Ur-bidea"
       },
+      "water_output": {
+        "name": "Ur-irteera"
+      },
       "screen_display": {
         "name": "Pantailaren bistaratzea"
       },

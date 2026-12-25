@@ -95,8 +95,9 @@
 
 #### 净水器实体（FF 状态帧）
 
-以下实体来自使用 FF 状态帧上报的净水器。它们均为额外（需手动开启）实体，
-仅在上报对应记录的型号上才会有数据。
+以下实体来自使用 FF 状态帧上报的净水器。它们均为额外实体，通常需手动开启，
+且仅在上报对应记录的型号上才会有数据；`water_output` 开关例外，会为
+632009GC（子型号 0）设备自动创建。
 
 ##### 传感器
 
@@ -133,11 +134,12 @@
 
 ##### 开关
 
-| EntityID                      | 类型   | 名称        | 描述                         |
-| ----------------------------- | ------ | ----------- | ---------------------------- |
-| switch.{DEVICEID}\_wash       | switch | Filter Wash | 启动滤芯冲洗（固定 60 秒）。 |
-| switch.{DEVICEID}\_antifreeze | switch | Antifreeze  | 切换防冻保护。               |
-| switch.{DEVICEID}\_heat       | switch | Heat        | 开启/关闭加热功能。          |
+| EntityID                        | 类型   | 名称         | 描述                                               |
+| ------------------------------- | ------ | ------------ | -------------------------------------------------- |
+| switch.{DEVICEID}\_wash         | switch | Filter Wash  | 启动滤芯冲洗（固定 60 秒）。                       |
+| switch.{DEVICEID}\_antifreeze   | switch | Antifreeze   | 切换防冻保护。                                     |
+| switch.{DEVICEID}\_heat         | switch | Heat         | 开启/关闭加热功能。                                |
+| switch.{DEVICEID}\_water_output | switch | Water Output | 632009GC（子型号 0）设备自动创建；控制净水机出水。 |
 
 ##### 下拉选择
 
