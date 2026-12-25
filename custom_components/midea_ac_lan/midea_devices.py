@@ -46,6 +46,7 @@ else:
     )
 from midealan.devices.a1 import DeviceAttributes as A1Attributes
 from midealan.devices.ac import DeviceAttributes as ACAttributes
+from midealan.devices.ac.message import BREEZE_MODE_CODES
 from midealan.devices.ad import DeviceAttributes as ADAttributes
 from midealan.devices.b0 import DeviceAttributes as B0Attributes
 from midealan.devices.b1 import DeviceAttributes as B1Attributes
@@ -4190,7 +4191,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "translation_key": "breeze_mode",
                 "name": "Breeze Mode",
                 "icon": "mdi:tailwind",
-                "options": ["off", "breeze_away", "breeze_mild", "breezeless"],
+                "options": list(BREEZE_MODE_CODES),
                 "required_attribute": ACAttributes.breeze_mode,
                 "available_value_attribute": ACAttributes.breeze_mode,
             },

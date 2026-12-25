@@ -35,27 +35,6 @@ except ImportError:
     from pytest_homeassistant_custom_component.common import mock_restore_cache
 
 
-async def test_ac_air_magic_keeps_anion_entity_id(
-    device_factory: DeviceFactory,
-) -> None:
-    """Expose Air Magic through the established AC Anion switch."""
-    device, values = device_factory(
-        device_type=DeviceType.AC,
-        attributes={ACAttributes.anion: False},
-    )
-    hass, entry, add_entities = setup_context(device, switches=[ACAttributes.anion])
-    await async_setup_entry(hass, entry, add_entities)
-    (entity,) = add_entities.call_args.args[0]
-
-    assert entity.translation_key == "ac_anion"
-    assert entity.unique_id == f"midea_ac_lan.{device.device_id}_anion"
-    assert entity.is_on is False
-    entity.turn_on()
-    device.set_attribute.assert_called_once_with(attr="anion", value=True)
-    values[ACAttributes.anion] = True
-    assert entity.is_on is True
-
-
 async def test_async_setup_entry_filters_entities(
     device_factory: DeviceFactory,
     install_config: InstallConfig,

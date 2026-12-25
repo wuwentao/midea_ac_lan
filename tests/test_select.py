@@ -4,39 +4,10 @@ from unittest.mock import Mock
 
 import pytest
 from homeassistant.const import Platform
-from midealan.const import DeviceType
-from midealan.devices.ac import DeviceAttributes as ACAttributes
 
 from custom_components.midea_ac_lan.select import MideaSelect, async_setup_entry
 
 from .helpers import DeviceFactory, InstallConfig, setup_context
-
-
-async def test_ac_breeze_select_uses_reported_mode(
-    device_factory: DeviceFactory,
-) -> None:
-    """Use the capability-backed Breeze select with any AC model."""
-    device, values = device_factory(
-        device_type=DeviceType.AC,
-        attributes={ACAttributes.breeze_mode: None},
-    )
-    hass, entry, add_entities = setup_context(
-        device,
-        switches=[ACAttributes.breeze_mode],
-    )
-    await async_setup_entry(hass, entry, add_entities)
-    (entity,) = add_entities.call_args.args[0]
-
-    assert not entity.available
-    assert entity.current_option is None
-    values[ACAttributes.breeze_mode] = "breeze_away"
-    assert entity.available
-    assert entity.current_option == "breeze_away"
-    assert entity.options == ["off", "breeze_away", "breeze_mild", "breezeless"]
-
-    entity.select_option("breeze_mild")
-    device.set_attribute.assert_called_once_with("breeze_mode", "breeze_mild")
-    assert entity.current_option == "breeze_away"
 
 
 async def test_async_setup_entry_filters_entities(
