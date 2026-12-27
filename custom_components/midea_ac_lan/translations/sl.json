@@ -7,15 +7,28 @@
       "device_exist": "Naprava je že konfigurirana",
       "config_incorrect": "Konfiguracija je napačna",
       "connect_error": "Povezava z napravo ni mogoča",
-      "invalid_token": "Token ali Key je v napačni obliki"
+      "invalid_token": "Token ali Key je v napačni obliki",
+      "cannot_connect": "Povezava z oblakom ni uspela."
     },
     "step": {
       "user": {
         "data": {
-          "way": "Dodajanje naprav"
+          "action": "Dejanje"
         },
-        "description": "Izberite način za dodajanje naprave",
-        "title": "Dodaj novo napravo"
+        "title": "Midea AC LAN"
+      },
+      "cloud_account": {
+        "data": {
+          "server": "Strežnik",
+          "account": "Račun",
+          "password": "Geslo"
+        },
+        "description": "Vse naprave uporabljajo isti račun. Novi podatki se shranijo šele po uspešni prijavi.",
+        "title": "Nastavi račun v oblaku"
+      },
+      "remove_account": {
+        "description": "Želite odstraniti podatke za prijavo iz Home Assistanta? Upravljanje prek oblaka in poročila se bodo ustavila. Naprave in lokalni ključi se ohranijo.",
+        "title": "Odstrani shranjeni račun v oblaku"
       },
       "login": {
         "data": {
@@ -59,6 +72,12 @@
         "description": "Konfiguracija naprave",
         "title": "Nova naprava"
       }
+    },
+    "abort": {
+      "account_saved": "Račun v oblaku je preverjen in shranjen.",
+      "account_removed": "Shranjeni račun v oblaku je odstranjen.",
+      "account_storage_error": "Datoteke računa ni mogoče spremeniti. Preverite dovoljenja.",
+      "account_reload_failed": "Račun je spremenjen. Nekatere naprave se niso znova naložile. Znova naložite njihove vnose v Home Assistantu."
     }
   },
   "entity": {
@@ -5216,6 +5235,18 @@
           "name": "Telo ukaza",
           "description": "Telo ukaza (brez glave protokola MSmart in kontrolne vsote na koncu)"
         }
+      }
+    }
+  },
+  "selector": {
+    "action": {
+      "options": {
+        "discovery": "Samodejno odkrij",
+        "manually": "Ročno nastavi",
+        "list": "Prikaži naprave",
+        "cache": "Počisti samo predpomnilnik prijave",
+        "cloud_account": "Nastavi račun v oblaku",
+        "remove_account": "Odstrani shranjeni račun v oblaku"
       }
     }
   }

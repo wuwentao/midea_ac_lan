@@ -303,9 +303,17 @@ When enabled, the integration sends commands and reads status through your Midea
 
 > ❗ Cloud control depends on Midea Cloud and your Internet connection, so it is slower and less reliable than LAN control. Enable it only for appliances that cannot be controlled over the LAN.
 
-**One Midea account per installation.** The cloud account (account, password, and cloud/server) is stored once per installation in `.storage/midea_ac_lan/account.json` and shared by every appliance that uses a cloud feature — cloud control and the optional cloud usage sensors (E1 filter wash time, E3 daily report). Enter or update it from any device's options and it prefills for every other device. This replaces the earlier per-device cloud account that was kept in each appliance's options.
+**One Midea account per installation.** Cloud control and optional usage sensors (E1 filter wash time and E3 daily reports) share the credentials in `.storage/midea_ac_lan/account.json`. Protect this file and its backups. It contains the password in plain text.
 
-**Upgrading from an earlier version.** Most users need to do nothing. On upgrade, a cloud account already saved in a device's options is migrated automatically into the shared `account.json` and removed from the per-device options. If different appliances previously used different cloud accounts, only the first migrated account is kept; re-enter the account you want from any device's options.
+In **Settings → Devices & services → Midea AC LAN**, start adding an entry. You can manage the account even if every appliance is already configured.
+
+- **Set cloud account** lets you choose the server and enter the account and password. Home Assistant saves the credentials only after a successful login. A failed login leaves the previous credentials in place. Change the password itself in the official app.
+- **Remove saved cloud account** asks for confirmation. It removes the shared login from Home Assistant and clears cached sessions. Cloud control and reports stop. Appliance entries, local keys and entity IDs are preserved.
+- **Clear login cache only** clears the temporary login used for discovery. The saved account remains available.
+
+Saving or removing the account reloads only active entries using cloud control or reports. LAN-only appliances stay connected. Device options that offer cloud settings leave the password blank. Leave it blank to keep the saved login.
+
+**Upgrading from an earlier version.** Home Assistant migrates the first account saved in an appliance's options to the shared file and removes the per-device credentials. If you previously used several accounts, choose **Set cloud account** to select the one to use.
 
 ## 9. Debug and Test
 

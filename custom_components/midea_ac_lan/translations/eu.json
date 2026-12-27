@@ -7,15 +7,28 @@
       "device_exist": "Gailua jada konfiguratuta dago",
       "config_incorrect": "Konfigurazioa okerra da",
       "connect_error": "Ezin da gailura konektatu",
-      "invalid_token": "Token edo Key formatu okerrean"
+      "invalid_token": "Token edo Key formatu okerrean",
+      "cannot_connect": "Ezin izan da hodeira konektatu."
     },
     "step": {
       "user": {
         "data": {
-          "way": "Gailuak gehitzen"
+          "action": "Ekintza"
         },
-        "description": "Aukeratu gailua gehitzeko modua",
-        "title": "Gehitu gailu berria"
+        "title": "Midea AC LAN"
+      },
+      "cloud_account": {
+        "data": {
+          "server": "Zerbitzaria",
+          "account": "Kontua",
+          "password": "Pasahitza"
+        },
+        "description": "Gailu guztiek kontu hau partekatzen dute. Saioa ondo hasi ondoren bakarrik gordeko dira datu berriak.",
+        "title": "Konfiguratu hodeiko kontua"
+      },
+      "remove_account": {
+        "description": "Kendu saioa hasteko datuak Home Assistant-etik? Hodeiko kontrola eta txostenak desaktibatuko dira. Gailuak eta tokiko gakoak mantenduko dira.",
+        "title": "Kendu gordetako hodeiko kontua"
       },
       "login": {
         "data": {
@@ -59,6 +72,12 @@
         "description": "Gailuaren konfigurazioa",
         "title": "Gailu berria"
       }
+    },
+    "abort": {
+      "account_saved": "Hodeiko kontua egiaztatu eta gorde da.",
+      "account_removed": "Gordetako hodeiko kontua kendu da.",
+      "account_storage_error": "Ezin izan da kontuaren fitxategia aldatu. Egiaztatu baimenak.",
+      "account_reload_failed": "Kontua aldatu da. Ezin izan dira gailu batzuk berriro kargatu. Kargatu berriro sarrerak Home Assistant-en."
     }
   },
   "entity": {
@@ -5216,6 +5235,18 @@
           "name": "Komandoaren gorputza",
           "description": "Komandoaren gorputza (ez du MSmart protokoloaren burua eta amaierako egiaztapen-batura barne hartzen)"
         }
+      }
+    }
+  },
+  "selector": {
+    "action": {
+      "options": {
+        "discovery": "Bilatu automatikoki",
+        "manually": "Konfiguratu eskuz",
+        "list": "Erakutsi gailuen zerrenda",
+        "cache": "Garbitu saioa hasteko cachea soilik",
+        "cloud_account": "Konfiguratu hodeiko kontua",
+        "remove_account": "Kendu gordetako hodeiko kontua"
       }
     }
   }

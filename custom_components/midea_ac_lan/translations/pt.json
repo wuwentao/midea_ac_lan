@@ -7,15 +7,28 @@
       "device_exist": "O aparelho já está configurado",
       "config_incorrect": "A configuração está incorreta",
       "connect_error": "Não é possível ligar ao aparelho",
-      "invalid_token": "Token ou Key num formato incorreto"
+      "invalid_token": "Token ou Key num formato incorreto",
+      "cannot_connect": "Não foi possível ligar à nuvem."
     },
     "step": {
       "user": {
         "data": {
-          "way": "A adicionar aparelhos"
+          "action": "Ação"
         },
-        "description": "Escolha a forma de adicionar um aparelho",
-        "title": "Adicionar novo aparelho"
+        "title": "Midea AC LAN"
+      },
+      "cloud_account": {
+        "data": {
+          "server": "Servidor",
+          "account": "Conta",
+          "password": "Palavra-passe"
+        },
+        "description": "Todos os dispositivos partilham esta conta. Os dados só são guardados após iniciar sessão com êxito.",
+        "title": "Configurar a conta na nuvem"
+      },
+      "remove_account": {
+        "description": "Remover as credenciais do Home Assistant? O controlo na nuvem e os relatórios serão desativados. Os dispositivos e as chaves locais serão mantidos.",
+        "title": "Remover a conta guardada na nuvem"
       },
       "login": {
         "data": {
@@ -59,6 +72,12 @@
         "description": "Configuração do aparelho",
         "title": "Novo aparelho"
       }
+    },
+    "abort": {
+      "account_saved": "Conta na nuvem verificada e guardada.",
+      "account_removed": "Conta guardada removida.",
+      "account_storage_error": "Não foi possível alterar o ficheiro da conta. Verifique as permissões.",
+      "account_reload_failed": "Conta alterada. Alguns dispositivos não foram recarregados. Recarregue as respetivas entradas no Home Assistant."
     }
   },
   "entity": {
@@ -5216,6 +5235,18 @@
           "name": "Corpo do comando",
           "description": "O corpo do comando (não inclui o cabeçalho do protocolo MSmart nem a soma de verificação no fim)"
         }
+      }
+    }
+  },
+  "selector": {
+    "action": {
+      "options": {
+        "discovery": "Detetar automaticamente",
+        "manually": "Configurar manualmente",
+        "list": "Listar dispositivos",
+        "cache": "Limpar apenas a cache de início de sessão",
+        "cloud_account": "Configurar a conta na nuvem",
+        "remove_account": "Remover a conta guardada na nuvem"
       }
     }
   }

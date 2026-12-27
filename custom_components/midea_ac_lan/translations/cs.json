@@ -7,15 +7,28 @@
       "device_exist": "Spotřebič je již nakonfigurován",
       "config_incorrect": "Konfigurace je nesprávná",
       "connect_error": "Nelze se připojit ke spotřebiči",
-      "invalid_token": "Token nebo Key má nesprávný formát"
+      "invalid_token": "Token nebo Key má nesprávný formát",
+      "cannot_connect": "Připojení ke cloudu se nezdařilo."
     },
     "step": {
       "user": {
         "data": {
-          "way": "Přidávání spotřebičů"
+          "action": "Akce"
         },
-        "description": "Vyberte způsob přidání spotřebiče",
-        "title": "Přidat nový spotřebič"
+        "title": "Midea AC LAN"
+      },
+      "cloud_account": {
+        "data": {
+          "server": "Server",
+          "account": "Účet",
+          "password": "Heslo"
+        },
+        "description": "Všechna zařízení sdílejí tento účet. Nové údaje se uloží až po úspěšném přihlášení.",
+        "title": "Nastavit cloudový účet"
+      },
+      "remove_account": {
+        "description": "Odebrat přihlašovací údaje z Home Assistant? Ovládání přes cloud a přehledy přestanou fungovat. Zařízení a místní klíče zůstanou zachovány.",
+        "title": "Odebrat uložený cloudový účet"
       },
       "login": {
         "data": {
@@ -59,6 +72,12 @@
         "description": "Konfigurace spotřebiče",
         "title": "Nový spotřebič"
       }
+    },
+    "abort": {
+      "account_saved": "Cloudový účet byl ověřen a uložen.",
+      "account_removed": "Uložený cloudový účet byl odebrán.",
+      "account_storage_error": "Soubor účtu nelze změnit. Zkontrolujte oprávnění.",
+      "account_reload_failed": "Účet byl změněn. Některá zařízení se nepodařilo znovu načíst. V Home Assistant znovu načtěte jejich položky."
     }
   },
   "entity": {
@@ -5216,6 +5235,18 @@
           "name": "Tělo příkazu",
           "description": "Tělo příkazu (bez hlavičky protokolu MSmart a kontrolního součtu na konci)"
         }
+      }
+    }
+  },
+  "selector": {
+    "action": {
+      "options": {
+        "discovery": "Automaticky vyhledat",
+        "manually": "Nastavit ručně",
+        "list": "Zobrazit zařízení",
+        "cache": "Vymazat pouze mezipaměť přihlášení",
+        "cloud_account": "Nastavit cloudový účet",
+        "remove_account": "Odebrat uložený cloudový účet"
       }
     }
   }

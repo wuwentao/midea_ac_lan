@@ -21,13 +21,19 @@ job process:
 """
 
 import logging
+from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
 import homeassistant.helpers.config_validation as cv
 import voluptuous as vol
-from aiohttp import ClientPayloadError
-from homeassistant.config_entries import ConfigEntry, ConfigFlow, OptionsFlow
+from aiohttp import ClientError, ClientPayloadError
+from homeassistant.config_entries import (
+    ConfigEntry,
+    ConfigEntryState,
+    ConfigFlow,
+    OptionsFlow,
+)
 from homeassistant.const import (
     CONF_CUSTOMIZE,
     CONF_DEVICE,
@@ -43,9 +49,12 @@ from homeassistant.const import (
     CONF_TYPE,
 )
 from homeassistant.core import callback
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.aiohttp_client import async_create_clientsession
 from homeassistant.helpers.json import save_json
 from homeassistant.helpers.selector import (
+    SelectSelector,
+    SelectSelectorConfig,
     TextSelector,
     TextSelectorConfig,
     TextSelectorType,
@@ -59,7 +68,7 @@ from midealan.cloud import (
 )
 from midealan.device import DeviceType, MideaDevice, ProtocolVersion
 from midealan.discover import discover
-from midealan.exceptions import CloudError
+from midealan.exceptions import CloudError, MideaLanError
 
 if TYPE_CHECKING:
     from aiohttp import ClientSession
@@ -67,8 +76,14 @@ if TYPE_CHECKING:
 
 from homeassistant.config_entries import ConfigFlowResult  # pylint: disable=E0611
 
-from .cloud import load_account_credentials, save_account_credentials
+from .cloud import (
+    account_store_path,
+    load_account_credentials,
+    save_account_credentials,
+)
 from .const import (
+    CLOUD_CLIENTS,
+    CLOUD_CREDENTIALS,
     CONF_ACCOUNT,
     CONF_CLOUD_CONTROL,
     CONF_CLOUD_NAME,
@@ -173,12 +188,27 @@ def _is_account_bound_cloud(cloud_name: str | None) -> bool:
     )
 
 
-ADD_WAY = {
-    "discovery": "Discover automatically",
-    "manually": "Configure manually",
-    "list": "List all appliances only",
-    "cache": "Remove login cache",
-}
+def _uses_cloud_account(entry: ConfigEntry) -> bool:
+    """Check for clients that must be rebuilt after an account change.
+
+    Returns
+    -------
+    True for active entries that use cloud control or usage reports.
+
+    """
+    if entry.state not in {ConfigEntryState.LOADED, ConfigEntryState.SETUP_RETRY}:
+        return False
+    if entry.data.get(CONF_TLS) and entry.options.get(CONF_CLOUD_CONTROL):
+        return True
+    device = MIDEA_DEVICES.get(entry.data.get(CONF_TYPE), {})
+    entities = cast("dict", device.get("entities", {}))
+    return any(
+        entities.get(key, {}).get("cloud_report")
+        for key in entry.options.get(CONF_SENSORS, ())
+    )
+
+
+ADD_WAY = ["discovery", "manually", "list", "cache", "cloud_account", "remove_account"]
 
 
 SKIP_LOGIN = "Skip Login (input any user/password)"
@@ -326,16 +356,154 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
             # remove cached login data and input new one
             if user_input["action"] == "cache":
                 return await self.async_step_cache()
+            if user_input["action"] == "cloud_account":
+                return await self.async_step_cloud_account()
+            if user_input["action"] == "remove_account":
+                return await self.async_step_remove_account()
             # only list all devices
             return await self.async_step_list()
         # user not input, show device discovery select form in UI
         return self.async_show_form(
             step_id="user",
             data_schema=vol.Schema(
-                {vol.Required("action", default="discovery"): vol.In(ADD_WAY)},
+                {
+                    vol.Required("action", default="discovery"): SelectSelector(
+                        SelectSelectorConfig(options=ADD_WAY, translation_key="action"),
+                    ),
+                },
             ),
             errors={"base": error} if error else None,
         )
+
+    async def async_step_cloud_account(
+        self,
+        user_input: dict[str, Any] | None = None,
+    ) -> ConfigFlowResult:
+        """Verify a personal login independently of appliance discovery.
+
+        Returns
+        -------
+        The account form or the result of saving a verified login.
+
+        """
+        errors = {}
+        if user_input is not None:
+            account = user_input[CONF_ACCOUNT].strip()
+            password = user_input[CONF_PASSWORD]
+            server = user_input[CONF_SERVER]
+            try:
+                valid = (
+                    account
+                    and password
+                    and await self._check_cloud_login(
+                        server,
+                        account,
+                        password,
+                        force_login=True,
+                    )
+                )
+            except (ClientError, MideaLanError, TimeoutError):
+                errors["base"] = "cannot_connect"
+            else:
+                if valid:
+                    return await self._async_apply_account(
+                        {
+                            CONF_ACCOUNT: account,
+                            CONF_PASSWORD: password,
+                            CONF_SERVER: server,
+                        },
+                    )
+                errors["base"] = "login_failed"
+
+        stored = user_input or await self.hass.async_add_executor_job(
+            load_account_credentials,
+            self.hass,
+        )
+        server = stored.get(CONF_SERVER)
+        return self.async_show_form(
+            step_id="cloud_account",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(
+                        CONF_SERVER,
+                        default=server if server in SUPPORTED_CLOUDS else DEFAULT_CLOUD,
+                    ): vol.In(list(SUPPORTED_CLOUDS)),
+                    vol.Required(
+                        CONF_ACCOUNT,
+                        default=stored.get(CONF_ACCOUNT) or "",
+                    ): str,
+                    vol.Required(CONF_PASSWORD): TextSelector(
+                        TextSelectorConfig(type=TextSelectorType.PASSWORD),
+                    ),
+                },
+            ),
+            errors=errors,
+        )
+
+    async def async_step_remove_account(
+        self,
+        user_input: dict[str, Any] | None = None,
+    ) -> ConfigFlowResult:
+        """Request confirmation before deleting the shared credentials.
+
+        Returns
+        -------
+        The confirmation form or the result of removing the account.
+
+        """
+        if user_input is not None:
+            return await self._async_apply_account(None)
+        return self.async_show_form(
+            step_id="remove_account",
+            data_schema=vol.Schema({}),
+        )
+
+    async def _async_apply_account(
+        self,
+        credentials: dict[str, str] | None,
+    ) -> ConfigFlowResult:
+        """Commit the change before retiring any cached login or cloud client.
+
+        Returns
+        -------
+        A terminal message without creating an appliance entry.
+
+        """
+        try:
+            if credentials is None:
+                path = Path(account_store_path(self.hass))
+                await self.hass.async_add_executor_job(
+                    partial(path.unlink, missing_ok=True),
+                )
+            else:
+                await self.hass.async_add_executor_job(
+                    save_account_credentials,
+                    self.hass,
+                    credentials[CONF_ACCOUNT],
+                    credentials[CONF_PASSWORD],
+                    credentials[CONF_SERVER],
+                )
+        except (OSError, HomeAssistantError):
+            return self.async_abort(reason="account_storage_error")
+
+        data = self.hass.data.setdefault(DOMAIN, {})
+        data.pop(CLOUD_CLIENTS, None)
+        data.pop("login_data", None)
+        data.pop("login_mode", None)
+        data[CLOUD_CREDENTIALS] = credentials or {}
+
+        # Live senders and usage coordinators hold the previous client. Leave
+        # LAN-only appliances connected and keep every device's token and key.
+        reason = "account_removed" if credentials is None else "account_saved"
+        for entry in self._async_current_entries():
+            if not _uses_cloud_account(entry):
+                continue
+            try:
+                if not await self.hass.config_entries.async_reload(entry.entry_id):
+                    reason = "account_reload_failed"
+            except HomeAssistantError:
+                reason = "account_reload_failed"
+        return self.async_abort(reason=reason)
 
     async def async_step_cache(
         self,
@@ -1576,7 +1744,6 @@ class MideaLanOptionsFlowHandler(OptionsFlow):
                 self.hass,
             )
             default_account = stored_creds.get(CONF_ACCOUNT) or ""
-            default_password = stored_creds.get(CONF_PASSWORD) or ""
             selected_cloud = stored_creds.get(CONF_SERVER) or DEFAULT_CLOUD
             if selected_cloud not in cloud_servers:
                 selected_cloud = DEFAULT_CLOUD
@@ -1586,10 +1753,9 @@ class MideaLanOptionsFlowHandler(OptionsFlow):
                         CONF_ACCOUNT,
                         default=default_account,
                     ): str,
-                    vol.Optional(
-                        CONF_PASSWORD,
-                        default=default_password,
-                    ): TextSelector(
+                    # Avoid sending the shared password to the frontend or
+                    # restoring stale credentials from an open options form.
+                    vol.Optional(CONF_PASSWORD): TextSelector(
                         TextSelectorConfig(type=TextSelectorType.PASSWORD),
                     ),
                     vol.Optional(

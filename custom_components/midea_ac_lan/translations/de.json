@@ -7,15 +7,28 @@
       "device_exist": "Das Gerät ist bereits konfiguriert",
       "config_incorrect": "Die Konfiguration ist falsch",
       "connect_error": "Kann keine Verbindung zum Gerät herstellen",
-      "invalid_token": "Token oder Schlüssel hat ein falsches Format"
+      "invalid_token": "Token oder Schlüssel hat ein falsches Format",
+      "cannot_connect": "Verbindung zur Cloud fehlgeschlagen."
     },
     "step": {
       "user": {
         "data": {
-          "way": "Hinzufügen von Geräten"
+          "action": "Aktion"
         },
-        "description": "Die Art des Hinzufügens eines Geräts wählen",
-        "title": "Neues Gerät hinzufügen"
+        "title": "Midea AC LAN"
+      },
+      "cloud_account": {
+        "data": {
+          "server": "Server",
+          "account": "Konto",
+          "password": "Passwort"
+        },
+        "description": "Alle Geräte verwenden dieses Konto. Neue Zugangsdaten werden erst nach erfolgreicher Anmeldung gespeichert.",
+        "title": "Cloud-Konto einrichten"
+      },
+      "remove_account": {
+        "description": "Anmeldedaten aus Home Assistant entfernen? Cloud-Steuerung und Berichte werden deaktiviert. Geräte und lokale Schlüssel bleiben erhalten.",
+        "title": "Gespeichertes Cloud-Konto entfernen"
       },
       "login": {
         "data": {
@@ -59,6 +72,12 @@
         "description": "Konfiguration des Geräts",
         "title": "Neues Gerät"
       }
+    },
+    "abort": {
+      "account_saved": "Cloud-Konto geprüft und gespeichert.",
+      "account_removed": "Gespeichertes Cloud-Konto entfernt.",
+      "account_storage_error": "Kontodatei konnte nicht geändert werden. Prüfe die Berechtigungen.",
+      "account_reload_failed": "Konto geändert. Lade die betroffenen Geräteeinträge in Home Assistant erneut, da das Neuladen fehlgeschlagen ist."
     }
   },
   "entity": {
@@ -5182,6 +5201,18 @@
           "name": "Befehl",
           "description": "Der Hauptteil des Befehls (ohne den MSmart-Protokollkopf und die Prüfsumme am Ende)"
         }
+      }
+    }
+  },
+  "selector": {
+    "action": {
+      "options": {
+        "discovery": "Automatisch erkennen",
+        "manually": "Manuell einrichten",
+        "list": "Alle Geräte auflisten",
+        "cache": "Nur Anmeldecache leeren",
+        "cloud_account": "Cloud-Konto einrichten",
+        "remove_account": "Gespeichertes Cloud-Konto entfernen"
       }
     }
   }
