@@ -235,6 +235,13 @@ async def async_setup(  # ruff: ignore[complex-structure, too-many-statements]
     """
     hass.data.setdefault(DOMAIN, {})
     attributes = []
+    # Keep laundry option keys like "off", "0" and "1" out of cv.boolean.
+    string_attributes = {
+        "top_compartment_program",
+        "bottom_compartment_program",
+        "top_compartment_power",
+        "bottom_compartment_power",
+    }
     for device_entities in MIDEA_DEVICES.values():
         for attribute_name, attribute in cast(
             "dict",
@@ -245,6 +252,8 @@ async def async_setup(  # ruff: ignore[complex-structure, too-many-statements]
                 if isinstance(attribute_name, str)
                 else attribute_name.value
             )
+            if attribute.get("options_method") == "get_parameter_options":
+                string_attributes.add(attribute_key)
             if (
                 attribute.get("type") in EXTRA_SWITCH
                 and attribute_key not in attributes
@@ -255,16 +264,6 @@ async def async_setup(  # ruff: ignore[complex-structure, too-many-statements]
             if legacy_attribute not in attributes:
                 attributes.append(legacy_attribute)
 
-    # Preserve B3 protocol strings such as ``off`` instead of coercing them
-    # through Home Assistant's boolean validator.
-    b3_string_attributes = frozenset(
-        {
-            "top_compartment_program",
-            "bottom_compartment_program",
-            "top_compartment_power",
-            "bottom_compartment_power",
-        },
-    )
     set_attribute_base_schema = vol.Schema(
         {
             vol.Required("device_id"): vol.Coerce(int),
@@ -276,9 +275,9 @@ async def async_setup(  # ruff: ignore[complex-structure, too-many-statements]
     def validate_set_attribute_data(data: dict[str, Any]) -> dict[str, Any]:
         validated = set_attribute_base_schema(data)
         raw_value = validated["value"]
-        if validated["attribute"] in b3_string_attributes:
+        if validated["attribute"] in string_attributes:
             if isinstance(raw_value, bool):
-                raise vol.Invalid("B3 select values must be strings")
+                raise vol.Invalid("Select values must be strings or integers")
             validated["value"] = vol.Any(str, int)(raw_value)
         else:
             validated["value"] = vol.Any(int, cv.boolean, str)(raw_value)

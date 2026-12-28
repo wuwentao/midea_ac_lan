@@ -2,13 +2,19 @@
 
 import json
 from pathlib import Path
+from types import SimpleNamespace
 from typing import cast
+from unittest.mock import Mock
 
+import pytest
+import voluptuous as vol
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 from homeassistant.const import Platform, UnitOfTime
 from midealan.const import DeviceType
 from midealan.devices.db import DeviceAttributes as DBAttributes
 
+from custom_components import midea_ac_lan
+from custom_components.midea_ac_lan.const import DEVICES, DOMAIN
 from custom_components.midea_ac_lan.midea_devices import MIDEA_DEVICES
 from custom_components.midea_ac_lan.select import async_setup_entry
 from tests.helpers import DeviceFactory, setup_context
@@ -208,3 +214,36 @@ def test_td100_control_translations() -> None:
                 labels[key].get("state", {}).keys()
                 == reference[key].get("state", {}).keys()
             ), (path, key)
+
+
+async def test_db_service_preserves_select_keys() -> None:
+    """Route strings like off and 1 to the SDK unchanged, keeping switches boolean."""
+    hass = Mock()
+    hass.data = {}
+    assert await midea_ac_lan.async_setup(hass, {})
+    registration = hass.services.async_register.call_args_list[0]
+    schema = registration.kwargs["schema"]
+    device = Mock(
+        device_type=DeviceType.DB,
+        model="38130798",
+        subtype=12376,
+        manufacturer_code=None,
+    )
+    hass.data[DOMAIN][DEVICES] = {7: device}
+    for attribute, value in (
+        ("softener_control", "off"),
+        ("drying_control", "off"),
+        ("stain_control", "off"),
+        ("fresh_air_time", "2"),
+        ("rinse_count", "1"),
+        ("spin_speed_control", "0"),
+    ):
+        data = schema({"device_id": 7, "attribute": attribute, "value": value})
+        await registration.args[2](SimpleNamespace(data=data))
+        device.set_attribute.assert_called_with(attr=attribute, value=value)
+    with pytest.raises(vol.Invalid):
+        schema({"device_id": 7, "attribute": "drying_control", "value": False})
+    assert (
+        schema({"device_id": 7, "attribute": "forget_free", "value": "off"})["value"]
+        is False
+    )
