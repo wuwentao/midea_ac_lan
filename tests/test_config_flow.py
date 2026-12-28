@@ -31,6 +31,7 @@ from homeassistant.exceptions import HomeAssistantError
 from midealan.device import DeviceType, ProtocolVersion
 from midealan.exceptions import CloudError
 
+from custom_components import midea_ac_lan
 from custom_components.midea_ac_lan import config_flow
 from custom_components.midea_ac_lan.config_flow import (
     MideaLanConfigFlow,
@@ -56,6 +57,8 @@ from custom_components.midea_ac_lan.const import (
     DEVICES,
     DOMAIN,
 )
+
+from .ha import MockConfigEntry
 
 DEVICE_ID = 123456
 
@@ -374,13 +377,120 @@ async def test_shared_account_blank_and_storage_errors() -> None:
     assert result["errors"] == {"base": "login_failed"}
     flow._check_cloud_login.assert_not_awaited()
     flow.hass.data[DOMAIN] = {"login_mode": "input"}
+    lock = config_flow.account_lock(flow.hass)
+    original = flow.hass.data[DOMAIN].copy()
     flow.hass.config.path.return_value = "unused"
     flow.hass.async_add_executor_job.side_effect = [HomeAssistantError, PermissionError]
     result = await flow.async_step_cloud_account({**submitted, CONF_ACCOUNT: "tester"})
     assert result["reason"] == "account_storage_error"
     removed = await flow.async_step_remove_account({})
     assert removed["reason"] == "account_storage_error"
-    assert flow.hass.data[DOMAIN] == {"login_mode": "input"}
+    assert flow.hass.data[DOMAIN] == original
+    assert not lock.locked()
+
+
+@pytest.mark.parametrize("operation", ["save", "setup"])
+async def test_shared_account_remove_during_io(operation: str) -> None:
+    """A delayed save or setup read must not republish a removed account."""
+    flow = make_flow()
+    flow.hass.config.path.return_value = "unused"
+    flow._async_current_entries = Mock(return_value=[])
+    flow._check_cloud_login = AsyncMock(return_value=True)
+    removal = MideaLanConfigFlow()
+    removal.hass = flow.hass
+    removal._async_current_entries = Mock(return_value=[])
+    credentials = {
+        CONF_ACCOUNT: "old@example.invalid",
+        CONF_PASSWORD: "example",
+        CONF_SERVER: DEFAULT_CLOUD,
+    }
+    stored = credentials.copy() if operation == "setup" else {}
+
+    async def execute(job: object, *_args: object) -> dict[str, str] | None:
+        """Yield after the first disk operation but before returning its result."""
+        if job is config_flow.save_account_credentials:
+            stored.update(credentials)
+        elif job is not config_flow.load_account_credentials:
+            stored.clear()
+            return None
+        snapshot = stored.copy()
+        await asyncio.sleep(0)
+        return snapshot
+
+    flow.hass.async_add_executor_job.side_effect = execute
+    first = (
+        flow.async_step_cloud_account(credentials)
+        if operation == "save"
+        else midea_ac_lan._prepare_cloud_control(flow.hass, Mock(data={}), DEVICE_ID)
+    )
+    _, result = await asyncio.gather(first, removal.async_step_remove_account({}))
+    assert result["reason"] == "account_removed"
+    assert not stored
+    assert flow.hass.data[DOMAIN][CLOUD_CREDENTIALS] == stored
+
+
+@pytest.mark.usefixtures("enable_integration", "switch_platform")
+@pytest.mark.parametrize("keep_control", [True, False])
+async def test_shared_account_changes_during_setup(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    mock_device_selector: Mock,
+    mock_device: Mock,
+    keep_control: bool,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Retire an already captured TLS sender once setup finishes."""
+    monkeypatch.setattr(hass.config, "config_dir", str(tmp_path))
+    hass.config_entries.async_update_entry(
+        config_entry,
+        data={**config_entry.data, CONF_TLS: True},
+        options={CONF_CLOUD_CONTROL: True},
+    )
+    await hass.async_add_executor_job(
+        config_flow.save_account_credentials,
+        hass,
+        "old@example.invalid",
+        "example",
+        DEFAULT_CLOUD,
+    )
+    flow = MideaLanConfigFlow()
+    flow.hass = hass
+    flow._async_current_entries = Mock(return_value=[config_entry])
+
+    async def remove_during_open() -> None:
+        """Change the account between sender creation and platform forwarding."""
+        if mock_device.open.await_count == 1:
+            assert config_entry.state is ConfigEntryState.SETUP_IN_PROGRESS
+            # Both changes affect the same pending sender. Rebuild it only once.
+            saved = await flow._async_apply_account(
+                {
+                    CONF_ACCOUNT: "new@example.invalid",
+                    CONF_PASSWORD: "replacement",
+                    CONF_SERVER: DEFAULT_CLOUD,
+                },
+            )
+            assert saved["reason"] == "account_saved"
+            result = await flow.async_step_remove_account({})
+            assert result["reason"] == "account_removed"
+            hass.config_entries.async_update_entry(
+                config_entry,
+                title="Updated",
+                options={CONF_CLOUD_CONTROL: keep_control},
+            )
+
+    mock_device.open.side_effect = remove_during_open
+    with (
+        patch.object(midea_ac_lan, "_load_tls_cert"),
+        patch("custom_components.midea_ac_lan.cloud.async_get_clientsession"),
+        patch("custom_components.midea_ac_lan.cloud.get_midea_cloud"),
+    ):
+        assert await hass.config_entries.async_setup(config_entry.entry_id)
+        await hass.async_block_till_done()
+    assert config_entry.state is ConfigEntryState.LOADED
+    assert await hass.config_entries.async_unload(config_entry.entry_id)
+    cloud_modes = [item.args[-1] for item in mock_device_selector.call_args_list]
+    assert cloud_modes == ([True, False] if keep_control else [True])
 
 
 async def test_shared_account_reloads_only_cloud_users() -> None:
@@ -391,11 +501,20 @@ async def test_shared_account_reloads_only_cloud_users() -> None:
         SimpleNamespace(
             entry_id=name,
             state=state,
+            disabled_by="user" if name == "disabled" else None,
             data={CONF_TYPE: kind, CONF_TLS: tls},
             options={CONF_CLOUD_CONTROL: tls, CONF_SENSORS: sensors},
         )
         for name, state, kind, tls, sensors in [
             ("local", ConfigEntryState.LOADED, DeviceType.DB, False, ["detergent"]),
+            (
+                "starting_local",
+                ConfigEntryState.SETUP_IN_PROGRESS,
+                DeviceType.DB,
+                False,
+                [],
+            ),
+            ("disabled", ConfigEntryState.SETUP_RETRY, DeviceType.AC, True, []),
             ("inactive", ConfigEntryState.NOT_LOADED, DeviceType.AC, True, []),
             ("control", ConfigEntryState.LOADED, DeviceType.AC, True, []),
             (

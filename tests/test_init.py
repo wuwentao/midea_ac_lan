@@ -1290,7 +1290,7 @@ async def test_migrate_non_cooking_entry_advances_to_latest_minor_version() -> N
 
 async def test_migrate_lifts_cloud_credentials_and_prunes_options() -> None:
     """2.3 -> 2.4 lifts legacy options credentials and prunes them from the entry."""
-    hass = Mock()
+    hass = Mock(data={})
     hass.async_add_executor_job = AsyncMock()
     entry = config_entry(
         options={
@@ -1320,7 +1320,7 @@ async def test_migrate_lifts_cloud_credentials_and_prunes_options() -> None:
 
 async def test_deferred_backfill_still_lifts_cloud_credentials() -> None:
     """Lift and prune cloud credentials even when the 2.1 backfill defers."""
-    hass = Mock()
+    hass = Mock(data={})
     hass.async_add_executor_job = AsyncMock()
     entry = config_entry(
         data=entry_data(**{CONF_TYPE: DeviceType.AC}),

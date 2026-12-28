@@ -1,5 +1,6 @@
 """Coordinators for optional Midea cloud sensors."""
 
+import asyncio
 import logging
 from collections.abc import Callable, Coroutine, Mapping
 from dataclasses import fields
@@ -30,6 +31,7 @@ from midealan.exceptions import CloudError, ElementMissing
 
 from .const import (
     ACCOUNT_STORE_FILE,
+    CLOUD_ACCOUNT_LOCK,
     CLOUD_CLIENTS,
     CLOUD_CREDENTIALS,
     CONF_ACCOUNT,
@@ -52,6 +54,20 @@ FILTER_UPDATE_INTERVAL = timedelta(hours=1)
 # Coroutine factory bound to one appliance: given a serialized device frame it
 # returns the decoded cloud reply, or None when the cloud answered nothing.
 CloudSendFactory = Callable[[bytes], Coroutine[Any, Any, bytes | None]]
+
+
+def account_lock(hass: HomeAssistant) -> asyncio.Lock:
+    """Get the lock shared by setup and account changes.
+
+    Returns
+    -------
+    The account lock for this Home Assistant instance.
+
+    """
+    data = hass.data.setdefault(DOMAIN, {})
+    if CLOUD_ACCOUNT_LOCK not in data:
+        data[CLOUD_ACCOUNT_LOCK] = asyncio.Lock()
+    return cast("asyncio.Lock", data[CLOUD_ACCOUNT_LOCK])
 
 
 def account_store_path(hass: HomeAssistant) -> str:

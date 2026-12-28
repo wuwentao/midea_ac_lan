@@ -29,7 +29,9 @@ import homeassistant.helpers.config_validation as cv
 import voluptuous as vol
 from aiohttp import ClientError, ClientPayloadError
 from homeassistant.config_entries import (
+    SIGNAL_CONFIG_ENTRY_CHANGED,
     ConfigEntry,
+    ConfigEntryChange,
     ConfigEntryState,
     ConfigFlow,
     OptionsFlow,
@@ -51,6 +53,7 @@ from homeassistant.const import (
 from homeassistant.core import callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.aiohttp_client import async_create_clientsession
+from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.json import save_json
 from homeassistant.helpers.selector import (
     SelectSelector,
@@ -77,6 +80,7 @@ if TYPE_CHECKING:
 from homeassistant.config_entries import ConfigFlowResult  # pylint: disable=E0611
 
 from .cloud import (
+    account_lock,
     account_store_path,
     load_account_credentials,
     save_account_credentials,
@@ -102,6 +106,8 @@ from .const import (
     DOMAIN,
     EXTRA_CONTROL,
     EXTRA_SENSOR,
+    PENDING_CLOUD_RELOADS,
+    SETUP_COMPLETE,
     STORAGE_PATH,
     normalize_entity_options,
     normalize_manufacturer_code,
@@ -196,7 +202,11 @@ def _uses_cloud_account(entry: ConfigEntry) -> bool:
     True for active entries that use cloud control or usage reports.
 
     """
-    if entry.state not in {ConfigEntryState.LOADED, ConfigEntryState.SETUP_RETRY}:
+    if entry.disabled_by is not None or entry.state not in {
+        ConfigEntryState.LOADED,
+        ConfigEntryState.SETUP_IN_PROGRESS,
+        ConfigEntryState.SETUP_RETRY,
+    }:
         return False
     if entry.data.get(CONF_TLS) and entry.options.get(CONF_CLOUD_CONTROL):
         return True
@@ -469,28 +479,31 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
         A terminal message without creating an appliance entry.
 
         """
-        try:
-            if credentials is None:
-                path = Path(account_store_path(self.hass))
-                await self.hass.async_add_executor_job(
-                    partial(path.unlink, missing_ok=True),
-                )
-            else:
-                await self.hass.async_add_executor_job(
-                    save_account_credentials,
-                    self.hass,
-                    credentials[CONF_ACCOUNT],
-                    credentials[CONF_PASSWORD],
-                    credentials[CONF_SERVER],
-                )
-        except (OSError, HomeAssistantError):
-            return self.async_abort(reason="account_storage_error")
+        # Keep the file and cache in commit order. Release before reloading:
+        # setup takes the same lock to read and publish the stored credentials.
+        async with account_lock(self.hass):
+            try:
+                if credentials is None:
+                    path = Path(account_store_path(self.hass))
+                    await self.hass.async_add_executor_job(
+                        partial(path.unlink, missing_ok=True),
+                    )
+                else:
+                    await self.hass.async_add_executor_job(
+                        save_account_credentials,
+                        self.hass,
+                        credentials[CONF_ACCOUNT],
+                        credentials[CONF_PASSWORD],
+                        credentials[CONF_SERVER],
+                    )
+            except (OSError, HomeAssistantError):
+                return self.async_abort(reason="account_storage_error")
 
-        data = self.hass.data.setdefault(DOMAIN, {})
-        data.pop(CLOUD_CLIENTS, None)
-        data.pop("login_data", None)
-        data.pop("login_mode", None)
-        data[CLOUD_CREDENTIALS] = credentials or {}
+            data = self.hass.data[DOMAIN]
+            data.pop(CLOUD_CLIENTS, None)
+            data.pop("login_data", None)
+            data.pop("login_mode", None)
+            data[CLOUD_CREDENTIALS] = credentials or {}
 
         # Live senders and usage coordinators hold the previous client. Leave
         # LAN-only appliances connected and keep every device's token and key.
@@ -498,12 +511,46 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
         for entry in self._async_current_entries():
             if not _uses_cloud_account(entry):
                 continue
+            if entry.state is ConfigEntryState.SETUP_IN_PROGRESS:
+                self._reload_after_setup(entry)
+                continue
             try:
                 if not await self.hass.config_entries.async_reload(entry.entry_id):
                     reason = "account_reload_failed"
             except HomeAssistantError:
                 reason = "account_reload_failed"
         return self.async_abort(reason=reason)
+
+    @callback
+    def _reload_after_setup(self, entry: ConfigEntry) -> None:
+        """Defer reload until HA allows unloading the entry with the old client."""
+        hass = self.hass
+        pending = hass.data[DOMAIN].setdefault(PENDING_CLOUD_RELOADS, set())
+        if entry.entry_id in pending:
+            return
+        pending.add(entry.entry_id)
+
+        async def reload_when_ready() -> None:
+            await hass.data[DOMAIN][SETUP_COMPLETE].wait()
+            pending.remove(entry.entry_id)
+            if _uses_cloud_account(entry):
+                hass.config_entries.async_schedule_reload(entry.entry_id)
+
+        @callback
+        def entry_changed(_change: ConfigEntryChange, changed: ConfigEntry) -> None:
+            if (
+                changed is not entry
+                or entry.state is ConfigEntryState.SETUP_IN_PROGRESS
+            ):
+                return
+            unsubscribe()
+            hass.async_create_task(reload_when_ready())
+
+        unsubscribe = async_dispatcher_connect(
+            hass,
+            SIGNAL_CONFIG_ENTRY_CHANGED,
+            entry_changed,
+        )
 
     async def async_step_cache(
         self,
