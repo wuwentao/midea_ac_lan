@@ -1752,7 +1752,7 @@
           "l4": "L4"
         }
       },
-      "washer_softener_control": {
+      "softener_control": {
         "name": "Ammorbidente",
         "state": {
           "smart": "Intelligente",
@@ -1763,7 +1763,7 @@
           "l4": "L4"
         }
       },
-      "washer_drying_control": {
+      "drying_control": {
         "name": "Asciugatura",
         "state": {
           "off": "Spento",
@@ -1776,7 +1776,7 @@
           "180": "180 min"
         }
       },
-      "washer_stain_control": {
+      "stain_control": {
         "name": "Tipo di macchia",
         "state": {
           "off": "Spento",
@@ -1812,7 +1812,7 @@
           "baby_food": "Pappa per neonati"
         }
       },
-      "washer_fresh_air_time": {
+      "fresh_air_time": {
         "name": "Cura senza pensieri (h)"
       },
       "washer_wash_time_control": {

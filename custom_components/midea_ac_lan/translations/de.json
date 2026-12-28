@@ -1752,7 +1752,7 @@
           "l4": "L4"
         }
       },
-      "washer_softener_control": {
+      "softener_control": {
         "name": "Weichspüler",
         "state": {
           "smart": "Intelligent",
@@ -1763,7 +1763,7 @@
           "l4": "L4"
         }
       },
-      "washer_drying_control": {
+      "drying_control": {
         "name": "Trocknung",
         "state": {
           "off": "Aus",
@@ -1776,7 +1776,7 @@
           "180": "180 Min."
         }
       },
-      "washer_stain_control": {
+      "stain_control": {
         "name": "Fleckenart",
         "state": {
           "off": "Aus",
@@ -1812,7 +1812,7 @@
           "baby_food": "Babynahrung"
         }
       },
-      "washer_fresh_air_time": {
+      "fresh_air_time": {
         "name": "Sorglos-Pflege (h)"
       },
       "washer_wash_time_control": {

@@ -1752,7 +1752,7 @@
           "l4": "L4"
         }
       },
-      "washer_softener_control": {
+      "softener_control": {
         "name": "Умягчитель",
         "state": {
           "smart": "Умная",
@@ -1763,7 +1763,7 @@
           "l4": "L4"
         }
       },
-      "washer_drying_control": {
+      "drying_control": {
         "name": "Сушка",
         "state": {
           "off": "Выкл",
@@ -1776,7 +1776,7 @@
           "180": "180 мин"
         }
       },
-      "washer_stain_control": {
+      "stain_control": {
         "name": "Тип пятна",
         "state": {
           "off": "Выкл",
@@ -1812,7 +1812,7 @@
           "baby_food": "Детское питание"
         }
       },
-      "washer_fresh_air_time": {
+      "fresh_air_time": {
         "name": "Уход без контроля (h)"
       },
       "washer_wash_time_control": {

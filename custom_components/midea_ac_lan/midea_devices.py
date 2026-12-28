@@ -9238,7 +9238,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
             },
             "fresh_air_time": {
                 **LAUNDRY_SELECT_CONFIG,
-                "translation_key": "washer_fresh_air_time",
+                "translation_key": "fresh_air_time",
                 "name": "Forget-free duration (h)",
                 "icon": "mdi:timer-outline",
                 "required_attribute": "fresh_air_time",
@@ -9247,7 +9247,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
             },
             "softener_control": {
                 **LAUNDRY_SELECT_CONFIG,
-                "translation_key": "washer_softener_control",
+                "translation_key": "softener_control",
                 "name": "Fabric softener",
                 "icon": "mdi:bottle-tonic-outline",
                 "required_attribute": "softener_control",
@@ -9256,7 +9256,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
             },
             "drying_control": {
                 **LAUNDRY_SELECT_CONFIG,
-                "translation_key": "washer_drying_control",
+                "translation_key": "drying_control",
                 "name": "Drying setting",
                 "icon": "mdi:tumble-dryer",
                 "required_attribute": "drying_control",
@@ -9265,7 +9265,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
             },
             "stain_control": {
                 **LAUNDRY_SELECT_CONFIG,
-                "translation_key": "washer_stain_control",
+                "translation_key": "stain_control",
                 "name": "Stain type",
                 "icon": "mdi:tshirt-crew-outline",
                 "required_attribute": "stain_control",

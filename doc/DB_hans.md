@@ -34,6 +34,10 @@
 | select.{DEVICEID}\_rinse_count                | select        | 漂洗次数                   |
 | select.{DEVICEID}\_water_level_control        | select        | 水位                       |
 | select.{DEVICEID}\_detergent_control          | select        | 洗衣液                     |
+| select.{DEVICEID}\_fresh_air_time             | select        | 忘取无忧时长（小时）       |
+| select.{DEVICEID}\_softener_control           | select        | 柔顺剂                     |
+| select.{DEVICEID}\_drying_control             | select        | 烘干设置                   |
+| select.{DEVICEID}\_stain_control              | select        | 污渍类型                   |
 | select.{DEVICEID}\_wash_time_control          | select        | 洗涤时间（分钟）           |
 | select.{DEVICEID}\_spin_time_control          | select        | 脱水时间（分钟）           |
 | switch.{DEVICEID}\_forget_free                | switch        | 忘取无忧                   |
@@ -81,6 +85,10 @@
 | `rinse_count`         | `"1"`、`"2"`、`"3"`、`"4"`                                                          |
 | `water_level_control` | `"auto"`、`"l1"`、`"l2"`、`"l3"`、`"l4"`                                            |
 | `detergent_control`   | `"smart"`、`"off"`、`"l1"`、`"l2"`、`"l3"`、`"l4"`                                  |
+| `fresh_air_time`      | `"2"`、`"4"`、`"6"`、`"8"`                                                          |
+| `softener_control`    | `"smart"`、`"off"`、`"l1"`、`"l2"`、`"l3"`、`"l4"`                                  |
+| `drying_control`      | `"off"`、`"auto_low"`、`"auto_high"`、`"30"`、`"60"`、`"90"`、`"120"`、`"180"`      |
+| `stain_control`       | 当前程序支持的污渍选项键，见下方 TD100MS93ILZ 列表                                  |
 | `wash_time_control`   | 选择实体当前 `options` 中的实际分钟数，使用字符串                                   |
 | `spin_time_control`   | 选择实体当前 `options` 中的实际分钟数，使用字符串                                   |
 | `forget_free`         | `true` 或 `false`                                                                   |
@@ -131,6 +139,8 @@ data:
 | `softener_control` | 智能、关闭、L1 至 L4                                     |
 | `drying_control`   | 关闭、低温自动、高温自动或定时 30、60、90、120、180 分钟 |
 | `stain_control`    | 净渍洗提供 30 种污渍，部分程序提供关闭和 3 种污渍        |
+
+按当前程序的 `options` 选择 `stain_control` 的值。可用的选项键包括 `off`、`sauce`、`makeup`、`fruit`、`milk`、`tea`、`wine`、`grass`、`mud`、`blood`、`coffee`、`sweat`、`oil`、`ketchup`、`marker`、`dragon_fruit`、`bean_paste`、`pastel`、`egg`、`curry`、`strawberry`、`hot_pot`、`chili`、`watermelon`、`carrot`、`iodine`、`cola`、`vinegar`、`milk_tea`、`urine`、`baby_food`。
 
 选项随机器回报变化。选定污渍后，水温和洗涤时间由机器设定。漂洗次数和烘干设置共用一个字节，可以独立调节。洗涤和脱水分钟数根据当前程序、温度和实际回报换算。
 

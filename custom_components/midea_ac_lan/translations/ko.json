@@ -1768,7 +1768,7 @@
           "l4": "L4"
         }
       },
-      "washer_softener_control": {
+      "softener_control": {
         "name": "섬유유연제",
         "state": {
           "smart": "스마트",
@@ -1779,7 +1779,7 @@
           "l4": "L4"
         }
       },
-      "washer_drying_control": {
+      "drying_control": {
         "name": "건조 설정",
         "state": {
           "off": "끄기",
@@ -1792,7 +1792,7 @@
           "180": "180분"
         }
       },
-      "washer_stain_control": {
+      "stain_control": {
         "name": "얼룩 종류",
         "state": {
           "off": "끄기",
@@ -1828,7 +1828,7 @@
           "baby_food": "이유식"
         }
       },
-      "washer_fresh_air_time": {
+      "fresh_air_time": {
         "name": "잊음 방지 케어 (h)"
       },
       "washer_wash_time_control": {

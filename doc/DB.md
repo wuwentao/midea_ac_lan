@@ -34,6 +34,10 @@ No default entity
 | select.{DEVICEID}\_rinse_count                | select        | Rinse count                    |
 | select.{DEVICEID}\_water_level_control        | select        | Water level                    |
 | select.{DEVICEID}\_detergent_control          | select        | Detergent dosing               |
+| select.{DEVICEID}\_fresh_air_time             | select        | Forget-free duration (h)       |
+| select.{DEVICEID}\_softener_control           | select        | Fabric softener                |
+| select.{DEVICEID}\_drying_control             | select        | Drying setting                 |
+| select.{DEVICEID}\_stain_control              | select        | Stain type                     |
 | select.{DEVICEID}\_wash_time_control          | select        | Wash time (min)                |
 | select.{DEVICEID}\_spin_time_control          | select        | Spin time (min)                |
 | switch.{DEVICEID}\_forget_free                | switch        | Forget-free care               |
@@ -83,6 +87,10 @@ Set the attribute of appliance. Service data:
 | `rinse_count`         | `"1"`, `"2"`, `"3"`, `"4"`                                                                                         |
 | `water_level_control` | `"auto"`, `"l1"`, `"l2"`, `"l3"`, `"l4"`                                                                           |
 | `detergent_control`   | `"smart"`, `"off"`, `"l1"`, `"l2"`, `"l3"`, `"l4"`                                                                 |
+| `fresh_air_time`      | `"2"`, `"4"`, `"6"`, `"8"`                                                                                         |
+| `softener_control`    | `"smart"`, `"off"`, `"l1"`, `"l2"`, `"l3"`, `"l4"`                                                                 |
+| `drying_control`      | `"off"`, `"auto_low"`, `"auto_high"`, `"30"`, `"60"`, `"90"`, `"120"`, `"180"`                                     |
+| `stain_control`       | Current stain option key from the TD100MS93ILZ list below                                                          |
 | `wash_time_control`   | Actual minutes as a string from the select entity's current `options`                                              |
 | `spin_time_control`   | Actual minutes as a string from the select entity's current `options`                                              |
 | `forget_free`         | `true` or `false`                                                                                                  |
@@ -156,6 +164,8 @@ selects are available on compatible cycles.
 | `softener_control` | Smart, off or L1–L4                                                     |
 | `drying_control`   | Off, automatic low or high heat, or 30, 60, 90, 120 or 180 minutes      |
 | `stain_control`    | 30 stain types on stain wash, or off and three types on selected cycles |
+
+Use a `stain_control` key offered by the current program. Possible keys include `off`, `sauce`, `makeup`, `fruit`, `milk`, `tea`, `wine`, `grass`, `mud`, `blood`, `coffee`, `sweat`, `oil`, `ketchup`, `marker`, `dragon_fruit`, `bean_paste`, `pastel`, `egg`, `curry`, `strawberry`, `hot_pot`, `chili`, `watermelon`, `carrot`, `iodine`, `cola`, `vinegar`, `milk_tea`, `urine`, `baby_food`.
 
 Use the options reported by each entity. A stain selection locks temperature
 and wash time. Rinse count and drying share a byte and can be changed

@@ -1768,7 +1768,7 @@
           "l4": "L4"
         }
       },
-      "washer_softener_control": {
+      "softener_control": {
         "name": "Yumuşatıcı",
         "state": {
           "smart": "Akıllı",
@@ -1779,7 +1779,7 @@
           "l4": "L4"
         }
       },
-      "washer_drying_control": {
+      "drying_control": {
         "name": "Kurutma",
         "state": {
           "off": "Kapalı",
@@ -1792,7 +1792,7 @@
           "180": "180 dk"
         }
       },
-      "washer_stain_control": {
+      "stain_control": {
         "name": "Leke türü",
         "state": {
           "off": "Kapalı",
@@ -1828,7 +1828,7 @@
           "baby_food": "Bebek maması"
         }
       },
-      "washer_fresh_air_time": {
+      "fresh_air_time": {
         "name": "Unutma karşıtı bakım (h)"
       },
       "washer_wash_time_control": {

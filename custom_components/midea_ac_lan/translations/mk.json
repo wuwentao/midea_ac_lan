@@ -1768,7 +1768,7 @@
           "l4": "L4"
         }
       },
-      "washer_softener_control": {
+      "softener_control": {
         "name": "Омекнувач",
         "state": {
           "smart": "Паметно",
@@ -1779,7 +1779,7 @@
           "l4": "L4"
         }
       },
-      "washer_drying_control": {
+      "drying_control": {
         "name": "Сушење",
         "state": {
           "off": "Исклучено",
@@ -1792,7 +1792,7 @@
           "180": "180 мин"
         }
       },
-      "washer_stain_control": {
+      "stain_control": {
         "name": "Вид дамка",
         "state": {
           "off": "Исклучено",
@@ -1828,7 +1828,7 @@
           "baby_food": "Бебешка храна"
         }
       },
-      "washer_fresh_air_time": {
+      "fresh_air_time": {
         "name": "Нега без грижи (h)"
       },
       "washer_wash_time_control": {

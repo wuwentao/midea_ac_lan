@@ -1752,7 +1752,7 @@
           "l4": "L4"
         }
       },
-      "washer_softener_control": {
+      "softener_control": {
         "name": "Aviváž",
         "state": {
           "smart": "Inteligentné",
@@ -1763,7 +1763,7 @@
           "l4": "L4"
         }
       },
-      "washer_drying_control": {
+      "drying_control": {
         "name": "Sušenie",
         "state": {
           "off": "Vypnuté",
@@ -1776,7 +1776,7 @@
           "180": "180 min"
         }
       },
-      "washer_stain_control": {
+      "stain_control": {
         "name": "Typ škvrny",
         "state": {
           "off": "Vypnuté",
@@ -1812,7 +1812,7 @@
           "baby_food": "Detská výživa"
         }
       },
-      "washer_fresh_air_time": {
+      "fresh_air_time": {
         "name": "Bezstarostná starostlivosť (h)"
       },
       "washer_wash_time_control": {

@@ -1768,7 +1768,7 @@
           "l4": "L4"
         }
       },
-      "washer_softener_control": {
+      "softener_control": {
         "name": "柔顺剂",
         "state": {
           "smart": "智能",
@@ -1779,7 +1779,7 @@
           "l4": "L4"
         }
       },
-      "washer_drying_control": {
+      "drying_control": {
         "name": "烘干设置",
         "state": {
           "off": "关闭",
@@ -1792,7 +1792,7 @@
           "180": "180 分钟"
         }
       },
-      "washer_stain_control": {
+      "stain_control": {
         "name": "污渍类型",
         "state": {
           "off": "关闭",
@@ -1828,7 +1828,7 @@
           "baby_food": "婴儿食物"
         }
       },
-      "washer_fresh_air_time": {
+      "fresh_air_time": {
         "name": "忘取无忧时长（小时）"
       },
       "washer_wash_time_control": {
