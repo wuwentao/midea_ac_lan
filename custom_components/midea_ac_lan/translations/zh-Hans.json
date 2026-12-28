@@ -1261,6 +1261,12 @@
       },
       "target_temperature": {
         "name": "目标温度"
+      },
+      "main_light_brightness": {
+        "name": "主灯亮度"
+      },
+      "night_light_brightness": {
+        "name": "夜灯亮度"
       }
     },
     "select": {
