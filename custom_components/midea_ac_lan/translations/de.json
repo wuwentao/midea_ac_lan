@@ -1672,7 +1672,31 @@
           "stain_wash": "Fleckenwäsche",
           "sport_clothes": "Sportbekleidung",
           "yoga": "Yoga-Kleidung",
-          "quick_drying_clothes": "Schnelltrocknende Kleidung"
+          "quick_drying_clothes": "Schnelltrocknende Kleidung",
+          "single_drying": "Nur trocknen",
+          "wash_drying_60": "Waschen und trocknen 60 Min.",
+          "blue_oxygen": "Farbschutz mit blauem Sauerstoff",
+          "whites": "Weißwäsche",
+          "color_protect": "Schutz vor Verfärbung",
+          "water_outdoor": "Outdoor-Kleidung",
+          "air_down": "Luftwäsche · Daunen",
+          "air_deodorize": "Luftwäsche · Gerüche entfernen",
+          "air_suit": "Luftwäsche · Anzug",
+          "air_wool_coat": "Luftwäsche · Wollmantel",
+          "air_mink": "Luftwäsche · Nerz",
+          "air_towels": "Luftwäsche · Badetücher",
+          "air_chiffon": "Luftwäsche · Chiffon",
+          "air_fur": "Luftwäsche · Pelz",
+          "air_bedding": "Luftwäsche · Bettwäsche",
+          "air_silk_quilt": "Luftwäsche · Seidendecke",
+          "air_pajamas": "Luftwäsche · Schlafanzüge",
+          "air_baby": "Luftwäsche · Babykleidung",
+          "air_jacket": "Luftwäsche · Outdoorjacke",
+          "air_toys": "Luftwäsche · Plüschtiere",
+          "air_cotton": "Luftwäsche · Baumwolle und Leinen",
+          "air_shirt": "Luftwäsche · Hemd",
+          "air_silk": "Luftwäsche · Seide",
+          "air_wool": "Luftwäsche · Wollstoff"
         }
       },
       "washer_temperature_control": {
@@ -1727,6 +1751,69 @@
           "l3": "L3",
           "l4": "L4"
         }
+      },
+      "washer_softener_control": {
+        "name": "Weichspüler",
+        "state": {
+          "smart": "Intelligent",
+          "off": "Aus",
+          "l1": "L1",
+          "l2": "L2",
+          "l3": "L3",
+          "l4": "L4"
+        }
+      },
+      "washer_drying_control": {
+        "name": "Trocknung",
+        "state": {
+          "off": "Aus",
+          "auto_low": "Auto · Niedrig",
+          "auto_high": "Auto · Hoch",
+          "30": "30 Min.",
+          "60": "60 Min.",
+          "90": "90 Min.",
+          "120": "120 Min.",
+          "180": "180 Min."
+        }
+      },
+      "washer_stain_control": {
+        "name": "Fleckenart",
+        "state": {
+          "off": "Aus",
+          "sauce": "Soße",
+          "makeup": "Make-up",
+          "fruit": "Obst",
+          "milk": "Milch",
+          "tea": "Tee",
+          "wine": "Wein",
+          "grass": "Gras",
+          "mud": "Schlamm",
+          "blood": "Blut",
+          "coffee": "Kaffee",
+          "sweat": "Schweiß",
+          "oil": "Öl",
+          "ketchup": "Ketchup",
+          "marker": "Aquarellstift",
+          "dragon_fruit": "Drachenfrucht",
+          "bean_paste": "Bohnenpaste",
+          "pastel": "Ölpastell",
+          "egg": "Ei",
+          "curry": "Curry",
+          "strawberry": "Erdbeere",
+          "hot_pot": "Feuertopf",
+          "chili": "Chilisoße",
+          "watermelon": "Wassermelonensaft",
+          "carrot": "Karottenpüree",
+          "iodine": "Jod",
+          "cola": "Cola",
+          "vinegar": "Essig",
+          "milk_tea": "Milchtee",
+          "urine": "Urin",
+          "baby_food": "Babynahrung"
+        }
+      },
+      "washer_fresh_air_time": {
+        "name": "Sorglos-Pflege (h)"
       },
       "washer_wash_time_control": {
         "name": "Waschzeit (Min.)"

@@ -93,7 +93,8 @@ def test_v41_required_attributes_and_sensor_metadata() -> None:
     ) - cycle_end_attributes:
         assert entities[attribute]["required_attribute"] is attribute
     for attribute in cycle_end_attributes:
-        assert entities[attribute]["required_attribute"] is DBAttributes.dryer
+        assert entities[attribute]["required_attribute"] is attribute
+        assert entities[attribute]["offer_before_value"] is True
         assert entities[attribute]["restore_last_value"] is True
 
     appointment = entities[DBAttributes.appointment_time]

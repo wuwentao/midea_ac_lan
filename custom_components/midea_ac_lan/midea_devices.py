@@ -9236,6 +9236,42 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "icon": "mdi:bottle-tonic",
                 "available_value_attribute": "detergent_control",
             },
+            "fresh_air_time": {
+                **LAUNDRY_SELECT_CONFIG,
+                "translation_key": "washer_fresh_air_time",
+                "name": "Forget-free duration (h)",
+                "icon": "mdi:timer-outline",
+                "required_attribute": "fresh_air_time",
+                "offer_before_value": True,
+                "available_value_attribute": "fresh_air_time",
+            },
+            "softener_control": {
+                **LAUNDRY_SELECT_CONFIG,
+                "translation_key": "washer_softener_control",
+                "name": "Fabric softener",
+                "icon": "mdi:bottle-tonic-outline",
+                "required_attribute": "softener_control",
+                "offer_before_value": True,
+                "available_value_attribute": "softener_control",
+            },
+            "drying_control": {
+                **LAUNDRY_SELECT_CONFIG,
+                "translation_key": "washer_drying_control",
+                "name": "Drying setting",
+                "icon": "mdi:tumble-dryer",
+                "required_attribute": "drying_control",
+                "offer_before_value": True,
+                "available_value_attribute": "drying_control",
+            },
+            "stain_control": {
+                **LAUNDRY_SELECT_CONFIG,
+                "translation_key": "washer_stain_control",
+                "name": "Stain type",
+                "icon": "mdi:tshirt-crew-outline",
+                "required_attribute": "stain_control",
+                "offer_before_value": True,
+                "available_value_attribute": "stain_control",
+            },
             "wash_time_control": {
                 **LAUNDRY_SELECT_CONFIG,
                 "translation_key": "washer_wash_time_control",
@@ -9404,13 +9440,12 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "name": "Error code",
                 "icon": "mdi:alert-circle-outline",
             },
-            # The 0405 counters only arrive at cycle end, while the options flow
-            # lists an entity once its required_attribute holds a value. Guard
-            # them with a field of every v41 status frame so they can be enabled
-            # before the first report; they stay unknown until it arrives.
+            # Counters arrive only at cycle end. The TD100 also has a dryer
+            # attribute, so gate on each actual SDK capability before its first value.
             DBAttributes.water_consumption: {
                 "type": Platform.SENSOR,
-                "required_attribute": DBAttributes.dryer,
+                "required_attribute": DBAttributes.water_consumption,
+                "offer_before_value": True,
                 "restore_last_value": True,
                 "translation_key": "db_last_cycle_water_consumption",
                 "name": "Last cycle water consumption",
@@ -9418,7 +9453,8 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
             },
             DBAttributes.power_consumption: {
                 "type": Platform.SENSOR,
-                "required_attribute": DBAttributes.dryer,
+                "required_attribute": DBAttributes.power_consumption,
+                "offer_before_value": True,
                 "restore_last_value": True,
                 "translation_key": "power_consumption",
                 "name": "Last cycle power consumption",
@@ -9426,7 +9462,8 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
             },
             DBAttributes.wash_count: {
                 "type": Platform.SENSOR,
-                "required_attribute": DBAttributes.dryer,
+                "required_attribute": DBAttributes.wash_count,
+                "offer_before_value": True,
                 "restore_last_value": True,
                 "translation_key": "wash_count",
                 "name": "Wash count",

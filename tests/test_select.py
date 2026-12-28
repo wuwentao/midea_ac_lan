@@ -353,3 +353,40 @@ def test_update_state_and_lookup(
     assert entity.schedule_update_if_running.call_count == 3
     assert MideaSelect._get_dict_key_by_value({1: "a"}, "a") == 1
     assert MideaSelect._get_dict_key_by_value({1: "a"}, "b") is None
+
+
+async def test_td100_selects_require_their_own_capabilities(
+    device_factory: DeviceFactory,
+) -> None:
+    """Expose optional settings only on supported devices and programs."""
+    values = {
+        "softener_control": "smart",
+        "fresh_air_time": "8",
+        "drying_control": "auto_low",
+        "stain_control": "off",
+    }
+    device, attrs = device_factory(
+        device_type=0xDB,
+        model="38130798",
+        subtype=12376,
+        attributes={
+            "parameter_control_supported": True,
+            "parameter_controls_available": True,
+        },
+    )
+    hass, entry, add = setup_context(device, switches=list(values))
+    await async_setup_entry(hass, entry, add)
+    add.assert_called_once_with([])
+    attrs.update(values)
+    device.get_parameter_options.side_effect = lambda key: [values[key]]
+    await async_setup_entry(hass, entry, add)
+    entities = add.call_args.args[0]
+    assert len(entities) == len(values)
+    for entity in entities:
+        key = entity._attribute_key
+        assert entity.available
+        assert entity.current_option == values[key]
+        entity.select_option(values[key])
+        device.set_attribute.assert_called_with(key, values[key])
+        attrs[key] = None
+        assert not entity.available

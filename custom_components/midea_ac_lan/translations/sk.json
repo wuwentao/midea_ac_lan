@@ -1672,7 +1672,31 @@
           "stain_wash": "Pranie škvŕn",
           "sport_clothes": "Športové oblečenie",
           "yoga": "Oblečenie na jogu",
-          "quick_drying_clothes": "Rýchloschnúce oblečenie"
+          "quick_drying_clothes": "Rýchloschnúce oblečenie",
+          "single_drying": "Iba sušenie",
+          "wash_drying_60": "Pranie a sušenie 60 min",
+          "blue_oxygen": "Ochrana farieb modrým kyslíkom",
+          "whites": "Biela bielizeň",
+          "color_protect": "Ochrana pred zafarbením",
+          "water_outdoor": "Outdoorové oblečenie",
+          "air_down": "Osvieženie vzduchom · Páperové oblečenie",
+          "air_deodorize": "Osvieženie vzduchom · Odstránenie zápachu",
+          "air_suit": "Osvieženie vzduchom · Oblek",
+          "air_wool_coat": "Osvieženie vzduchom · Vlnený kabát",
+          "air_mink": "Osvieženie vzduchom · Norok",
+          "air_towels": "Osvieženie vzduchom · Osušky",
+          "air_chiffon": "Osvieženie vzduchom · Šifón",
+          "air_fur": "Osvieženie vzduchom · Kožušina",
+          "air_bedding": "Osvieženie vzduchom · Posteľná bielizeň",
+          "air_silk_quilt": "Osvieženie vzduchom · Hodvábna prikrývka",
+          "air_pajamas": "Osvieženie vzduchom · Pyžamá",
+          "air_baby": "Osvieženie vzduchom · Dojčenské oblečenie",
+          "air_jacket": "Osvieženie vzduchom · Outdoorová bunda",
+          "air_toys": "Osvieženie vzduchom · Plyšové hračky",
+          "air_cotton": "Osvieženie vzduchom · Bavlna a ľan",
+          "air_shirt": "Osvieženie vzduchom · Košeľa",
+          "air_silk": "Osvieženie vzduchom · Hodváb",
+          "air_wool": "Osvieženie vzduchom · Vlnená látka"
         }
       },
       "washer_temperature_control": {
@@ -1727,6 +1751,69 @@
           "l3": "L3",
           "l4": "L4"
         }
+      },
+      "washer_softener_control": {
+        "name": "Aviváž",
+        "state": {
+          "smart": "Inteligentné",
+          "off": "Vypnuté",
+          "l1": "L1",
+          "l2": "L2",
+          "l3": "L3",
+          "l4": "L4"
+        }
+      },
+      "washer_drying_control": {
+        "name": "Sušenie",
+        "state": {
+          "off": "Vypnuté",
+          "auto_low": "Auto · Nízka",
+          "auto_high": "Auto · Vysoká",
+          "30": "30 min",
+          "60": "60 min",
+          "90": "90 min",
+          "120": "120 min",
+          "180": "180 min"
+        }
+      },
+      "washer_stain_control": {
+        "name": "Typ škvrny",
+        "state": {
+          "off": "Vypnuté",
+          "sauce": "Omáčka",
+          "makeup": "Líčidlá",
+          "fruit": "Ovocie",
+          "milk": "Mlieko",
+          "tea": "Čaj",
+          "wine": "Víno",
+          "grass": "Tráva",
+          "mud": "Blato",
+          "blood": "Krv",
+          "coffee": "Káva",
+          "sweat": "Pot",
+          "oil": "Olej",
+          "ketchup": "Kečup",
+          "marker": "Akvarelová fixka",
+          "dragon_fruit": "Dračie ovocie",
+          "bean_paste": "Fazuľová pasta",
+          "pastel": "Olejový pastel",
+          "egg": "Vajce",
+          "curry": "Karí",
+          "strawberry": "Jahoda",
+          "hot_pot": "Čínske fondue",
+          "chili": "Čili omáčka",
+          "watermelon": "Melónová šťava",
+          "carrot": "Mrkvové pyré",
+          "iodine": "Jód",
+          "cola": "Kola",
+          "vinegar": "Ocot",
+          "milk_tea": "Čaj s mliekom",
+          "urine": "Moč",
+          "baby_food": "Detská výživa"
+        }
+      },
+      "washer_fresh_air_time": {
+        "name": "Bezstarostná starostlivosť (h)"
       },
       "washer_wash_time_control": {
         "name": "Čas prania (min)"

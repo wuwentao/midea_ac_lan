@@ -139,6 +139,31 @@ Use `button.press` on the cancel button to pause and clear both the reservation 
 
 When daylight saving time ends, repeated local times select the earliest valid future occurrence within 24 hours, including the second occurrence in the current repeated hour. Nonexistent times during a spring-forward gap and next occurrences beyond 24 hours are rejected.
 
+## TD100MS93ILZ (38130798 / subtype 12376)
+
+Enable the additional entities in **CONFIGURE**. The program selector offers
+32 cycles and 18 air-wash variants. Each variant uses the washer's local
+two-part program selector. A program change can reset the other settings.
+Wait for the washer to report the new program before setting parameters.
+
+This model supports water temperature, spin speed, rinse count, water level,
+detergent, wash and spin minutes and forget-free care. Four additional
+selects are available on compatible cycles.
+
+| Entity suffix      | Options                                                                 |
+| ------------------ | ----------------------------------------------------------------------- |
+| `fresh_air_time`   | 2, 4, 6 or 8 hours while forget-free care is on                         |
+| `softener_control` | Smart, off or L1–L4                                                     |
+| `drying_control`   | Off, automatic low or high heat, or 30, 60, 90, 120 or 180 minutes      |
+| `stain_control`    | 30 stain types on stain wash, or off and three types on selected cycles |
+
+Use the options reported by each entity. A stain selection locks temperature
+and wash time. Rinse count and drying share a byte and can be changed
+independently. Minute settings depend on the reported program and temperature.
+Only normal powered standby accepts edits. The washer confirms each change.
+Reservation controls are unavailable for this model. Selecting a cycle or
+a setting leaves the machine in standby.
+
 ## Other DB models
 
 Model `38132386 / subtype 0` (MF201W110WB/GK-01) uses a separate read-only v41

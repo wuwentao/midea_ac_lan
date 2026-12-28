@@ -1688,7 +1688,31 @@
           "stain_wash": "シミ洗い",
           "sport_clothes": "スポーツウェア",
           "yoga": "ヨガウェア",
-          "quick_drying_clothes": "速乾衣類"
+          "quick_drying_clothes": "速乾衣類",
+          "single_drying": "乾燥のみ",
+          "wash_drying_60": "洗濯乾燥60分",
+          "blue_oxygen": "ブルー酸素で色を保護",
+          "whites": "白物",
+          "color_protect": "色移り防止",
+          "water_outdoor": "アウトドアウェア",
+          "air_down": "エアウォッシュ · ダウン",
+          "air_deodorize": "エアウォッシュ · 消臭",
+          "air_suit": "エアウォッシュ · スーツ",
+          "air_wool_coat": "エアウォッシュ · ウールコート",
+          "air_mink": "エアウォッシュ · ミンク",
+          "air_towels": "エアウォッシュ · バスタオル",
+          "air_chiffon": "エアウォッシュ · シフォン",
+          "air_fur": "エアウォッシュ · 毛皮",
+          "air_bedding": "エアウォッシュ · 寝具",
+          "air_silk_quilt": "エアウォッシュ · 真綿布団",
+          "air_pajamas": "エアウォッシュ · パジャマ",
+          "air_baby": "エアウォッシュ · ベビー服",
+          "air_jacket": "エアウォッシュ · 防風ジャケット",
+          "air_toys": "エアウォッシュ · ぬいぐるみ",
+          "air_cotton": "エアウォッシュ · 綿・麻",
+          "air_shirt": "エアウォッシュ · シャツ",
+          "air_silk": "エアウォッシュ · シルク",
+          "air_wool": "エアウォッシュ · ウール生地"
         }
       },
       "washer_temperature_control": {
@@ -1743,6 +1767,69 @@
           "l3": "L3",
           "l4": "L4"
         }
+      },
+      "washer_softener_control": {
+        "name": "柔軟剤",
+        "state": {
+          "smart": "スマート",
+          "off": "オフ",
+          "l1": "L1",
+          "l2": "L2",
+          "l3": "L3",
+          "l4": "L4"
+        }
+      },
+      "washer_drying_control": {
+        "name": "乾燥設定",
+        "state": {
+          "off": "オフ",
+          "auto_low": "自動低温",
+          "auto_high": "自動高温",
+          "30": "30分",
+          "60": "60分",
+          "90": "90分",
+          "120": "120分",
+          "180": "180分"
+        }
+      },
+      "washer_stain_control": {
+        "name": "汚れの種類",
+        "state": {
+          "off": "オフ",
+          "sauce": "ソース",
+          "makeup": "化粧品",
+          "fruit": "果物",
+          "milk": "牛乳",
+          "tea": "お茶",
+          "wine": "ワイン",
+          "grass": "草",
+          "mud": "泥",
+          "blood": "血液",
+          "coffee": "コーヒー",
+          "sweat": "汗",
+          "oil": "油",
+          "ketchup": "ケチャップ",
+          "marker": "水彩ペン",
+          "dragon_fruit": "ドラゴンフルーツ",
+          "bean_paste": "豆みそ",
+          "pastel": "オイルパステル",
+          "egg": "卵",
+          "curry": "カレー",
+          "strawberry": "いちご",
+          "hot_pot": "火鍋",
+          "chili": "チリソース",
+          "watermelon": "スイカ果汁",
+          "carrot": "にんじんペースト",
+          "iodine": "ヨウ素",
+          "cola": "コーラ",
+          "vinegar": "酢",
+          "milk_tea": "ミルクティー",
+          "urine": "尿",
+          "baby_food": "離乳食"
+        }
+      },
+      "washer_fresh_air_time": {
+        "name": "忘れずケア (h)"
       },
       "washer_wash_time_control": {
         "name": "洗い時間（分）"

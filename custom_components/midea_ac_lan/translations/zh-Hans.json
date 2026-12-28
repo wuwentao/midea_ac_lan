@@ -1662,7 +1662,7 @@
           "water_mixed_wash": "混合洗",
           "fast_wash": "快洗15分",
           "single_dehytration": "单脱水",
-          "rinsing_dehydration": "漂＋洗",
+          "rinsing_dehydration": "漂洗加脱水",
           "fast_wash_30": "速洗30分",
           "big": "大件",
           "tub_clean": "筒自洁",
@@ -1688,7 +1688,31 @@
           "stain_wash": "特渍洗",
           "sport_clothes": "运动服",
           "yoga": "瑜伽服",
-          "quick_drying_clothes": "速干衣"
+          "quick_drying_clothes": "速干衣",
+          "single_drying": "单烘干",
+          "wash_drying_60": "洗烘60分",
+          "blue_oxygen": "蓝氧护色洗",
+          "whites": "白衣净",
+          "color_protect": "防串色",
+          "water_outdoor": "户外服",
+          "air_down": "空气洗 · 羽绒服",
+          "air_deodorize": "空气洗 · 换季祛味",
+          "air_suit": "空气洗 · 西装",
+          "air_wool_coat": "空气洗 · 羊毛大衣",
+          "air_mink": "空气洗 · 貂皮大衣",
+          "air_towels": "空气洗 · 浴巾",
+          "air_chiffon": "空气洗 · 雪纺纱",
+          "air_fur": "空气洗 · 毛皮养护",
+          "air_bedding": "空气洗 · 四件套",
+          "air_silk_quilt": "空气洗 · 蚕丝被",
+          "air_pajamas": "空气洗 · 睡衣",
+          "air_baby": "空气洗 · 婴童暖衣",
+          "air_jacket": "空气洗 · 冲锋衣",
+          "air_toys": "空气洗 · 毛绒玩具",
+          "air_cotton": "空气洗 · 棉麻",
+          "air_shirt": "空气洗 · 衬衫",
+          "air_silk": "空气洗 · 丝绸",
+          "air_wool": "空气洗 · 毛呢"
         }
       },
       "washer_temperature_control": {
@@ -1743,6 +1767,69 @@
           "l3": "L3",
           "l4": "L4"
         }
+      },
+      "washer_softener_control": {
+        "name": "柔顺剂",
+        "state": {
+          "smart": "智能",
+          "off": "关闭",
+          "l1": "L1",
+          "l2": "L2",
+          "l3": "L3",
+          "l4": "L4"
+        }
+      },
+      "washer_drying_control": {
+        "name": "烘干设置",
+        "state": {
+          "off": "关闭",
+          "auto_low": "低温自动烘干",
+          "auto_high": "高温自动烘干",
+          "30": "30 分钟",
+          "60": "60 分钟",
+          "90": "90 分钟",
+          "120": "120 分钟",
+          "180": "180 分钟"
+        }
+      },
+      "washer_stain_control": {
+        "name": "污渍类型",
+        "state": {
+          "off": "关闭",
+          "sauce": "酱渍",
+          "makeup": "妆渍",
+          "fruit": "果渍",
+          "milk": "奶渍",
+          "tea": "茶渍",
+          "wine": "酒渍",
+          "grass": "草渍",
+          "mud": "泥渍",
+          "blood": "血渍",
+          "coffee": "咖啡渍",
+          "sweat": "汗渍",
+          "oil": "油渍",
+          "ketchup": "番茄酱",
+          "marker": "水彩笔",
+          "dragon_fruit": "火龙果",
+          "bean_paste": "豆瓣酱",
+          "pastel": "油画棒",
+          "egg": "蛋渍",
+          "curry": "咖喱",
+          "strawberry": "草莓",
+          "hot_pot": "火锅",
+          "chili": "辣椒酱",
+          "watermelon": "西瓜汁",
+          "carrot": "胡萝卜泥",
+          "iodine": "碘伏",
+          "cola": "可乐",
+          "vinegar": "醋",
+          "milk_tea": "奶茶",
+          "urine": "尿渍",
+          "baby_food": "婴儿食物"
+        }
+      },
+      "washer_fresh_air_time": {
+        "name": "忘取无忧时长（小时）"
       },
       "washer_wash_time_control": {
         "name": "洗涤时间（分钟）"
