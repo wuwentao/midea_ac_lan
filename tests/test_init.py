@@ -4,9 +4,11 @@ import asyncio
 import logging
 from enum import StrEnum
 from types import SimpleNamespace
+from typing import cast
 from unittest.mock import AsyncMock, Mock, call, patch
 
 import pytest
+import voluptuous as vol
 from homeassistant.const import (
     CONF_CUSTOMIZE,
     CONF_DEVICE_ID,
@@ -203,6 +205,9 @@ async def test_async_setup_registers_and_runs_services(  # ruff:ignore[too-many-
     send_command = hass.services.async_register.call_args_list[1].args[2]
     device = Mock()
     device.device_type = 1
+    device.model = "MODEL"
+    device.subtype = 1
+    device.manufacturer_code = None
     device.get_attribute.return_value = False
     hass.data[DOMAIN][DEVICES] = {7: device}
 
@@ -310,6 +315,9 @@ async def test_set_attribute_service_awaits_ca_transaction(
     set_attribute = hass.services.async_register.call_args_list[0].args[2]
     device = Mock()
     device.device_type = DeviceType.CA
+    device.model = "MODEL"
+    device.subtype = 1
+    device.manufacturer_code = None
     device.async_set_attribute = AsyncMock()
     hass.data[DOMAIN][DEVICES] = {7: device}
 
@@ -324,6 +332,89 @@ async def test_set_attribute_service_awaits_ca_transaction(
         value=True,
     )
     device.set_attribute.assert_not_called()
+
+
+async def test_set_attribute_service_preserves_removed_control_dispatch(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Keep forwarding retired registry controls accepted by the base schema."""
+    hass = Mock()
+    hass.data = {}
+    hass.services.async_register = Mock()
+    monkeypatch.setattr(
+        midea_ac_lan,
+        "MIDEA_DEVICES",
+        {
+            DeviceType.ED: {
+                "entities": {
+                    "boiling": {
+                        "type": Platform.SWITCH,
+                        "models": ["OTHER"],
+                        "removed": True,
+                    },
+                },
+            },
+        },
+    )
+    assert await midea_ac_lan.async_setup(hass, {})
+    set_attribute = hass.services.async_register.call_args_list[0].args[2]
+    device = Mock()
+    device.device_type = DeviceType.ED
+    device.model = "MODEL"
+    device.subtype = 1
+    device.manufacturer_code = None
+    hass.data[DOMAIN][DEVICES] = {7: device}
+
+    await set_attribute(
+        SimpleNamespace(
+            data={"device_id": 7, "attribute": "boiling", "value": False},
+        ),
+    )
+    device.set_attribute.assert_called_once_with(attr="boiling", value=False)
+
+
+async def test_set_attribute_schema_preserves_off_string_for_b3_controls(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Schema keeps protocol 'off' strings while switches still coerce booleans."""
+    hass = Mock()
+    hass.data = {}
+    hass.services.async_register = Mock()
+    b3_entities = cast(
+        "dict[str, dict[str, object]]",
+        midea_ac_lan.MIDEA_DEVICES[DeviceType.B3]["entities"],
+    )
+    monkeypatch.setattr(
+        midea_ac_lan,
+        "MIDEA_DEVICES",
+        {
+            DeviceType.B3: {
+                "entities": {
+                    **b3_entities,
+                    "legacy_switch": {"type": Platform.SWITCH},
+                },
+            },
+        },
+    )
+    assert await midea_ac_lan.async_setup(hass, {})
+    schema = hass.services.async_register.call_args_list[0].kwargs["schema"]
+    for attribute in (
+        "top_compartment_program",
+        "bottom_compartment_program",
+        "top_compartment_power",
+        "bottom_compartment_power",
+    ):
+        validated = schema({"device_id": 7, "attribute": attribute, "value": "off"})
+        assert validated["value"] == "off"
+        assert isinstance(validated["value"], str)
+        with pytest.raises(vol.Invalid):
+            schema({"device_id": 7, "attribute": attribute, "value": False})
+    validated = schema({"device_id": 7, "attribute": "legacy_switch", "value": "off"})
+    assert validated["value"] is False
+    validated = schema(
+        {"device_id": 7, "attribute": "top_compartment_program", "value": "clean"},
+    )
+    assert validated["value"] == "clean"
 
 
 @pytest.mark.parametrize("value", [True, False, 1, 0, "invalid", 2])
@@ -362,7 +453,12 @@ async def test_service_integer_modes_supersede_pending_enable(
     hass.async_add_executor_job = AsyncMock(
         side_effect=lambda target, *args: target(*args),
     )
-    device = Mock(device_type=DeviceType.E2)
+    device = Mock(
+        device_type=DeviceType.E2,
+        model="MODEL",
+        subtype=1,
+        manufacturer_code=None,
+    )
     device.get_attribute.return_value = False
     monkeypatch.setattr(
         midea_ac_lan,
@@ -552,7 +648,13 @@ async def test_mode_reports_clear_service_pending_without_optional_switches(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Device reports invalidate service state even when no mode entity exists."""
-    device = Mock(device_type=DeviceType.E2, device_id=42)
+    device = Mock(
+        device_type=DeviceType.E2,
+        device_id=42,
+        model="MODEL",
+        subtype=1,
+        manufacturer_code=None,
+    )
     device.get_attribute.return_value = False
     hass, _, _ = setup_hass(device)
     hass.async_add_executor_job.side_effect = lambda target, *args: target(*args)

@@ -35,13 +35,18 @@
 - [11. 赞助本项目](#11-赞助本项目)
 - [12. 统计](#12-统计)
 
-通过本地局域网控制你的美的M-Smart设备
+通过局域网或 Midea Cloud 控制你的美的 M-Smart 设备。
 
-- 通过Home Assistant UI完成设备的自动搜索和配置.
-- 生成额外的传感器和开关方便进行设备控制.
-- 与设备保持TCP长连接以便实时同步设备状态.
+- 在 Home Assistant 界面中自动搜索并配置设备。
+- 创建额外的传感器和开关，方便控制设备。
+- 通过 TCP 长连接实时同步局域网设备的状态。
+- 对于仅支持云端控制的设备，可通过 Midea Cloud 查询状态和控制设备，方式与 SmartHome、美的美居等 App 一致。
 
-> `midea_ac_lan` 日常控制设备时只需要局域网连接，不通过云端发送控制命令或同步状态。但是，美的设备内置的 Wi-Fi 模块在接入 Wi-Fi 网络后仍必须能够连接 Midea Cloud。若禁止设备访问互联网，该模块会持续重启并反复检测网络，直至能够连接 Midea Cloud。这是设备 Wi-Fi 硬件/固件自身的设计，并不表示本集成的日常控制依赖云端。
+> **Wi-Fi 模块的联网机制**｜对于支持局域网控制的设备，`midea_ac_lan` 在局域网内发送控制命令和查询设备状态。即使只使用局域网控制，设备内置的 Wi-Fi 模块接入网络后仍会尝试连接 Midea Cloud。若禁止设备访问互联网，Wi-Fi 模块可能每隔约 3 分钟自动重启一次，重新检测能否连接 Midea Cloud，直至连接成功。这是 Wi-Fi 模块自身的硬件和固件设计，与本集成是否启用云端控制无关。
+
+> ✨ **v2026.12.0 新功能｜云端控制（实验性）**
+>
+> `midea_ac_lan` **优先使用局域网（LAN）控制**。部分新款 TLS 设备（`udp_version >= 4`）的固件仅支持云端控制。按常规流程搜索并添加设备后，可在设备配置中启用**云端控制**（默认关闭）。启用后，这些设备的所有状态查询和控制命令都会经过 Midea Cloud。**如果设备固件不支持局域网控制，本集成也无法开启该功能。**
 
 ⭐如果本集成对你有所帮助, 请不吝为它点个星, 这将是对我的极大激励。
 
@@ -328,7 +333,7 @@ cd midea_ac_lan
 - [为 midea_ac_lan 集成新增一款设备（中文）](doc/adding-a-new-device.zh-Hans.md)
 - [Adding a New Device to the midea_ac_lan Integration（English）](doc/adding-a-new-device.md)
 
-配套改动尚未发布时，集成 manifest 是 `midea-lan` 唯一运行时依赖来源，CI 和本地初始化都从 `manifest.json` 安装；`pyproject.toml` 和 `uv.lock` 只管理开发/测试依赖。当前 `midea-lan` lib PR 尚未合并时，对应的 `midea_ac_lan` 集成 PR 可以临时把 manifest 中的 `midea-lan` 指向你的库 fork/分支，以便立即验证功能和 CI。lib PR 合并后，将集成 manifest 切换到 `wuwentao/midea-lan@main`（也可以从一开始就指向上游 `main`）。集成 PR 合并前，manifest 必须是上游 `main` 或正式发布版本，不能保留贡献者fork分支。lib PR 合并后不会立即发布库版本，集成 PR 可继续基于上游 `main` 验证。维护者会根据已合并的 PR 定期发布集成版本：生成 changelog，将 manifest 中的 `midea-lan` 更新为包含合并后改动的正式发布版本，并发布 `midea_ac_lan` release。
+配套改动尚未发布时，集成 manifest 是 `midea-lan` 唯一运行时依赖来源，CI 和本地初始化都从 `manifest.json` 安装；`pyproject.toml` 和 `uv.lock` 只管理开发/测试依赖。当前 `midea-lan` lib PR 尚未合并时，对应的 `midea_ac_lan` 集成 PR 可以临时把 manifest 中的 `midea-lan` 指向你的库 fork/分支，以便立即验证功能和 CI。lib PR 合并后，将集成 manifest 切换到 `wuwentao/midea-lan@main`（也可以从一开始就指向上游 `main`）。集成 PR 合并前，manifest 必须是上游 `main` 或正式发布版本，不能保留贡献者fork分支。lib PR 合并后不会立即发布库版本，集成 PR 可继续基于上游 `main` 验证。维护者会根据已合并的 PR 定期发布集成版本：生成 changelog，将 manifest 中的 `midea-lan` 更新为包含合并后改动的正式发布版本，并发布 `midea_ac_lan` release。每个生成的 release 都会在最前面单独列出 `⚠ BREAKING CHANGES`，GitHub Release note 也从同一个 changelog 区块提取。
 
 协议库侧的配套指南位于 `midea-lan` 仓库：[新增设备类型支持指南](https://github.com/wuwentao/midea-lan/blob/main/docs/adding-a-new-device.zh-Hans.md)。
 

@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [2026.12.0](https://github.com/wuwentao/midea_ac_lan/compare/v2026.11.0...v2026.12.0) (2026-12-15)
 
+### ⚠ BREAKING CHANGES
+- **cloud:** Control TLS devices over the Midea cloud [#1279](https://github.com/wuwentao/midea_ac_lan/pull/1279) by [@wuwentao](https://github.com/wuwentao) ([5bd1427](https://github.com/wuwentao/midea_ac_lan/commit/5bd14278d59230f265598ee9c5436d787de3bf5e))
+- Stop climate and water heater control entities churning recorder rows [#1298](https://github.com/wuwentao/midea_ac_lan/pull/1298) by [@wuwentao](https://github.com/wuwentao) ([4a4f9d5](https://github.com/wuwentao/midea_ac_lan/commit/4a4f9d5c7bd0d8c492e73d013ffa81e0a4b11af7))
+- Restore optional legacy climate attributes [#1306](https://github.com/wuwentao/midea_ac_lan/pull/1306) by [@wuwentao](https://github.com/wuwentao) ([7b8f580](https://github.com/wuwentao/midea_ac_lan/commit/7b8f580e1ef129006ba449d0fe653078bdfd42b2))
+- **cloud:** Share login backoff across appliances [#1315](https://github.com/wuwentao/midea_ac_lan/pull/1315) by [@wuwentao](https://github.com/wuwentao) ([0b1f5d5](https://github.com/wuwentao/midea_ac_lan/commit/0b1f5d53e4c56d894f561d7ff7a8244c9b5adecf))
+- Await midea-lan asyncio device lifecycle [#1267](https://github.com/wuwentao/midea_ac_lan/pull/1267) by [@wuwentao](https://github.com/wuwentao) ([66e93ee](https://github.com/wuwentao/midea_ac_lan/commit/66e93ee78e7fe140dc23ef0bf4b80a34a6434fb9))
+- **cooking:** Sync function number attribute name [#1266](https://github.com/wuwentao/midea_ac_lan/pull/1266) by [@wuwentao](https://github.com/wuwentao) ([de223e2](https://github.com/wuwentao/midea_ac_lan/commit/de223e2abe2bdaf4c4e00cd6b70a1037d4d74f8d))
+
 ### Features
 - **ac:** Expose optional defrost binary sensor [#1247](https://github.com/wuwentao/midea_ac_lan/pull/1247) by [@mattes1984](https://github.com/mattes1984) ([4e41188](https://github.com/wuwentao/midea_ac_lan/commit/4e4118850960dfaa7cde32d25cacb1473400000e))
 - **ef:** Expose timer controls [#1271](https://github.com/wuwentao/midea_ac_lan/pull/1271) by [@wuwentao](https://github.com/wuwentao) ([a590dee](https://github.com/wuwentao/midea_ac_lan/commit/a590dee50a310923c2a55db5efa22dd3a97cf92d))
@@ -15,7 +23,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **stats:** Show release dates and drop the total-downloads chart [#1284](https://github.com/wuwentao/midea_ac_lan/pull/1284) by [@wuwentao](https://github.com/wuwentao) ([6141576](https://github.com/wuwentao/midea_ac_lan/commit/6141576894cda9d97c5ea34cc19d455f1c795532))
 - **stats:** Inline release date with distinct label typography [#1286](https://github.com/wuwentao/midea_ac_lan/pull/1286) by [@wuwentao](https://github.com/wuwentao) ([810889a](https://github.com/wuwentao/midea_ac_lan/commit/810889ae8558b56502e106aaa1d00c5e1303f608))
 - **c8:** Add beverage cooler support [#1280](https://github.com/wuwentao/midea_ac_lan/pull/1280) by [@jonaslpalma-br](https://github.com/jonaslpalma-br) ([02b21f1](https://github.com/wuwentao/midea_ac_lan/commit/02b21f1aba01b9fa5529e74d07764db180825247))
-- **cloud:** Control TLS devices over the Midea cloud [#1279](https://github.com/wuwentao/midea_ac_lan/pull/1279) [**BREAKING**] by [@wuwentao](https://github.com/wuwentao) ([5bd1427](https://github.com/wuwentao/midea_ac_lan/commit/5bd14278d59230f265598ee9c5436d787de3bf5e))
 - **ac:** Expose C1 group-five diagnostics as optional sensors [#1293](https://github.com/wuwentao/midea_ac_lan/pull/1293) by [@mattes1984](https://github.com/mattes1984) ([926d038](https://github.com/wuwentao/midea_ac_lan/commit/926d0383991a82dc8c9590c7b0248cf916d5549f))
 - **a1:** Add filter cleaning reminder reset button [#1291](https://github.com/wuwentao/midea_ac_lan/pull/1291) by [@ziptbm](https://github.com/ziptbm) ([d0fdd9c](https://github.com/wuwentao/midea_ac_lan/commit/d0fdd9c202bf450cdcd6ea41623846da148068dd))
 - **ca:** Add refrigerator mode switches [#1251](https://github.com/wuwentao/midea_ac_lan/pull/1251) by [@ARafaelSF](https://github.com/ARafaelSF) ([e73fce4](https://github.com/wuwentao/midea_ac_lan/commit/e73fce4267ecc82349f901df511edfd6196c9079))
@@ -29,18 +36,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **tls:** Complete certificate setup flows [#1192](https://github.com/wuwentao/midea_ac_lan/pull/1192) by [@wuwentao](https://github.com/wuwentao) ([cb5c701](https://github.com/wuwentao/midea_ac_lan/commit/cb5c70178b25ca6e0b9bcf4f47187bd9837ca964))
 - Restore the AC prompt tone after Home Assistant restarts [#1287](https://github.com/wuwentao/midea_ac_lan/pull/1287) by [@mvanhorn](https://github.com/mvanhorn) ([749a3f5](https://github.com/wuwentao/midea_ac_lan/commit/749a3f590da58a4d5a6522fab595774ed03225e3))
 - **e1:** Complete dishwasher state translations [#1289](https://github.com/wuwentao/midea_ac_lan/pull/1289) by [@felix-windsor](https://github.com/felix-windsor) ([8cbf922](https://github.com/wuwentao/midea_ac_lan/commit/8cbf9220f9a4a82d1c0beda8ae87b3a6ed7f9a7a))
-- Stop climate and water heater control entities churning recorder rows [#1298](https://github.com/wuwentao/midea_ac_lan/pull/1298) [**BREAKING**] by [@wuwentao](https://github.com/wuwentao) ([4a4f9d5](https://github.com/wuwentao/midea_ac_lan/commit/4a4f9d5c7bd0d8c492e73d013ffa81e0a4b11af7))
 - **ac:** Preserve and expose Follow Me [#1304](https://github.com/wuwentao/midea_ac_lan/pull/1304) by [@wuwentao](https://github.com/wuwentao) ([958dea4](https://github.com/wuwentao/midea_ac_lan/commit/958dea45be11124e87e6ceccf1a8b2aa5e8279e4))
 - **e2:** Expose verified water heater telemetry and controls [#1270](https://github.com/wuwentao/midea_ac_lan/pull/1270) by [@wuwentao](https://github.com/wuwentao) ([c2d78a2](https://github.com/wuwentao/midea_ac_lan/commit/c2d78a29a7e882b811b7d667a116d27c72645073))
-- Restore optional legacy climate attributes [#1306](https://github.com/wuwentao/midea_ac_lan/pull/1306) [**BREAKING**] by [@wuwentao](https://github.com/wuwentao) ([7b8f580](https://github.com/wuwentao/midea_ac_lan/commit/7b8f580e1ef129006ba449d0fe653078bdfd42b2))
 - **config-flow:** Handle account-bound credential fallbacks [#1278](https://github.com/wuwentao/midea_ac_lan/pull/1278) by [@wuwentao](https://github.com/wuwentao) ([2555cc0](https://github.com/wuwentao/midea_ac_lan/commit/2555cc0b5dbfe368318f48521fbb02b213345426))
 - **entity:** Let Home Assistant generate entity IDs [#1314](https://github.com/wuwentao/midea_ac_lan/pull/1314) by [@wuwentao](https://github.com/wuwentao) ([b4970ac](https://github.com/wuwentao/midea_ac_lan/commit/b4970aca5768c94b31c6b635f979adcae653bdc1))
 - **climate:** Honor AC Lua Fahrenheit lookup tables [#1260](https://github.com/wuwentao/midea_ac_lan/pull/1260) by [@wuwentao](https://github.com/wuwentao) ([1bca41d](https://github.com/wuwentao/midea_ac_lan/commit/1bca41dbd5f4816e9f25b43d32a226da41a2c629))
-- **cloud:** Share login backoff across appliances [#1315](https://github.com/wuwentao/midea_ac_lan/pull/1315) [**BREAKING**] by [@wuwentao](https://github.com/wuwentao) ([0b1f5d5](https://github.com/wuwentao/midea_ac_lan/commit/0b1f5d53e4c56d894f561d7ff7a8244c9b5adecf))
 
 ### Refactor
-- Await midea-lan asyncio device lifecycle [#1267](https://github.com/wuwentao/midea_ac_lan/pull/1267) [**BREAKING**] by [@wuwentao](https://github.com/wuwentao) ([66e93ee](https://github.com/wuwentao/midea_ac_lan/commit/66e93ee78e7fe140dc23ef0bf4b80a34a6434fb9))
-- **cooking:** Sync function number attribute name [#1266](https://github.com/wuwentao/midea_ac_lan/pull/1266) [**BREAKING**] by [@wuwentao](https://github.com/wuwentao) ([de223e2](https://github.com/wuwentao/midea_ac_lan/commit/de223e2abe2bdaf4c4e00cd6b70a1037d4d74f8d))
 
 ### Documentation
 - Add contributors to release changelog [#1253](https://github.com/wuwentao/midea_ac_lan/pull/1253) by [@wuwentao](https://github.com/wuwentao) ([9c4e5ed](https://github.com/wuwentao/midea_ac_lan/commit/9c4e5ed249a771033f5b9379a72a55995a42a3f6))
@@ -49,7 +51,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add recorder database size and performance guide [#1299](https://github.com/wuwentao/midea_ac_lan/pull/1299) by [@wuwentao](https://github.com/wuwentao) ([e3d6442](https://github.com/wuwentao/midea_ac_lan/commit/e3d644253d7df4e6d868c839f37e79da96d66405))
 
 ### Miscellaneous Tasks
-- Pin released midea-lan 2026.12.1 [#1317](https://github.com/wuwentao/midea_ac_lan/pull/1317) [**BREAKING**] by [@wuwentao](https://github.com/wuwentao) ([ff5b8d7](https://github.com/wuwentao/midea_ac_lan/commit/ff5b8d7f1e9cd474ffb2941db04ef798932f7cb7))
 - Pin released midea-lan 2026.12.0 [#1318](https://github.com/wuwentao/midea_ac_lan/pull/1318) by [@wuwentao](https://github.com/wuwentao) ([eb76b0c](https://github.com/wuwentao/midea_ac_lan/commit/eb76b0c8be58a688f23982c3429df7dda99ea6cc))
 ## [2026.11.0](https://github.com/wuwentao/midea_ac_lan/compare/v2026.10.0...v2026.11.0) (2026-11-20)
 

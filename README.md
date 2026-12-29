@@ -35,13 +35,18 @@ English | [简体中文](README_hans.md) | [繁體中文](README_hant.md) | [Dis
 - [11. Sponsor this project](#11-sponsor-this-project)
 - [12. Statistics](#12-statistics)
 
-Control your Midea M-Smart appliances over the local network.
+Control your Midea M-Smart appliances over the LAN or Cloud.
 
 - Discover and configure appliances from the Home Assistant UI.
 - Create extra sensors and switches for appliance control.
-- Keep a long-lived TCP connection to synchronize appliance status in real time.
+- For LAN devices, keep a TCP connection open to synchronize status in real time.
+- For cloud-only appliances, check status and send commands through Midea Cloud, just as you would in SmartHome or 美的美居.
 
-> `midea_ac_lan` requires only a LAN connection for normal appliance control; it does not use the cloud for routine commands or status updates. However, the appliance's built-in Wi-Fi module is designed to maintain a connection to Midea Cloud after joining a Wi-Fi network. If Internet access is blocked, the module will repeatedly restart and probe for connectivity until it can reach Midea Cloud. This behavior comes from the appliance's Wi-Fi hardware/firmware design; it is not a cloud requirement of this integration.
+> **Wi-Fi module behavior** — On appliances that support LAN control, `midea_ac_lan` sends commands and reads status locally. Once connected to Wi-Fi, the appliance’s built-in Wi-Fi module still tries to reach Midea Cloud. If you block Internet access, the module may restart about every 3 minutes and check again until it can reach Midea Cloud. This retry cycle is part of the module’s hardware and firmware design and is independent of the integration’s cloud control setting.
+
+> ✨ **New in v2026.12.0 — Experimental cloud control**
+>
+> `midea_ac_lan` **prefers LAN control** whenever the firmware supports it. Some newer TLS devices (`udp_version >= 4`) only support cloud control. You can discover and add them as usual, then enable **Cloud control** in the device settings (off by default). All status queries and commands for these devices then go through Midea Cloud. **The integration cannot enable LAN control if the firmware does not support it.**
 
 ⭐If this component is helpful for you, please star it, it encourages me a lot.
 
@@ -332,7 +337,7 @@ Want to expose a new Midea appliance type in this integration? The end-to-end re
 - [Adding a New Device to the midea_ac_lan Integration](doc/adding-a-new-device.md)
 - [为 midea_ac_lan 集成新增一款设备（中文）](doc/adding-a-new-device.zh-Hans.md)
 
-For paired unreleased work, the integration manifest is the sole source of the `midea-lan` runtime requirement; CI and local setup install from `manifest.json`. `pyproject.toml` and `uv.lock` contain development/test dependencies only. While the `midea-lan` lib PR is unmerged, its corresponding `midea_ac_lan` integration PR may temporarily point the `midea-lan` requirement in its manifest at your library fork/branch so the feature and CI can be verified immediately. Once the lib PR merges, switch the integration manifest to `wuwentao/midea-lan@main` (or use upstream `main` from the start). Before the integration PR merges, its manifest must use upstream `main` or a released version; it must not retain a contributor fork/branch. Maintainers periodically publish an integration release based on merged PRs: they generate the changelog, update the manifest to a released library version containing the merged changes, and publish the `midea_ac_lan` release.
+For paired unreleased work, the integration manifest is the sole source of the `midea-lan` runtime requirement; CI and local setup install from `manifest.json`. `pyproject.toml` and `uv.lock` contain development/test dependencies only. While the `midea-lan` lib PR is unmerged, its corresponding `midea_ac_lan` integration PR may temporarily point the `midea-lan` requirement in its manifest at your library fork/branch so the feature and CI can be verified immediately. Once the lib PR merges, switch the integration manifest to `wuwentao/midea-lan@main` (or use upstream `main` from the start). Before the integration PR merges, its manifest must use upstream `main` or a released version; it must not retain a contributor fork/branch. Maintainers periodically publish an integration release based on merged PRs: they generate the changelog, update the manifest to a released library version containing the merged changes, and publish the `midea_ac_lan` release. Each generated release starts with a dedicated `⚠ BREAKING CHANGES` section for every breaking PR; GitHub Release notes are extracted from that same changelog section.
 
 The companion guide for the protocol library side lives in the `midea-lan` repo: [Adding a New Device Type](https://github.com/wuwentao/midea-lan/blob/main/docs/adding-a-new-device.md).
 
