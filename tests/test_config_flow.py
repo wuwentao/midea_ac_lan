@@ -397,6 +397,61 @@ async def test_shared_account_blank_and_storage_errors() -> None:
     assert not lock.locked()
 
 
+async def test_cancelled_removal_reloads_after_unlock() -> None:
+    """Cancellation during the write must not leave the old sender active."""
+    flow = make_flow()
+    started = asyncio.Event()
+    resume = asyncio.Event()
+
+    async def delayed_write(*_args: object) -> None:
+        started.set()
+        await resume.wait()
+
+    async def reload_entries(hass: HomeAssistant) -> bool:
+        assert not cloud.account_lock(hass).locked()
+        return True
+
+    flow.hass.async_add_executor_job.side_effect = delayed_write
+    with patch.object(
+        config_flow,
+        "_reload_cloud_entries",
+        side_effect=reload_entries,
+    ) as reload_mock:
+        removal = asyncio.create_task(flow.async_step_remove_account({}))
+        await asyncio.wait_for(started.wait(), timeout=5)
+        removal.cancel()
+        resume.set()
+        with pytest.raises(asyncio.CancelledError):
+            await removal
+        reload_mock.assert_awaited_once_with(flow.hass)
+
+
+async def test_account_validation_superseded_by_removal() -> None:
+    """A pending login must not restore an account removed by another flow."""
+    flow = make_flow()
+    flow.hass.async_add_executor_job.return_value = {}
+
+    async def delayed_login(*_args: object, **_kwargs: object) -> bool:
+        await flow.async_step_remove_account({})
+        return True
+
+    flow._check_cloud_login = AsyncMock(side_effect=delayed_login)
+    form = await flow.async_step_cloud_account(
+        {
+            CONF_ACCOUNT: "old@example.invalid",
+            CONF_PASSWORD: "example",
+            CONF_SERVER: DEFAULT_CLOUD,
+        },
+    )
+    assert form["step_id"] == "cloud_account"
+    assert flow.cloud is None
+    assert not flow.hass.data[DOMAIN][CLOUD_CREDENTIALS]
+    assert flow.hass.async_add_executor_job.await_args_list == [
+        call(cloud.remove_account_credentials, flow.hass),
+        call(cloud.load_account_credentials, flow.hass),
+    ]
+
+
 async def test_cancelled_migration_cannot_restore_removed_account(
     hass: HomeAssistant,
     tmp_path: Path,
@@ -518,6 +573,10 @@ async def test_shared_account_changes_during_setup(
         """Change the account between sender creation and platform forwarding."""
         if mock_device.open.await_count == 1:
             assert config_entry.state is ConfigEntryState.SETUP_IN_PROGRESS
+            hass.config_entries.async_update_entry(
+                config_entry,
+                options={CONF_CLOUD_CONTROL: keep_control},
+            )
             # Both changes affect the same pending sender. Rebuild it only once.
             saved = await flow._async_apply_account(
                 {
@@ -529,11 +588,7 @@ async def test_shared_account_changes_during_setup(
             assert saved["reason"] == "account_saved"
             result = await flow.async_step_remove_account({})
             assert result["reason"] == "account_removed"
-            hass.config_entries.async_update_entry(
-                config_entry,
-                title="Updated",
-                options={CONF_CLOUD_CONTROL: keep_control},
-            )
+            hass.config_entries.async_update_entry(config_entry, title="Updated")
 
     mock_device.open.side_effect = remove_during_open
     with (
@@ -547,6 +602,7 @@ async def test_shared_account_changes_during_setup(
     assert await hass.config_entries.async_unload(config_entry.entry_id)
     cloud_modes = [item.args[-1] for item in mock_device_selector.call_args_list]
     assert cloud_modes == [True, False]
+    assert not hass.data[DOMAIN][config_flow.CLOUD_SENDERS]
 
 
 @pytest.mark.parametrize("active", [True, False])

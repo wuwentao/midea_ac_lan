@@ -88,6 +88,7 @@ from .cloud import (
 from .const import (
     CLOUD_CLIENTS,
     CLOUD_CREDENTIALS,
+    CLOUD_SENDERS,
     CONF_ACCOUNT,
     CONF_CLOUD_CONTROL,
     CONF_CLOUD_NAME,
@@ -194,7 +195,7 @@ def _is_account_bound_cloud(cloud_name: str | None) -> bool:
     )
 
 
-def _uses_cloud_account(entry: ConfigEntry) -> bool:
+def _uses_cloud_account(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Check for clients that must be rebuilt after an account change.
 
     Returns
@@ -208,7 +209,9 @@ def _uses_cloud_account(entry: ConfigEntry) -> bool:
         ConfigEntryState.SETUP_RETRY,
     }:
         return False
-    if entry.data.get(CONF_TLS) and entry.options.get(CONF_CLOUD_CONTROL):
+    if entry.entry_id in hass.data[DOMAIN].get(CLOUD_SENDERS, ()) or (
+        entry.data.get(CONF_TLS) and entry.options.get(CONF_CLOUD_CONTROL)
+    ):
         return True
     device = MIDEA_DEVICES.get(entry.data.get(CONF_TYPE), {})
     entities = cast("dict", device.get("entities", {}))
@@ -305,7 +308,7 @@ async def _reload_cloud_entries(hass: HomeAssistant) -> bool:
     """
     success = True
     for entry in hass.config_entries.async_entries(DOMAIN):
-        if not _uses_cloud_account(entry):
+        if not _uses_cloud_account(hass, entry):
             continue
         if entry.state is ConfigEntryState.SETUP_IN_PROGRESS:
             _reload_after_setup(hass, entry)
@@ -495,6 +498,7 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
         """
         errors = {}
         if user_input is not None:
+            revision = self.hass.data.get(DOMAIN, {}).get("account_revision")
             account = user_input[CONF_ACCOUNT].strip()
             password = user_input[CONF_PASSWORD]
             server = user_input[CONF_SERVER]
@@ -513,12 +517,15 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                 errors["base"] = "cannot_connect"
             else:
                 if valid:
-                    return await self._async_apply_account(
-                        {
-                            CONF_ACCOUNT: account,
-                            CONF_PASSWORD: password,
-                            CONF_SERVER: server,
-                        },
+                    return await finish_account_write(
+                        self._async_apply_account(
+                            {
+                                CONF_ACCOUNT: account,
+                                CONF_PASSWORD: password,
+                                CONF_SERVER: server,
+                            },
+                            revision=revision,
+                        ),
                     )
                 errors["base"] = "login_failed"
 
@@ -559,7 +566,7 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
 
         """
         if user_input is not None:
-            return await self._async_apply_account(None)
+            return await finish_account_write(self._async_apply_account(None))
         return self.async_show_form(
             step_id="remove_account",
             data_schema=vol.Schema({}),
@@ -568,6 +575,8 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
     async def _async_apply_account(
         self,
         credentials: dict[str, str] | None,
+        *,
+        revision: object | None = None,
     ) -> ConfigFlowResult:
         """Commit the change before retiring any cached login or cloud client.
 
@@ -579,8 +588,13 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
         # Keep the file and cache in commit order. Release before reloading:
         # setup takes the same lock to read and publish the stored credentials.
         async with account_lock(self.hass):
+            if credentials is not None and revision is not self.hass.data[DOMAIN].get(
+                "account_revision",
+            ):
+                self.cloud = None
+                return await self.async_step_cloud_account()
             try:
-                await finish_account_write(_commit_account(self.hass, credentials))
+                await _commit_account(self.hass, credentials)
             except (OSError, HomeAssistantError):
                 return self.async_abort(reason="account_storage_error")
 
@@ -674,18 +688,11 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                 CONF_PASSWORD: password,
                 CONF_SERVER: cloud_server,
             }
-            # Discard a slow login if another flow committed while we awaited it.
-            async with account_lock(self.hass):
-                data = self.hass.data[DOMAIN]
-                if revision is not data.get("account_revision"):
-                    self.cloud = None
-                    return await self.async_step_login()
-                if login_mode == "input":
-                    await finish_account_write(_commit_account(self.hass, credentials))
-                data["login_data"] = self._login_data = credentials
-                data["login_mode"] = login_mode
-            if login_mode == "input":
-                await _reload_cloud_entries(self.hass)
+            if not await finish_account_write(
+                self._publish_login(credentials, login_mode, revision),
+            ):
+                self.cloud = None
+                return await self.async_step_login()
             return await self.async_step_auto()
         # user not login, show login form in UI
         return self.async_show_form(
@@ -699,6 +706,31 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
             ),
             errors={"base": error} if error else None,
         )
+
+    async def _publish_login(
+        self,
+        credentials: dict[str, str],
+        login_mode: str,
+        revision: object,
+    ) -> bool:
+        """Publish a discovery login and retire any previous clients.
+
+        Returns
+        -------
+        False if another flow committed while authentication was pending.
+
+        """
+        async with account_lock(self.hass):
+            data = self.hass.data[DOMAIN]
+            if revision is not data.get("account_revision"):
+                return False
+            if login_mode == "input":
+                await _commit_account(self.hass, credentials)
+            data["login_data"] = self._login_data = credentials
+            data["login_mode"] = login_mode
+        if login_mode == "input":
+            await _reload_cloud_entries(self.hass)
+        return True
 
     async def async_step_list(
         self,
@@ -1640,7 +1672,7 @@ class MideaLanOptionsFlowHandler(OptionsFlow):
                     CONF_PASSWORD: password,
                     CONF_SERVER: server,
                 }
-                await finish_account_write(_commit_account(self.hass, credentials))
+                await _commit_account(self.hass, credentials)
             await _reload_cloud_entries(self.hass)
         return {
             key: value
@@ -1662,7 +1694,9 @@ class MideaLanOptionsFlowHandler(OptionsFlow):
         if self._device_type == CONF_ACCOUNT:
             return self.async_abort(reason="account_option")
         if user_input is not None:
-            options = await self._save_and_strip_cloud_account(user_input)
+            options = await finish_account_write(
+                self._save_and_strip_cloud_account(user_input),
+            )
             return self.async_create_entry(title="", data=options)
         sensors = {}
         switches = {}

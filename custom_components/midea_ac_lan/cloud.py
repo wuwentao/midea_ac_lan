@@ -70,11 +70,15 @@ def account_lock(hass: HomeAssistant) -> asyncio.Lock:
     return cast("asyncio.Lock", data[CLOUD_ACCOUNT_LOCK])
 
 
-async def finish_account_write(write: Awaitable[object]) -> None:
-    """Keep the caller's lock until the worker and cache update finish.
+async def finish_account_write[T](write: Awaitable[T]) -> T:
+    """Finish the account transaction, including any reload, before cancelling.
 
     Executor writes cannot be stopped by cancelling their waiter. Defer even
     repeated cancellations until the write completes, then propagate them.
+
+    Returns
+    -------
+    The result of the completed operation.
 
     Raises
     ------
@@ -89,9 +93,10 @@ async def finish_account_write(write: Awaitable[object]) -> None:
             await asyncio.shield(task)
         except asyncio.CancelledError:
             cancelled = True
-    task.result()
+    result = task.result()
     if cancelled:
         raise asyncio.CancelledError
+    return result
 
 
 def account_store_path(hass: HomeAssistant) -> str:
