@@ -4817,9 +4817,6 @@
       "purify": {
         "name": "Luftrensing"
       },
-      "fresh_air_power": {
-        "name": "Friskluft"
-      },
       "humidify": {
         "name": "Fukting"
       },

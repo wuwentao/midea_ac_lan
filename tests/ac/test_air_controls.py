@@ -5,12 +5,12 @@ import json
 import pytest
 from midealan.devices.ac import DeviceAttributes as ACAttributes
 
+from custom_components.midea_ac_lan import fan as fan_platform
 from custom_components.midea_ac_lan import select, switch
 from tests.helpers import INTEGRATION_ROOT, DeviceFactory, setup_context
 
 SWITCHES = {
     "humidify_switch": ACAttributes.humidify,
-    "fresh_air_power": ACAttributes.fresh_air_power,
     "purify": ACAttributes.purify,
 }
 SPEED = ACAttributes.auxiliary_fan_mode
@@ -87,3 +87,30 @@ def test_air_translations() -> None:
         assert fan["name"].strip(), path
         assert fan["state"].keys() == set(OPTIONS), path
         assert all(label.strip() for label in fan["state"].values()), path
+
+
+async def test_fresh_air_uses_existing_fan(device_factory: DeviceFactory) -> None:
+    """The existing fan handles fresh-air power without a duplicate switch."""
+    device, _ = device_factory(
+        device_type=0xAC,
+        attributes={ACAttributes.fresh_air_power: False, SPEED: "off"},
+    )
+    hass, entry, add = setup_context(device, switches=["fresh_air", "fresh_air_power"])
+    await switch.async_setup_entry(hass, entry, add)
+    assert all(
+        entity._entity_key != ACAttributes.fresh_air_power
+        for entity in add.call_args.args[0]
+    )
+    await fan_platform.async_setup_entry(hass, entry, add)
+    (fresh_air,) = add.call_args.args[0]
+    assert fresh_air.is_on is False
+    fresh_air.turn_on()
+    device.set_attribute.assert_called_with(
+        attr=ACAttributes.fresh_air_power,
+        value=True,
+    )
+    fresh_air.turn_off()
+    device.set_attribute.assert_called_with(
+        attr=ACAttributes.fresh_air_power,
+        value=False,
+    )

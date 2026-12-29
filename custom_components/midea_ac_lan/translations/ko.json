@@ -4817,9 +4817,6 @@
       "purify": {
         "name": "공기 청정"
       },
-      "fresh_air_power": {
-        "name": "신선 공기"
-      },
       "humidify": {
         "name": "가습"
       },

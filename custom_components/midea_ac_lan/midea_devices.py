@@ -4187,8 +4187,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "options": "fresh_air_exhaust_fan_speeds",
                 "required_attribute": FRESH_AIR_EXHAUST_POWER,
             },
-            # Air records share auxiliary_fan_mode. Both humidify and
-            # fresh_air_power start at False even before the first report.
+            # Wait for a shared speed report since humidify starts at False.
             # Keep the BB humidify binary sensor's existing registry key.
             "humidify_switch": {
                 "attribute": ACAttributes.humidify,
@@ -4196,13 +4195,6 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "translation_key": "humidify",
                 "name": "Humidify",
                 "icon": "mdi:water-percent",
-                "required_attribute": ACAttributes.auxiliary_fan_mode,
-            },
-            ACAttributes.fresh_air_power: {
-                "type": Platform.SWITCH,
-                "translation_key": "fresh_air_power",
-                "name": "Fresh Air",
-                "icon": "mdi:air-filter",
                 "required_attribute": ACAttributes.auxiliary_fan_mode,
             },
             ACAttributes.purify: {

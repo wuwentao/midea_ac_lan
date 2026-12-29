@@ -4783,9 +4783,6 @@
       "purify": {
         "name": "Luftreinigung"
       },
-      "fresh_air_power": {
-        "name": "Frischluft"
-      },
       "humidify": {
         "name": "Befeuchten"
       },

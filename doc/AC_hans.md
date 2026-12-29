@@ -195,9 +195,8 @@
 | fan.{DEVICEID}\_fresh_air                      | fan           | Fresh Air                                 | 新风                         |
 | fan.{DEVICEID}\_fresh_air_exhaust              | fan           | Fresh Air Exhaust                         | 排风                         |
 | select.{DEVICEID}\_auxiliary_fan_mode          | select        | Auxiliary Fan Speed                       | 辅助风机风速                 |
-| switch.{DEVICEID}\_humidify_switch             | switch        | Humidify                                  | 加湿                         |
+| switch.{DEVICEID}\_humidify                    | switch        | Humidify                                  | 加湿                         |
 | switch.{DEVICEID}\_purify                      | switch        | Purify                                    | 净化                         |
-| switch.{DEVICEID}\_fresh_air_power             | switch        | Fresh Air                                 | 新风                         |
 | select.{DEVICEID}\_fresh_air_mode              | select        | Fresh Air Speed                           | 新风风速                     |
 | select.{DEVICEID}\_fresh_air_exhaust_mode      | select        | Fresh Air Exhaust Speed                   | 排风风速                     |
 | select.{DEVICEID}\_aux_heat_mode               | select        | Aux Heat Mode                             | 电辅热模式                   |
@@ -238,9 +237,11 @@
 
 ### 可选空气调节功能
 
-新增的加湿、净化、新风开关和辅助风机风速选择器默认均不启用。空调上报相应属性后，可在集成选项中按需启用或停用各个实体。
+新增的加湿开关、净化开关和辅助风机风速选择器默认均不启用。空调上报相应属性后，可在集成选项中按需启用。新风仍通过已有的新风风扇实体控制。
 
-三个功能可独立开关，但共用一台风机。请先开启至少一个功能，再选择低速、中速、高速或强劲。风速设置对所有已开启的功能生效。全部关闭时，风速显示为未知，更改风速不会启动风机。
+为兼容已有自动化，保留原有的加湿二进制传感器。传感器只显示加湿状态，可选的同名开关可在支持控制的设备上开启或关闭加湿。两者都读取 `humidify` 属性。
+
+在共用风机的设备上，请先开启加湿、净化或新风，再选择低速、中速、高速或强劲。辅助风机风速对所有已开启的功能生效。全部关闭时，风速显示为未知，更改风速不会启动风机。
 
 ### 可选 C1 第 5 组诊断传感器
 
@@ -284,10 +285,10 @@
 
 新增空气调节功能的服务参数如下。集成会将 `humidify_switch` 映射到设备属性 `humidify`。
 
-| `attribute`                                    | `value`                                                   |
-| ---------------------------------------------- | --------------------------------------------------------- |
-| `humidify_switch`、`purify`、`fresh_air_power` | `true` 或 `false`                                         |
-| `auxiliary_fan_mode`                           | `low`、`medium`、`high` 或 `full`（需先开启至少一个功能） |
+| `attribute`                 | `value`                                                   |
+| --------------------------- | --------------------------------------------------------- |
+| `humidify_switch`、`purify` | `true` 或 `false`                                         |
+| `auxiliary_fan_mode`        | `low`、`medium`、`high` 或 `full`（需先开启至少一个功能） |
 
 示例
 

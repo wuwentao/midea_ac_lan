@@ -214,9 +214,8 @@ Known settings:
 | fan.{DEVICEID}\_fresh_air                      | fan           | Fresh Air Fan                             |
 | fan.{DEVICEID}\_fresh_air_exhaust              | fan           | Fresh Air Exhaust                         |
 | select.{DEVICEID}\_auxiliary_fan_mode          | select        | Auxiliary Fan Speed                       |
-| switch.{DEVICEID}\_humidify_switch             | switch        | Humidify                                  |
+| switch.{DEVICEID}\_humidify                    | switch        | Humidify                                  |
 | switch.{DEVICEID}\_purify                      | switch        | Purify                                    |
-| switch.{DEVICEID}\_fresh_air_power             | switch        | Fresh Air                                 |
 | select.{DEVICEID}\_fresh_air_mode              | select        | Fresh Air Speed                           |
 | select.{DEVICEID}\_fresh_air_exhaust_mode      | select        | Fresh Air Exhaust Speed                   |
 | select.{DEVICEID}\_aux_heat_mode               | select        | Aux Heat Mode                             |
@@ -260,14 +259,19 @@ does not expire that value automatically.
 
 ### Optional air controls
 
-The new Humidify, Purify and Fresh Air switches and the Auxiliary Fan Speed
-select are disabled by default. Enable them individually in the integration
-options as the AC reports the corresponding attributes.
+The new Humidify and Purify switches and the Auxiliary Fan Speed select are
+disabled by default. Enable them individually in the integration options after
+the AC reports the corresponding attributes. Use the existing Fresh Air fan
+entity to control fresh air.
 
-The three switches work independently but share one fan. Turn on at least one
-function before selecting Low, Medium, High or Full. The speed applies to all
-active functions. When all three are off, the speed shows as unknown and
-changing it does not start the fan.
+The existing Humidify binary sensor remains available for compatibility with
+automations. It reports the humidification state. The optional switch of the
+same name controls humidification on supported devices. Both read `humidify`.
+
+On units with a shared fan, turn on Humidify, Purify or Fresh Air before
+selecting Low, Medium, High or Full. Auxiliary Fan Speed applies to all active
+functions. When all three are off, the speed shows as unknown and changing it
+does not start the fan.
 
 ### Optional C1 group 5 diagnostics
 
@@ -317,10 +321,10 @@ Set the attribute of appliance. Service data:
 For the new air controls, use the following service keys and values.
 The integration maps `humidify_switch` to the device attribute `humidify`.
 
-| `attribute`                                    | `value`                                                                 |
-| ---------------------------------------------- | ----------------------------------------------------------------------- |
-| `humidify_switch`, `purify`, `fresh_air_power` | `true` or `false`                                                       |
-| `auxiliary_fan_mode`                           | `low`, `medium`, `high` or `full` (turn on at least one function first) |
+| `attribute`                 | `value`                                                                 |
+| --------------------------- | ----------------------------------------------------------------------- |
+| `humidify_switch`, `purify` | `true` or `false`                                                       |
+| `auxiliary_fan_mode`        | `low`, `medium`, `high` or `full` (turn on at least one function first) |
 
 Example
 
