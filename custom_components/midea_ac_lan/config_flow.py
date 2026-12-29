@@ -80,6 +80,7 @@ from homeassistant.config_entries import ConfigFlowResult  # pylint: disable=E06
 
 from .cloud import (
     account_lock,
+    finish_account_write,
     load_account_credentials,
     remove_account_credentials,
     save_account_credentials,
@@ -579,7 +580,7 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
         # setup takes the same lock to read and publish the stored credentials.
         async with account_lock(self.hass):
             try:
-                await _commit_account(self.hass, credentials)
+                await finish_account_write(_commit_account(self.hass, credentials))
             except (OSError, HomeAssistantError):
                 return self.async_abort(reason="account_storage_error")
 
@@ -680,7 +681,7 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                     self.cloud = None
                     return await self.async_step_login()
                 if login_mode == "input":
-                    await _commit_account(self.hass, credentials)
+                    await finish_account_write(_commit_account(self.hass, credentials))
                 data["login_data"] = self._login_data = credentials
                 data["login_mode"] = login_mode
             if login_mode == "input":
@@ -1634,14 +1635,12 @@ class MideaLanOptionsFlowHandler(OptionsFlow):
                 # DEFAULT_CLOUD included — is the user's explicit pick, so honor it.
                 hidden = bool(kept) and kept not in self._offered_cloud_servers()
                 server = kept if same and hidden and sent == DEFAULT_CLOUD else sent
-                await _commit_account(
-                    self.hass,
-                    {
-                        CONF_ACCOUNT: account,
-                        CONF_PASSWORD: password,
-                        CONF_SERVER: server,
-                    },
-                )
+                credentials = {
+                    CONF_ACCOUNT: account,
+                    CONF_PASSWORD: password,
+                    CONF_SERVER: server,
+                }
+                await finish_account_write(_commit_account(self.hass, credentials))
             await _reload_cloud_entries(self.hass)
         return {
             key: value

@@ -47,6 +47,7 @@ from .cloud import (
     CloudSendFactory,
     account_lock,
     build_cloud_sender,
+    finish_account_write,
     lift_account_credentials,
     load_account_credentials,
 )
@@ -794,10 +795,12 @@ async def _migrate_cloud_credentials(
     options = config_entry.options
     if options.get(CONF_ACCOUNT) and options.get(CONF_PASSWORD):
         async with account_lock(hass):
-            await hass.async_add_executor_job(
-                lift_account_credentials,
-                hass,
-                config_entry,
+            await finish_account_write(
+                hass.async_add_executor_job(
+                    lift_account_credentials,
+                    hass,
+                    config_entry,
+                ),
             )
     pruned = {
         key: value

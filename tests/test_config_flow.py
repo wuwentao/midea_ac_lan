@@ -4,6 +4,7 @@
 
 import asyncio
 from pathlib import Path
+from threading import Event
 from types import SimpleNamespace
 from typing import TYPE_CHECKING
 from unittest.mock import AsyncMock, Mock, call, patch
@@ -394,6 +395,53 @@ async def test_shared_account_blank_and_storage_errors() -> None:
     assert removed["reason"] == "account_storage_error"
     assert flow.hass.data[DOMAIN] == original
     assert not lock.locked()
+
+
+async def test_cancelled_migration_cannot_restore_removed_account(
+    hass: HomeAssistant,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Hold the migration worker just before writing, then cancel its caller."""
+    monkeypatch.setattr(hass.config, "config_dir", str(tmp_path))
+    started = asyncio.Event()
+    resume = Event()
+    save = cloud.save_account_credentials
+
+    def delayed_save(
+        instance: HomeAssistant,
+        account: str,
+        password: str,
+        server: str,
+    ) -> None:
+        hass.loop.call_soon_threadsafe(started.set)
+        assert resume.wait(timeout=10)
+        save(instance, account, password, server)
+
+    monkeypatch.setattr(cloud, "save_account_credentials", delayed_save)
+    entry = Mock(
+        options={CONF_ACCOUNT: "old@example.invalid", CONF_PASSWORD: "example"},
+    )
+    flow = MideaLanConfigFlow()
+    flow.hass = hass
+    migration = hass.async_create_task(
+        midea_ac_lan._migrate_cloud_credentials(hass, entry, advance_version=True),
+    )
+    await asyncio.wait_for(started.wait(), timeout=5)
+    migration.cancel()
+    removal = hass.async_create_task(flow.async_step_remove_account({}))
+    try:
+        await asyncio.sleep(0)
+        assert cloud.account_lock(hass).locked()
+        assert not migration.done()
+    finally:
+        resume.set()
+    with pytest.raises(asyncio.CancelledError):
+        await migration
+    assert (await removal)["reason"] == "account_removed"
+    assert await hass.async_add_executor_job(cloud.load_account_credentials, hass) == {
+        "removed": True,
+    }
 
 
 @pytest.mark.parametrize("operation", ["save", "setup", "options"])

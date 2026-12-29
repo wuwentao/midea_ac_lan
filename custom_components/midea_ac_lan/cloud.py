@@ -2,7 +2,7 @@
 
 import asyncio
 import logging
-from collections.abc import Callable, Coroutine, Mapping
+from collections.abc import Awaitable, Callable, Coroutine, Mapping
 from dataclasses import fields
 from datetime import timedelta
 from pathlib import Path
@@ -68,6 +68,30 @@ def account_lock(hass: HomeAssistant) -> asyncio.Lock:
     if CLOUD_ACCOUNT_LOCK not in data:
         data[CLOUD_ACCOUNT_LOCK] = asyncio.Lock()
     return cast("asyncio.Lock", data[CLOUD_ACCOUNT_LOCK])
+
+
+async def finish_account_write(write: Awaitable[object]) -> None:
+    """Keep the caller's lock until the worker and cache update finish.
+
+    Executor writes cannot be stopped by cancelling their waiter. Defer even
+    repeated cancellations until the write completes, then propagate them.
+
+    Raises
+    ------
+    asyncio.CancelledError
+        If the caller was cancelled during the write.
+
+    """
+    task = asyncio.ensure_future(write)
+    cancelled = False
+    while not task.done():
+        try:
+            await asyncio.shield(task)
+        except asyncio.CancelledError:
+            cancelled = True
+    task.result()
+    if cancelled:
+        raise asyncio.CancelledError
 
 
 def account_store_path(hass: HomeAssistant) -> str:
