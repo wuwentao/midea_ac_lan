@@ -11,6 +11,8 @@ jobs:
   build:
     name: Lint
     runs-on: ${{ matrix.os }}
+    env:
+      PREK_HOME: ${{ github.workspace }}/.prek-cache
     strategy:
       matrix:
         # python-version: ["3.12", "3.13", "3.14"]
@@ -35,16 +37,20 @@ jobs:
           python-version: ${{ matrix.python-version }}
 
       - name: Install dependencies
-        # --locked fails the build if uv.lock is out of date with pyproject.toml
+        # --locked keeps the development and test tools reproducible. Runtime
+        # integration requirements are installed from manifest.json below.
         run: uv sync --locked --python ${{ matrix.python-version }}
 
-      - name: Cache pre-commit
+      - name: Install integration requirements
+        run: uv run --no-sync python scripts/install_midea_lan.py
+
+      - name: Cache prek
         uses: actions/cache@v6
         with:
-          path: ~/.cache/pre-commit
+          path: .prek-cache
           key: >-
-            pre-commit-${{ runner.os }}-py${{ matrix.python-version }}-${{
+            prek-${{ runner.os }}-py${{ matrix.python-version }}-${{
             hashFiles('.pre-commit-config.yaml') }}
 
-      - name: Pre-commit
-        run: uv run pre-commit run --all-files --show-diff-on-failure
+      - name: Prek
+        run: uv run --no-sync prek run --all-files --show-diff-on-failure

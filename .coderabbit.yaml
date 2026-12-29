@@ -10,6 +10,9 @@ reviews:
   # Do not gate merges on CodeRabbit; CI (ruff/mypy/pylint) is the gate.
   request_changes_workflow: false
   high_level_summary: true
+  # Keep the contributor's PR description intact. Publish the summary in the
+  # walkthrough review comment instead of appending it to the description.
+  high_level_summary_in_walkthrough: true
   review_status: true
   collapse_walkthrough: true
   changed_files_summary: true
@@ -33,14 +36,49 @@ reviews:
     - "!.venv/**"
     - "!brands/**"
     # Machine/community-translated locale files - review en/zh only, skip the rest.
+    - "!custom_components/midea_ac_lan/translations/bg.json"
+    - "!custom_components/midea_ac_lan/translations/ca.json"
+    - "!custom_components/midea_ac_lan/translations/cs.json"
     - "!custom_components/midea_ac_lan/translations/de.json"
     - "!custom_components/midea_ac_lan/translations/es.json"
+    - "!custom_components/midea_ac_lan/translations/eu.json"
     - "!custom_components/midea_ac_lan/translations/fr.json"
+    - "!custom_components/midea_ac_lan/translations/hr.json"
     - "!custom_components/midea_ac_lan/translations/hu.json"
     - "!custom_components/midea_ac_lan/translations/it.json"
+    - "!custom_components/midea_ac_lan/translations/ja.json"
+    - "!custom_components/midea_ac_lan/translations/ko.json"
+    - "!custom_components/midea_ac_lan/translations/mk.json"
+    - "!custom_components/midea_ac_lan/translations/nb.json"
+    - "!custom_components/midea_ac_lan/translations/nl.json"
+    - "!custom_components/midea_ac_lan/translations/pl.json"
+    - "!custom_components/midea_ac_lan/translations/pt.json"
+    - "!custom_components/midea_ac_lan/translations/ro.json"
+    - "!custom_components/midea_ac_lan/translations/ru.json"
     - "!custom_components/midea_ac_lan/translations/sk.json"
+    - "!custom_components/midea_ac_lan/translations/sl.json"
+    - "!custom_components/midea_ac_lan/translations/tr.json"
+    - "!custom_components/midea_ac_lan/translations/uk.json"
+    - "!custom_components/midea_ac_lan/translations/zh-Hant.json"
 
   path_instructions:
+    - path: "custom_components/midea_ac_lan/manifest.json"
+      instructions: >-
+        The midea-lan requirement intentionally differs by PR type. Development
+        PRs may use upstream @main so integration changes can test unreleased
+        midea-lan code without waiting for a library wheel publication. Release
+        PRs must use a released midea-lan wheel/tag and must not leave @main in
+        the manifest. Treat the transition between these forms as expected, but
+        enforce the released version on release PRs. Do not report @main as an
+        invalid dependency version on development PRs.
+    - path: ".github/renovate.json"
+      instructions: >-
+        The runtime midea-lan requirement intentionally uses the upstream @main
+        branch during development. This lets integration PRs run against
+        unreleased library changes before a midea-lan wheel is published. Do not
+        report the @main reference as an invalid Renovate version or require a
+        released-tag baseline; the custom manager intentionally matches only
+        released vYYYY... tags and ignores this development reference.
     - path: "custom_components/midea_ac_lan/**/*.py"
       instructions: >-
         This is a thin Home Assistant glue layer; all device protocol, discovery,

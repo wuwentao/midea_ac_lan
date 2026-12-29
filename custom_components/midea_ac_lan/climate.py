@@ -60,6 +60,7 @@ from midealan.devices.fb import MideaFBDevice
 from .const import DEVICES, DOMAIN, FanSpeed, supports_device
 from .midea_devices import MIDEA_DEVICES
 from .midea_entity import MideaEntity
+from .native_temperature import NativeTemperatureCompat
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -113,6 +114,9 @@ async def async_setup_entry(
                 devs.append(MideaFBClimate(device, entity_key))
             elif device.device_type == DeviceType.ED:
                 devs.append(MideaEDTeaBarClimate(device, entity_key))
+    for entity in devs:
+        if isinstance(entity, MideaClimate):
+            entity.configure_extra_climate_attributes(config_entry)
     async_add_entities(devs)
 
 
@@ -122,7 +126,7 @@ type MideaSetTemperatureDevice = (
 type MideaClimateDevice = MideaSetTemperatureDevice | MideaC1Device
 
 
-class MideaClimate(MideaEntity, ClimateEntity):
+class MideaClimate(NativeTemperatureCompat, MideaEntity, ClimateEntity):
     """Midea Climate Entries Base Class."""
 
     # https://developers.home-assistant.io/blog/2024/01/24/climate-climateentityfeatures-expanded
@@ -134,13 +138,14 @@ class MideaClimate(MideaEntity, ClimateEntity):
 
     _attr_max_temp: float = TEMPERATURE_MAX
     _attr_min_temp: float = TEMPERATURE_MIN
-    _attr_target_temperature_high: float | None = TEMPERATURE_MAX
-    _attr_target_temperature_low: float | None = TEMPERATURE_MIN
-    _attr_temperature_unit: str = UnitOfTemperature.CELSIUS
+    _attr_native_target_temperature_high: float | None = TEMPERATURE_MAX
+    _attr_native_target_temperature_low: float | None = TEMPERATURE_MIN
+    _attr_native_temperature_unit: str = UnitOfTemperature.CELSIUS
 
     def __init__(self, device: MideaClimateDevice, entity_key: str) -> None:
         """Midea Climate entity init."""
         super().__init__(device, entity_key)
+        self._expose_extra_climate_attributes = False
 
     @property
     def supported_features(self) -> ClimateEntityFeature:
@@ -167,12 +172,12 @@ class MideaClimate(MideaEntity, ClimateEntity):
         return HVACMode.OFF
 
     @property
-    def target_temperature(self) -> float:
+    def native_target_temperature(self) -> float:
         """Midea Climate target temperature."""
         return cast("float", self._device.get_attribute("target_temperature"))
 
     @property
-    def current_temperature(self) -> float | None:
+    def native_current_temperature(self) -> float | None:
         """Midea Climate current temperature."""
         return cast("float | None", self._device.get_attribute("indoor_temperature"))
 
@@ -195,8 +200,34 @@ class MideaClimate(MideaEntity, ClimateEntity):
 
     @property
     def extra_state_attributes(self) -> dict:
-        """Midea Climate extra state attributes."""
-        return cast("dict", self._device.attributes)
+        """Midea Climate extra state attributes.
+
+        By default, this is intentionally empty. Returning the whole device
+        attribute dict rewrote
+        this control entity's recorder row whenever any telemetry value
+        (indoor/outdoor temperature, compressor, power, energy, ...) drifted,
+        even while the climate state itself was unchanged. The control-relevant
+        state is already carried by the native climate attributes
+        (hvac_mode/action, target/current temperature, fan, swing, preset) and
+        by the dedicated per-attribute sensor entities, so expose nothing extra.
+        """
+        if self._expose_extra_climate_attributes:
+            return cast("dict", self._device.attributes)
+        return {}
+
+    def configure_extra_climate_attributes(self, config_entry: ConfigEntry) -> None:
+        """Parse the opt-in legacy climate attribute compatibility setting."""
+        customize = config_entry.options.get(CONF_CUSTOMIZE, "")
+        if not customize:
+            return
+        try:
+            params = json.loads(customize)
+        except (ValueError, TypeError):
+            return
+        if isinstance(params, dict):
+            self._expose_extra_climate_attributes = (
+                params.get("extra_climate_attributes") is True
+            )
 
     def turn_on(self, **kwargs: Any) -> None:  # ruff:ignore[any-type, unused-method-argument]
         """Midea Climate turn on."""
@@ -273,7 +304,7 @@ class MideaClimate(MideaEntity, ClimateEntity):
         self.schedule_update_if_running()
 
 
-class MideaEDTeaBarClimate(MideaEntity, ClimateEntity):
+class MideaEDTeaBarClimate(NativeTemperatureCompat, MideaEntity, ClimateEntity):
     """On/off heater and temperature control for the subtype-395 tea bar."""
 
     _enable_turn_on_off_backwards_compatibility = False
@@ -282,7 +313,9 @@ class MideaEDTeaBarClimate(MideaEntity, ClimateEntity):
     _attr_max_temp = 100
     _attr_min_temp = 40
     _attr_target_temperature_step = PRECISION_WHOLE
-    _attr_temperature_unit = UnitOfTemperature.CELSIUS
+    _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
+    _attr_native_target_temperature_high: float | None = None
+    _attr_native_target_temperature_low: float | None = None
 
     @property
     def supported_features(self) -> ClimateEntityFeature:
@@ -311,7 +344,7 @@ class MideaEDTeaBarClimate(MideaEntity, ClimateEntity):
         return HVACAction.HEATING if active else HVACAction.OFF
 
     @property
-    def current_temperature(self) -> float | None:
+    def native_current_temperature(self) -> float | None:
         """Current kettle temperature."""
         return cast(
             "float | None",
@@ -319,7 +352,7 @@ class MideaEDTeaBarClimate(MideaEntity, ClimateEntity):
         )
 
     @property
-    def target_temperature(self) -> float | None:
+    def native_target_temperature(self) -> float | None:
         """Selected boil target temperature."""
         return cast(
             "float | None",
@@ -382,8 +415,11 @@ class MideaEDTeaBarClimate(MideaEntity, ClimateEntity):
         self.schedule_update_if_running()
 
 
-class MideaACClimate(MideaClimate):
+class MideaACClimate(MideaClimate):  # ruff: ignore[too-many-public-methods]
     """Midea AC Climate Entries."""
+
+    # This entity implements Home Assistant's complete climate control API.
+    # pylint: disable=too-many-public-methods
 
     _device: MideaACDevice
 
@@ -443,6 +479,79 @@ class MideaACClimate(MideaClimate):
             and "indoor_humidity" in config_entry.options["sensors"]
         )
         self._parse_capability_customize(config_entry)
+
+    @property
+    def _uses_lua_fahrenheit(self) -> bool:
+        """Whether the library reports a vendor-mapped Fahrenheit setpoint."""
+        return bool(getattr(self._device, "uses_fahrenheit_setpoint", False))
+
+    def _target_celsius_to_native(self, value: float) -> float:
+        """Convert a Lua setpoint Celsius value to the entity's native unit.
+
+        Returns:
+            The setpoint in the unit exposed by Home Assistant.
+
+        """
+        converter = getattr(self._device, "target_temperature_for_display", None)
+        if callable(converter):
+            return float(converter(value))
+        return value
+
+    def _target_native_to_celsius(self, value: float) -> float:
+        """Convert an entity-native setpoint to the device's Celsius value.
+
+        Returns:
+            The setpoint in Celsius for the Midea LAN command.
+
+        """
+        converter = getattr(self._device, "target_temperature_from_display", None)
+        if callable(converter):
+            return float(converter(value))
+        return value
+
+    @property
+    def native_temperature_unit(self) -> str:
+        """Live native unit used by the model's setpoint protocol."""
+        return (
+            str(UnitOfTemperature.FAHRENHEIT)
+            if self._uses_lua_fahrenheit
+            else str(UnitOfTemperature.CELSIUS)
+        )
+
+    @property
+    def native_target_temperature(self) -> float:
+        """Midea AC target temperature in the live native unit."""
+        value = cast(
+            "float",
+            self._device.get_attribute(ACAttributes.target_temperature),
+        )
+        return self._target_celsius_to_native(value)
+
+    @property
+    def native_current_temperature(self) -> float | None:
+        """Midea AC indoor temperature in the live native unit.
+
+        Lua's Fahrenheit lookup applies to the setpoint field only. Indoor
+        temperature is a physical Celsius reading, so it uses the ordinary
+        arithmetic conversion when the entity is exposed in Fahrenheit.
+        """
+        value = self._device.get_attribute(ACAttributes.indoor_temperature)
+        if not isinstance(value, (int, float)):
+            return None
+        celsius = float(value)
+        if not self._uses_lua_fahrenheit:
+            return celsius
+        return celsius * 9.0 / 5.0 + 32.0
+
+    @property
+    def native_target_temperature_low(self) -> float:
+        """Lowest target temperature in the live native unit."""
+        return self.min_temp
+
+    @property
+    def native_target_temperature_high(self) -> float:
+        """Highest target temperature in the live native unit."""
+        return self.max_temp
 
     def _parse_capability_customize(self, config_entry: ConfigEntry) -> None:
         """Parse the swing / hvac_modes customize overrides (highest priority).
@@ -602,6 +711,39 @@ class MideaACClimate(MideaClimate):
                 return self._mode_index[mode]
         return HVACMode.OFF
 
+    @property
+    def hvac_action(self) -> HVACAction | None:
+        """Midea AC Climate hvac action, from the compressor group data.
+
+        None (unknown) when the device doesn't answer the group 1 query,
+        and in auto mode while the compressor runs (heating or cooling is
+        not known from the reported data).
+        """
+        hvac_mode = self.hvac_mode
+        if hvac_mode == HVACMode.OFF:
+            return HVACAction.OFF
+        # HVACAction.DEFROSTING exists since Home Assistant 2024.8
+        if (MAJOR_VERSION, MINOR_VERSION) >= (2024, 8) and self._device.get_attribute(
+            ACAttributes.defrosting,
+        ):
+            return HVACAction.DEFROSTING  # pylint: disable=no-member
+        if hvac_mode == HVACMode.FAN_ONLY:
+            return HVACAction.FAN
+        compressor_frequency = self._device.get_attribute(
+            ACAttributes.compressor_frequency,
+        )
+        if compressor_frequency is None:
+            return None
+        if compressor_frequency == 0:
+            return HVACAction.IDLE
+        if hvac_mode == HVACMode.DRY:
+            return HVACAction.DRYING
+        if hvac_mode == HVACMode.AUTO:
+            return None
+        if hvac_mode == HVACMode.HEAT:
+            return HVACAction.HEATING
+        return HVACAction.COOLING
+
     def set_hvac_mode(self, hvac_mode: HVACMode) -> None:
         """Midea AC Climate set hvac mode (via the fixed map index)."""
         if hvac_mode == HVACMode.OFF:
@@ -620,7 +762,8 @@ class MideaACClimate(MideaClimate):
         """
         if ATTR_TEMPERATURE not in kwargs:
             return
-        temperature = float(int((float(kwargs[ATTR_TEMPERATURE]) * 2) + 0.5)) / 2
+        temperature = self._target_native_to_celsius(float(kwargs[ATTR_TEMPERATURE]))
+        temperature = float(int((temperature * 2) + 0.5)) / 2
         hvac_mode = kwargs.get(ATTR_HVAC_MODE)
         if hvac_mode == HVACMode.OFF:
             self.turn_off()
@@ -697,6 +840,8 @@ class MideaACClimate(MideaClimate):
     @property
     def target_temperature_step(self) -> float:
         """Midea AC Climate target temperature step."""
+        if self._uses_lua_fahrenheit:
+            return float(PRECISION_WHOLE)
         return float(
             PRECISION_WHOLE if self._device.temperature_step == 1 else PRECISION_HALVES,
         )
@@ -735,17 +880,17 @@ class MideaACClimate(MideaClimate):
     def min_temp(self) -> float:
         """Midea AC Climate min temperature (from device capability)."""
         value = self._device.get_attribute(ACAttributes.min_temperature)
-        if value is None:
-            return TEMPERATURE_MIN
-        return cast("float", value)
+        if not isinstance(value, (int, float)):
+            value = TEMPERATURE_MIN
+        return self._target_celsius_to_native(value)
 
     @property
     def max_temp(self) -> float:
         """Midea AC Climate max temperature (from device capability)."""
         value = self._device.get_attribute(ACAttributes.max_temperature)
-        if value is None:
-            return TEMPERATURE_MAX
-        return cast("float", value)
+        if not isinstance(value, (int, float)):
+            value = TEMPERATURE_MAX
+        return self._target_celsius_to_native(value)
 
     def set_fan_mode(self, fan_mode: str) -> None:
         """Midea AC Climate set fan mode."""
@@ -856,17 +1001,17 @@ class MideaCFClimate(MideaClimate):
         return cast("float", self._device.get_attribute(CFAttributes.max_temperature))
 
     @property
-    def target_temperature_low(self) -> float:
+    def native_target_temperature_low(self) -> float:
         """Midea CF Climate target temperature."""
         return cast("float", self._device.get_attribute(CFAttributes.min_temperature))
 
     @property
-    def target_temperature_high(self) -> float:
+    def native_target_temperature_high(self) -> float:
         """Midea CF Climate target temperature high."""
         return cast("float", self._device.get_attribute(CFAttributes.max_temperature))
 
     @property
-    def current_temperature(self) -> float:
+    def native_current_temperature(self) -> float:
         """Midea CF Climate current temperature."""
         return cast(
             "float",
@@ -947,7 +1092,7 @@ class MideaC3Climate(MideaClimate):
         )
 
     @property
-    def target_temperature_low(self) -> float:
+    def native_target_temperature_low(self) -> float:
         """Midea C3 Climate target temperature low."""
         return cast(
             "float",
@@ -955,7 +1100,7 @@ class MideaC3Climate(MideaClimate):
         )
 
     @property
-    def target_temperature_high(self) -> float:
+    def native_target_temperature_high(self) -> float:
         """Midea C3 Climate target temperature high."""
         return cast(
             "float",
@@ -983,7 +1128,7 @@ class MideaC3Climate(MideaClimate):
         return HVACMode.OFF
 
     @property
-    def target_temperature(self) -> float:
+    def native_target_temperature(self) -> float:
         """Midea C3 Climate target temperature."""
         target_temperature = cast(
             "list[str]",
@@ -995,9 +1140,26 @@ class MideaC3Climate(MideaClimate):
         )
 
     @property
-    def current_temperature(self) -> float | None:
-        """Midea C3 Climate current temperature."""
-        return None
+    def native_current_temperature(self) -> float | None:
+        """Midea C3 Climate current temperature.
+
+        Select the sensor from the configured zone temperature type, which is
+        independent of whether the zone is currently powered. Water zones use
+        T1 for zone 1 and the mixed-circuit outlet Tw2 for zone 2; room zones
+        use the room sensor Ta. An unknown type returns None.
+        """
+        temp_types = self._device.get_attribute(C3Attributes.zone_temp_type)
+        if not isinstance(temp_types, list) or len(temp_types) <= self._zone:
+            return None
+        water = temp_types[self._zone]
+        if water is None:
+            return None
+        if water:
+            attribute = (C3Attributes.temp_t1, C3Attributes.temp_tw2)[self._zone]
+        else:
+            attribute = C3Attributes.temp_ta
+        value = self._device.get_attribute(attribute)
+        return None if value is None else float(cast("float", value))
 
     def set_temperature(self, **kwargs: Any) -> None:  # ruff:ignore[any-type]
         """Midea C3 Climate set temperature."""
@@ -1033,8 +1195,8 @@ class MideaC1Climate(MideaClimate):
 
     _attr_max_temp: float = 60
     _attr_min_temp: float = 30
-    _attr_target_temperature_high: float | None = 60
-    _attr_target_temperature_low: float | None = 30
+    _attr_native_target_temperature_high: float | None = 60
+    _attr_native_target_temperature_low: float | None = 30
     _attr_target_temperature_step: float | None = PRECISION_WHOLE
 
     def __init__(self, device: MideaC1Device, entity_key: str) -> None:
@@ -1071,7 +1233,7 @@ class MideaC1Climate(MideaClimate):
         return mode
 
     @property
-    def current_temperature(self) -> float | None:
+    def native_current_temperature(self) -> float | None:
         """Midea C1 climate current temperature."""
         raw = self._device.get_attribute(C1Attributes.current_temperature)
         if isinstance(raw, int | float):
@@ -1079,7 +1241,7 @@ class MideaC1Climate(MideaClimate):
         return None
 
     @property
-    def target_temperature(self) -> float:
+    def native_target_temperature(self) -> float:
         """Midea C1 climate heating target setpoint."""
         raw = self._device.get_attribute(C1Attributes.heating_target_temperature)
         if isinstance(raw, int | float):
@@ -1151,8 +1313,8 @@ class MideaFBClimate(MideaClimate):
 
     _attr_max_temp: float = 35
     _attr_min_temp: float = 5
-    _attr_target_temperature_high: float | None = 35
-    _attr_target_temperature_low: float | None = 5
+    _attr_native_target_temperature_high: float | None = 35
+    _attr_native_target_temperature_low: float | None = 5
     _attr_target_temperature_step: float | None = PRECISION_WHOLE
 
     def __init__(self, device: MideaFBDevice, entity_key: str) -> None:
@@ -1186,7 +1348,7 @@ class MideaFBClimate(MideaClimate):
         )
 
     @property
-    def current_temperature(self) -> float:
+    def native_current_temperature(self) -> float:
         """Midea FB Climate current temperature."""
         return cast(
             "float",

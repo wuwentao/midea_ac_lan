@@ -2,8 +2,38 @@
 
 [![hacs_badge](https://img.shields.io/badge/HACS-Default-orange.svg)](https://github.com/hacs/integration)
 [![Stable](https://img.shields.io/github/v/release/wuwentao/midea_ac_lan)](https://github.com/wuwentao/midea_ac_lan/releases/latest)
+[![codecov](https://codecov.io/gh/wuwentao/midea_ac_lan/branch/main/graph/badge.svg)](https://app.codecov.io/gh/wuwentao/midea_ac_lan/tree/main)
+[![Downloads](https://img.shields.io/github/downloads/wuwentao/midea_ac_lan/total)](https://github.com/wuwentao/midea_ac_lan/releases)
+[![Stars](https://img.shields.io/github/stars/wuwentao/midea_ac_lan)](https://github.com/wuwentao/midea_ac_lan/stargazers)
 
-[English](README.md) | 简体中文 | [Discord交流群](https://discord.com/invite/ZWdd2fXndn) | [QQ交流群](https://qm.qq.com/q/l53SGEwlZ6)
+[English](README.md) | 简体中文 | [繁體中文](README_hant.md) | [Discord交流群](https://discord.com/invite/ZWdd2fXndn) | [QQ交流群](https://qm.qq.com/q/l53SGEwlZ6)
+
+## 导航
+
+- [1. 重要提醒](#important-notice)
+- [2. 项目架构](#2-项目架构)
+- [3. 已支持的品牌](#3-已支持的品牌)
+- [4. 已支持的设备和文档索引](#4-已支持的设备和文档索引)
+- [5. 支持的 App 与云端](#5-支持的-app-与云端)
+- [6. 安装 midea_ac_lan](#6-安装-midea_ac_lan)
+  - [6.1 通过 HACS 安装](#61-通过-hacs-安装)
+  - [6.2 使用脚本安装](#62-使用脚本安装)
+  - [6.3 手工安装](#63-手工安装)
+- [7. 添加设备](#7-添加设备)
+  - [7.1 自动搜索](#71-discover-automatically--自动搜索)
+  - [7.2 手动配置](#72-configure-manually--手动配置)
+  - [7.3 仅列出所有设备](#73-list-all-appliances-only--仅列出所有设备)
+- [8. 配置](#8-配置)
+  - [8.1 IP 地址](#81-ip地址)
+  - [8.2 刷新间隔](#82-刷新间隔)
+  - [8.3 额外的传感器及开关实体](#83-额外的传感器及开关实体)
+  - [8.4 自定义](#84-自定义)
+  - [8.5 仅云端设备的云端控制](#85-仅云端设备的云端控制)
+- [9. Debug 调试和测试](#9-debug调试和测试)
+- [10. Contributing Guide](#10-contributing-guide)
+  - [10.1 新增设备支持](#101-新增设备支持)
+- [11. 赞助本项目](#11-赞助本项目)
+- [12. 统计](#12-统计)
 
 通过本地局域网控制你的美的M-Smart设备
 
@@ -11,27 +41,39 @@
 - 生成额外的传感器和开关方便进行设备控制.
 - 与设备保持TCP长连接以便实时同步设备状态.
 
+> `midea_ac_lan` 日常控制设备时只需要局域网连接，不通过云端发送控制命令或同步状态。但是，美的设备内置的 Wi-Fi 模块在接入 Wi-Fi 网络后仍必须能够连接 Midea Cloud。若禁止设备访问互联网，该模块会持续重启并反复检测网络，直至能够连接 Midea Cloud。这是设备 Wi-Fi 硬件/固件自身的设计，并不表示本集成的日常控制依赖云端。
+
 ⭐如果本集成对你有所帮助, 请不吝为它点个星, 这将是对我的极大激励。
 
 **_❗注意: 本集成需要 Home Assistant 2024.4.1 或更高版本_**
 
+<a id="important-notice"></a>
+
 ## 1. ❗❗❗❗❗❗重要提醒❗❗❗❗❗❗
 
-> 注意：目前只能使用个人注册的美居，SmartHome账号登录，并且设备必须绑定在该账号下，否则无法获取设备Token。 NetHome Plus暂时无法获取Token，但相关选项和功能仍保留。
+> 注意：云端登录仅用于获取设备 Token 和 Key。请选择设备所属的同一个 [App/云端](#5-支持的-app-与云端)。可用性取决于账号、地区和设备；NetHome Plus 暂时无法获取 Token，但仍保留该选项。
 > ❗ SmartHome： 请勿从其他APP迁移账号，需要全新注册并添加设备，迁移账号无法获取设备Token。
 
 1. 目前美的美居、SmartHome Token API服务，需要使用个人App账号登录并且设备绑定在该账户下，才能获取Token, 后续美的可能会陆续关闭Token API服务，可能导致无法添加新设备。
 2. 已经添加成功的设备，请**务必将设备的.json配置文件复制或备份至HAOS之外的其他设备**，供后续使用（通讯协议为v2的旧设备无配置文件，无需备份，仅通讯协议为v3的设备需要备份）
-3. 如何获取设备的`.json`配置文件： 请参考[Debug调试和测试](doc/debug_hans.md#%E8%8E%B7%E5%8F%96%E8%AE%BE%E5%A4%87json%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6)
+3. 获取或恢复设备 `.json` 配置文件，请参考 [Debug 调试和测试](doc/debug_hans.md#4-获取设备-json-配置文件)。恢复备份时，请在添加设备前将 `<device_id>.json` 复制回 `/config/.storage/midea_ac_lan/`。选择设备后，本集成会自动加载已保存的配置，无需手工输入 Token 和 Key。
 4. 关闭原因： 美的设计v1局域网API时，认为客户端通讯已经加密，因此在加密通讯里面使用云端服务生成的token并未设置过期时间。但目前Github存在大量使用破解了客户端加密模式的HA插件，由于Token无法过期，存在安全隐患，因此美的会陆续关闭以上所有云端token API服务，逐步切换至新的v2云端控制API, 从而导致v1局域网控制API无法使用。
 
-## 2. 从[georgezhao2010/midea_ac_lan](https://github.com/georgezhao2010/midea_ac_lan)迁移
+> 如果 debug 日志中出现预设账号登录或 Token 获取错误，可以忽略。预设账号没有绑定任何设备，而当前 Midea Cloud 仅允许通过已绑定有效美的设备的个人账号获取设备 Token。排查登录或 Token 获取问题时，请使用你自己的账号重试，并检查对应的 debug 日志。
 
-1. 删除旧的集成：[georgezhao2010/midea_ac_lan](https://github.com/georgezhao2010/midea_ac_lan)
-2. [安装当前集成](#5-安装midea_ac_lan), 重启HA
-3. 原有的设备不会被删除，应该仍然都存在，因此无需重新Discover搜索和重新添加设备
-4. 如果原有设备的实体开关、传感器消失，请通过 `设置 -> 设备与服务 -> Midea AC LAN -> 设备` ，在指定的设备下，点击 `配置`重新启用即可。
-5. 完成, 设备仍然像之前一样正常使用即可.
+## 2. 项目架构
+
+Midea AC LAN 由三个职责不同的仓库共同组成：
+
+| 项目                                                       | 职责                                                                                           | 安装方式                                                                                                     |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| [`midea_ac_lan`](https://github.com/wuwentao/midea_ac_lan) | 当前 Home Assistant 集成，负责配置流程、实体、服务和用户界面。                                 | 通过 HACS 或手工安装本集成。                                                                                 |
+| [`midea-lan`](https://github.com/wuwentao/midea-lan)       | 本集成使用的 Python 库，负责设备发现、身份验证、加密、从云端获取 Token/Key，以及各类设备协议。 | Home Assistant 会根据 [`manifest.json`](custom_components/midea_ac_lan/manifest.json) 中锁定的版本自动安装。 |
+| [`midea-lua`](https://github.com/wuwentao/midea-lua)       | 设备 Lua 协议文件存档，供研究或新增设备支持时参考。                                            | 不是运行时依赖，普通用户无需安装。                                                                           |
+
+正常使用 Home Assistant 时，只需安装 `midea_ac_lan`。本集成通过 `midea-lan` 与设备通信；`midea-lua` 是供贡献者研究协议的参考资料。
+
+新增或修复设备支持时，请先在 `midea-lua` 中查找或贡献对应的 Lua 协议，再在 `midea-lan` 中实现协议行为，最后在 `midea_ac_lan` 中将属性暴露为 Home Assistant 实体。因此，一项改动可能需要在这三个仓库中提交相互关联的 PR。
 
 ## 3. 已支持的品牌
 
@@ -43,7 +85,7 @@
 
 以及更多。
 
-## 4. 已支持的设备
+## 4. 已支持的设备和文档索引
 
 > **_❗注意: 每种设备支持的功能和参数列表需参考以下文档进行配置，并确认美的APP中该设备支持该功能后再启用_**
 
@@ -51,10 +93,16 @@
 
 | 类型 | 名称                        | 文档                         |
 | ---- | --------------------------- | ---------------------------- |
+| 10   | 电源电器                    | [10_hans.md](doc/10_hans.md) |
 | 13   | 灯                          | [13_hans.md](doc/13_hans.md) |
+| 14   | 电动窗帘                    | [14_hans.md](doc/14_hans.md) |
+| 17   | 电动晾衣机                  | [17_hans.md](doc/17_hans.md) |
 | 26   | 浴霸                        | [26_hans.md](doc/26_hans.md) |
 | 34   | 水槽式洗碗机                | [34_hans.md](doc/34_hans.md) |
 | 40   | 凉霸                        | [40_hans.md](doc/40_hans.md) |
+| 44   | 智能面板                    | [44_hans.md](doc/44_hans.md) |
+| 70   | 调味机                      | [70_hans.md](doc/70_hans.md) |
+| 9A   | 微蒸烤一体机                | [9A_hans.md](doc/9A_hans.md) |
 | 9B   | 微波蒸汽热风一体机          | [9B_hans.md](doc/9B_hans.md) |
 | 9C   | 集成灶                      | [9C_hans.md](doc/9C_hans.md) |
 | A1   | 除湿器                      | [A1_hans.md](doc/A1_hans.md) |
@@ -62,14 +110,17 @@
 | AD   | 空气盒子                    | [AD_hans.md](doc/AD_hans.md) |
 | B0   | 微波炉                      | [B0_hans.md](doc/B0_hans.md) |
 | B1   | 电烤箱                      | [B1_hans.md](doc/B1_hans.md) |
+| B2   | 蒸箱                        | [B2_hans.md](doc/B2_hans.md) |
 | B3   | 消毒碗柜                    | [B3_hans.md](doc/B3_hans.md) |
 | B4   | 小烤箱                      | [B4_hans.md](doc/B4_hans.md) |
 | B6   | 油烟机                      | [B6_hans.md](doc/B6_hans.md) |
+| B7   | 智能燃气灶                  | [B7_hans.md](doc/B7_hans.md) |
 | B8   | 扫地机器人                  | [B8_hans.md](doc/B8_hans.md) |
 | BF   | 微蒸烤一体机                | [BF_hans.md](doc/BF_hans.md) |
 | C1   | 电壁挂炉                    | [C1_hans.md](doc/C1_hans.md) |
 | C2   | 智能马桶                    | [C2_hans.md](doc/C2_hans.md) |
 | C3   | 热泵空调Wi-Fi线控器         | [C3_hans.md](doc/C3_hans.md) |
+| C8   | 酒柜                        | [C8_hans.md](doc/C8_hans.md) |
 | CA   | 冰箱                        | [CA_hans.md](doc/CA_hans.md) |
 | CC   | 中央空调(风管机)Wi-Fi线控器 | [CC_hans.md](doc/CC_hans.md) |
 | CD   | 空气能热水器                | [CD_hans.md](doc/CD_hans.md) |
@@ -83,26 +134,52 @@
 | E2   | 电热水器                    | [E2_hans.md](doc/E2_hans.md) |
 | E3   | 燃气热水器                  | [E3_hans.md](doc/E3_hans.md) |
 | E6   | 壁挂炉                      | [E6_hans.md](doc/E6_hans.md) |
+| E7   | 蒸制烹饪电器                | [E7_hans.md](doc/E7_hans.md) |
 | E8   | 慢炖锅                      | [E8_hans.md](doc/E8_hans.md) |
+| E9   | 面包机                      | [E9_hans.md](doc/E9_hans.md) |
 | EA   | 电饭煲                      | [EA_hans.md](doc/EA_hans.md) |
+| EB   | 保温烹饪器具                | [EB_hans.md](doc/EB_hans.md) |
 | EC   | 电压力锅                    | [EC_hans.md](doc/EC_hans.md) |
 | ED   | 饮用水设备                  | [ED_hans.md](doc/ED_hans.md) |
+| EF   | 饮品机                      | [EF_hans.md](doc/EF_hans.md) |
+| F1   | 泡茶机                      | [F1_hans.md](doc/F1_hans.md) |
 | FA   | 电风扇                      | [FA_hans.md](doc/FA_hans.md) |
 | FB   | 电取暖器                    | [FB_hans.md](doc/FB_hans.md) |
 | FC   | 空气净化器                  | [FC_hans.md](doc/FC_hans.md) |
 | FD   | 加湿器                      | [FD_hans.md](doc/FD_hans.md) |
 
-## 5. 安装midea_ac_lan
+## 5. 支持的 App 与云端
+
+配置界面中的选项来自 `midea-lan` 的 [`SUPPORTED_CLOUDS`](https://github.com/wuwentao/midea-lan/blob/main/midealan/cloud.py)：
+
+| 配置界面选项   | 云端实现          | 说明                                                              |
+| -------------- | ----------------- | ----------------------------------------------------------------- |
+| 美的美居       | `MeijuCloud`      | 使用个人账号，并确保设备已绑定到该账号。                          |
+| SmartHome      | `SmartHomeCloud`  | 使用全新注册的个人账号；从其他 App 迁移的账号无法获取设备 Token。 |
+| Midea Air      | `MideaAirCloud`   | 使用旧版 Midea Air 云端后端。                                     |
+| NetHome Plus   | `MideaAirCloud`   | 使用旧版后端；目前无法获取 Token，但仍保留该选项。                |
+| Ariston Clima  | `MideaAirCloud`   | 使用旧版后端。                                                    |
+| TSmartLife     | `TSmartLifeCloud` | 东芝海外（非日本国内）App；其云端与 Toshiba Iolife 相互独立。     |
+| Toshiba Iolife | `ToshibaIOLife`   | Toshiba Iolife App 和云端，与 TSmartLife 相互独立。               |
+
+请选择设备实际注册所在的 App。一个 App 的账号通常无法访问注册在其他云端的设备。列表中存在某个后端，表示本集成已实现其登录流程；能否成功获取 Token/Key，仍取决于云服务、账号地区和具体设备。
+
+## 6. 安装 midea_ac_lan
 
 请使用以下方式安装:
 
-### 方式1: HACS安装
+### 6.1 通过 HACS 安装
 
-> 1. 确保`Home Assistant`中已安装HACS [HACS install docs](https://hacs.xyz/docs/setup/download)
-> 2. 打开`HACS`, 点击`[Custom repositories]`, `Repository` 输入: `https://github.com/wuwentao/midea_ac_lan`, `Category` 选择 `[Integration]`
-> 3. **重启Home Assistant**.
+> [!IMPORTANT]
+>
+> 1. Home Assistant <= 2026.10：请先按照 [HACS 安装指南](https://hacs.xyz/docs/use/download/download/)在 Home Assistant 中安装 `HACS`。
+> 2. Home Assistant >= 2026.11：`HACS` 以 `Marketplace` 集成的形式内置于 Home Assistant。请前往[`设置 > 设备与服务 > Marketplace`](https://my.home-assistant.io/redirect/integration?domain=marketplace)。
 
-### 方式2: 脚本安装
+[![Open your Home Assistant instance and open "midea_ac_lan" inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=wuwentao&repository=midea_ac_lan)
+
+**重启 Home Assistant**。
+
+### 6.2 使用脚本安装
 
 > 在HomeAssistant的Terminal add-on或者SSH中执行以下脚本
 
@@ -110,7 +187,7 @@
 wget -O - https://github.com/wuwentao/midea_ac_lan/raw/main/scripts/install.sh | ARCHIVE_TAG=latest bash -
 ```
 
-### 方式3: 手工安装
+### 6.3 手工安装
 
 > 1. 从[Latest Release](https://github.com/wuwentao/midea_ac_lan/releases/latest) 下载 `midea_ac_lan.zip`
 > 2. 解压 `midea_ac_lan.zip`.
@@ -119,7 +196,7 @@ wget -O - https://github.com/wuwentao/midea_ac_lan/raw/main/scripts/install.sh |
 
 重启完成后, 打开 `[Settings]`, `[Device & services]`, `[Integrations]`, `[Midea AC Lan]`, 进行初始化设置并添加所有设备.
 
-## 6. 添加设备
+## 7. 添加设备
 
 **_❗注意: 首先, 在路由器上为你的设备设置一个静态IP地址, 以防设置后设备的IP地址发生改变。_**
 
@@ -127,14 +204,13 @@ wget -O - https://github.com/wuwentao/midea_ac_lan/raw/main/scripts/install.sh |
 
 或者直接点击 [![Configuration](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start?domain=midea_ac_lan)
 
-**_❗注意: 配置过程中, 会要求输入你的美居、SmartHome账号及密码, 因为需要去美的云服务器获取设备的信息 (Token and Key)。在完成所有设备配置后, 请备份每个v3设备的`.json`配置文件供后续使用。请参考[获取设备 JSON 配置文件](doc/debug_hans.md#4-获取设备-json-配置文件)_**
+**_❗注意：配置过程中，可能需要登录一个[受支持的 App/云端](#5-支持的-app-与云端)，以便从对应云服务获取设备的 Token 和 Key。完成所有设备配置后，请备份每个 v3 设备的 `.json` 配置文件供后续使用。请参考[获取设备 JSON 配置文件](doc/debug_hans.md#4-获取设备-json-配置文件)。_**
+
+> 恢复备份时，请在添加设备前将 `<device_id>.json` 复制到 `/config/.storage/midea_ac_lan/`。选择设备后，本集成会自动加载该文件，无需手工输入 Token/Key。
 
 完成美的账户登录之后, 点击'添加设备'进行设备添加。你可以多次重复操作以添加多台设备。
 
-> > 注意：目前只能使用个人注册的美居，SmartHome账号登录，并且设备必须绑定在该账号下，否则无法获取设备Token。 NetHome Plus暂时无法获取Token，但相关选项和功能仍保留。
-> > ❗ SmartHome： 请勿从其他APP迁移账号，需要全新注册并添加设备，迁移账号无法获取设备Token。
-
-### 6.1 Discover automatically / 自动搜索
+### 7.1 Discover automatically / 自动搜索
 
 使用此选项, 组件会列出网络上或者指定IP地址上的设备, 选择一个并进行添加。
 
@@ -142,12 +218,12 @@ wget -O - https://github.com/wuwentao/midea_ac_lan/raw/main/scripts/install.sh |
 
 **_❗注意: 自动配置要求设备必须与HA在同一网段, 否则搜索不到设备，可以直接输入IP地址_**
 
-### 6.2 Configure manually / 手动配置
+### 7.2 Configure manually / 手动配置
 
 如果之前你已经通过其它集成手工配置过设备或者已有设备Token/Key备份, 也可以进行手动配置
 
 - 设备ID
-- 设备类型 ([已支持的设备](README_hans.md#%E5%B7%B2%E6%94%AF%E6%8C%81%E7%9A%84%E8%AE%BE%E5%A4%87)之一)
+- 设备类型（[已支持的设备和文档索引](#4-已支持的设备和文档索引)之一）
 - IP地址
 - 端口(默认为6444)
 - 协议版本
@@ -156,13 +232,13 @@ wget -O - https://github.com/wuwentao/midea_ac_lan/raw/main/scripts/install.sh |
 
 > 请勿随意修改设备的配置，添加错误的设备配置将导致设备状态异常或无法控制
 
-### 6.3 List all appliances only / 仅列出所有设备
+### 7.3 List all appliances only / 仅列出所有设备
 
 使用此选择, 可以列出网络中所有可以被搜索到的美的M-Smart设备, 以及他们的ID, 类型, SN等信息
 
 **_❗注意: 可能不是所有受支持的设备都能于此列出， 如果无法扫描到设备，目前可能暂不支持_**
 
-## 7. 配置
+## 8. 配置
 
 集成配置位于 `设置 -> 设备与服务 -> Midea AC LAN -> 设备` 在指定的设备下，点击 `配置`。
 在配置中, 你可以在设备IP改变后重新指定IP地址, 也可以增加扩展的传感器或开关等实体或者自定义你的设备
@@ -171,11 +247,11 @@ wget -O - https://github.com/wuwentao/midea_ac_lan/raw/main/scripts/install.sh |
 
 ![配置](doc/imgs/configure.png)
 
-### 7.1 IP地址
+### 8.1 IP地址
 
 指定设备的IP地址。当你的设备IP地址变动后, 可以重新设定它
 
-### 7.2 刷新间隔
+### 8.2 刷新间隔
 
 指定单台设备的主动状态刷新间隔 (单位为秒) (默认值为30, 设0代表不进行主动刷新)
 
@@ -183,12 +259,12 @@ wget -O - https://github.com/wuwentao/midea_ac_lan/raw/main/scripts/install.sh |
 
 **_❗注意: 更小的更新间隔意味着更多的资源消耗_**
 
-### 7.3 额外的传感器及开关实体
+### 8.3 额外的传感器及开关实体
 
 配置完成后, 可能会默认生成一个或几个主要实体(比如climate实体)。如果需要其它属性生成为扩展的传感器及开关实体, 在Midea AC LAN集成卡片上点击`配置`, 并选择要生成的传感器及开关(设备必须支持该功能)。
 需要参考各个不同型号的设备文档来添加。
 
-### 7.4 自定义
+### 8.4 自定义
 
 某些类型的设备有它们自己的自定义项, 可以通过自定义项定制设备的功能。如果你的设备无法正常工作,或结果显示异常,也许你需要自定义来修复它。请参阅设备文档以获取具体的配置信息。
 
@@ -202,15 +278,38 @@ wget -O - https://github.com/wuwentao/midea_ac_lan/raw/main/scripts/install.sh |
 { "refresh_interval": 15, "fan_speed": 100 }
 ```
 
+由于完整的设备遥测属性可能导致每次刷新都产生 recorder 记录，climate 实体默认不再暴露
+完整属性字典。如需为某个设备暂时恢复旧版属性，请在 Customize JSON 中加入下面这个明确的
+布尔选项。这是一个 **BREAKING CHANGE（破坏性变更）** 兼容设置，同时会恢复额外的 recorder
+写入和数据库增长：
+
+```json
+{ "extra_climate_attributes": true }
+```
+
 > 是否支持`Customize`选择根据设备类型，参考对应的设备文档
 
 ![自定义](doc/imgs/customize.png)
 
-## 8. Debug调试和测试
+### 8.5 仅云端设备的云端控制
+
+部分较新的设备（在日志中标记为 TLS / `udp_version >= 4`，例如 [issue #1168](https://github.com/wuwentao/midea_ac_lan/issues/1168) 中的 0xE3 燃气热水器）虽然能完成局域网握手，但不会通过局域网响应任何控制或状态报文；即便是官方 App 也要通过 Midea Cloud 控制它们。仅针对这类设备，配置表单（`CONFIGURE`）会提供 **云端控制** 开关。该开关默认关闭，且只对 TLS 设备显示。
+
+启用后，本集成会通过你的美的云端账号发送控制命令并读取状态，行为与官方 App“优先局域网、否则走云端”一致。普通局域网设备不受影响，也绝不会走这条路径。
+
+> ❗ 云端控制依赖 Midea Cloud 和你的互联网连接，因此比局域网控制更慢、更不稳定。请仅对无法通过局域网控制的设备启用。
+
+**每个安装仅一个美的账号。** 云端账号（账号、密码和云端/服务器）在每个安装中仅在 `.storage/midea_ac_lan/account.json` 存储一份，并由所有使用云端功能的设备共享——包括云端控制和可选的云端用量传感器（E1 滤网清洗时间、E3 每日报告）。在任意一台设备的选项中填写或更新它，其它设备都会自动预填。这取代了之前保存在每台设备选项中的按设备云端账号。
+
+**从旧版本升级。** 大多数用户无需任何操作。升级时，已保存在某台设备选项中的云端账号会自动迁移到共享的 `account.json`，并从该设备的按设备选项中移除。如果不同设备此前使用了不同的云端账号，仅保留第一个被迁移的账号；请在任意设备的选项中重新填写你想使用的账号。
+
+## 9. Debug调试和测试
 
 获取Debug Log或者修改源码，请参考[Debug调试和测试](doc/debug_hans.md)
 
-## 9. Contributing Guide
+如果你的 Home Assistant 数据库增长很快，请参考[Recorder 数据库大小与性能](doc/recorder.zh-Hans.md)，了解如何减少记录并回收空间。
+
+## 10. Contributing Guide
 
 开发环境使用 [uv](https://docs.astral.sh/uv/)（无需 Docker）。安装 uv 后：
 
@@ -220,13 +319,38 @@ cd midea_ac_lan
 ./scripts/setup.sh
 ```
 
-完整的环境搭建、本地运行 Home Assistant、代码风格与提交规范，请参考 [中文版CONTRIBUTING](.github/CONTRIBUTING.zh.md)。
+完整的环境搭建、本地运行 Home Assistant、代码风格与提交规范，请参考 [中文版CONTRIBUTING](.github/CONTRIBUTING.zh.md)。Home Assistant pytest 测试框架、覆盖率报告和版本兼容矩阵请参考[测试指南](doc/testing.zh-Hans.md)。
 
-### 新增设备支持
+### 10.1 新增设备支持
 
-想在本集成中暴露一款新的美的设备类型？从把 `midea-lan` 依赖指向你的库改动以便本地测试、在 `midea_devices.py` 中注册设备、为每个属性选择 platform / `device_class` / `unit` / `translation_key`、添加翻译文件、编写设备文档，到提交 PR 的完整流程都有文档说明，并以 `0xD9` 洗烘一体机（[PR #1086](https://github.com/wuwentao/midea_ac_lan/pull/1086)）作为贯穿示例，另以 `0x9B` 烤箱（[PR #1096](https://github.com/wuwentao/midea_ac_lan/pull/1096)）作为第二个、更大的范例：
+想在本集成中暴露一款新的美的设备类型？从把 `midea-lan` 依赖指向你的库改动以便开发和运行 CI、在 `midea_devices.py` 中注册设备、为每个属性选择 platform / `device_class` / `unit` / `translation_key`、添加翻译文件、编写设备文档，到提交 PR 的完整流程都有文档说明，并以 `0xD9` 洗烘一体机（[PR #1086](https://github.com/wuwentao/midea_ac_lan/pull/1086)）作为贯穿示例，另以 `0x9B` 烤箱（[PR #1096](https://github.com/wuwentao/midea_ac_lan/pull/1096)）作为第二个、更大的范例：
 
 - [为 midea_ac_lan 集成新增一款设备（中文）](doc/adding-a-new-device.zh-Hans.md)
 - [Adding a New Device to the midea_ac_lan Integration（English）](doc/adding-a-new-device.md)
 
+配套改动尚未发布时，集成 manifest 是 `midea-lan` 唯一运行时依赖来源，CI 和本地初始化都从 `manifest.json` 安装；`pyproject.toml` 和 `uv.lock` 只管理开发/测试依赖。当前 `midea-lan` lib PR 尚未合并时，对应的 `midea_ac_lan` 集成 PR 可以临时把 manifest 中的 `midea-lan` 指向你的库 fork/分支，以便立即验证功能和 CI。lib PR 合并后，将集成 manifest 切换到 `wuwentao/midea-lan@main`（也可以从一开始就指向上游 `main`）。集成 PR 合并前，manifest 必须是上游 `main` 或正式发布版本，不能保留贡献者fork分支。lib PR 合并后不会立即发布库版本，集成 PR 可继续基于上游 `main` 验证。维护者会根据已合并的 PR 定期发布集成版本：生成 changelog，将 manifest 中的 `midea-lan` 更新为包含合并后改动的正式发布版本，并发布 `midea_ac_lan` release。每个生成的 release 都会在最前面单独列出 `⚠ BREAKING CHANGES`，GitHub Release note 也从同一个 changelog 区块提取。
+
 协议库侧的配套指南位于 `midea-lan` 仓库：[新增设备类型支持指南](https://github.com/wuwentao/midea-lan/blob/main/docs/adding-a-new-device.zh-Hans.md)。
+
+设备 Lua 协议文件统一收集在 [`midea-lua`](https://github.com/wuwentao/midea-lua)。如果缺少你的设备协议，请按照 [`midea-lua` README](https://github.com/wuwentao/midea-lua#download-files) 中的说明，使用 `midea-lan` 的下载命令获取并贡献协议文件，然后在 `midea-lan` PR 中链接该文件。
+
+## 11. 赞助本项目
+
+如果这个项目对你有帮助，欢迎赞助项目的持续开发、日常维护和社区支持。
+
+<p>
+  <a href="https://buymeacoffee.com/wuwentao"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="40"></a>
+  <a href="https://www.paypal.me/wuwentao2000"><img src="https://www.paypalobjects.com/webstatic/mktg/Logo/pp-logo-200px.png" alt="PayPal" height="40"></a>
+</p>
+
+## 12. 统计
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wuwentao/midea_ac_lan/stats/charts/downloads-by-version-dark.svg">
+  <img alt="各 release 版本的下载量" src="https://raw.githubusercontent.com/wuwentao/midea_ac_lan/stats/charts/downloads-by-version-light.svg">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wuwentao/midea_ac_lan/stats/charts/stars-dark.svg">
+  <img alt="GitHub star 数量随时间变化" src="https://raw.githubusercontent.com/wuwentao/midea_ac_lan/stats/charts/stars-light.svg">
+</picture>
