@@ -258,12 +258,11 @@ defrost value is known. While the device remains online, the last reported value
 can persist if subsequent Group 5 reports are missing or incomplete. The sensor
 does not expire that value automatically.
 
-### COLMO microclimate controls
+### Optional air controls
 
-On COLMO model `22019023` (subtype `44204`), open the integration options after
-the unit reports its state. You can enable Humidify (`humidify`), Purify
-(`purify`), Fresh Air (`fresh_air_power`) and Auxiliary Fan Speed
-(`auxiliary_fan_mode`) individually. All four are disabled by default.
+The new Humidify, Purify and Fresh Air switches and the Auxiliary Fan Speed
+select are disabled by default. Enable them individually in the integration
+options as the AC reports the corresponding attributes.
 
 The three switches work independently but share one fan. Turn on at least one
 function before selecting Low, Medium, High or Full. The speed applies to all
@@ -315,9 +314,8 @@ Set the attribute of appliance. Service data:
 | attribute | fan_speed                                   |
 | value     | Range 1 to 100 or "auto"                    |
 
-COLMO model `22019023` (subtype `44204`) also accepts the following service
-parameters. For humidification, use `humidify_switch` as the service key.
-The integration maps it to the device attribute `humidify`.
+For the new air controls, use the following service keys and values.
+The integration maps `humidify_switch` to the device attribute `humidify`.
 
 | `attribute`                                    | `value`                                                                 |
 | ---------------------------------------------- | ----------------------------------------------------------------------- |

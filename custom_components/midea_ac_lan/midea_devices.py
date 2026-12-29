@@ -4187,7 +4187,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "options": "fresh_air_exhaust_fan_speeds",
                 "required_attribute": FRESH_AIR_EXHAUST_POWER,
             },
-            # COLMO air records share auxiliary_fan_mode. Both humidify and
+            # Air records share auxiliary_fan_mode. Both humidify and
             # fresh_air_power start at False even before the first report.
             # Keep the BB humidify binary sensor's existing registry key.
             "humidify_switch": {
@@ -4197,8 +4197,6 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "name": "Humidify",
                 "icon": "mdi:water-percent",
                 "required_attribute": ACAttributes.auxiliary_fan_mode,
-                "models": ["22019023"],
-                "subtypes": [44204],
             },
             ACAttributes.fresh_air_power: {
                 "type": Platform.SWITCH,
@@ -4206,8 +4204,6 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "name": "Fresh Air",
                 "icon": "mdi:air-filter",
                 "required_attribute": ACAttributes.auxiliary_fan_mode,
-                "models": ["22019023"],
-                "subtypes": [44204],
             },
             ACAttributes.purify: {
                 "type": Platform.SWITCH,
@@ -4215,8 +4211,6 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "name": "Purify",
                 "icon": "mdi:air-purifier",
                 "required_attribute": ACAttributes.purify,
-                "models": ["22019023"],
-                "subtypes": [44204],
             },
             ACAttributes.auxiliary_fan_mode: {
                 "type": Platform.SELECT,
@@ -4225,8 +4219,6 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "icon": "mdi:fan-chevron-up",
                 "options": "auxiliary_fan_modes",
                 "required_attribute": ACAttributes.auxiliary_fan_mode,
-                "models": ["22019023"],
-                "subtypes": [44204],
             },
             ACAttributes.aux_heating: {
                 "type": Platform.SWITCH,

@@ -1,4 +1,4 @@
-"""Verify the optional COLMO air controls and shared fan."""
+"""Verify the optional AC air controls and shared fan."""
 
 import json
 
@@ -24,7 +24,8 @@ OPTIONS = ["low", "medium", "high", "full"]
         ("22019023", 44204, []),
         ("22019023", 0, CONTROLS),
         ("00000Q18", 44204, CONTROLS),
-        ("22396933", 0, CONTROLS),
+        ("TEST-AC", 1, ["humidify_switch"]),
+        ("TEST-AC", 1, CONTROLS),
         ("22019023", 44204, CONTROLS),
     ],
 )
@@ -34,7 +35,7 @@ async def test_air_controls(
     subtype: int,
     selected: list[str],
 ) -> None:
-    """Only create selected controls on the verified model and subtype."""
+    """Expose only selected controls regardless of model and subtype."""
     device, values = device_factory(
         device_type=0xAC,
         model=model,
@@ -52,15 +53,10 @@ async def test_air_controls(
         for entity in invocation.args[0]
         if entity._entity_key in CONTROLS
     }
-    if not selected or (model, subtype) != ("22019023", 44204):
-        assert not controls
-        return
-
-    assert controls.keys() == set(CONTROLS)
-    fan = controls[SPEED]
-    assert fan.options == OPTIONS
-    assert fan.current_option is None
+    assert controls.keys() == set(selected)
     for key, attribute in SWITCHES.items():
+        if key not in selected:
+            continue
         control = controls[key]
         assert control.is_on is False
         control.turn_on()
@@ -70,6 +66,11 @@ async def test_air_controls(
         control.turn_off()
         device.set_attribute.assert_called_with(attr=attribute, value=False)
 
+    if SPEED not in selected:
+        return
+    fan = controls[SPEED]
+    assert fan.options == OPTIONS
+    assert fan.current_option is None
     values[SPEED] = "medium"
     assert fan.current_option == "medium"
     fan.select_option("full")
