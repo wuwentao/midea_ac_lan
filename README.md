@@ -35,13 +35,18 @@ English | [简体中文](README_hans.md) | [繁體中文](README_hant.md) | [Dis
 - [11. Sponsor this project](#11-sponsor-this-project)
 - [12. Statistics](#12-statistics)
 
-Control your Midea M-Smart appliances over the local network.
+Control your Midea M-Smart appliances over the local network or through Midea Cloud.
 
 - Discover and configure appliances from the Home Assistant UI.
 - Create extra sensors and switches for appliance control.
-- Keep a long-lived TCP connection to synchronize appliance status in real time.
+- For LAN devices, keep a TCP connection open to synchronize status in real time.
+- Check the status of cloud-only appliances and send commands through Midea Cloud.
 
-> `midea_ac_lan` requires only a LAN connection for normal appliance control; it does not use the cloud for routine commands or status updates. However, the appliance's built-in Wi-Fi module is designed to maintain a connection to Midea Cloud after joining a Wi-Fi network. If Internet access is blocked, the module will repeatedly restart and probe for connectivity until it can reach Midea Cloud. This behavior comes from the appliance's Wi-Fi hardware/firmware design; it is not a cloud requirement of this integration.
+> On LAN devices, commands and status updates stay local. The appliance’s Wi-Fi module may still restart repeatedly if it cannot reach Midea Cloud. This behavior comes from the appliance firmware.
+
+> ✨ **New in v2026.12.0 — Experimental cloud control**
+>
+> `midea_ac_lan` **prefers LAN control** whenever the firmware supports it. Some newer TLS devices (`udp_version >= 4`) only support cloud control. You can discover and add them as usual, then enable **Cloud control** in the device settings (off by default). All status queries and commands for these devices then go through Midea Cloud, just as in 美的美居 or SmartHome. **The integration cannot enable LAN control if the firmware does not support it.**
 
 ⭐If this component is helpful for you, please star it, it encourages me a lot.
 
