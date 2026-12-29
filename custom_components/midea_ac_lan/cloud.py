@@ -81,13 +81,20 @@ def account_store_path(hass: HomeAssistant) -> str:
     return str(hass.config.path(STORAGE_PATH, ACCOUNT_STORE_FILE))
 
 
+def remove_account_credentials(hass: HomeAssistant) -> None:
+    """Replace credentials with a durable opt-out from legacy migration."""
+    path = Path(account_store_path(hass))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    save_json(str(path), {"removed": True}, private=True)
+
+
 def load_account_credentials(hass: HomeAssistant) -> dict[str, Any]:
     """Load the shared cloud credentials. Blocking; call in an executor.
 
     Returns
     -------
     A mapping with the ``account``/``password``/``server`` keys (values may be
-    None or missing), or an empty dict when the file is absent or malformed.
+    None or missing), a removal marker, or an empty dict for missing or bad files.
 
     """
     record_file = Path(account_store_path(hass))
@@ -105,6 +112,8 @@ def load_account_credentials(hass: HomeAssistant) -> dict[str, Any]:
         return {}
     if not isinstance(stored, Mapping):
         return {}
+    if stored.get("removed") is True:
+        return {"removed": True}
     return {
         CONF_ACCOUNT: stored.get(CONF_ACCOUNT),
         CONF_PASSWORD: stored.get(CONF_PASSWORD),
@@ -153,6 +162,8 @@ def lift_account_credentials(
 
     """
     stored = load_account_credentials(hass)
+    if stored.get("removed"):
+        return {}
     if stored.get(CONF_ACCOUNT) and stored.get(CONF_PASSWORD):
         return stored
     account = config_entry.options.get(CONF_ACCOUNT)

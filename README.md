@@ -313,6 +313,8 @@ In **Settings → Devices & services → Midea AC LAN**, start adding an entry. 
 
 Saving or removing the account reloads only active entries using cloud control or reports. LAN-only appliances stay connected. Device options that offer cloud settings leave the password blank. Leave it blank to keep the saved login.
 
+After removal, `account.json` contains only a removal marker so a later upgrade cannot restore old credentials. If an appliance is still starting, Home Assistant reloads it after setup and logs any failure. Reload the affected entry manually if this happens.
+
 **Upgrading from an earlier version.** Home Assistant migrates the first account saved in an appliance's options to the shared file and removes the per-device credentials. If you previously used several accounts, choose **Set cloud account** to select the one to use.
 
 ## 9. Debug and Test
