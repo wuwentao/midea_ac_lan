@@ -1194,6 +1194,8 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                 model=user_input[CONF_MODEL],
                 subtype=0,
                 attributes={},
+                # The library checks for V1 legacy login when a serial is available.
+                serial_number=device.get(CONF_SN),
             )
             if await self._try_connect_device(dm):
                 data = {

@@ -1134,6 +1134,9 @@ async def test_manual_connection_success_and_failure() -> None:
     assert result["data"][CONF_TOKEN] == "00"
     assert result["data"][CONF_CLOUD_NAME] == "SmartHome"
     assert result["data"][CONF_SN8] == "12345678"
+    flow._try_connect_device.assert_awaited_once()
+    tested_device = flow._try_connect_device.await_args_list[0].args[0]
+    assert tested_device.serial_number == result["data"][CONF_SN]
     flow.hass.async_add_executor_job.assert_any_await(
         flow._save_device_config,
         result["data"],
@@ -1144,6 +1147,35 @@ async def test_manual_connection_success_and_failure() -> None:
     flow._try_connect_device = AsyncMock(return_value=False)
     result = await flow.async_step_manually(manual_input())
     assert result["errors"] == {"base": "Device auth failed with input config"}
+
+
+@pytest.mark.parametrize(
+    ("protocol", "serial_number"),
+    [
+        (ProtocolVersion.V1, "K00DLFF2BV01500000000000"),
+        (ProtocolVersion.V1, None),
+        (ProtocolVersion.V2, "00000000000000000000000000000000"),
+    ],
+)
+async def test_manual_connection_optional_serial(
+    protocol: ProtocolVersion,
+    serial_number: str | None,
+) -> None:
+    """Use the same optional serial for the connection test and the saved entry."""
+    flow = make_flow()
+    device = discovered_device(protocol=protocol)
+    if serial_number is None:
+        del device[CONF_SN]
+    else:
+        device[CONF_SN] = serial_number
+    flow.devices = {DEVICE_ID: device}
+    flow._try_connect_device = AsyncMock(return_value=True)
+    result = await flow.async_step_manually(manual_input(protocol=protocol))
+    assert result["type"].value == "create_entry"
+    flow._try_connect_device.assert_awaited_once()
+    tested_device = flow._try_connect_device.await_args_list[0].args[0]
+    assert tested_device.serial_number == serial_number
+    assert result["data"][CONF_SN] == serial_number
 
 
 async def test_manual_cloud_name_fallback() -> None:
