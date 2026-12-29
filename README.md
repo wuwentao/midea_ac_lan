@@ -40,13 +40,13 @@ Control your Midea M-Smart appliances over the LAN or Cloud.
 - Discover and configure appliances from the Home Assistant UI.
 - Create extra sensors and switches for appliance control.
 - For LAN devices, keep a TCP connection open to synchronize status in real time.
-- Check the status of cloud-only appliances and send commands through Midea Cloud.
+- For cloud-only appliances, check status and send commands through Midea Cloud, just as you would in SmartHome or 美的美居.
 
-> On LAN devices, commands and status updates stay local. The appliance’s Wi-Fi module may still restart repeatedly if it cannot reach Midea Cloud. This behavior comes from the appliance firmware.
+> **Wi-Fi module behavior** — On appliances that support LAN control, `midea_ac_lan` sends commands and reads status locally. Once connected to Wi-Fi, the appliance’s built-in Wi-Fi module still tries to reach Midea Cloud. If you block Internet access, the module may restart about every 3 minutes and check again until it can reach Midea Cloud. This retry cycle is part of the module’s hardware and firmware design and is independent of the integration’s cloud control setting.
 
 > ✨ **New in v2026.12.0 — Experimental cloud control**
 >
-> `midea_ac_lan` **prefers LAN control** whenever the firmware supports it. Some newer TLS devices (`udp_version >= 4`) only support cloud control. You can discover and add them as usual, then enable **Cloud control** in the device settings (off by default). All status queries and commands for these devices then go through Midea Cloud, just as in 美的美居 or SmartHome. **The integration cannot enable LAN control if the firmware does not support it.**
+> `midea_ac_lan` **prefers LAN control** whenever the firmware supports it. Some newer TLS devices (`udp_version >= 4`) only support cloud control. You can discover and add them as usual, then enable **Cloud control** in the device settings (off by default). All status queries and commands for these devices then go through Midea Cloud. **The integration cannot enable LAN control if the firmware does not support it.**
 
 ⭐If this component is helpful for you, please star it, it encourages me a lot.
 
