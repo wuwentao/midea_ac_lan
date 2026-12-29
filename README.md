@@ -35,7 +35,7 @@ English | [简体中文](README_hans.md) | [繁體中文](README_hant.md) | [Dis
 - [11. Sponsor this project](#11-sponsor-this-project)
 - [12. Statistics](#12-statistics)
 
-Control your Midea M-Smart appliances over the local network or through Midea Cloud.
+Control your Midea M-Smart appliances over the LAN or Cloud.
 
 - Discover and configure appliances from the Home Assistant UI.
 - Create extra sensors and switches for appliance control.
