@@ -7,15 +7,28 @@
       "device_exist": "Apparatet er allerede konfigurert",
       "config_incorrect": "Konfigurasjonen er feil",
       "connect_error": "Kan ikke koble til apparatet",
-      "invalid_token": "Token eller Key har feil format"
+      "invalid_token": "Token eller Key har feil format",
+      "cannot_connect": "Kunne ikke koble til skyen."
     },
     "step": {
       "user": {
         "data": {
-          "way": "Legger til apparater"
+          "action": "Handling"
         },
-        "description": "Velg måten å legge til et apparat på",
-        "title": "Legg til nytt apparat"
+        "title": "Midea AC LAN"
+      },
+      "cloud_account": {
+        "data": {
+          "server": "Server",
+          "account": "Konto",
+          "password": "Passord"
+        },
+        "description": "Alle enhetene deler denne kontoen. Nye opplysninger lagres først etter vellykket pålogging.",
+        "title": "Konfigurer skykonto"
+      },
+      "remove_account": {
+        "description": "Vil du fjerne påloggingsinformasjonen fra Home Assistant? Skystyring og rapporter slutter å virke. Enheter og lokale nøkler beholdes.",
+        "title": "Fjern lagret skykonto"
       },
       "login": {
         "data": {
@@ -59,6 +72,12 @@
         "description": "Konfigurasjon av apparat",
         "title": "Nytt apparat"
       }
+    },
+    "abort": {
+      "account_saved": "Skykontoen er bekreftet og lagret.",
+      "account_removed": "Den lagrede skykontoen er fjernet.",
+      "account_storage_error": "Kunne ikke endre kontofilen. Sjekk tillatelsene.",
+      "account_reload_failed": "Kontoen er endret. Enkelte enheter kunne ikke lastes inn på nytt. Last inn oppføringene på nytt i Home Assistant."
     }
   },
   "entity": {
@@ -5167,6 +5186,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "Kunne ikke logge inn, konto eller passord var feil",
+      "cannot_connect": "Kunne ikke koble til skyen.",
+      "config_incorrect": "Konfigurasjonen er feil",
+      "account_storage_error": "Kunne ikke endre kontofilen. Sjekk tillatelsene."
+    },
     "step": {
       "init": {
         "data": {
@@ -5222,6 +5247,18 @@
           "name": "Kommandokropp",
           "description": "Kroppen til kommandoen, (inkluderer ikke MSmart-protokollhode og sjekksum på slutten)"
         }
+      }
+    }
+  },
+  "selector": {
+    "action": {
+      "options": {
+        "discovery": "Finn automatisk",
+        "manually": "Konfigurer manuelt",
+        "list": "Vis alle enheter",
+        "cache": "Tøm bare påloggingsbufferen",
+        "cloud_account": "Konfigurer skykonto",
+        "remove_account": "Fjern lagret skykonto"
       }
     }
   }

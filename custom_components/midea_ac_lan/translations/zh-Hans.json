@@ -7,15 +7,28 @@
       "device_exist": "设备已经存在, 请添加其它设备",
       "config_incorrect": "配置信息不正确, 请检查后重新输入",
       "connect_error": "无法连接到指定设备",
-      "invalid_token": "Token或Key格式不正确"
+      "invalid_token": "Token或Key格式不正确",
+      "cannot_connect": "无法连接到云端。"
     },
     "step": {
       "user": {
         "data": {
-          "way": "添加方式"
+          "action": "操作"
         },
-        "description": "选择添加设备的方式",
-        "title": "添加新设备"
+        "title": "Midea AC LAN"
+      },
+      "cloud_account": {
+        "data": {
+          "server": "服务器",
+          "account": "账号",
+          "password": "密码"
+        },
+        "description": "所有设备共用此账号。登录验证成功后才会保存新凭据。",
+        "title": "设置云账号"
+      },
+      "remove_account": {
+        "description": "从 Home Assistant 删除已保存的登录信息？云端控制和用量报告将停用，设备和本地密钥会保留。",
+        "title": "删除已保存的云账号"
       },
       "login": {
         "data": {
@@ -59,6 +72,12 @@
         "description": "配置设备参数",
         "title": "新设备"
       }
+    },
+    "abort": {
+      "account_saved": "云账号已验证并保存。",
+      "account_removed": "已删除保存的云账号。",
+      "account_storage_error": "无法更改账号文件，请检查文件权限。",
+      "account_reload_failed": "云账号已变更，部分设备未能重载。请在 Home Assistant 中重载对应的配置项。"
     }
   },
   "entity": {
@@ -5167,6 +5186,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "登录失败, 用户名或密码错",
+      "cannot_connect": "无法连接到云端。",
+      "config_incorrect": "配置信息不正确, 请检查后重新输入",
+      "account_storage_error": "无法更改账号文件，请检查文件权限。"
+    },
     "step": {
       "init": {
         "data": {
@@ -5222,6 +5247,18 @@
           "name": "命令体",
           "description": "命令的消息体(不包括前部的MSmart协议头及后部的校验码)"
         }
+      }
+    }
+  },
+  "selector": {
+    "action": {
+      "options": {
+        "discovery": "自动发现设备",
+        "manually": "手动配置设备",
+        "list": "列出所有设备",
+        "cache": "仅清除登录缓存",
+        "cloud_account": "设置云账号",
+        "remove_account": "删除已保存的云账号"
       }
     }
   }

@@ -7,15 +7,28 @@
       "device_exist": "Cihaz zaten yapılandırılmış",
       "config_incorrect": "Yapılandırma hatalı",
       "connect_error": "Cihaza bağlanılamıyor",
-      "invalid_token": "Token veya Key hatalı biçimde"
+      "invalid_token": "Token veya Key hatalı biçimde",
+      "cannot_connect": "Buluta bağlanılamadı."
     },
     "step": {
       "user": {
         "data": {
-          "way": "Cihaz ekleniyor"
+          "action": "İşlem"
         },
-        "description": "Cihaz ekleme yöntemini seçin",
-        "title": "Yeni cihaz ekle"
+        "title": "Midea AC LAN"
+      },
+      "cloud_account": {
+        "data": {
+          "server": "Sunucu",
+          "account": "Hesap",
+          "password": "Parola"
+        },
+        "description": "Tüm cihazlar bu hesabı paylaşır. Yeni bilgiler yalnızca başarıyla oturum açıldıktan sonra kaydedilir.",
+        "title": "Bulut hesabını ayarla"
+      },
+      "remove_account": {
+        "description": "Giriş bilgileri Home Assistant’tan kaldırılsın mı? Bulut kontrolü ve raporlar durur. Cihazlar ve yerel anahtarlar korunur.",
+        "title": "Kayıtlı bulut hesabını kaldır"
       },
       "login": {
         "data": {
@@ -59,6 +72,12 @@
         "description": "Cihaz yapılandırması",
         "title": "Yeni cihaz"
       }
+    },
+    "abort": {
+      "account_saved": "Bulut hesabı doğrulandı ve kaydedildi.",
+      "account_removed": "Kayıtlı bulut hesabı kaldırıldı.",
+      "account_storage_error": "Hesap dosyası değiştirilemedi. İzinleri kontrol edin.",
+      "account_reload_failed": "Hesap değişti. Bazı cihazlar yeniden yüklenemedi. Home Assistant’ta ilgili kayıtları yeniden yükleyin."
     }
   },
   "entity": {
@@ -5167,6 +5186,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "Giriş yapılamadı, hesap veya parola hatalı",
+      "cannot_connect": "Buluta bağlanılamadı.",
+      "config_incorrect": "Yapılandırma hatalı",
+      "account_storage_error": "Hesap dosyası değiştirilemedi. İzinleri kontrol edin."
+    },
     "step": {
       "init": {
         "data": {
@@ -5222,6 +5247,18 @@
           "name": "Komut gövdesi",
           "description": "Komutun gövdesi (sonundaki MSmart protokol başlığı ve sağlama toplamı hariç)"
         }
+      }
+    }
+  },
+  "selector": {
+    "action": {
+      "options": {
+        "discovery": "Otomatik keşfet",
+        "manually": "Elle yapılandır",
+        "list": "Cihazları listele",
+        "cache": "Yalnızca oturum açma önbelleğini temizle",
+        "cloud_account": "Bulut hesabını ayarla",
+        "remove_account": "Kayıtlı bulut hesabını kaldır"
       }
     }
   }

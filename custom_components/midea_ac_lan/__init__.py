@@ -31,11 +31,13 @@ from homeassistant.const import (
     CONF_SWITCHES,
     CONF_TOKEN,
     CONF_TYPE,
+    EVENT_COMPONENT_LOADED,
     EVENT_HOMEASSISTANT_STOP,
     Platform,
 )
-from homeassistant.core import Event, HomeAssistant
+from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers.typing import ConfigType
+from homeassistant.setup import ATTR_COMPONENT
 from homeassistant.util.json import load_json
 from midealan.device import DeviceType, MideaDevice, ProtocolVersion
 from midealan.devices import device_selector
@@ -43,12 +45,16 @@ from midealan.discover import discover
 
 from .cloud import (
     CloudSendFactory,
+    account_lock,
     build_cloud_sender,
+    finish_account_write,
     lift_account_credentials,
     load_account_credentials,
+    track_cloud_consumer,
 )
 from .const import (
     ALL_PLATFORM,
+    CLOUD_CONSUMERS,
     CLOUD_CREDENTIALS,
     CONF_ACCOUNT,
     CONF_CLOUD_NAME,
@@ -66,6 +72,7 @@ from .const import (
     DOMAIN,
     EXTRA_SWITCH,
     PENDING_MODE_LOCK,
+    SETUP_COMPLETE,
     STORAGE_PATH,
     clear_pending_mode_command,
     confirms_pending_mode_report,
@@ -233,7 +240,19 @@ async def async_setup(  # ruff: ignore[complex-structure, too-many-statements]
     True if entry is configured.
 
     """
-    hass.data.setdefault(DOMAIN, {})
+    # An entry can already report LOADED while HA still checks the result
+    # of the initial setup. Defer account-driven reloads until both finish.
+    ready = asyncio.Event()
+    hass.data.setdefault(DOMAIN, {})[SETUP_COMPLETE] = ready
+
+    @callback
+    def component_loaded(event: Event) -> None:
+        if event.data[ATTR_COMPONENT] != DOMAIN:
+            return
+        unsubscribe()
+        ready.set()
+
+    unsubscribe = hass.bus.async_listen(EVENT_COMPONENT_LOADED, component_loaded)
     attributes = []
     for device_entities in MIDEA_DEVICES.values():
         for attribute_name, attribute in cast(
@@ -428,22 +447,20 @@ async def _prepare_cloud_control(
         normal LAN path.
 
     """
-    credentials = await hass.async_add_executor_job(
-        load_account_credentials,
-        hass,
-    )
-    domain_data = hass.data.setdefault(DOMAIN, {})
-    cached = domain_data.get(CLOUD_CREDENTIALS)
-    # Entries are set up concurrently: don't let one that read account.json
-    # before another entry seeded it overwrite an already-populated cache with
-    # its stale empty snapshot (build_cloud_sender and the report coordinators
-    # read this cache through resolve_cloud_credentials).
-    if credentials.get(CONF_ACCOUNT) or not (
-        isinstance(cached, Mapping) and cached.get(CONF_ACCOUNT)
-    ):
-        domain_data[CLOUD_CREDENTIALS] = credentials
-    factory = build_cloud_sender(hass, config_entry, device_id)
+    # A pending read must not restore an account that was replaced or removed.
+    async with account_lock(hass):
+        credentials = await hass.async_add_executor_job(load_account_credentials, hass)
+        domain_data = hass.data[DOMAIN]
+        cached = domain_data.get(CLOUD_CREDENTIALS)
+        # Preserve a populated cache on an empty read. Explicit removal clears it.
+        if credentials.get(CONF_ACCOUNT) or not (
+            isinstance(cached, Mapping) and cached.get(CONF_ACCOUNT)
+        ):
+            domain_data[CLOUD_CREDENTIALS] = credentials
+        factory = build_cloud_sender(hass, config_entry, device_id)
+    domain_data.setdefault(CLOUD_CONSUMERS, set()).discard(config_entry.entry_id)
     if factory is not None:
+        track_cloud_consumer(hass, config_entry)
         # Mark in the HA log that this device is driven entirely over the Midea
         # cloud (not the LAN). The library emits a matching "[cloud] cloud-only
         # run mode started" line once its supervisor runs; together they make
@@ -781,11 +798,14 @@ async def _migrate_cloud_credentials(
     """
     options = config_entry.options
     if options.get(CONF_ACCOUNT) and options.get(CONF_PASSWORD):
-        await hass.async_add_executor_job(
-            lift_account_credentials,
-            hass,
-            config_entry,
-        )
+        async with account_lock(hass):
+            await finish_account_write(
+                hass.async_add_executor_job(
+                    lift_account_credentials,
+                    hass,
+                    config_entry,
+                ),
+            )
     pruned = {
         key: value
         for key, value in options.items()

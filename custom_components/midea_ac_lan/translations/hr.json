@@ -7,15 +7,28 @@
       "device_exist": "Uređaj je već konfiguriran",
       "config_incorrect": "Konfiguracija je neispravna",
       "connect_error": "Nije moguće povezati se s uređajem",
-      "invalid_token": "Token ili Key u neispravnom formatu"
+      "invalid_token": "Token ili Key u neispravnom formatu",
+      "cannot_connect": "Povezivanje s oblakom nije uspjelo."
     },
     "step": {
       "user": {
         "data": {
-          "way": "Dodavanje uređaja"
+          "action": "Radnja"
         },
-        "description": "Odaberite način dodavanja uređaja",
-        "title": "Dodaj novi uređaj"
+        "title": "Midea AC LAN"
+      },
+      "cloud_account": {
+        "data": {
+          "server": "Poslužitelj",
+          "account": "Račun",
+          "password": "Lozinka"
+        },
+        "description": "Svi uređaji dijele ovaj račun. Novi podaci spremit će se tek nakon uspješne prijave.",
+        "title": "Postavi račun u oblaku"
+      },
+      "remove_account": {
+        "description": "Ukloniti podatke za prijavu iz Home Assistanta? Upravljanje putem oblaka i izvješća prestat će raditi. Uređaji i lokalni ključevi ostat će spremljeni.",
+        "title": "Ukloni spremljeni račun u oblaku"
       },
       "login": {
         "data": {
@@ -59,6 +72,12 @@
         "description": "Konfiguracija uređaja",
         "title": "Novi uređaj"
       }
+    },
+    "abort": {
+      "account_saved": "Račun u oblaku je provjeren i spremljen.",
+      "account_removed": "Spremljeni račun u oblaku je uklonjen.",
+      "account_storage_error": "Datoteka računa ne može se promijeniti. Provjerite dopuštenja.",
+      "account_reload_failed": "Račun je promijenjen. Neki uređaji nisu ponovno učitani. Ponovno učitajte njihove unose u Home Assistantu."
     }
   },
   "entity": {
@@ -5167,6 +5186,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "Prijava nije uspjela, račun ili lozinka su pogrešni",
+      "cannot_connect": "Povezivanje s oblakom nije uspjelo.",
+      "config_incorrect": "Konfiguracija je neispravna",
+      "account_storage_error": "Datoteka računa ne može se promijeniti. Provjerite dopuštenja."
+    },
     "step": {
       "init": {
         "data": {
@@ -5222,6 +5247,18 @@
           "name": "Tijelo naredbe",
           "description": "Tijelo naredbe (ne uključuje MSmart zaglavlje protokola i kontrolni zbroj na kraju)"
         }
+      }
+    }
+  },
+  "selector": {
+    "action": {
+      "options": {
+        "discovery": "Automatski otkrij",
+        "manually": "Ručno postavi",
+        "list": "Prikaži uređaje",
+        "cache": "Izbriši samo predmemoriju prijave",
+        "cloud_account": "Postavi račun u oblaku",
+        "remove_account": "Ukloni spremljeni račun u oblaku"
       }
     }
   }

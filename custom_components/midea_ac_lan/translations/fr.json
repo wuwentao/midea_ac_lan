@@ -7,15 +7,28 @@
       "device_exist": "L'appareil est déjà configurée",
       "config_incorrect": "La configuration est incorrecte",
       "connect_error": "Impossible de se connecter à l'appareil",
-      "invalid_token": "Token ou Key dans un format incorrect"
+      "invalid_token": "Token ou Key dans un format incorrect",
+      "cannot_connect": "Connexion au cloud impossible."
     },
     "step": {
       "user": {
         "data": {
-          "way": "Ajout d'appareil"
+          "action": "Action"
         },
-        "description": "Choisissez comment ajouter des appareils",
-        "title": "Ajouter un nouvel apparel"
+        "title": "Midea AC LAN"
+      },
+      "cloud_account": {
+        "data": {
+          "server": "Serveur",
+          "account": "Compte",
+          "password": "Mot de passe"
+        },
+        "description": "Tous les appareils partagent ce compte. Les identifiants seront enregistrés après une connexion réussie.",
+        "title": "Configurer le compte cloud"
+      },
+      "remove_account": {
+        "description": "Retirer les identifiants de Home Assistant ? Les commandes cloud et les rapports seront désactivés. Les appareils et les clés locales seront conservés.",
+        "title": "Retirer le compte cloud enregistré"
       },
       "login": {
         "data": {
@@ -59,6 +72,12 @@
         "description": "Configuration de l'appareil",
         "title": "Nouvel apparel"
       }
+    },
+    "abort": {
+      "account_saved": "Compte cloud vérifié et enregistré.",
+      "account_removed": "Compte cloud enregistré retiré.",
+      "account_storage_error": "Impossible de modifier le fichier du compte. Vérifiez ses permissions.",
+      "account_reload_failed": "Compte modifié. Le rechargement de certains appareils a échoué. Rechargez leurs entrées dans Home Assistant."
     }
   },
   "entity": {
@@ -5130,6 +5149,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "Failed to login, account or password was wrong",
+      "cannot_connect": "Connexion au cloud impossible.",
+      "config_incorrect": "La configuration est incorrecte",
+      "account_storage_error": "Impossible de modifier le fichier du compte. Vérifiez ses permissions."
+    },
     "step": {
       "init": {
         "data": {
@@ -5185,6 +5210,18 @@
           "name": "command body",
           "description": "The body of command, (not include MSmart protocol head and checksum at the end)"
         }
+      }
+    }
+  },
+  "selector": {
+    "action": {
+      "options": {
+        "discovery": "Détecter automatiquement",
+        "manually": "Configurer manuellement",
+        "list": "Lister les appareils",
+        "cache": "Vider uniquement le cache de connexion",
+        "cloud_account": "Configurer le compte cloud",
+        "remove_account": "Retirer le compte cloud enregistré"
       }
     }
   }
