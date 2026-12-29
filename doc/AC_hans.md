@@ -282,6 +282,13 @@ COLMO 空调型号 `22019023`（子类型 `44204`）上报状态后，可在集�
 | attribute | fan_speed             |
 | value     | 范围为1-100, 或者auto |
 
+COLMO 型号 `22019023`（子类型 `44204`）还支持以下服务参数。加湿开关的 `attribute` 请填写 `humidify_switch`，服务会将其映射到设备属性 `humidify`。
+
+| `attribute`                                    | `value`                                                   |
+| ---------------------------------------------- | --------------------------------------------------------- |
+| `humidify_switch`、`purify`、`fresh_air_power` | `true` 或 `false`                                         |
+| `auxiliary_fan_mode`                           | `low`、`medium`、`high` 或 `full`（需先开启至少一个功能） |
+
 示例
 
 ```yaml

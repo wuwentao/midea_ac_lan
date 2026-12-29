@@ -315,6 +315,15 @@ Set the attribute of appliance. Service data:
 | attribute | fan_speed                                   |
 | value     | Range 1 to 100 or "auto"                    |
 
+COLMO model `22019023` (subtype `44204`) also accepts the following service
+parameters. For humidification, use `humidify_switch` as the service key.
+The integration maps it to the device attribute `humidify`.
+
+| `attribute`                                    | `value`                                                                 |
+| ---------------------------------------------- | ----------------------------------------------------------------------- |
+| `humidify_switch`, `purify`, `fresh_air_power` | `true` or `false`                                                       |
+| `auxiliary_fan_mode`                           | `low`, `medium`, `high` or `full` (turn on at least one function first) |
+
 Example
 
 ```yaml
