@@ -5186,6 +5186,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "登录失败, 用户名或密码错",
+      "cannot_connect": "无法连接到云端。",
+      "config_incorrect": "配置信息不正确, 请检查后重新输入",
+      "account_storage_error": "无法更改账号文件，请检查文件权限。"
+    },
     "step": {
       "init": {
         "data": {

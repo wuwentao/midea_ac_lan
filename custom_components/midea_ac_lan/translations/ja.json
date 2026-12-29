@@ -5186,6 +5186,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "ログインに失敗しました。アカウントまたはパスワードが正しくありません",
+      "cannot_connect": "クラウドに接続できません。",
+      "config_incorrect": "設定が正しくありません",
+      "account_storage_error": "アカウントファイルを変更できません。アクセス権を確認してください。"
+    },
     "step": {
       "init": {
         "data": {

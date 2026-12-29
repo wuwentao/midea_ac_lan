@@ -5152,6 +5152,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "Fallo al iniciar sesión, la cuenta o la contraseña son incorrectas",
+      "cannot_connect": "No se pudo conectar a la nube.",
+      "config_incorrect": "La configuración es incorrecta",
+      "account_storage_error": "No se pudo modificar el archivo de la cuenta. Comprueba los permisos."
+    },
     "step": {
       "init": {
         "data": {

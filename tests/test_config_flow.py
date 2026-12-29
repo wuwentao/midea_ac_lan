@@ -499,6 +499,20 @@ async def test_cancelled_migration_cannot_restore_removed_account(
     }
 
 
+@pytest.fixture
+def options_login(monkeypatch: pytest.MonkeyPatch) -> AsyncMock:
+    """Verify options with an isolated, offline login client."""
+    login = AsyncMock(return_value=True)
+    monkeypatch.setattr(config_flow, "async_get_clientsession", Mock())
+    monkeypatch.setattr(
+        config_flow,
+        "get_midea_cloud",
+        Mock(return_value=Mock(login=login)),
+    )
+    return login
+
+
+@pytest.mark.usefixtures("options_login")
 @pytest.mark.parametrize("operation", ["save", "setup", "options"])
 async def test_shared_account_remove_during_io(operation: str) -> None:
     """A delayed save or setup read must not republish a removed account."""
@@ -602,7 +616,7 @@ async def test_shared_account_changes_during_setup(
     assert await hass.config_entries.async_unload(config_entry.entry_id)
     cloud_modes = [item.args[-1] for item in mock_device_selector.call_args_list]
     assert cloud_modes == [True, False]
-    assert not hass.data[DOMAIN][config_flow.CLOUD_SENDERS]
+    assert not hass.data[DOMAIN][config_flow.CLOUD_CONSUMERS]
 
 
 @pytest.mark.parametrize("active", [True, False])
@@ -1792,6 +1806,89 @@ async def test_options_flow_without_optional_groups(
     assert result["step_id"] == "init"
 
 
+@pytest.mark.parametrize(
+    ("scenario", "error"),
+    [
+        ("empty", "login_failed"),
+        ("wrong", "login_failed"),
+        ("offline", "cannot_connect"),
+        ("storage", "account_storage_error"),
+        ("superseded", "config_incorrect"),
+    ],
+)
+async def test_options_reject_failed_account_change(
+    options_login: AsyncMock,
+    scenario: str,
+    error: str,
+) -> None:
+    """Keep live clients intact on rejected, failed or superseded logins."""
+    handler = MideaLanOptionsFlowHandler(
+        SimpleNamespace(
+            data={CONF_TYPE: DeviceType.E3, CONF_IP_ADDRESS: "192.0.2.1"},
+            options={},
+        ),
+    )
+    handler.hass = make_flow().hass
+    data = {
+        CLOUD_CREDENTIALS: {CONF_ACCOUNT: "original"},
+        CLOUD_CLIENTS: {"active": Mock()},
+    }
+    handler.hass.data[DOMAIN] = data
+    handler.hass.async_add_executor_job.return_value = {}
+    if scenario == "offline":
+        options_login.side_effect = TimeoutError
+    elif scenario == "wrong":
+        options_login.return_value = False
+    elif scenario == "storage":
+        handler.hass.async_add_executor_job.side_effect = [{}, PermissionError, {}]
+    elif scenario == "superseded":
+        options_login.side_effect = lambda: (
+            data.update(account_revision=object()) or True
+        )
+    result = await handler.async_step_init(
+        {
+            CONF_ACCOUNT: " " if scenario == "empty" else "new@example.invalid",
+            CONF_PASSWORD: "example",
+            CONF_SERVER: DEFAULT_CLOUD,
+            CONF_REFRESH_INTERVAL: 45,
+        },
+    )
+    assert result["errors"] == {"base": error}
+    assert data[CLOUD_CREDENTIALS] == {CONF_ACCOUNT: "original"}
+    assert "active" in handler.hass.data[DOMAIN][CLOUD_CLIENTS]
+    assert CONF_PASSWORD not in result["data_schema"]({})
+    handler.hass.config_entries.async_entries.assert_not_called()
+
+
+def test_captured_report_survives_sensor_deselection() -> None:
+    """A report-only entry remains a cloud consumer until it unloads."""
+    hass = make_flow().hass
+    hass.data[DOMAIN] = {}
+    entry = Mock(
+        entry_id="report",
+        disabled_by=None,
+        state=ConfigEntryState.SETUP_IN_PROGRESS,
+        data={CONF_TYPE: DeviceType.E3},
+        options={CONF_SENSORS: ["water_usage_daily"]},
+    )
+    with patch.dict(
+        cloud._REPORT_FACTORIES,
+        {"water_usage_daily": Mock(return_value=Mock())},
+    ):
+        cloud.create_cloud_report_coordinator(
+            hass,
+            entry,
+            DEVICE_ID,
+            "Device",
+            "water_usage_daily",
+        )
+    entry.options = {}
+    assert config_flow._uses_cloud_account(hass, entry)
+    entry.async_on_unload.call_args.args[0]()
+    assert not config_flow._uses_cloud_account(hass, entry)
+
+
+@pytest.mark.usefixtures("options_login")
 async def test_options_flow_submit_saves_account() -> None:
     """Persist a cloud account entered in the device options to the store."""
     handler = MideaLanOptionsFlowHandler(
@@ -1828,6 +1925,7 @@ async def test_options_flow_submit_saves_account() -> None:
     ]
 
 
+@pytest.mark.usefixtures("options_login")
 async def test_options_flow_keeps_stored_report_server_on_default_resubmit() -> None:
     """Keep a stored report-only server when the prefilled default is re-submitted."""
     handler = MideaLanOptionsFlowHandler(
@@ -1868,6 +1966,7 @@ async def test_options_flow_keeps_stored_report_server_on_default_resubmit() -> 
     ]
 
 
+@pytest.mark.usefixtures("options_login")
 async def test_options_flow_honors_explicit_e3_server_change() -> None:
     """Save an E3 user's explicit DEFAULT_CLOUD pick over a stored report server."""
     handler = MideaLanOptionsFlowHandler(

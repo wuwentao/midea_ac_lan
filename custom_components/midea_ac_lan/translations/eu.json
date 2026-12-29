@@ -5186,6 +5186,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "Ezin izan da saioa hasi, kontua edo pasahitza okerra zen",
+      "cannot_connect": "Ezin izan da hodeira konektatu.",
+      "config_incorrect": "Konfigurazioa okerra da",
+      "account_storage_error": "Ezin izan da kontuaren fitxategia aldatu. Egiaztatu baimenak."
+    },
     "step": {
       "init": {
         "data": {

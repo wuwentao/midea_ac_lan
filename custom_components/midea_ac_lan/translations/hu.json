@@ -5149,6 +5149,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "Bejelentkezés sikertelen, a fiók vagy a jelszó helytelen",
+      "cannot_connect": "Nem sikerült kapcsolódni a felhőhöz.",
+      "config_incorrect": "A beállítások helytelenek",
+      "account_storage_error": "A fiókfájl nem módosítható. Ellenőrizze a jogosultságokat."
+    },
     "step": {
       "init": {
         "data": {

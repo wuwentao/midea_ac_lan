@@ -5143,6 +5143,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "Accesso non riuscito, account o password errati",
+      "cannot_connect": "Impossibile connettersi al cloud.",
+      "config_incorrect": "La configurazione non è corretta",
+      "account_storage_error": "Impossibile modificare il file dell’account. Controlla i permessi."
+    },
     "step": {
       "init": {
         "data": {

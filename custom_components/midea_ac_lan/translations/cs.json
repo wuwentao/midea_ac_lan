@@ -5186,6 +5186,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "Přihlášení selhalo, nesprávný účet nebo heslo",
+      "cannot_connect": "Připojení ke cloudu se nezdařilo.",
+      "config_incorrect": "Konfigurace je nesprávná",
+      "account_storage_error": "Soubor účtu nelze změnit. Zkontrolujte oprávnění."
+    },
     "step": {
       "init": {
         "data": {

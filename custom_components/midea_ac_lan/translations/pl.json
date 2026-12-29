@@ -5186,6 +5186,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "Logowanie nie powiodło się, nieprawidłowe konto lub hasło",
+      "cannot_connect": "Nie udało się połączyć z chmurą.",
+      "config_incorrect": "Konfiguracja jest nieprawidłowa",
+      "account_storage_error": "Nie można zmienić pliku konta. Sprawdź uprawnienia."
+    },
     "step": {
       "init": {
         "data": {

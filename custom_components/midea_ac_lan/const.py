@@ -44,8 +44,8 @@ STORAGE_PATH = f".storage/{DOMAIN}"
 ACCOUNT_STORE_FILE = "account.json"
 # Serialize account file operations with publication to the per-install cache.
 CLOUD_ACCOUNT_LOCK = "cloud_account_lock"
-# Entries that already captured a cloud sender, regardless of later option changes.
-CLOUD_SENDERS = "cloud_senders"
+# Entries that already captured cloud clients, regardless of later option changes.
+CLOUD_CONSUMERS = "cloud_consumers"
 # HA finishes component setup after its initial entries report LOADED.
 SETUP_COMPLETE = "setup_complete"
 # Entries waiting to replace a client captured during setup.

@@ -5186,6 +5186,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "Inloggen mislukt, account of wachtwoord was onjuist",
+      "cannot_connect": "Kan geen verbinding maken met de cloud.",
+      "config_incorrect": "De configuratie is onjuist",
+      "account_storage_error": "Kan het accountbestand niet wijzigen. Controleer de machtigingen."
+    },
     "step": {
       "init": {
         "data": {

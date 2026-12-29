@@ -50,11 +50,12 @@ from .cloud import (
     finish_account_write,
     lift_account_credentials,
     load_account_credentials,
+    track_cloud_consumer,
 )
 from .const import (
     ALL_PLATFORM,
+    CLOUD_CONSUMERS,
     CLOUD_CREDENTIALS,
-    CLOUD_SENDERS,
     CONF_ACCOUNT,
     CONF_CLOUD_NAME,
     CONF_KEY,
@@ -457,11 +458,9 @@ async def _prepare_cloud_control(
         ):
             domain_data[CLOUD_CREDENTIALS] = credentials
         factory = build_cloud_sender(hass, config_entry, device_id)
-    senders = domain_data.setdefault(CLOUD_SENDERS, set())
-    senders.discard(config_entry.entry_id)
+    domain_data.setdefault(CLOUD_CONSUMERS, set()).discard(config_entry.entry_id)
     if factory is not None:
-        senders.add(config_entry.entry_id)
-        config_entry.async_on_unload(lambda: senders.discard(config_entry.entry_id))
+        track_cloud_consumer(hass, config_entry)
         # Mark in the HA log that this device is driven entirely over the Midea
         # cloud (not the LAN). The library emits a matching "[cloud] cloud-only
         # run mode started" line once its supervisor runs; together they make

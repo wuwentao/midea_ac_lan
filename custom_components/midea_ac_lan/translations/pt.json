@@ -5186,6 +5186,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "Falha ao iniciar sessão, a conta ou a palavra-passe estavam incorretas",
+      "cannot_connect": "Não foi possível ligar à nuvem.",
+      "config_incorrect": "A configuração está incorreta",
+      "account_storage_error": "Não foi possível alterar o ficheiro da conta. Verifique as permissões."
+    },
     "step": {
       "init": {
         "data": {

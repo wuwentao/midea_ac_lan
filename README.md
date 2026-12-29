@@ -311,7 +311,7 @@ In **Settings → Devices & services → Midea AC LAN**, start adding an entry. 
 - **Remove saved cloud account** asks for confirmation. It removes the shared login from Home Assistant and clears cached sessions. Cloud control and reports stop. Appliance entries, local keys and entity IDs are preserved.
 - **Clear login cache only** clears the temporary login used for discovery. The saved account remains available.
 
-Saving or removing the account reloads only active entries using cloud control or reports. LAN-only appliances stay connected. Device options that offer cloud settings leave the password blank. Leave it blank to keep the saved login.
+Saving or removing the account reloads only active entries using cloud control or reports. LAN-only appliances stay connected. Device options that offer cloud settings leave the password blank. Leave it blank to keep the saved login. A new password is verified with the selected cloud before replacing the shared login.
 
 After removal, `account.json` contains only a removal marker so a later upgrade cannot restore old credentials. If an appliance is still starting, Home Assistant reloads it after setup and logs any failure. Reload the affected entry manually if this happens.
 

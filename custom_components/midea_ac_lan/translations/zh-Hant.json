@@ -5186,6 +5186,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "登入失敗，帳號或密碼錯誤",
+      "cannot_connect": "無法連線至雲端。",
+      "config_incorrect": "設定內容不正確",
+      "account_storage_error": "無法變更帳號檔案，請檢查檔案權限。"
+    },
     "step": {
       "init": {
         "data": {

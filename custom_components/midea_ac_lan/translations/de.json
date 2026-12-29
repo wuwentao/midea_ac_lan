@@ -5152,6 +5152,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "Anmeldung fehlgeschlagen, Konto oder Passwort ist falsch",
+      "cannot_connect": "Verbindung zur Cloud fehlgeschlagen.",
+      "config_incorrect": "Die Konfiguration ist falsch",
+      "account_storage_error": "Kontodatei konnte nicht geändert werden. Prüfe die Berechtigungen."
+    },
     "step": {
       "init": {
         "data": {

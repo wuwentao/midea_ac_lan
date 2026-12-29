@@ -5186,6 +5186,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "Giriş yapılamadı, hesap veya parola hatalı",
+      "cannot_connect": "Buluta bağlanılamadı.",
+      "config_incorrect": "Yapılandırma hatalı",
+      "account_storage_error": "Hesap dosyası değiştirilemedi. İzinleri kontrol edin."
+    },
     "step": {
       "init": {
         "data": {

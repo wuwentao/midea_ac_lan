@@ -51,7 +51,10 @@ from homeassistant.const import (
 )
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers.aiohttp_client import async_create_clientsession
+from homeassistant.helpers.aiohttp_client import (
+    async_create_clientsession,
+    async_get_clientsession,
+)
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.json import save_json
 from homeassistant.helpers.selector import (
@@ -87,8 +90,8 @@ from .cloud import (
 )
 from .const import (
     CLOUD_CLIENTS,
+    CLOUD_CONSUMERS,
     CLOUD_CREDENTIALS,
-    CLOUD_SENDERS,
     CONF_ACCOUNT,
     CONF_CLOUD_CONTROL,
     CONF_CLOUD_NAME,
@@ -209,7 +212,7 @@ def _uses_cloud_account(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         ConfigEntryState.SETUP_RETRY,
     }:
         return False
-    if entry.entry_id in hass.data[DOMAIN].get(CLOUD_SENDERS, ()) or (
+    if entry.entry_id in hass.data[DOMAIN].get(CLOUD_CONSUMERS, ()) or (
         entry.data.get(CONF_TLS) and entry.options.get(CONF_CLOUD_CONTROL)
     ):
         return True
@@ -1630,10 +1633,32 @@ class MideaLanOptionsFlowHandler(OptionsFlow):
         # pruning is needed here; doing it in place mutated the list while
         # iterating (skipping elements) and mutated HA-owned entry state.
 
+    async def _save_verified_account(
+        self,
+        credentials: dict[str, str],
+        revision: object,
+    ) -> str | None:
+        """Commit verified options unless the stored account changed during login.
+
+        Returns
+        -------
+        An options error key on failure, otherwise None.
+
+        """
+        async with account_lock(self.hass):
+            if revision is not self.hass.data[DOMAIN].get("account_revision"):
+                return "config_incorrect"
+            try:
+                await _commit_account(self.hass, credentials)
+            except (OSError, HomeAssistantError):
+                return "account_storage_error"
+        await _reload_cloud_entries(self.hass)
+        return None
+
     async def _save_and_strip_cloud_account(
         self,
         user_input: dict[str, Any],
-    ) -> dict[str, Any]:
+    ) -> dict[str, Any] | str:
         """Persist entered cloud credentials and strip them from the options.
 
         Cloud credentials live only in the shared account.json, never in a
@@ -1644,13 +1669,16 @@ class MideaLanOptionsFlowHandler(OptionsFlow):
 
         Returns
         -------
-        The user input with the three cloud-credential keys removed.
+        The stripped options or a localized error key.
 
         """
-        account = user_input.get(CONF_ACCOUNT)
+        account = (user_input.get(CONF_ACCOUNT) or "").strip()
         password = user_input.get(CONF_PASSWORD)
-        if account and password:
+        if password:
+            if not account:
+                return "login_failed"
             async with account_lock(self.hass):
+                revision = self.hass.data[DOMAIN].get("account_revision")
                 stored = await self.hass.async_add_executor_job(
                     load_account_credentials,
                     self.hass,
@@ -1672,8 +1700,24 @@ class MideaLanOptionsFlowHandler(OptionsFlow):
                     CONF_PASSWORD: password,
                     CONF_SERVER: server,
                 }
-                await _commit_account(self.hass, credentials)
-            await _reload_cloud_entries(self.hass)
+            # Test a fresh client outside the lock. Never reuse a previous
+            # authenticated session to validate the newly supplied password.
+            try:
+                client = get_midea_cloud(
+                    server,
+                    async_get_clientsession(self.hass),
+                    account,
+                    password,
+                )
+                if not await client.login():
+                    return "login_failed"
+            except (ClientError, MideaLanError, TimeoutError):
+                return "cannot_connect"
+            error = await finish_account_write(
+                self._save_verified_account(credentials, revision),
+            )
+            if error:
+                return error
         return {
             key: value
             for key, value in user_input.items()
@@ -1694,10 +1738,30 @@ class MideaLanOptionsFlowHandler(OptionsFlow):
         if self._device_type == CONF_ACCOUNT:
             return self.async_abort(reason="account_option")
         if user_input is not None:
-            options = await finish_account_write(
-                self._save_and_strip_cloud_account(user_input),
+            options = await self._save_and_strip_cloud_account(user_input)
+            if isinstance(options, dict):
+                return self.async_create_entry(title="", data=options)
+            return self.async_show_form(
+                step_id="init",
+                data_schema=self.add_suggested_values_to_schema(
+                    await self._options_schema(),
+                    {k: v for k, v in user_input.items() if k != CONF_PASSWORD},
+                ),
+                errors={"base": options},
             )
-            return self.async_create_entry(title="", data=options)
+        return self.async_show_form(
+            step_id="init",
+            data_schema=await self._options_schema(),
+        )
+
+    async def _options_schema(self) -> vol.Schema:
+        """Build the options form without exposing any saved password.
+
+        Returns
+        -------
+        The device-specific options schema.
+
+        """
         sensors = {}
         switches = {}
         device_id = self._config_entry.data.get(CONF_DEVICE_ID)
@@ -1786,7 +1850,7 @@ class MideaLanOptionsFlowHandler(OptionsFlow):
             data_schema,
             sensors,
         )
-        data_schema = data_schema.extend(
+        return data_schema.extend(
             {
                 vol.Optional(
                     CONF_CUSTOMIZE,
@@ -1794,8 +1858,6 @@ class MideaLanOptionsFlowHandler(OptionsFlow):
                 ): str,
             },
         )
-
-        return self.async_show_form(step_id="init", data_schema=data_schema)
 
     def _offered_cloud_servers(self) -> list[str]:
         """Return the cloud servers this device's options form offers.

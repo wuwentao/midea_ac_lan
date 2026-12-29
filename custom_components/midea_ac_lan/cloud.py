@@ -33,6 +33,7 @@ from .const import (
     ACCOUNT_STORE_FILE,
     CLOUD_ACCOUNT_LOCK,
     CLOUD_CLIENTS,
+    CLOUD_CONSUMERS,
     CLOUD_CREDENTIALS,
     CONF_ACCOUNT,
     CONF_CLOUD_CONTROL,
@@ -410,6 +411,13 @@ _REPORT_FACTORIES = {
 }
 
 
+def track_cloud_consumer(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Remember a captured sender or report client until its entry unloads."""
+    consumers = hass.data[DOMAIN].setdefault(CLOUD_CONSUMERS, set())
+    consumers.add(entry.entry_id)
+    entry.async_on_unload(lambda: consumers.discard(entry.entry_id))
+
+
 def create_cloud_report_coordinator(
     hass: HomeAssistant,
     config_entry: ConfigEntry,
@@ -438,7 +446,10 @@ def create_cloud_report_coordinator(
     if factory is None:
         msg = f"Unknown Midea cloud report: {report}"
         raise ValueError(msg)
-    return factory(hass, config_entry, device_id, device_name)
+    coordinator = factory(hass, config_entry, device_id, device_name)
+    if coordinator is not None:
+        track_cloud_consumer(hass, config_entry)
+    return coordinator
 
 
 class _CloudSender:

@@ -5186,6 +5186,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "No s'ha pogut iniciar la sessió; el compte o la contrasenya són incorrectes",
+      "cannot_connect": "No s’ha pogut connectar al núvol.",
+      "config_incorrect": "La configuració és incorrecta",
+      "account_storage_error": "No s’ha pogut modificar el fitxer del compte. Comprova els permisos."
+    },
     "step": {
       "init": {
         "data": {

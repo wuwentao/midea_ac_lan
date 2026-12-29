@@ -5186,6 +5186,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "로그인하지 못했습니다. 계정 또는 비밀번호가 올바르지 않습니다",
+      "cannot_connect": "클라우드에 연결할 수 없습니다.",
+      "config_incorrect": "구성이 올바르지 않습니다",
+      "account_storage_error": "계정 파일을 변경할 수 없습니다. 권한을 확인하세요."
+    },
     "step": {
       "init": {
         "data": {

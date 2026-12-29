@@ -5149,6 +5149,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "Failed to login, account or password was wrong",
+      "cannot_connect": "Connexion au cloud impossible.",
+      "config_incorrect": "La configuration est incorrecte",
+      "account_storage_error": "Impossible de modifier le fichier du compte. Vérifiez ses permissions."
+    },
     "step": {
       "init": {
         "data": {

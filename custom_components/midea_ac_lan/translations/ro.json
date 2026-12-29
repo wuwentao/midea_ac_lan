@@ -5186,6 +5186,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "Autentificarea a eșuat, contul sau parola au fost greșite",
+      "cannot_connect": "Conectarea la cloud a eșuat.",
+      "config_incorrect": "Configurația este incorectă",
+      "account_storage_error": "Fișierul contului nu poate fi modificat. Verifică permisiunile."
+    },
     "step": {
       "init": {
         "data": {

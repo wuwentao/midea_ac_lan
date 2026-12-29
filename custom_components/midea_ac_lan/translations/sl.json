@@ -5186,6 +5186,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "Prijava ni uspela, račun ali geslo je bilo napačno",
+      "cannot_connect": "Povezava z oblakom ni uspela.",
+      "config_incorrect": "Konfiguracija je napačna",
+      "account_storage_error": "Datoteke računa ni mogoče spremeniti. Preverite dovoljenja."
+    },
     "step": {
       "init": {
         "data": {

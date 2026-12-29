@@ -5186,6 +5186,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "Kunne ikke logge inn, konto eller passord var feil",
+      "cannot_connect": "Kunne ikke koble til skyen.",
+      "config_incorrect": "Konfigurasjonen er feil",
+      "account_storage_error": "Kunne ikke endre kontofilen. Sjekk tillatelsene."
+    },
     "step": {
       "init": {
         "data": {
