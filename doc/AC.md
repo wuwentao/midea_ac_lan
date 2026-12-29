@@ -266,7 +266,8 @@ entity to control fresh air.
 
 The existing Humidify binary sensor remains available for compatibility with
 automations. It reports the humidification state. The optional switch of the
-same name controls humidification on supported devices. Both read `humidify`.
+same name appears in the options once the AC reports a writable humidification
+record. Both read `humidify`.
 
 On units with a shared fan, turn on Humidify, Purify or Fresh Air before
 selecting Low, Medium, High or Full. Auxiliary Fan Speed applies to all active

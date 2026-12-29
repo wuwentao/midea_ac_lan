@@ -1,18 +1,25 @@
 """Verify the optional AC air controls and shared fan."""
 
 import json
+from unittest.mock import Mock
 
 import pytest
+import voluptuous as vol
+from homeassistant.const import CONF_SWITCHES, STATE_OFF, STATE_UNAVAILABLE
+from homeassistant.core import HomeAssistant
 from midealan.devices.ac import DeviceAttributes as ACAttributes
 
 from custom_components.midea_ac_lan import fan as fan_platform
 from custom_components.midea_ac_lan import select, switch
+from tests.conftest import setup_integration
+from tests.ha import MockConfigEntry
 from tests.helpers import INTEGRATION_ROOT, DeviceFactory, setup_context
 
 SWITCHES = {
     "humidify_switch": ACAttributes.humidify,
     "purify": ACAttributes.purify,
 }
+SUPPORT = "humidify_control_supported"
 SPEED = ACAttributes.auxiliary_fan_mode
 CONTROLS = [*SWITCHES, SPEED.value]
 OPTIONS = ["low", "medium", "high", "full"]
@@ -40,7 +47,11 @@ async def test_air_controls(
         device_type=0xAC,
         model=model,
         subtype=subtype,
-        attributes={**dict.fromkeys(SWITCHES.values(), False), SPEED: "off"},
+        attributes={
+            **dict.fromkeys(SWITCHES.values(), False),
+            SPEED: "off",
+            SUPPORT: True,
+        },
     )
     device.auxiliary_fan_modes = OPTIONS
     device.supported_swing_modes = []
@@ -114,3 +125,56 @@ async def test_fresh_air_uses_existing_fan(device_factory: DeviceFactory) -> Non
         attr=ACAttributes.fresh_air_power,
         value=False,
     )
+
+
+@pytest.mark.usefixtures(
+    "enable_integration",
+    "mock_device_selector",
+    "switch_platform",
+)
+async def test_humidify_requires_control_support(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    mock_device: Mock,
+) -> None:
+    """A purification-only report must not offer a humidification switch."""
+    mock_device.attributes.update(
+        humidify=False,
+        purify=True,
+        auxiliary_fan_mode="low",
+        humidify_control_supported=None,
+    )
+    await setup_integration(hass, config_entry)
+    flow = hass.config_entries.options
+    schema = (await flow.async_init(config_entry.entry_id))["data_schema"]
+    selection = {CONF_SWITCHES: ["humidify_switch"]}
+    with pytest.raises(vol.Invalid):
+        schema(selection)
+    assert schema({CONF_SWITCHES: ["purify"]})[CONF_SWITCHES] == ["purify"]
+    mock_device.notify_update({SUPPORT: True})
+    schema = (await flow.async_init(config_entry.entry_id))["data_schema"]
+    assert schema(selection)[CONF_SWITCHES] == ["humidify_switch"]
+
+
+@pytest.mark.usefixtures(
+    "enable_integration",
+    "mock_device_selector",
+    "switch_platform",
+)
+async def test_saved_humidify_waits_for_control_support(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    mock_device: Mock,
+) -> None:
+    """An opted-in switch becomes available after a fresh control report."""
+    mock_device.attributes.update(humidify=False, humidify_control_supported=None)
+    hass.config_entries.async_update_entry(
+        config_entry,
+        options={CONF_SWITCHES: ["humidify_switch"]},
+    )
+    await setup_integration(hass, config_entry)
+    entity_id = "switch.test_appliance_humidify"
+    assert hass.states.get(entity_id).state == STATE_UNAVAILABLE
+    mock_device.notify_update({SUPPORT: True})
+    await hass.async_block_till_done()
+    assert hass.states.get(entity_id).state == STATE_OFF
