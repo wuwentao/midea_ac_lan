@@ -249,10 +249,11 @@ async def _reload_cloud_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     """
     try:
-        if await hass.config_entries.async_reload(entry.entry_id):
-            return True
+        reloaded = await hass.config_entries.async_reload(entry.entry_id)
     except HomeAssistantError:
-        pass
+        reloaded = False
+    if reloaded:
+        return True
     _LOGGER.error(
         "Cloud account changed but entry %s could not reload. Reload it in "
         "Home Assistant to retire the previous cloud client",
