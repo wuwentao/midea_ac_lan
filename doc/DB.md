@@ -149,6 +149,10 @@ When daylight saving time ends, repeated local times select the earliest valid f
 
 ## TD100MS93ILZ (38130798 / subtype 12376)
 
+The Meiju protocol `T_0000_DB_12376_2023092001.lua` identifies this model
+as v66. Standby controls require a matching model or SN8 and subtype.
+The three v41 models below remain read-only.
+
 Enable the additional entities in **CONFIGURE**. The program selector offers
 32 cycles and 18 air-wash variants. Each variant uses the washer's local
 two-part program selector. A program change can reset the other settings.
