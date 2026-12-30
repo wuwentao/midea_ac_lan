@@ -405,7 +405,12 @@ async def async_setup(  # ruff: ignore[complex-structure, too-many-statements]
                 )
                 return
             required_value_attribute = (
-                item.get("available_value_attribute") if item else None
+                (
+                    item.get("available_value_attribute")
+                    or item.get("required_attribute")
+                )
+                if item
+                else None
             )
             if (
                 required_value_attribute is not None
