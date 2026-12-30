@@ -44,15 +44,15 @@
 | time.{DEVICEID}\_appointment_finish           | time          | 预约完成时间（设置即预约） |
 | button.{DEVICEID}\_cancel_appointment         | button        | 取消预约                   |
 | binary_sensor.{DEVICEID}\_appointment         | binary_sensor | 已预约                     |
-| sensor.{DEVICEID}\_dryer                      | sensor        | 烘干等级（v41）            |
-| sensor.{DEVICEID}\_soak_count                 | sensor        | 浸泡次数（v41）            |
-| sensor.{DEVICEID}\_appointment_time           | sensor        | 预约时间（v41）            |
-| sensor.{DEVICEID}\_error_code                 | sensor        | 故障代码（v41）            |
+| sensor.{DEVICEID}\_dryer                      | sensor        | 烘干等级（v41/v66）        |
+| sensor.{DEVICEID}\_soak_count                 | sensor        | 浸泡次数（v41/v66）        |
+| sensor.{DEVICEID}\_appointment_time           | sensor        | 预约时间（v41/v66）        |
+| sensor.{DEVICEID}\_error_code                 | sensor        | 故障代码（v41/v66）        |
 | sensor.{DEVICEID}\_water_consumption          | sensor        | 上次用水量（v41，原始值）  |
 | sensor.{DEVICEID}\_power_consumption          | sensor        | 上次耗电量（v41，原始值）  |
 | sensor.{DEVICEID}\_wash_count                 | sensor        | 洗涤次数（v41）            |
 | binary_sensor.{DEVICEID}\_speedy              | binary_sensor | 快洗（v41）                |
-| binary_sensor.{DEVICEID}\_lock                | binary_sensor | 童锁（v41）                |
+| binary_sensor.{DEVICEID}\_lock                | binary_sensor | 童锁（v41/v66）            |
 | binary_sensor.{DEVICEID}\_beforehand_wash     | binary_sensor | 预洗（v41）                |
 | binary_sensor.{DEVICEID}\_steam_wash          | binary_sensor | 蒸汽洗（v41）              |
 | binary_sensor.{DEVICEID}\_add_rinse           | binary_sensor | 加漂洗（v41）              |
@@ -129,9 +129,11 @@ data:
 
 ## TD100MS93ILZ（38130798 / 子类型 12376）
 
-美的美居协议 `T_0000_DB_12376_2023092001.lua` 的版本为 v66。仅当型号或 SN8 匹配 `38130798` 且子类型为 `12376` 时，才启用本机的待机参数控制。下文三个 v41 型号仍为只读。
+美的美居协议 `T_0000_DB_12376_2023092001.lua` 的版本为 v66。仅当型号或 SN8 匹配 `38130798` 且子类型为 `12376` 时，才启用本机的待机参数控制。下文列出的三款只读 v41 设备仍不支持写入。
 
-在集成的“配置”中勾选额外实体。洗衣程序包含 32 个常规程序和 18 个空气洗子程序。空气洗使用程序号和子程序号在局域网内选程。换程序可能重置原有参数，建议等机器回报新程序后再调节。
+可在集成的“配置”中提前勾选四个新增的选择实体。只有洗衣机处于可编辑的待机状态，且当前程序已上报对应值并提供可选项时，才能操作。切换程序后，相关参数需等待新程序确认。TD100 支持查看烘干等级、浸泡次数、预约时间、故障代码和童锁状态，不提供上次用水量、上次耗电量和洗涤次数。
+
+洗衣程序包含 32 个常规程序和 18 个空气洗子程序。空气洗使用程序号和子程序号在局域网内选程。换程序可能重置原有参数，建议等机器回报新程序后再调节。
 
 可调参数包括水温、转速、漂洗次数、水位、洗衣液、洗涤时间、脱水时间和忘取无忧。部分程序还支持下列选择实体。
 
@@ -158,4 +160,6 @@ data:
 
 型号 `38131780 / subtype 13914`（MD10L7PRO 洗烘一体机）是第三个使用该配置的设备，支持由 [`midea-lan` PR #274](https://github.com/wuwentao/midea-lan/pull/274) 添加。
 
-三个 v41 型号都提供 `T_0000_DB_41.lua` 中的只读状态字段（上表标注“v41”）：烘干等级、浸泡次数、预约分钟数、故障代码，以及快洗、童锁、预洗、蒸汽洗、加漂洗、风除味（`wind_dispel`）和远程控制标志。这些字段由 [`midea-lan` PR #273](https://github.com/wuwentao/midea-lan/pull/273) 解析。洗涤结束报告另外提供上次用水量和耗电量的原始计数，Lua 文件未定义其单位；报告中还有洗涤次数（由官方 App 插件解析，Lua 文件未解析）。请在集成“配置”中启用这些实体。本集成固定的 `midea-lan` 版本是必要依赖；旧版本未定义这些属性，不支持这些实体。
+型号 `38124206 / subtype 0`（MF200DWB）也使用 v41 状态解析，保留电源和启动／暂停控制，详见 [`midea-lan` PR #404](https://github.com/wuwentao/midea-lan/pull/404)。
+
+这四个 v41 型号都提供 `T_0000_DB_41.lua` 中的只读状态字段（上表标注“v41”）：烘干等级、浸泡次数、预约分钟数、故障代码，以及快洗、童锁、预洗、蒸汽洗、加漂洗、风除味（`wind_dispel`）和远程控制标志。这些字段由 [`midea-lan` PR #273](https://github.com/wuwentao/midea-lan/pull/273) 解析。洗涤结束报告另外提供上次用水量和耗电量的原始计数，Lua 文件未定义其单位；报告中还有洗涤次数（由官方 App 插件解析，Lua 文件未解析）。首次洗涤结束前即可在“配置”中启用这三个统计实体。若没有可恢复的历史值，首次收到洗涤结束报告前显示为未知。本集成固定的 `midea-lan` 版本是必要依赖；旧版本未定义这些属性，不支持这些实体。

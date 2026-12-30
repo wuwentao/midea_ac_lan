@@ -44,15 +44,15 @@ No default entity
 | time.{DEVICEID}\_appointment_finish           | time          | Finish time (sets reservation) |
 | button.{DEVICEID}\_cancel_appointment         | button        | Cancel reservation             |
 | binary_sensor.{DEVICEID}\_appointment         | binary_sensor | Reservation                    |
-| sensor.{DEVICEID}\_dryer                      | sensor        | Drying level (v41)             |
-| sensor.{DEVICEID}\_soak_count                 | sensor        | Soak count (v41)               |
-| sensor.{DEVICEID}\_appointment_time           | sensor        | Delay start time (v41)         |
-| sensor.{DEVICEID}\_error_code                 | sensor        | Error code (v41)               |
+| sensor.{DEVICEID}\_dryer                      | sensor        | Drying level (v41/v66)         |
+| sensor.{DEVICEID}\_soak_count                 | sensor        | Soak count (v41/v66)           |
+| sensor.{DEVICEID}\_appointment_time           | sensor        | Delay start time (v41/v66)     |
+| sensor.{DEVICEID}\_error_code                 | sensor        | Error code (v41/v66)           |
 | sensor.{DEVICEID}\_water_consumption          | sensor        | Last cycle water (v41, raw)    |
 | sensor.{DEVICEID}\_power_consumption          | sensor        | Last cycle power (v41, raw)    |
 | sensor.{DEVICEID}\_wash_count                 | sensor        | Wash count (v41)               |
 | binary_sensor.{DEVICEID}\_speedy              | binary_sensor | Speedy (v41)                   |
-| binary_sensor.{DEVICEID}\_lock                | binary_sensor | Child lock (v41)               |
+| binary_sensor.{DEVICEID}\_lock                | binary_sensor | Child lock (v41/v66)           |
 | binary_sensor.{DEVICEID}\_beforehand_wash     | binary_sensor | Pre-wash (v41)                 |
 | binary_sensor.{DEVICEID}\_steam_wash          | binary_sensor | Steam wash (v41)               |
 | binary_sensor.{DEVICEID}\_add_rinse           | binary_sensor | Extra rinse (v41)              |
@@ -151,9 +151,15 @@ When daylight saving time ends, repeated local times select the earliest valid f
 
 The Meiju protocol `T_0000_DB_12376_2023092001.lua` identifies this model
 as v66. Standby controls require a matching model or SN8 and subtype.
-The three v41 models below remain read-only.
+The three read-only v41 models below retain their restrictions.
 
-Enable the additional entities in **CONFIGURE**. The program selector offers
+You can enable the four additional selects in **CONFIGURE** before the first
+report. Each becomes usable in editable standby when the current program
+reports a value and offers choices. The TD100 reports drying level, soak
+count, delay start time, error code and child lock. It does not expose
+last-cycle water or power consumption or the wash count.
+
+The program selector offers
 32 cycles and 18 air-wash variants. Each variant uses the washer's local
 two-part program selector. A program change can reset the other settings.
 Wait for the washer to report the new program before setting parameters.
@@ -198,7 +204,11 @@ Model `38131780 / subtype 13914` (MD10L7PRO washer-dryer) is the third device
 using this profile, as added by
 [`midea-lan` PR #274](https://github.com/wuwentao/midea-lan/pull/274).
 
-All three v41 models expose the read-only status fields of
+Model `38124206 / subtype 0` (MF200DWB) also uses v41 status decoding and
+retains power and start/pause controls through
+[`midea-lan` PR #404](https://github.com/wuwentao/midea-lan/pull/404).
+
+All four v41 models expose the read-only status fields of
 `T_0000_DB_41.lua`, marked "(v41)" in the table above: drying level, soak
 count, delay start minutes, error code, and the speedy, child lock, pre-wash,
 steam wash, extra rinse, fresh air (`wind_dispel`) and remote control flags.
@@ -207,6 +217,8 @@ These fields are decoded by
 The end-of-cycle report adds the water and power consumption of the last
 cycle as raw counters; the Lua file defines no unit for them. It also carries
 the appliance wash count (read by the official app plugin, not the Lua file).
-Enable these entities in **CONFIGURE**. The `midea-lan` version pinned by this
+You can enable these three counters in **CONFIGURE** before the first cycle
+ends. Without a saved value to restore, each remains unknown until its first
+cycle-end report. The `midea-lan` version pinned by this
 integration is required; older releases do not define these attributes and are
 not supported for these entities.

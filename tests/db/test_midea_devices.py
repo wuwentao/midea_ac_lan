@@ -1,4 +1,4 @@
-"""Tests for DB v41 device registry entries."""
+"""Tests for DB entity capabilities and service values."""
 
 import json
 from pathlib import Path
@@ -9,12 +9,27 @@ from unittest.mock import Mock
 import pytest
 import voluptuous as vol
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
-from homeassistant.const import Platform, UnitOfTime
-from midealan.const import DeviceType
+from homeassistant.const import (
+    CONF_DEVICE_ID,
+    CONF_SENSORS,
+    CONF_SWITCHES,
+    CONF_TYPE,
+    Platform,
+    UnitOfTime,
+)
+from midealan.const import DeviceType, ProtocolVersion
 from midealan.devices.db import DeviceAttributes as DBAttributes
+from midealan.devices.db import MideaDBDevice
 
 from custom_components import midea_ac_lan
-from custom_components.midea_ac_lan.const import DEVICES, DOMAIN
+from custom_components.midea_ac_lan import sensor
+from custom_components.midea_ac_lan.config_flow import MideaLanOptionsFlowHandler
+from custom_components.midea_ac_lan.const import (
+    CONF_MODEL,
+    CONF_SUBTYPE,
+    DEVICES,
+    DOMAIN,
+)
 from custom_components.midea_ac_lan.midea_devices import MIDEA_DEVICES
 from custom_components.midea_ac_lan.select import async_setup_entry
 from tests.helpers import DeviceFactory, setup_context
@@ -22,6 +37,13 @@ from tests.helpers import DeviceFactory, setup_context
 TRANSLATIONS_DIR = (
     Path(__file__).parents[2] / "custom_components" / "midea_ac_lan" / "translations"
 )
+CYCLE_COUNTERS = {"water_consumption", "power_consumption", "wash_count"}
+TD100_SELECTS = {
+    "fresh_air_time",
+    "softener_control",
+    "drying_control",
+    "stain_control",
+}
 SENSOR_ATTRIBUTES = {
     DBAttributes.dryer,
     DBAttributes.soak_count,
@@ -158,6 +180,80 @@ def test_v41_translations_are_complete_and_localized() -> None:
         )
 
 
+@pytest.mark.parametrize(
+    ("model", "subtype", "profile"),
+    [
+        ("38132386", 0, "v41"),
+        ("38123703", 16695, "v41"),
+        ("38131780", 13914, "v41"),
+        ("38124206", 0, "v41"),
+        ("38124205", 298, "basic"),
+        ("38131140", 13145, "v33"),
+        ("38130798", 12376, "v66"),
+    ],
+)
+async def test_db_entities_before_first_report(
+    model: str,
+    subtype: int,
+    profile: str,
+) -> None:
+    """Check SDK capability keys, options and opted-in setup before any reply."""
+    device = MideaDBDevice(
+        name="Washer",
+        device_id=1,
+        ip_address="192.0.2.1",
+        port=6444,
+        token="",
+        key="",
+        device_protocol=ProtocolVersion.V1,
+        model=model,
+        subtype=subtype,
+        customize="",
+    )
+    counters = CYCLE_COUNTERS if profile == "v41" else set()
+    controls = TD100_SELECTS if profile == "v66" else set()
+    assert device.attributes.keys() & CYCLE_COUNTERS == counters
+    assert device.attributes.keys() & TD100_SELECTS == controls
+    assert all(device.get_attribute(key) is None for key in counters | controls)
+    assert ("dryer" in device.attributes) == (profile in {"v41", "v66"})
+
+    hass = SimpleNamespace(data={DOMAIN: {DEVICES: {device.device_id: device}}})
+    entry = SimpleNamespace(
+        data={
+            CONF_DEVICE_ID: device.device_id,
+            CONF_TYPE: DeviceType.DB,
+            CONF_MODEL: model,
+            CONF_SUBTYPE: subtype,
+        },
+        options={},
+    )
+    handler = MideaLanOptionsFlowHandler(entry)
+    handler.hass = hass
+    form = await handler.async_step_init()
+    fields = form["data_schema"].schema
+    assert CYCLE_COUNTERS.intersection(fields[CONF_SENSORS].options) == counters
+    switches = fields[CONF_SWITCHES].options
+    assert TD100_SELECTS.intersection(switches) == controls
+    assert ("program_control" in switches) == (profile in {"v33", "v66"})
+    assert ("appointment_finish" in switches) == (profile == "v33")
+
+    # Saved selections cannot create unsupported entities on another profile.
+    entry.options = {
+        CONF_SENSORS: list(CYCLE_COUNTERS),
+        CONF_SWITCHES: list(TD100_SELECTS),
+    }
+    add = Mock()
+    await sensor.async_setup_entry(hass, entry, add)
+    sensors = add.call_args.args[0]
+    assert {entity._attribute_key for entity in sensors} == counters
+    assert all(isinstance(entity, sensor.MideaLastValueSensor) for entity in sensors)
+    await async_setup_entry(hass, entry, add)
+    selects = add.call_args.args[0]
+    assert {entity._attribute_key for entity in selects} == controls
+    device.set_available(True)
+    assert all(not entity.available for entity in selects)
+
+
 async def test_td100_selects_require_their_own_capabilities(
     device_factory: DeviceFactory,
 ) -> None:
@@ -181,7 +277,8 @@ async def test_td100_selects_require_their_own_capabilities(
     await async_setup_entry(hass, entry, add)
     add.assert_called_once_with([])
     attrs.update(values)
-    device.get_parameter_options.side_effect = lambda key: [values[key]]
+    options = {key: [value] for key, value in values.items()}
+    device.get_parameter_options.side_effect = options.get
     await async_setup_entry(hass, entry, add)
     entities = add.call_args.args[0]
     assert len(entities) == len(values)
@@ -191,24 +288,22 @@ async def test_td100_selects_require_their_own_capabilities(
         assert entity.current_option == values[key]
         entity.select_option(values[key])
         device.set_attribute.assert_called_with(key, values[key])
+        # A stale program report can carry a value but no valid choices.
+        options[key] = []
+        assert not entity.available
+        options[key] = [values[key]]
         attrs[key] = None
         assert not entity.available
 
 
 def test_td100_control_translations() -> None:
     """Keep model-specific selector names and options aligned across locales."""
-    selectors = (
-        "fresh_air_time",
-        "softener_control",
-        "drying_control",
-        "stain_control",
-    )
     reference = json.loads((TRANSLATIONS_DIR / "en.json").read_text(encoding="utf-8"))[
         "entity"
     ]["select"]
     for path in TRANSLATIONS_DIR.glob("*.json"):
         labels = json.loads(path.read_text(encoding="utf-8"))["entity"]["select"]
-        for key in selectors:
+        for key in TD100_SELECTS:
             assert labels[key]["name"].strip(), (path, key)
             assert (
                 labels[key].get("state", {}).keys()
