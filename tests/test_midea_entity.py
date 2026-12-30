@@ -92,6 +92,29 @@ def test_capability_only_updates_publish_both_transitions(
         assert entity.available == available
 
 
+def test_device_property_updates_refresh_optional_entity() -> None:
+    """Refresh Fresh Air availability when B1 evidence appears."""
+    config = MIDEA_DEVICES[0xAC]["entities"]["fresh_air_mode"]
+    device = Mock()
+    device.device_type = 0xAC
+    device.device_id = 1
+    device.name = "Fresh Air availability test"
+    device.available = True
+    device.supports_fresh_air = False
+    device.get_attribute.return_value = "off"
+    entity = MideaSelect(device, "fresh_air_mode")
+    entity.hass = Mock()
+    entity.platform = Mock()
+
+    assert not entity.available
+    device.supports_fresh_air = True
+    with patch.object(entity, "schedule_update_if_running") as refresh:
+        entity.update_state({"fresh_air_1": b"\x01"})
+    refresh.assert_called_once_with()
+    assert entity.available
+    assert "fresh_air_1" in config["availability_update_attributes"]
+
+
 def test_mapped_report_updates_preserve_separate_write_attribute() -> None:
     """Refresh the oven door select from its reported boolean state."""
     attributes = {"door_open": False}
