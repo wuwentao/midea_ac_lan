@@ -265,6 +265,11 @@ class MideaACFreshAirFan(MideaFan):
         return bool(getattr(self._device, "supports_fresh_air", True))
 
     @property
+    def _fresh_air_control_available(self) -> bool:
+        """Whether support and the required control state are both confirmed."""
+        return self._fresh_air_supported and self._required_attribute_available()
+
+    @property
     def available(self) -> bool:
         """Whether the appliance and its Fresh Air control are available."""
         return super().available and self._fresh_air_supported
@@ -272,7 +277,7 @@ class MideaACFreshAirFan(MideaFan):
     @property
     def preset_modes(self) -> list[str] | None:
         """Midea AC Fan preset modes."""
-        if not self._fresh_air_supported:
+        if not self._fresh_air_control_available:
             return []
         if self._is_exhaust:
             return cast(
@@ -308,7 +313,7 @@ class MideaACFreshAirFan(MideaFan):
         **kwargs: Any,  # ruff:ignore[any-type, unused-method-argument]
     ) -> None:
         """Midea AC Fan tun on."""
-        if not self._fresh_air_supported:
+        if not self._fresh_air_control_available:
             return
         if preset_mode is not None:
             self.set_preset_mode(preset_mode)
@@ -325,7 +330,7 @@ class MideaACFreshAirFan(MideaFan):
 
     def turn_off(self, **kwargs: Any) -> None:  # ruff:ignore[any-type, unused-method-argument]
         """Midea AC Fan turn off."""
-        if not self._fresh_air_supported:
+        if not self._fresh_air_control_available:
             return
         attribute = (
             FRESH_AIR_EXHAUST_POWER
@@ -336,7 +341,7 @@ class MideaACFreshAirFan(MideaFan):
 
     def set_percentage(self, percentage: int) -> None:
         """Midea AC Fan set percentage."""
-        if not self._fresh_air_supported:
+        if not self._fresh_air_control_available:
             return
         if not 0 <= percentage <= 100:
             _LOGGER.debug(
@@ -357,7 +362,7 @@ class MideaACFreshAirFan(MideaFan):
 
     def set_preset_mode(self, preset_mode: str) -> None:
         """Midea AC Fan set preset mode."""
-        if not self._fresh_air_supported:
+        if not self._fresh_air_control_available:
             return
         if preset_mode not in (self.preset_modes or []):
             _LOGGER.debug("Ignoring unsupported Fresh Air preset: %s", preset_mode)
