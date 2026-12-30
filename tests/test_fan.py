@@ -257,6 +257,28 @@ def test_fresh_air_fan(
     ]
 
 
+def test_fresh_air_fan_is_hidden_and_write_guarded_without_support(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Do not expose or send optional Fresh Air commands without support."""
+    install_config({"fresh_air": {"type": Platform.FAN}}, DeviceType.AC)
+    device, _ = device_factory(device_type=DeviceType.AC)
+    device.available = True
+    device.supports_fresh_air = False
+    fan = MideaACFreshAirFan(device, "fresh_air")
+
+    assert not fan.available
+    assert fan.preset_modes == []
+    fan.turn_on(preset_mode="high")
+    fan.turn_on(percentage=80)
+    fan.turn_on()
+    fan.turn_off()
+    fan.set_percentage(40)
+    fan.set_preset_mode("low")
+    device.set_attribute.assert_not_called()
+
+
 def test_fresh_air_exhaust_missing_presets(
     device_factory: DeviceFactory,
     install_config: InstallConfig,
