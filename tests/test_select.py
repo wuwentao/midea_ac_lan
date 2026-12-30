@@ -318,7 +318,6 @@ def test_optional_select_requires_reported_b5_capability(
     device.set_attribute.assert_called_once_with("aux_heat_mode", "aux_only")
 
 
-
 def test_select_write_waits_for_required_attribute_report(
     device_factory: DeviceFactory,
     install_config: InstallConfig,
