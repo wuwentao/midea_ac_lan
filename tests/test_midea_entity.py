@@ -137,3 +137,46 @@ def test_capability_updates_keep_shutdown_guard(
     with patch.object(entity, "schedule_update_ha_state") as refresh:
         entity.update_state({capability: False})
     refresh.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    ("entity_key", "capability"),
+    [
+        ("screen_display", "display_control"),
+        ("screen_display_alternate", "display_control"),
+        ("sound", "sound"),
+    ],
+)
+def test_ac_optional_controls_follow_reported_capabilities(
+    entity_key: str,
+    capability: str,
+) -> None:
+    """Hide AC controls until B5 confirms the corresponding hardware feature."""
+    device = Mock()
+    device.device_type = 0xAC
+    device.device_id = 1
+    device.name = "AC capability test"
+    device.available = True
+    device.capabilities = {}
+    device.get_attribute.return_value = None
+    entity = MideaSwitch(device, entity_key)
+
+    assert not entity.available
+
+    device.capabilities = {capability: True}
+    with patch.object(entity, "schedule_update_if_running") as refresh:
+        entity.update_state({"capabilities": device.capabilities})
+    refresh.assert_called_once_with()
+    assert entity.available
+
+    device.capabilities = {capability: False}
+    with patch.object(entity, "schedule_update_if_running") as refresh:
+        entity.update_state({"capabilities": device.capabilities})
+    refresh.assert_called_once_with()
+    assert not entity.available
+
+
+def test_ac_prompt_tone_is_not_misclassified_as_b5_capability() -> None:
+    """Prompt Tone is a locally retained setting, not a B5-advertised feature."""
+    config = MIDEA_DEVICES[0xAC]["entities"]["prompt_tone"]
+    assert "required_capability" not in config
