@@ -794,10 +794,10 @@ def test_ac_fan_mode_thresholds(
     [
         ("invalid", DEFAULT_FAN_MODES),
         ({}, DEFAULT_FAN_MODES),
-        ({"fan_speeds": "invalid"}, DEFAULT_FAN_MODES),
+        ({"fan_speeds": "invalid"}, []),
         ({"fan_speeds": ["custom"]}, DEFAULT_FAN_MODES),
         ({"fan_speeds": ["low", "auto"]}, [FAN_LOW, FAN_AUTO]),
-        ({"fan_speeds": []}, DEFAULT_FAN_MODES),
+        ({"fan_speeds": []}, []),
     ],
 )
 def test_ac_fan_modes_from_capabilities(
@@ -806,7 +806,7 @@ def test_ac_fan_modes_from_capabilities(
     device_factory: DeviceFactory,
     install_config: InstallConfig,
 ) -> None:
-    """Map B5 fan profiles and fall back for unusable profiles."""
+    """Map B5 fan profiles; fall back only when no profile was reported."""
     entity, _, _ = make_ac(
         device_factory,
         install_config,
@@ -814,6 +814,23 @@ def test_ac_fan_modes_from_capabilities(
     )
     assert entity.fan_modes == expected
 
+
+
+
+def test_ac_empty_reported_fan_modes_block_direct_writes(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """An explicit empty B5 fan profile must not enable unsupported writes."""
+    entity, device, _ = make_ac(
+        device_factory,
+        install_config,
+        capabilities={"fan_speeds": []},
+    )
+
+    assert entity.fan_modes == []
+    entity.set_fan_mode(FAN_HIGH)
+    device.set_attribute.assert_not_called()
 
 def test_ac_fan_mode_fallbacks(
     device_factory: DeviceFactory,
