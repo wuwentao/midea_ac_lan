@@ -7,15 +7,28 @@
       "device_exist": "此家電已設定完成",
       "config_incorrect": "設定內容不正確",
       "connect_error": "無法連線到家電",
-      "invalid_token": "Token 或 Key 格式不正確"
+      "invalid_token": "Token 或 Key 格式不正確",
+      "cannot_connect": "無法連線至雲端。"
     },
     "step": {
       "user": {
         "data": {
-          "way": "新增家電中"
+          "action": "操作"
         },
-        "description": "選擇新增家電的方式",
-        "title": "新增家電"
+        "title": "Midea AC LAN"
+      },
+      "cloud_account": {
+        "data": {
+          "server": "伺服器",
+          "account": "帳號",
+          "password": "密碼"
+        },
+        "description": "所有裝置共用此帳號。登入驗證成功後才會儲存新的登入資訊。",
+        "title": "設定雲端帳號"
+      },
+      "remove_account": {
+        "description": "要從 Home Assistant 移除已儲存的登入資訊嗎？雲端控制和用量報告將停用，裝置和本機金鑰會保留。",
+        "title": "移除已儲存的雲端帳號"
       },
       "login": {
         "data": {
@@ -59,6 +72,12 @@
         "description": "家電設定",
         "title": "新家電"
       }
+    },
+    "abort": {
+      "account_saved": "雲端帳號已驗證並儲存。",
+      "account_removed": "已移除儲存的雲端帳號。",
+      "account_storage_error": "無法變更帳號檔案，請檢查檔案權限。",
+      "account_reload_failed": "雲端帳號已變更，部分裝置未能重新載入。請在 Home Assistant 中重新載入對應的設定項目。"
     }
   },
   "entity": {
@@ -5254,6 +5273,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "登入失敗，帳號或密碼錯誤",
+      "cannot_connect": "無法連線至雲端。",
+      "config_incorrect": "設定內容不正確",
+      "account_storage_error": "無法變更帳號檔案，請檢查檔案權限。"
+    },
     "step": {
       "init": {
         "data": {
@@ -5309,6 +5334,18 @@
           "name": "指令內容",
           "description": "指令內容（不含 MSmart 協定標頭與結尾校驗碼）"
         }
+      }
+    }
+  },
+  "selector": {
+    "action": {
+      "options": {
+        "discovery": "自動探索裝置",
+        "manually": "手動設定裝置",
+        "list": "列出所有裝置",
+        "cache": "僅清除登入快取",
+        "cloud_account": "設定雲端帳號",
+        "remove_account": "移除已儲存的雲端帳號"
       }
     }
   }

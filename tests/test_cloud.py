@@ -20,6 +20,7 @@ from custom_components.midea_ac_lan.cloud import (
     create_cloud_report_coordinator,
     lift_account_credentials,
     load_account_credentials,
+    remove_account_credentials,
     resolve_cloud_credentials,
     save_account_credentials,
 )
@@ -257,6 +258,17 @@ def test_load_account_credentials_unparsable(tmp_path: Path) -> None:
     record.parent.mkdir(parents=True, exist_ok=True)
     record.write_text("{ not valid json", encoding="utf-8")
     assert load_account_credentials(hass) == {}
+
+
+def test_removal_prevents_late_migration(tmp_path: Path) -> None:
+    """Even after restart, legacy options cannot seed a removed account."""
+    remove_account_credentials(_storage_hass(tmp_path))
+    hass = _storage_hass(tmp_path)
+    entry = Mock(
+        options={CONF_ACCOUNT: "old@example.invalid", CONF_PASSWORD: "example"},
+    )
+    assert lift_account_credentials(hass, entry) == {}
+    assert load_account_credentials(hass) == {"removed": True}
 
 
 def test_lift_account_credentials_prefers_existing_store(tmp_path: Path) -> None:

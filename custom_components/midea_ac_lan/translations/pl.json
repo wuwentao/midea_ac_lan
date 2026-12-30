@@ -7,15 +7,28 @@
       "device_exist": "Urządzenie jest już skonfigurowane",
       "config_incorrect": "Konfiguracja jest nieprawidłowa",
       "connect_error": "Nie można połączyć się z urządzeniem",
-      "invalid_token": "Token lub Key w nieprawidłowym formacie"
+      "invalid_token": "Token lub Key w nieprawidłowym formacie",
+      "cannot_connect": "Nie udało się połączyć z chmurą."
     },
     "step": {
       "user": {
         "data": {
-          "way": "Dodawanie urządzeń"
+          "action": "Działanie"
         },
-        "description": "Wybierz sposób dodania urządzenia",
-        "title": "Dodaj nowe urządzenie"
+        "title": "Midea AC LAN"
+      },
+      "cloud_account": {
+        "data": {
+          "server": "Serwer",
+          "account": "Konto",
+          "password": "Hasło"
+        },
+        "description": "Wszystkie urządzenia korzystają z tego konta. Nowe dane zostaną zapisane dopiero po pomyślnym zalogowaniu.",
+        "title": "Skonfiguruj konto w chmurze"
+      },
+      "remove_account": {
+        "description": "Usunąć dane logowania z Home Assistant? Sterowanie w chmurze i raporty przestaną działać. Urządzenia i klucze lokalne zostaną zachowane.",
+        "title": "Usuń zapisane konto w chmurze"
       },
       "login": {
         "data": {
@@ -59,6 +72,12 @@
         "description": "Konfiguracja urządzenia",
         "title": "Nowe urządzenie"
       }
+    },
+    "abort": {
+      "account_saved": "Konto w chmurze zostało zweryfikowane i zapisane.",
+      "account_removed": "Usunięto zapisane konto w chmurze.",
+      "account_storage_error": "Nie można zmienić pliku konta. Sprawdź uprawnienia.",
+      "account_reload_failed": "Konto zmieniono. Nie udało się ponownie wczytać niektórych urządzeń. Wczytaj ich wpisy ponownie w Home Assistant."
     }
   },
   "entity": {
@@ -5254,6 +5273,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "Logowanie nie powiodło się, nieprawidłowe konto lub hasło",
+      "cannot_connect": "Nie udało się połączyć z chmurą.",
+      "config_incorrect": "Konfiguracja jest nieprawidłowa",
+      "account_storage_error": "Nie można zmienić pliku konta. Sprawdź uprawnienia."
+    },
     "step": {
       "init": {
         "data": {
@@ -5309,6 +5334,18 @@
           "name": "Treść polecenia",
           "description": "Treść polecenia (bez nagłówka protokołu MSmart i sumy kontrolnej na końcu)"
         }
+      }
+    }
+  },
+  "selector": {
+    "action": {
+      "options": {
+        "discovery": "Wykryj automatycznie",
+        "manually": "Skonfiguruj ręcznie",
+        "list": "Wyświetl urządzenia",
+        "cache": "Wyczyść tylko pamięć podręczną logowania",
+        "cloud_account": "Skonfiguruj konto w chmurze",
+        "remove_account": "Usuń zapisane konto w chmurze"
       }
     }
   }

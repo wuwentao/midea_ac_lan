@@ -7,15 +7,28 @@
       "device_exist": "이미 구성된 기기입니다",
       "config_incorrect": "구성이 올바르지 않습니다",
       "connect_error": "기기에 연결할 수 없습니다",
-      "invalid_token": "Token 또는 Key 형식이 올바르지 않습니다"
+      "invalid_token": "Token 또는 Key 형식이 올바르지 않습니다",
+      "cannot_connect": "클라우드에 연결할 수 없습니다."
     },
     "step": {
       "user": {
         "data": {
-          "way": "기기 추가 중"
+          "action": "작업"
         },
-        "description": "기기를 추가할 방법을 선택하세요",
-        "title": "새 기기 추가"
+        "title": "Midea AC LAN"
+      },
+      "cloud_account": {
+        "data": {
+          "server": "서버",
+          "account": "계정",
+          "password": "비밀번호"
+        },
+        "description": "모든 기기가 이 계정을 공유합니다. 로그인에 성공한 후에만 새 인증 정보를 저장합니다.",
+        "title": "클라우드 계정 설정"
+      },
+      "remove_account": {
+        "description": "Home Assistant에서 로그인 정보를 삭제할까요? 클라우드 제어와 보고서가 중지됩니다. 기기와 로컬 키는 유지됩니다.",
+        "title": "저장된 클라우드 계정 삭제"
       },
       "login": {
         "data": {
@@ -59,6 +72,12 @@
         "description": "기기 구성",
         "title": "새 기기"
       }
+    },
+    "abort": {
+      "account_saved": "클라우드 계정을 확인하고 저장했습니다.",
+      "account_removed": "저장된 클라우드 계정을 삭제했습니다.",
+      "account_storage_error": "계정 파일을 변경할 수 없습니다. 권한을 확인하세요.",
+      "account_reload_failed": "계정이 변경되었지만 일부 기기를 다시 불러오지 못했습니다. Home Assistant에서 해당 항목을 다시 불러오세요."
     }
   },
   "entity": {
@@ -5254,6 +5273,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "로그인하지 못했습니다. 계정 또는 비밀번호가 올바르지 않습니다",
+      "cannot_connect": "클라우드에 연결할 수 없습니다.",
+      "config_incorrect": "구성이 올바르지 않습니다",
+      "account_storage_error": "계정 파일을 변경할 수 없습니다. 권한을 확인하세요."
+    },
     "step": {
       "init": {
         "data": {
@@ -5309,6 +5334,18 @@
           "name": "명령 본문",
           "description": "명령 본문 (MSmart 프로토콜 헤더와 끝의 체크섬 제외)"
         }
+      }
+    }
+  },
+  "selector": {
+    "action": {
+      "options": {
+        "discovery": "자동 검색",
+        "manually": "수동 설정",
+        "list": "기기 목록 보기",
+        "cache": "로그인 캐시만 지우기",
+        "cloud_account": "클라우드 계정 설정",
+        "remove_account": "저장된 클라우드 계정 삭제"
       }
     }
   }

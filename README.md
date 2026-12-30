@@ -35,13 +35,18 @@ English | [简体中文](README_hans.md) | [繁體中文](README_hant.md) | [Dis
 - [11. Sponsor this project](#11-sponsor-this-project)
 - [12. Statistics](#12-statistics)
 
-Control your Midea M-Smart appliances over the local network.
+Control your Midea M-Smart appliances over the LAN or Cloud.
 
 - Discover and configure appliances from the Home Assistant UI.
 - Create extra sensors and switches for appliance control.
-- Keep a long-lived TCP connection to synchronize appliance status in real time.
+- For LAN devices, keep a TCP connection open to synchronize status in real time.
+- For cloud-only appliances, check status and send commands through Midea Cloud, just as you would in SmartHome or 美的美居.
 
-> `midea_ac_lan` requires only a LAN connection for normal appliance control; it does not use the cloud for routine commands or status updates. However, the appliance's built-in Wi-Fi module is designed to maintain a connection to Midea Cloud after joining a Wi-Fi network. If Internet access is blocked, the module will repeatedly restart and probe for connectivity until it can reach Midea Cloud. This behavior comes from the appliance's Wi-Fi hardware/firmware design; it is not a cloud requirement of this integration.
+> **Wi-Fi module behavior** — On appliances that support LAN control, `midea_ac_lan` sends commands and reads status locally. Once connected to Wi-Fi, the appliance’s built-in Wi-Fi module still tries to reach Midea Cloud. If you block Internet access, the module may restart about every 3 minutes and check again until it can reach Midea Cloud. This retry cycle is part of the module’s hardware and firmware design and is independent of the integration’s cloud control setting.
+
+> ✨ **New in v2026.12.0 — Experimental cloud control**
+>
+> `midea_ac_lan` **prefers LAN control** whenever the firmware supports it. Some newer TLS devices (`udp_version >= 4`) only support cloud control. You can discover and add them as usual, then enable **Cloud control** in the device settings (off by default). All status queries and commands for these devices then go through Midea Cloud. **The integration cannot enable LAN control if the firmware does not support it.**
 
 ⭐If this component is helpful for you, please star it, it encourages me a lot.
 
@@ -303,9 +308,19 @@ When enabled, the integration sends commands and reads status through your Midea
 
 > ❗ Cloud control depends on Midea Cloud and your Internet connection, so it is slower and less reliable than LAN control. Enable it only for appliances that cannot be controlled over the LAN.
 
-**One Midea account per installation.** The cloud account (account, password, and cloud/server) is stored once per installation in `.storage/midea_ac_lan/account.json` and shared by every appliance that uses a cloud feature — cloud control and the optional cloud usage sensors (E1 filter wash time, E3 daily report). Enter or update it from any device's options and it prefills for every other device. This replaces the earlier per-device cloud account that was kept in each appliance's options.
+**One Midea account per installation.** Cloud control and optional usage sensors (E1 filter wash time and E3 daily reports) share the credentials in `.storage/midea_ac_lan/account.json`. Protect this file and its backups. It contains the password in plain text.
 
-**Upgrading from an earlier version.** Most users need to do nothing. On upgrade, a cloud account already saved in a device's options is migrated automatically into the shared `account.json` and removed from the per-device options. If different appliances previously used different cloud accounts, only the first migrated account is kept; re-enter the account you want from any device's options.
+In **Settings → Devices & services → Midea AC LAN**, start adding an entry. You can manage the account even if every appliance is already configured.
+
+- **Set cloud account** lets you choose the server and enter the account and password. Home Assistant saves the credentials only after a successful login. A failed login leaves the previous credentials in place. Change the password itself in the official app.
+- **Remove saved cloud account** asks for confirmation. It removes the shared login from Home Assistant and clears cached sessions. Cloud control and reports stop. Appliance entries, local keys and entity IDs are preserved.
+- **Clear login cache only** clears the temporary login used for discovery. The saved account remains available.
+
+Saving or removing the account reloads only active entries using cloud control or reports. LAN-only appliances stay connected. Device options that offer cloud settings leave the password blank. Leave it blank to keep the saved login. A new password is verified with the selected cloud before replacing the shared login.
+
+After removal, `account.json` contains only a removal marker so a later upgrade cannot restore old credentials. If an appliance is still starting, Home Assistant reloads it after setup and logs any failure. Reload the affected entry manually if this happens.
+
+**Upgrading from an earlier version.** Home Assistant migrates the first account saved in an appliance's options to the shared file and removes the per-device credentials. If you previously used several accounts, choose **Set cloud account** to select the one to use.
 
 ## 9. Debug and Test
 

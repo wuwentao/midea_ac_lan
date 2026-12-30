@@ -60,6 +60,11 @@ def filter_appliance(
     with (
         patch("custom_components.midea_ac_lan.ALL_PLATFORM", [Platform.SENSOR]),
         patch("custom_components.midea_ac_lan.cloud.async_get_clientsession"),
+        patch("custom_components.midea_ac_lan.config_flow.async_get_clientsession"),
+        patch(
+            "custom_components.midea_ac_lan.config_flow.get_midea_cloud",
+            return_value=Mock(login=AsyncMock(return_value=True)),
+        ),
     ):
         yield
 

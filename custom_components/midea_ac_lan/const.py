@@ -42,6 +42,14 @@ STORAGE_PATH = f".storage/{DOMAIN}"
 # TLS cloud control), so the account/password/server live in a single file
 # rather than being duplicated into each device's entry options.
 ACCOUNT_STORE_FILE = "account.json"
+# Serialize account file operations with publication to the per-install cache.
+CLOUD_ACCOUNT_LOCK = "cloud_account_lock"
+# Entries that already captured cloud clients, regardless of later option changes.
+CLOUD_CONSUMERS = "cloud_consumers"
+# HA finishes component setup after its initial entries report LOADED.
+SETUP_COMPLETE = "setup_complete"
+# Entries waiting to replace a client captured during setup.
+PENDING_CLOUD_RELOADS = "pending_cloud_reloads"
 # hass.data[DOMAIN] key holding the credentials loaded from ACCOUNT_STORE_FILE
 # at entry setup, so the on-loop report coordinators can read them without
 # blocking the event loop on file I/O.
