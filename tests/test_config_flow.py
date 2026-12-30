@@ -1671,6 +1671,48 @@ async def test_options_flow_abort_and_save() -> None:
     assert result["data"] == {CONF_REFRESH_INTERVAL: 30}
 
 
+@pytest.mark.parametrize(
+    ("model", "capabilities", "offered"),
+    [
+        ("other", None, False),
+        ("other", {}, False),
+        ("other", {"cool_power_saving": 1}, True),
+        ("22251649", {}, True),
+        ("22251649", {"cool_power_saving": 0}, False),
+    ],
+)
+async def test_cool_power_saving_options(
+    model: str,
+    capabilities: dict[str, int] | None,
+    offered: bool,
+) -> None:
+    """Offer Cool Power Saving only on supported ACs, even for stale selections."""
+    key = "cool_power_saving"
+    entry = SimpleNamespace(
+        data={
+            CONF_TYPE: DeviceType.AC,
+            CONF_DEVICE_ID: DEVICE_ID,
+            CONF_MODEL: model,
+            CONF_IP_ADDRESS: "192.0.2.1",
+        },
+        options={CONF_SWITCHES: [key]},
+    )
+    devices = {}
+    if capabilities is not None:
+        devices[DEVICE_ID] = SimpleNamespace(
+            model=model,
+            capabilities=capabilities,
+            attributes={},
+        )
+    handler = MideaLanOptionsFlowHandler(entry)
+    handler.hass = SimpleNamespace(data={DOMAIN: {DEVICES: devices}})
+    schema = await handler._options_schema()
+    assert (key in schema({})[CONF_SWITCHES]) is offered
+    if not offered:
+        with pytest.raises(vol.Invalid):
+            schema({CONF_SWITCHES: [key]})
+
+
 async def test_options_flow_schema(monkeypatch: pytest.MonkeyPatch) -> None:
     """Add filtered entity, cloud, and customize option fields."""
     entities = {

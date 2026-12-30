@@ -206,6 +206,7 @@
 | switch.{DEVICEID}\_dry                         | switch        | Dry                                       | 干燥                         |
 | switch.{DEVICEID}\_eco_mode                    | switch        | ECO Mode                                  | ECO模式                      |
 | switch.{DEVICEID}\_ieco                        | switch        | iECO                                      | iECO 节能                    |
+| switch.{DEVICEID}\_cool_power_saving           | switch        | Cool Power Saving (supported models only) | 酷省电（仅支持该功能的机型） |
 | switch.{DEVICEID}\_follow_me                   | switch        | Follow Me                                 | 随身感                       |
 | switch.{DEVICEID}\_indirect_wind               | switch        | Indirect Wind                             | 防直吹                       |
 | switch.{DEVICEID}\_natural_wind                | switch        | Natural Wind                              | 自然风                       |

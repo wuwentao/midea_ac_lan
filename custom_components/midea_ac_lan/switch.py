@@ -59,6 +59,8 @@ async def async_setup_entry(
             or (not config.get("default") and entity_key not in extra_switches)
         ):
             continue
+        # Device.open starts discovery asynchronously. Keep selected switches
+        # unavailable until MideaEntity sees their capability on a later update.
         required_attribute = config.get("required_attribute")
         if (
             required_attribute is not None

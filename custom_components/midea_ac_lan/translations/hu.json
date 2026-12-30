@@ -4988,6 +4988,9 @@
       "ieco": {
         "name": "iECO"
       },
+      "cool_power_saving": {
+        "name": "Energiatakarékos hűtés"
+      },
       "sound": {
         "name": "Sound"
       },

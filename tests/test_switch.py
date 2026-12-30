@@ -1,7 +1,7 @@
 """Tests for Midea switch entities."""
 
 from types import SimpleNamespace
-from unittest.mock import AsyncMock, Mock, call
+from unittest.mock import AsyncMock, Mock, call, patch
 
 import pytest
 from homeassistant.const import (
@@ -64,6 +64,34 @@ async def test_async_setup_entry_filters_entities(
         "default",
         "selected",
     ]
+
+
+async def test_cool_power_saving_capability(device_factory: DeviceFactory) -> None:
+    """Restore a selected switch before B5 and track later capability changes."""
+    key = ACAttributes.cool_power_saving
+    device, _ = device_factory(device_type=DeviceType.AC, attributes={key: False})
+    device.capabilities = {}
+    hass, entry, add_entities = setup_context(device, switches=[key])
+    await async_setup_entry(hass, entry, add_entities)
+    switch = next(
+        item for item in add_entities.call_args.args[0] if item._entity_key == key
+    )
+    switch.hass = hass
+    assert not switch.available
+    with patch.object(switch, "schedule_update_if_running") as refresh:
+        switch.update_state({"power": True})
+        refresh.assert_not_called()
+        device.capabilities[key] = 1
+        switch.update_state({"capabilities": device.capabilities})
+        refresh.assert_called_once_with()
+        assert switch.available
+        assert switch.is_on is False
+        switch.turn_on()
+        device.set_attribute.assert_called_once_with(attr=key, value=True)
+        device.capabilities[key] = 0
+        switch.update_state({"capabilities": device.capabilities})
+        assert refresh.call_count == 2
+        assert not switch.available
 
 
 async def test_async_setup_entry_uses_tea_bar_classes(

@@ -4345,6 +4345,8 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "name": "Cool Power Saving",
                 "icon": "mdi:leaf-circle-outline",
                 "available_capability": "cool_power_saving",
+                # Issue 687 confirms control even without a separate B5 flag.
+                "capability_fallback_models": ["22251649"],
             },
             ACAttributes.full_dust: {
                 "type": Platform.BINARY_SENSOR,

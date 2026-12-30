@@ -16,7 +16,7 @@ from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC, format
 from homeassistant.helpers.entity import Entity
 from midealan.device import MideaDevice
 
-from .const import DOMAIN
+from .const import DOMAIN, supports_capability
 from .midea_devices import MIDEA_DEVICES
 
 _LOGGER = logging.getLogger(__name__)
@@ -148,7 +148,10 @@ class MideaEntity(Entity):
     @property
     def available(self) -> bool:
         """Whether the entity is available."""
-        if not self._device.available:
+        if not self._device.available or not supports_capability(
+            self._device,
+            self._config,
+        ):
             return False
         state_attribute = self._config.get("available_attribute")
         if state_attribute and not self._device.get_attribute(state_attribute):
@@ -241,6 +244,9 @@ class MideaEntity(Entity):
             self._state_attribute_key not in status
             and "available" not in status
             and self._config.get("available_attribute") not in status
+            and not (
+                "capabilities" in status and self._config.get("available_capability")
+            )
         ):
             return
 

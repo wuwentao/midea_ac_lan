@@ -5025,6 +5025,9 @@
       "ieco": {
         "name": "iECO"
       },
+      "cool_power_saving": {
+        "name": "Refrigeració de baix consum"
+      },
       "sound": {
         "name": "So"
       },

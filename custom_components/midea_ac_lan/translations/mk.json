@@ -5025,6 +5025,9 @@
       "ieco": {
         "name": "iECO"
       },
+      "cool_power_saving": {
+        "name": "Штедливо ладење"
+      },
       "sound": {
         "name": "Звук"
       },

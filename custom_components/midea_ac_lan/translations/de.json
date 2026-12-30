@@ -4991,6 +4991,9 @@
       "ieco": {
         "name": "iECO"
       },
+      "cool_power_saving": {
+        "name": "Energiesparendes Kühlen"
+      },
       "sound": {
         "name": "Ton"
       },

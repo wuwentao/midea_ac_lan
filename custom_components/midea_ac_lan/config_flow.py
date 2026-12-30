@@ -115,6 +115,7 @@ from .const import (
     STORAGE_PATH,
     normalize_entity_options,
     normalize_manufacturer_code,
+    supports_capability,
     supports_device,
 )
 from .midea_devices import MIDEA_DEVICES
@@ -1791,6 +1792,8 @@ class MideaLanOptionsFlowHandler(OptionsFlow):
                 attribute_config,
                 self._config_entry.data.get(CONF_MANUFACTURER_CODE),
             ):
+                continue
+            if not supports_capability(device, attribute_config):
                 continue
             attribute_name = (
                 attribute if isinstance(attribute, str) else attribute.value

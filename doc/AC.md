@@ -225,6 +225,7 @@ Known settings:
 | switch.{DEVICEID}\_dry                         | switch        | Dry                                       |
 | switch.{DEVICEID}\_eco_mode                    | switch        | ECO Mode                                  |
 | switch.{DEVICEID}\_ieco                        | switch        | iECO                                      |
+| switch.{DEVICEID}\_cool_power_saving           | switch        | Cool Power Saving (supported models only) |
 | switch.{DEVICEID}\_follow_me                   | switch        | Follow Me                                 |
 | switch.{DEVICEID}\_indirect_wind               | switch        | Indirect Wind                             |
 | switch.{DEVICEID}\_natural_wind                | switch        | Natural Wind                              |
