@@ -815,8 +815,6 @@ def test_ac_fan_modes_from_capabilities(
     assert entity.fan_modes == expected
 
 
-
-
 def test_ac_empty_reported_fan_modes_block_direct_writes(
     device_factory: DeviceFactory,
     install_config: InstallConfig,
@@ -831,6 +829,7 @@ def test_ac_empty_reported_fan_modes_block_direct_writes(
     assert entity.fan_modes == []
     entity.set_fan_mode(FAN_HIGH)
     device.set_attribute.assert_not_called()
+
 
 def test_ac_fan_mode_fallbacks(
     device_factory: DeviceFactory,
