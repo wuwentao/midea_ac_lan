@@ -7,15 +7,28 @@
       "device_exist": "Aparatul este deja configurat",
       "config_incorrect": "Configurația este incorectă",
       "connect_error": "Nu se poate conecta la aparat",
-      "invalid_token": "Token sau Key într-un format incorect"
+      "invalid_token": "Token sau Key într-un format incorect",
+      "cannot_connect": "Conectarea la cloud a eșuat."
     },
     "step": {
       "user": {
         "data": {
-          "way": "Se adaugă aparate"
+          "action": "Acțiune"
         },
-        "description": "Alegeți modalitatea de a adăuga un aparat",
-        "title": "Adăugați un aparat nou"
+        "title": "Midea AC LAN"
+      },
+      "cloud_account": {
+        "data": {
+          "server": "Server",
+          "account": "Cont",
+          "password": "Parolă"
+        },
+        "description": "Toate dispozitivele folosesc acest cont. Datele noi se salvează numai după autentificarea reușită.",
+        "title": "Configurează contul cloud"
+      },
+      "remove_account": {
+        "description": "Elimini datele de autentificare din Home Assistant? Controlul prin cloud și rapoartele se vor opri. Dispozitivele și cheile locale se păstrează.",
+        "title": "Elimină contul cloud salvat"
       },
       "login": {
         "data": {
@@ -59,6 +72,12 @@
         "description": "Configurarea aparatului",
         "title": "Aparat nou"
       }
+    },
+    "abort": {
+      "account_saved": "Contul cloud a fost verificat și salvat.",
+      "account_removed": "Contul cloud salvat a fost eliminat.",
+      "account_storage_error": "Fișierul contului nu poate fi modificat. Verifică permisiunile.",
+      "account_reload_failed": "Contul a fost modificat. Unele dispozitive nu au putut fi reîncărcate. Reîncarcă intrările lor în Home Assistant."
     }
   },
   "entity": {
@@ -1261,6 +1280,12 @@
       },
       "target_temperature": {
         "name": "Temperatură țintă"
+      },
+      "main_light_brightness": {
+        "name": "Main Light Brightness"
+      },
+      "night_light_brightness": {
+        "name": "Night Light Brightness"
       }
     },
     "select": {
@@ -1757,6 +1782,42 @@
         "state": {
           "hot_drink": "Băutură fierbinte",
           "warm_drink": "Băutură caldă"
+        }
+      },
+      "top_compartment_program": {
+        "name": "Top Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "bottom_compartment_program": {
+        "name": "Bottom Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "top_compartment_power": {
+        "name": "Top Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
+        }
+      },
+      "bottom_compartment_power": {
+        "name": "Bottom Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
         }
       }
     },
@@ -5125,6 +5186,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "Autentificarea a eșuat, contul sau parola au fost greșite",
+      "cannot_connect": "Conectarea la cloud a eșuat.",
+      "config_incorrect": "Configurația este incorectă",
+      "account_storage_error": "Fișierul contului nu poate fi modificat. Verifică permisiunile."
+    },
     "step": {
       "init": {
         "data": {
@@ -5180,6 +5247,18 @@
           "name": "Corpul comenzii",
           "description": "Corpul comenzii, (fără a include antetul protocolului MSmart și suma de control de la final)"
         }
+      }
+    }
+  },
+  "selector": {
+    "action": {
+      "options": {
+        "discovery": "Detectează automat",
+        "manually": "Configurează manual",
+        "list": "Afișează dispozitivele",
+        "cache": "Șterge doar memoria cache de autentificare",
+        "cloud_account": "Configurează contul cloud",
+        "remove_account": "Elimină contul cloud salvat"
       }
     }
   }

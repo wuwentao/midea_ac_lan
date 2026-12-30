@@ -7,15 +7,28 @@
       "device_exist": "El electrodoméstico ya está configurado",
       "config_incorrect": "La configuración es incorrecta",
       "connect_error": "No se puede conectar con el electrodoméstico",
-      "invalid_token": "Identificador o clave en un formato incorrecto"
+      "invalid_token": "Identificador o clave en un formato incorrecto",
+      "cannot_connect": "No se pudo conectar a la nube."
     },
     "step": {
       "user": {
         "data": {
-          "way": "Añadir electrodomésticos"
+          "action": "Acción"
         },
-        "description": "Elija la forma de añadir un electrodoméstico",
-        "title": "Añadir nuevo electrodoméstico"
+        "title": "Midea AC LAN"
+      },
+      "cloud_account": {
+        "data": {
+          "server": "Servidor",
+          "account": "Cuenta",
+          "password": "Contraseña"
+        },
+        "description": "Todos los dispositivos comparten esta cuenta. Los datos se guardarán tras iniciar sesión correctamente.",
+        "title": "Configurar cuenta en la nube"
+      },
+      "remove_account": {
+        "description": "¿Quitar las credenciales de Home Assistant? Se desactivarán el control en la nube y los informes. Se conservarán los dispositivos y las claves locales.",
+        "title": "Quitar cuenta guardada en la nube"
       },
       "login": {
         "data": {
@@ -59,6 +72,12 @@
         "description": "Configuración del electrodoméstico",
         "title": "Nuevo electrodoméstico"
       }
+    },
+    "abort": {
+      "account_saved": "Cuenta en la nube verificada y guardada.",
+      "account_removed": "Se quitó la cuenta guardada.",
+      "account_storage_error": "No se pudo modificar el archivo de la cuenta. Comprueba los permisos.",
+      "account_reload_failed": "Cuenta modificada. No se pudieron recargar algunos dispositivos. Recarga sus entradas en Home Assistant."
     }
   },
   "entity": {
@@ -1245,6 +1264,12 @@
       },
       "target_temperature": {
         "name": "Temperatura objetivo"
+      },
+      "main_light_brightness": {
+        "name": "Main Light Brightness"
+      },
+      "night_light_brightness": {
+        "name": "Night Light Brightness"
       }
     },
     "select": {
@@ -1741,6 +1766,42 @@
         "state": {
           "hot_drink": "Bebida caliente",
           "warm_drink": "Bebida templada"
+        }
+      },
+      "top_compartment_program": {
+        "name": "Top Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "bottom_compartment_program": {
+        "name": "Bottom Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "top_compartment_power": {
+        "name": "Top Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
+        }
+      },
+      "bottom_compartment_power": {
+        "name": "Bottom Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
         }
       }
     },
@@ -5091,6 +5152,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "Fallo al iniciar sesión, la cuenta o la contraseña son incorrectas",
+      "cannot_connect": "No se pudo conectar a la nube.",
+      "config_incorrect": "La configuración es incorrecta",
+      "account_storage_error": "No se pudo modificar el archivo de la cuenta. Comprueba los permisos."
+    },
     "step": {
       "init": {
         "data": {
@@ -5146,6 +5213,18 @@
           "name": "Cuerpo del comando",
           "description": "El cuerpo del comando, (no incluye el encabezado del protocolo MSmart ni la suma de comprobación al final)"
         }
+      }
+    }
+  },
+  "selector": {
+    "action": {
+      "options": {
+        "discovery": "Detectar automáticamente",
+        "manually": "Configurar manualmente",
+        "list": "Listar dispositivos",
+        "cache": "Borrar solo la caché de inicio de sesión",
+        "cloud_account": "Configurar cuenta en la nube",
+        "remove_account": "Quitar cuenta guardada en la nube"
       }
     }
   }

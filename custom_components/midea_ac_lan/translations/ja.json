@@ -7,15 +7,28 @@
       "device_exist": "この機器はすでに設定されています",
       "config_incorrect": "設定が正しくありません",
       "connect_error": "機器に接続できません",
-      "invalid_token": "Token または Key の形式が正しくありません"
+      "invalid_token": "Token または Key の形式が正しくありません",
+      "cannot_connect": "クラウドに接続できません。"
     },
     "step": {
       "user": {
         "data": {
-          "way": "機器を追加"
+          "action": "操作"
         },
-        "description": "機器の追加方法を選択してください",
-        "title": "新しい機器を追加"
+        "title": "Midea AC LAN"
+      },
+      "cloud_account": {
+        "data": {
+          "server": "サーバー",
+          "account": "アカウント",
+          "password": "パスワード"
+        },
+        "description": "すべての機器でこのアカウントを共有します。ログインに成功した場合のみ、新しい認証情報を保存します。",
+        "title": "クラウドアカウントを設定"
+      },
+      "remove_account": {
+        "description": "Home Assistant から認証情報を削除しますか？クラウド制御とレポートが停止します。機器とローカルキーは保持されます。",
+        "title": "保存済みのクラウドアカウントを削除"
       },
       "login": {
         "data": {
@@ -59,6 +72,12 @@
         "description": "機器の設定",
         "title": "新しい機器"
       }
+    },
+    "abort": {
+      "account_saved": "クラウドアカウントを確認して保存しました。",
+      "account_removed": "保存済みのクラウドアカウントを削除しました。",
+      "account_storage_error": "アカウントファイルを変更できません。アクセス権を確認してください。",
+      "account_reload_failed": "アカウントを変更しました。一部の機器の再読み込みに失敗しました。Home Assistant で該当の設定を再読み込みしてください。"
     }
   },
   "entity": {
@@ -1261,6 +1280,12 @@
       },
       "target_temperature": {
         "name": "目標温度"
+      },
+      "main_light_brightness": {
+        "name": "Main Light Brightness"
+      },
+      "night_light_brightness": {
+        "name": "Night Light Brightness"
       }
     },
     "select": {
@@ -1757,6 +1782,42 @@
         "state": {
           "hot_drink": "ホットドリンク",
           "warm_drink": "温かい飲み物"
+        }
+      },
+      "top_compartment_program": {
+        "name": "Top Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "bottom_compartment_program": {
+        "name": "Bottom Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "top_compartment_power": {
+        "name": "Top Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
+        }
+      },
+      "bottom_compartment_power": {
+        "name": "Bottom Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
         }
       }
     },
@@ -5125,6 +5186,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "ログインに失敗しました。アカウントまたはパスワードが正しくありません",
+      "cannot_connect": "クラウドに接続できません。",
+      "config_incorrect": "設定が正しくありません",
+      "account_storage_error": "アカウントファイルを変更できません。アクセス権を確認してください。"
+    },
     "step": {
       "init": {
         "data": {
@@ -5180,6 +5247,18 @@
           "name": "コマンド本体",
           "description": "コマンドの本体（先頭の MSmart プロトコルヘッダーと末尾のチェックサムは含めない）"
         }
+      }
+    }
+  },
+  "selector": {
+    "action": {
+      "options": {
+        "discovery": "自動検出",
+        "manually": "手動で設定",
+        "list": "機器の一覧を表示",
+        "cache": "ログインキャッシュのみを消去",
+        "cloud_account": "クラウドアカウントを設定",
+        "remove_account": "保存済みのクラウドアカウントを削除"
       }
     }
   }

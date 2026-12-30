@@ -7,15 +7,28 @@
       "device_exist": "Apparaat is al geconfigureerd",
       "config_incorrect": "De configuratie is onjuist",
       "connect_error": "Kan geen verbinding maken met het apparaat",
-      "invalid_token": "Token of Key heeft een onjuist formaat"
+      "invalid_token": "Token of Key heeft een onjuist formaat",
+      "cannot_connect": "Kan geen verbinding maken met de cloud."
     },
     "step": {
       "user": {
         "data": {
-          "way": "Apparaten toevoegen"
+          "action": "Actie"
         },
-        "description": "Kies de manier om een apparaat toe te voegen",
-        "title": "Nieuw apparaat toevoegen"
+        "title": "Midea AC LAN"
+      },
+      "cloud_account": {
+        "data": {
+          "server": "Server",
+          "account": "Account",
+          "password": "Wachtwoord"
+        },
+        "description": "Alle apparaten delen dit account. Nieuwe gegevens worden pas na een geslaagde aanmelding opgeslagen.",
+        "title": "Cloudaccount instellen"
+      },
+      "remove_account": {
+        "description": "Aanmeldgegevens uit Home Assistant verwijderen? Cloudbediening en rapporten worden uitgeschakeld. Apparaten en lokale sleutels blijven behouden.",
+        "title": "Opgeslagen cloudaccount verwijderen"
       },
       "login": {
         "data": {
@@ -59,6 +72,12 @@
         "description": "Configuratie van apparaat",
         "title": "Nieuw apparaat"
       }
+    },
+    "abort": {
+      "account_saved": "Cloudaccount geverifieerd en opgeslagen.",
+      "account_removed": "Opgeslagen cloudaccount verwijderd.",
+      "account_storage_error": "Kan het accountbestand niet wijzigen. Controleer de machtigingen.",
+      "account_reload_failed": "Account gewijzigd. Sommige apparaten zijn niet opnieuw geladen. Laad hun configuraties opnieuw in Home Assistant."
     }
   },
   "entity": {
@@ -1261,6 +1280,12 @@
       },
       "target_temperature": {
         "name": "Doeltemperatuur"
+      },
+      "main_light_brightness": {
+        "name": "Main Light Brightness"
+      },
+      "night_light_brightness": {
+        "name": "Night Light Brightness"
       }
     },
     "select": {
@@ -1757,6 +1782,42 @@
         "state": {
           "hot_drink": "Hete drank",
           "warm_drink": "Warme drank"
+        }
+      },
+      "top_compartment_program": {
+        "name": "Top Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "bottom_compartment_program": {
+        "name": "Bottom Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "top_compartment_power": {
+        "name": "Top Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
+        }
+      },
+      "bottom_compartment_power": {
+        "name": "Bottom Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
         }
       }
     },
@@ -5125,6 +5186,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "Inloggen mislukt, account of wachtwoord was onjuist",
+      "cannot_connect": "Kan geen verbinding maken met de cloud.",
+      "config_incorrect": "De configuratie is onjuist",
+      "account_storage_error": "Kan het accountbestand niet wijzigen. Controleer de machtigingen."
+    },
     "step": {
       "init": {
         "data": {
@@ -5180,6 +5247,18 @@
           "name": "Opdrachtinhoud",
           "description": "De inhoud van de opdracht (zonder MSmart-protocolheader en checksum aan het einde)"
         }
+      }
+    }
+  },
+  "selector": {
+    "action": {
+      "options": {
+        "discovery": "Automatisch ontdekken",
+        "manually": "Handmatig instellen",
+        "list": "Apparaten weergeven",
+        "cache": "Alleen de aanmeldcache wissen",
+        "cloud_account": "Cloudaccount instellen",
+        "remove_account": "Opgeslagen cloudaccount verwijderen"
       }
     }
   }

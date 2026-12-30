@@ -52,6 +52,7 @@ from midealan.devices.b1 import DeviceAttributes as B1Attributes
 from midealan.devices.b2 import DeviceAttributes as B2Attributes
 from midealan.devices.b2 import message as b2_message
 from midealan.devices.b3 import DeviceAttributes as B3Attributes
+from midealan.devices.b3 import message as b3_message
 from midealan.devices.b4 import DeviceAttributes as B4Attributes
 from midealan.devices.b6 import DeviceAttributes as B6Attributes
 from midealan.devices.b7 import DeviceAttributes as B7Attributes
@@ -231,7 +232,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "icon": "mdi:fan",
                 "default": True,
                 # The library exposes fan registers only for this layout.
-                "models": ["M0200008"],
+                "models": ["M0200008", "79010863"],
                 "subtypes": [0],
             },
         },
@@ -363,11 +364,31 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "name": "Main Light",
                 "icon": "mdi:lightbulb",
             },
+            X26Attributes.main_light_brightness: {
+                "type": Platform.NUMBER,
+                "translation_key": "main_light_brightness",
+                "name": "Main Light Brightness",
+                "icon": "mdi:brightness-6",
+                "min": 0,
+                "max": 100,
+                "step": 1,
+                "unit": PERCENTAGE,
+            },
             X26Attributes.night_light: {
                 "type": Platform.SWITCH,
                 "translation_key": "night_light",
                 "name": "Night Light",
                 "icon": "mdi:lightbulb",
+            },
+            X26Attributes.night_light_brightness: {
+                "type": Platform.NUMBER,
+                "translation_key": "night_light_brightness",
+                "name": "Night Light Brightness",
+                "icon": "mdi:brightness-5",
+                "min": 0,
+                "max": 100,
+                "step": 1,
+                "unit": PERCENTAGE,
             },
             X26Attributes.mode: {
                 "type": Platform.SELECT,
@@ -5140,6 +5161,71 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "name": "Bottom Compartment Remaining",
                 "unit": UnitOfTime.SECONDS,
                 "state_class": SensorStateClass.MEASUREMENT,
+            },
+            # Controls (calibrated from model 0090Q15S / Lua 0xB3 protocol).
+            "top_compartment_program": {
+                "type": Platform.SELECT,
+                "attribute": B3Attributes.top_compartment_mode,
+                "models": ["0090Q15S"],
+                "subtypes": [3],
+                "translation_key": "top_compartment_program",
+                "name": "Top Compartment Program",
+                "icon": "mdi:select",
+                "options": b3_message.MODE_NAMES,
+            },
+            "bottom_compartment_program": {
+                "type": Platform.SELECT,
+                "attribute": B3Attributes.bottom_compartment_mode,
+                "models": ["0090Q15S"],
+                "subtypes": [3],
+                "translation_key": "bottom_compartment_program",
+                "name": "Bottom Compartment Program",
+                "icon": "mdi:select",
+                "options": b3_message.MODE_NAMES,
+            },
+            "top_compartment_power": {
+                "type": Platform.SELECT,
+                "attribute": B3Attributes.top_compartment_status,
+                "models": ["0090Q15S"],
+                "subtypes": [3],
+                "translation_key": "top_compartment_power",
+                "name": "Top Compartment Power",
+                "icon": "mdi:power",
+                # Active operating states stay distinct from standby; delay and
+                # finished are transient active states mapped to "working".
+                "state_map": {
+                    "off": "off",
+                    "standby": "standby",
+                    "working": "working",
+                    "delay": "working",
+                    "finished": "working",
+                },
+                "options": {
+                    "off": "off",
+                    "standby": "standby",
+                    "working": "working",
+                },
+            },
+            "bottom_compartment_power": {
+                "type": Platform.SELECT,
+                "attribute": B3Attributes.bottom_compartment_status,
+                "models": ["0090Q15S"],
+                "subtypes": [3],
+                "translation_key": "bottom_compartment_power",
+                "name": "Bottom Compartment Power",
+                "icon": "mdi:power",
+                "state_map": {
+                    "off": "off",
+                    "standby": "standby",
+                    "working": "working",
+                    "delay": "working",
+                    "finished": "working",
+                },
+                "options": {
+                    "off": "off",
+                    "standby": "standby",
+                    "working": "working",
+                },
             },
         },
     },

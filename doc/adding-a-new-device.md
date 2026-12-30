@@ -457,7 +457,7 @@ validators. The dev environment is managed by [uv](https://docs.astral.sh/uv/):
 ```bash
 scripts/setup.sh                      # uv sync + install git hooks
 
-uv run --no-sync pre-commit run --all-files  # ruff, ruff-format, mypy, pylint, codespell,
+uv run --no-sync prek run --all-files  # ruff, ruff-format, mypy, pylint, codespell,
                                       # commitlint, prettier — everything CI runs
 uv run --no-sync ruff check .
 uv run --no-sync ruff format .
@@ -631,7 +631,7 @@ specific oven lacks.
       (states included for selects).
 - [ ] Wrote `doc/<TYPE>.md` and `doc/<TYPE>_hans.md`.
 - [ ] Added the appliance row to `README.md` and `README_hans.md` (hex order).
-- [ ] `uv run --no-sync pre-commit run --all-files` passes; optionally smoke-tested with
+- [ ] `uv run --no-sync prek run --all-files` passes; optionally smoke-tested with
       `scripts/run.sh`.
 - [ ] Before merge, this integration PR's manifest points to
       `wuwentao/midea-lan@main` or a released version; it must not retain a

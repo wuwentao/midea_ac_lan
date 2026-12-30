@@ -7,15 +7,28 @@
       "device_exist": "Az eszköz már be van állítva",
       "config_incorrect": "A beállítások helytelenek",
       "connect_error": "Nem sikerült csatlakozni az eszközhöz",
-      "invalid_token": "A Token vagy a Key formátuma helytelen"
+      "invalid_token": "A Token vagy a Key formátuma helytelen",
+      "cannot_connect": "Nem sikerült kapcsolódni a felhőhöz."
     },
     "step": {
       "user": {
         "data": {
-          "way": "Eszközök hozzáadása"
+          "action": "Művelet"
         },
-        "description": "Válassza ki az eszközök hozzáadásának módját",
-        "title": "Új eszköz hozzáadása"
+        "title": "Midea AC LAN"
+      },
+      "cloud_account": {
+        "data": {
+          "server": "Kiszolgáló",
+          "account": "Fiók",
+          "password": "Jelszó"
+        },
+        "description": "Minden eszköz ezt a fiókot használja. Az új adatok mentésére csak sikeres bejelentkezés után kerül sor.",
+        "title": "Felhőfiók beállítása"
+      },
+      "remove_account": {
+        "description": "Eltávolítja a bejelentkezési adatokat a Home Assistantból? A felhőalapú vezérlés és a jelentések leállnak. Az eszközök és a helyi kulcsok megmaradnak.",
+        "title": "Mentett felhőfiók eltávolítása"
       },
       "login": {
         "data": {
@@ -59,6 +72,12 @@
         "description": "Eszköz konfigurációja",
         "title": "Új eszköz"
       }
+    },
+    "abort": {
+      "account_saved": "A felhőfiók ellenőrzése és mentése sikerült.",
+      "account_removed": "A mentett felhőfiók eltávolítva.",
+      "account_storage_error": "A fiókfájl nem módosítható. Ellenőrizze a jogosultságokat.",
+      "account_reload_failed": "A fiók módosult. Néhány eszköz újratöltése nem sikerült. Töltse újra a bejegyzéseiket a Home Assistantban."
     }
   },
   "entity": {
@@ -1245,6 +1264,12 @@
       },
       "target_temperature": {
         "name": "Célhőmérséklet"
+      },
+      "main_light_brightness": {
+        "name": "Main Light Brightness"
+      },
+      "night_light_brightness": {
+        "name": "Night Light Brightness"
       }
     },
     "select": {
@@ -1741,6 +1766,42 @@
         "state": {
           "hot_drink": "Forró ital",
           "warm_drink": "Meleg ital"
+        }
+      },
+      "top_compartment_program": {
+        "name": "Top Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "bottom_compartment_program": {
+        "name": "Bottom Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "top_compartment_power": {
+        "name": "Top Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
+        }
+      },
+      "bottom_compartment_power": {
+        "name": "Bottom Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
         }
       }
     },
@@ -5088,6 +5149,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "Bejelentkezés sikertelen, a fiók vagy a jelszó helytelen",
+      "cannot_connect": "Nem sikerült kapcsolódni a felhőhöz.",
+      "config_incorrect": "A beállítások helytelenek",
+      "account_storage_error": "A fiókfájl nem módosítható. Ellenőrizze a jogosultságokat."
+    },
     "step": {
       "init": {
         "data": {
@@ -5143,6 +5210,18 @@
           "name": "Parancs törzse",
           "description": "A parancs törzse (nem tartalmazza az MSmart protokoll fejlécét és a végén lévő ellenőrző összeget)"
         }
+      }
+    }
+  },
+  "selector": {
+    "action": {
+      "options": {
+        "discovery": "Automatikus keresés",
+        "manually": "Kézi beállítás",
+        "list": "Eszközök listázása",
+        "cache": "Csak a bejelentkezési gyorsítótár törlése",
+        "cloud_account": "Felhőfiók beállítása",
+        "remove_account": "Mentett felhőfiók eltávolítása"
       }
     }
   }

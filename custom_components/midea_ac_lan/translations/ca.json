@@ -7,15 +7,28 @@
       "device_exist": "L'electrodomèstic ja està configurat",
       "config_incorrect": "La configuració és incorrecta",
       "connect_error": "No es pot connectar a l'electrodomèstic",
-      "invalid_token": "El Token o la Key tenen un format incorrecte"
+      "invalid_token": "El Token o la Key tenen un format incorrecte",
+      "cannot_connect": "No s’ha pogut connectar al núvol."
     },
     "step": {
       "user": {
         "data": {
-          "way": "S'estan afegint electrodomèstics"
+          "action": "Acció"
         },
-        "description": "Trieu la manera d'afegir un electrodomèstic",
-        "title": "Afegeix un electrodomèstic nou"
+        "title": "Midea AC LAN"
+      },
+      "cloud_account": {
+        "data": {
+          "server": "Servidor",
+          "account": "Compte",
+          "password": "Contrasenya"
+        },
+        "description": "Tots els dispositius comparteixen aquest compte. Les dades es desaran després d’iniciar la sessió correctament.",
+        "title": "Configura el compte del núvol"
+      },
+      "remove_account": {
+        "description": "Vols treure les credencials de Home Assistant? Es desactivaran el control al núvol i els informes. Es conservaran els dispositius i les claus locals.",
+        "title": "Elimina el compte del núvol desat"
       },
       "login": {
         "data": {
@@ -59,6 +72,12 @@
         "description": "Configuració de l'electrodomèstic",
         "title": "Electrodomèstic nou"
       }
+    },
+    "abort": {
+      "account_saved": "Compte del núvol verificat i desat.",
+      "account_removed": "S’ha tret el compte desat.",
+      "account_storage_error": "No s’ha pogut modificar el fitxer del compte. Comprova els permisos.",
+      "account_reload_failed": "Compte modificat. No s’han pogut tornar a carregar alguns dispositius. Torna a carregar les entrades corresponents a Home Assistant."
     }
   },
   "entity": {
@@ -1261,6 +1280,12 @@
       },
       "target_temperature": {
         "name": "Temperatura objectiu"
+      },
+      "main_light_brightness": {
+        "name": "Main Light Brightness"
+      },
+      "night_light_brightness": {
+        "name": "Night Light Brightness"
       }
     },
     "select": {
@@ -1757,6 +1782,42 @@
         "state": {
           "hot_drink": "Beguda calenta",
           "warm_drink": "Beguda tèbia"
+        }
+      },
+      "top_compartment_program": {
+        "name": "Top Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "bottom_compartment_program": {
+        "name": "Bottom Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "top_compartment_power": {
+        "name": "Top Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
+        }
+      },
+      "bottom_compartment_power": {
+        "name": "Bottom Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
         }
       }
     },
@@ -5125,6 +5186,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "No s'ha pogut iniciar la sessió; el compte o la contrasenya són incorrectes",
+      "cannot_connect": "No s’ha pogut connectar al núvol.",
+      "config_incorrect": "La configuració és incorrecta",
+      "account_storage_error": "No s’ha pogut modificar el fitxer del compte. Comprova els permisos."
+    },
     "step": {
       "init": {
         "data": {
@@ -5180,6 +5247,18 @@
           "name": "Cos de l'ordre",
           "description": "El cos de l'ordre (sense incloure la capçalera del protocol MSmart ni la suma de verificació al final)"
         }
+      }
+    }
+  },
+  "selector": {
+    "action": {
+      "options": {
+        "discovery": "Detecta automàticament",
+        "manually": "Configura manualment",
+        "list": "Mostra els dispositius",
+        "cache": "Esborra només la memòria cau d’inici de sessió",
+        "cloud_account": "Configura el compte del núvol",
+        "remove_account": "Elimina el compte del núvol desat"
       }
     }
   }

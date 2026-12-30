@@ -77,14 +77,16 @@ jobs:
           # git-cliff uses the GitHub API to resolve each pull request author.
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          # Use the repository config so changelog and release-note grouping stay consistent.
           if [ -n "${{ steps.last_tag.outputs.last_tag }}" ]; then
             # Incremental: generate only new changes since last tag
             git-cliff ${{ steps.last_tag.outputs.last_tag }}..HEAD \
+              --config cliff.toml \
               --tag v${{ inputs.version }} \
               --prepend CHANGELOG.md
           else
             # First release: generate full changelog
-            git-cliff --tag v${{ inputs.version }} \
+            git-cliff --config cliff.toml --tag v${{ inputs.version }} \
               --prepend CHANGELOG.md
           fi
 

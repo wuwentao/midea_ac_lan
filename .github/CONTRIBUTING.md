@@ -89,8 +89,8 @@ Prefer to do it manually? These commands are equivalent:
 ```bash
 uv sync
 uv run --no-sync python scripts/install_midea_lan.py
-uv run --no-sync pre-commit install
-uv run --no-sync pre-commit install --hook-type commit-msg
+uv run --no-sync prek install --overwrite
+uv run --no-sync prek install --hook-type commit-msg --overwrite
 ```
 
 > On Windows without a bash shell, run the manual commands above instead of `scripts/setup.sh`.
@@ -161,10 +161,10 @@ $env:UV_PYTHON_INSTALL_MIRROR = "https://mirror.nju.edu.cn/github-release/astral
 
 ## 7. Code Style, Pre-commit & Linting
 
-All checks run through **pre-commit** inside the uv environment:
+All checks run through **prek** inside the uv environment:
 
 ```bash
-uv run --no-sync pre-commit run --all-files
+uv run --no-sync prek run --all-files
 ```
 
 This runs, among others:

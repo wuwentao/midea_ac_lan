@@ -7,15 +7,28 @@
       "device_exist": "Appliance is already configured",
       "config_incorrect": "The configuration is incorrect",
       "connect_error": "Can't connect to appliance",
-      "invalid_token": "Token or Key in an incorrect format"
+      "invalid_token": "Token or Key in an incorrect format",
+      "cannot_connect": "Could not connect to the cloud."
     },
     "step": {
       "user": {
         "data": {
-          "way": "Adding appliances"
+          "action": "Action"
         },
-        "description": "Choose the way to add a appliance",
-        "title": "Add new appliance"
+        "title": "Midea AC LAN"
+      },
+      "cloud_account": {
+        "data": {
+          "server": "Server",
+          "account": "Account",
+          "password": "Password"
+        },
+        "description": "This account is shared by all appliances. Sign-in must succeed before the new credentials are saved.",
+        "title": "Set cloud account"
+      },
+      "remove_account": {
+        "description": "Remove the saved login from Home Assistant? Cloud control and reports will stop. Devices and local keys will be kept.",
+        "title": "Remove saved cloud account"
       },
       "login": {
         "data": {
@@ -59,6 +72,12 @@
         "description": "Configuration of appliance",
         "title": "New appliance"
       }
+    },
+    "abort": {
+      "account_saved": "Cloud account verified and saved.",
+      "account_removed": "Saved cloud account removed.",
+      "account_storage_error": "Could not change the account file. Check its permissions.",
+      "account_reload_failed": "Account changed. Some appliances could not reload. Reload their entries in Home Assistant."
     }
   },
   "entity": {
@@ -1261,6 +1280,12 @@
       },
       "target_temperature": {
         "name": "Target Temperature"
+      },
+      "main_light_brightness": {
+        "name": "Main Light Brightness"
+      },
+      "night_light_brightness": {
+        "name": "Night Light Brightness"
       }
     },
     "select": {
@@ -1757,6 +1782,42 @@
         "state": {
           "hot_drink": "Hot Drink",
           "warm_drink": "Warm Drink"
+        }
+      },
+      "top_compartment_program": {
+        "name": "Top Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "bottom_compartment_program": {
+        "name": "Bottom Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "top_compartment_power": {
+        "name": "Top Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
+        }
+      },
+      "bottom_compartment_power": {
+        "name": "Bottom Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
         }
       }
     },
@@ -5128,6 +5189,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "Failed to login, account or password was wrong",
+      "cannot_connect": "Could not connect to the cloud.",
+      "config_incorrect": "The configuration is incorrect",
+      "account_storage_error": "Could not change the account file. Check its permissions."
+    },
     "step": {
       "init": {
         "data": {
@@ -5183,6 +5250,18 @@
           "name": "Command body",
           "description": "The body of command, (not include MSmart protocol head and checksum at the end)"
         }
+      }
+    }
+  },
+  "selector": {
+    "action": {
+      "options": {
+        "discovery": "Discover automatically",
+        "manually": "Configure manually",
+        "list": "List appliances",
+        "cache": "Clear login cache only",
+        "cloud_account": "Set cloud account",
+        "remove_account": "Remove saved cloud account"
       }
     }
   }

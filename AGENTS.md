@@ -79,7 +79,7 @@ scripts/run.sh          # run Home Assistant locally with ./config, integration 
 Linting and checks:
 
 ```bash
-uv run --no-sync pre-commit run --all-files   # run everything: ruff, ruff-format, mypy, pylint, codespell, commitlint, prettier
+uv run --no-sync prek run --all-files   # run everything: ruff, ruff-format, mypy, pylint, codespell, commitlint, prettier
 uv run --no-sync ruff check .                 # lint (config: ruff.toml, lint.select = ALL, target py312)
 uv run --no-sync ruff format .                # format
 scripts/mypy.sh                     # mypy (config: mypy.ini) — note: NOT `mypy .` directly

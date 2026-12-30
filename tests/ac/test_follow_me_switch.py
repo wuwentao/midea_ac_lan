@@ -3,7 +3,7 @@
 from unittest.mock import Mock, call
 
 import pytest
-from homeassistant.const import ATTR_ENTITY_ID, CONF_SWITCHES, STATE_ON
+from homeassistant.const import ATTR_ENTITY_ID, CONF_SWITCHES, STATE_OFF, STATE_ON
 from homeassistant.core import HomeAssistant
 from midealan.devices.ac import DeviceAttributes as ACAttributes
 
@@ -35,16 +35,18 @@ async def test_follow_me_switch_state_and_commands(
 
     assert hass.states.get(ENTITY_ID).state == STATE_ON
 
-    for service in ("turn_off", "turn_on"):
+    for service, expected in (("turn_off", STATE_OFF), ("turn_on", STATE_ON)):
         await hass.services.async_call(
             "switch",
             service,
             {ATTR_ENTITY_ID: ENTITY_ID},
             blocking=True,
         )
+        # The device callback schedules the HA state write from the executor.
+        await hass.async_block_till_done()
+        assert hass.states.get(ENTITY_ID).state == expected
 
     assert mock_device.set_attribute.call_args_list == [
         call(attr=ACAttributes.follow_me, value=False),
         call(attr=ACAttributes.follow_me, value=True),
     ]
-    assert hass.states.get(ENTITY_ID).state == STATE_ON

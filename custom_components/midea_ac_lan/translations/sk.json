@@ -7,15 +7,28 @@
       "device_exist": "Spotrebič je už nakonfigurovaný",
       "config_incorrect": "Konfigurácia je nesprávna",
       "connect_error": "Nedá sa pripojiť k spotrebiču",
-      "invalid_token": "Token alebo Key v nesprávnom formáte"
+      "invalid_token": "Token alebo Key v nesprávnom formáte",
+      "cannot_connect": "Pripojenie ku cloudu zlyhalo."
     },
     "step": {
       "user": {
         "data": {
-          "way": "Pridávanie spotrebičov"
+          "action": "Akcia"
         },
-        "description": "Vyberte spôsob pridávania zariadení",
-        "title": "Pridať nový spotrebič"
+        "title": "Midea AC LAN"
+      },
+      "cloud_account": {
+        "data": {
+          "server": "Server",
+          "account": "Účet",
+          "password": "Heslo"
+        },
+        "description": "Všetky zariadenia zdieľajú tento účet. Nové údaje sa uložia až po úspešnom prihlásení.",
+        "title": "Nastaviť cloudový účet"
+      },
+      "remove_account": {
+        "description": "Odstrániť prihlasovacie údaje z Home Assistant? Ovládanie cez cloud a prehľady prestanú fungovať. Zariadenia a miestne kľúče zostanú zachované.",
+        "title": "Odstrániť uložený cloudový účet"
       },
       "login": {
         "data": {
@@ -59,6 +72,12 @@
         "description": "Konfigurácia spotrebiča",
         "title": "Nový spotrebič"
       }
+    },
+    "abort": {
+      "account_saved": "Cloudový účet bol overený a uložený.",
+      "account_removed": "Uložený cloudový účet bol odstránený.",
+      "account_storage_error": "Súbor účtu sa nepodarilo zmeniť. Skontrolujte oprávnenia.",
+      "account_reload_failed": "Účet bol zmenený. Niektoré zariadenia sa nepodarilo znova načítať. Znova načítajte ich položky v Home Assistant."
     }
   },
   "entity": {
@@ -1245,6 +1264,12 @@
       },
       "target_temperature": {
         "name": "Cieľová teplota"
+      },
+      "main_light_brightness": {
+        "name": "Main Light Brightness"
+      },
+      "night_light_brightness": {
+        "name": "Night Light Brightness"
       }
     },
     "select": {
@@ -1741,6 +1766,42 @@
         "state": {
           "hot_drink": "Horúci nápoj",
           "warm_drink": "Teplý nápoj"
+        }
+      },
+      "top_compartment_program": {
+        "name": "Top Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "bottom_compartment_program": {
+        "name": "Bottom Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "top_compartment_power": {
+        "name": "Top Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
+        }
+      },
+      "bottom_compartment_power": {
+        "name": "Bottom Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
         }
       }
     },
@@ -5091,6 +5152,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "Failed to login, account or password was wrong",
+      "cannot_connect": "Pripojenie ku cloudu zlyhalo.",
+      "config_incorrect": "Konfigurácia je nesprávna",
+      "account_storage_error": "Súbor účtu sa nepodarilo zmeniť. Skontrolujte oprávnenia."
+    },
     "step": {
       "init": {
         "data": {
@@ -5146,6 +5213,18 @@
           "name": "obsah príkazu",
           "description": "Obsah príkazu, (nezahŕňa hlavičku protokolu MSmart a kontrolný súčet na konci)"
         }
+      }
+    }
+  },
+  "selector": {
+    "action": {
+      "options": {
+        "discovery": "Vyhľadať automaticky",
+        "manually": "Nastaviť manuálne",
+        "list": "Zobraziť zariadenia",
+        "cache": "Vymazať iba vyrovnávaciu pamäť prihlásenia",
+        "cloud_account": "Nastaviť cloudový účet",
+        "remove_account": "Odstrániť uložený cloudový účet"
       }
     }
   }
