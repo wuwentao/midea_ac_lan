@@ -21,6 +21,7 @@ job process:
 """
 
 import logging
+from collections.abc import AsyncIterator
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
@@ -915,23 +916,30 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
         if self.cloud is None:
             return {"error": "cloud_none"}
 
-        # get device token/key from cloud
-        if device.get("udp_id") and hasattr(self.cloud, "iter_cloud_keys"):
-            cloud_keys = {
-                method: pair
-                async for method, pair in self.cloud.iter_cloud_keys(
-                    appliance_id,
-                    device["udp_id"],
-                )
-            }
-        else:
-            cloud_keys = await self.cloud.get_cloud_keys(appliance_id)
-        default_keys = await MideaCloud.get_default_keys()
-        # Keep the cloud candidates first and try the built-in fallback last.
-        # The existing default_key flag controls whether that fallback is used.
-        keys = {**cloud_keys, **default_keys} if default_key else cloud_keys
-        # use token/key to connect device and confirm token result
-        for k, value in keys.items():
+        cloud = self.cloud
+        udp_id = device.get("udp_id")
+
+        async def candidates() -> AsyncIterator[tuple[int, dict[str, Any]]]:
+            """Fetch the next credential only after a failed LAN probe.
+
+            Yields
+            ------
+            Method and token/key pair, with the optional default last.
+
+            """
+            # Older library releases expose only the bulk lookup.
+            stream = getattr(cloud, "iter_cloud_keys", None)
+            if udp_id and callable(stream):
+                async for candidate in stream(appliance_id, udp_id):
+                    yield candidate
+            else:
+                for candidate in (await cloud.get_cloud_keys(appliance_id)).items():
+                    yield candidate
+            if default_key:
+                for candidate in (await MideaCloud.get_default_keys()).items():
+                    yield candidate
+
+        async for k, value in candidates():
             dm = MideaDevice(
                 name="",
                 device_id=appliance_id,

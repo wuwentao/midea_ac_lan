@@ -7,7 +7,7 @@ from pathlib import Path
 from threading import Event
 from types import SimpleNamespace
 from typing import TYPE_CHECKING
-from unittest.mock import AsyncMock, MagicMock, Mock, call, patch
+from unittest.mock import AsyncMock, Mock, call, patch
 
 import pytest
 import voluptuous as vol
@@ -64,7 +64,7 @@ from custom_components.midea_ac_lan.const import (
 from .ha import MockConfigEntry
 
 if TYPE_CHECKING:
-    from collections.abc import Awaitable
+    from collections.abc import AsyncIterator, Awaitable
 
 DEVICE_ID = 123456
 
@@ -1019,6 +1019,56 @@ async def test_cloud_key_helper() -> None:
             DEVICE_ID,
             default_key=False,
         ) == {"error": "connect_error"}
+
+
+async def test_discovered_udp_key_order() -> None:
+    """Stop cloud requests on success and preserve compatibility and defaults."""
+    flow = make_flow()
+    udp_id = "ab" * 16
+    flow.devices = {
+        DEVICE_ID: {**discovered_device(protocol=ProtocolVersion.V3), "udp_id": udp_id},
+    }
+    cloud = Mock()
+    flow.cloud = cloud
+    first = {"token": "00", "key": "11"}
+    second = {"token": "22", "key": "33"}
+    fallback = {"token": "44", "key": "55"}
+    requested: list[int] = []
+
+    async def stream(
+        device_id: int,
+        advertised: str,
+    ) -> "AsyncIterator[tuple[int, dict[str, str]]]":
+        assert (device_id, advertised) == (DEVICE_ID, udp_id)
+        requested.append(2)
+        yield 2, first
+        requested.append(1)
+        yield 1, second
+
+    cloud.iter_cloud_keys = stream
+    cloud.get_cloud_keys = AsyncMock(return_value={1: second})
+    with patch.object(
+        config_flow.MideaCloud,
+        "get_default_keys",
+        return_value={99: fallback},
+    ) as defaults:
+        flow._try_connect_device = AsyncMock(return_value=True)
+        assert await flow._check_key_from_cloud(DEVICE_ID) == first
+        assert requested == [2]
+        defaults.assert_not_awaited()
+        cloud.get_cloud_keys.assert_not_awaited()
+        flow._try_connect_device = AsyncMock(side_effect=[False, True])
+        assert await flow._check_key_from_cloud(DEVICE_ID) == second
+        assert requested == [2, 2, 1]
+        flow._try_connect_device = AsyncMock(side_effect=[False, False, True])
+        assert await flow._check_key_from_cloud(DEVICE_ID) == fallback
+        defaults.assert_awaited_once()
+        flow._try_connect_device = AsyncMock(return_value=False)
+        assert await flow._check_key_from_cloud(DEVICE_ID) == {"error": "connect_error"}
+        del cloud.iter_cloud_keys
+        flow._try_connect_device = AsyncMock(return_value=True)
+        assert await flow._check_key_from_cloud(DEVICE_ID) == second
+        cloud.get_cloud_keys.assert_awaited_once_with(DEVICE_ID)
 
 
 async def test_try_connect_device() -> None:
@@ -2275,25 +2325,6 @@ async def test_cloud_only_setup_rejections() -> None:
         flow.hass.async_add_executor_job.side_effect = ValueError
         result = await flow.async_step_auto(selection)
         assert result["errors"]["base"] == "connect_error"
-
-
-async def test_discovery_udp_id_used_for_v3() -> None:
-    """Pass the advertised ID to the library before default keys."""
-    flow = make_flow()
-    flow.devices = {
-        DEVICE_ID: dict(
-            discovered_device(protocol=ProtocolVersion.V3),
-            udp_id="ab" * 16,
-        ),
-    }
-    flow.cloud = Mock()
-    flow.cloud.iter_cloud_keys = MagicMock()
-    flow.cloud.iter_cloud_keys.return_value.__aiter__.return_value = [
-        (-1, {"token": "00", "key": "11"}),
-    ]
-    flow._try_connect_device = AsyncMock(return_value=True)
-    assert await flow._check_key_from_cloud(DEVICE_ID) == {"token": "00", "key": "11"}
-    flow.cloud.iter_cloud_keys.assert_called_once_with(DEVICE_ID, "ab" * 16)
 
 
 @pytest.mark.parametrize(
