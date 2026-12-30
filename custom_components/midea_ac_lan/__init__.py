@@ -360,6 +360,37 @@ async def async_setup(  # ruff: ignore[complex-structure, too-many-statements]
                         requested_attr,
                     )
                     return
+            required_any_capability = (
+                item.get("required_any_capability") if item else None
+            )
+            if required_any_capability:
+                capabilities = getattr(dev, "capabilities", {})
+                capabilities_reported = getattr(
+                    dev,
+                    "capabilities_reported",
+                    False,
+                )
+                reported = (
+                    [
+                        key
+                        for key in required_any_capability
+                        if isinstance(capabilities, Mapping) and key in capabilities
+                    ]
+                )
+                capability_available = (
+                    any(bool(capabilities[key]) for key in reported)
+                    if reported
+                    else not capabilities_reported
+                )
+                if not capability_available:
+                    _LOGGER.error(
+                        "Appliance [%s] has none of the required capabilities %s "
+                        "for attribute %s",
+                        device_id,
+                        required_any_capability,
+                        requested_attr,
+                    )
+                    return
             required_device_property = (
                 item.get("required_device_property") if item else None
             )
