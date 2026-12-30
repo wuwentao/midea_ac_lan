@@ -269,9 +269,22 @@ async def test_async_setup_registers_and_runs_services(  # ruff:ignore[too-many-
     ]
     device.set_attribute.reset_mock()
 
-    # A capability-gated switch must also be protected through the service,
-    # not only hidden in the entity registry/UI.
+    # Legacy devices without B5 retain the old service behavior.
     device.capabilities = {}
+    device.capabilities_reported = False
+    await set_attribute(
+        SimpleNamespace(
+            data={"device_id": 7, "attribute": "capability_mode", "value": True},
+        ),
+    )
+    device.set_attribute.assert_called_once_with(
+        attr="capability_mode",
+        value=True,
+    )
+    device.set_attribute.reset_mock()
+
+    # Once B5 has been reported, a missing capability must block writes.
+    device.capabilities_reported = True
     await set_attribute(
         SimpleNamespace(
             data={"device_id": 7, "attribute": "capability_mode", "value": True},
@@ -288,6 +301,15 @@ async def test_async_setup_registers_and_runs_services(  # ruff:ignore[too-many-
         attr="capability_mode",
         value=True,
     )
+    device.set_attribute.reset_mock()
+    device.capabilities = {"feature_x": False}
+    await set_attribute(
+        SimpleNamespace(
+            data={"device_id": 7, "attribute": "capability_mode", "value": True},
+        ),
+    )
+    device.set_attribute.assert_not_called()
+    device.capabilities = {"feature_x": True}
     device.set_attribute.reset_mock()
 
     device.device_type = DeviceType.AC
