@@ -179,6 +179,13 @@ def test_ac_optional_controls_follow_reported_capabilities(
     )
     device.set_attribute.reset_mock()
 
+    # An explicit customize override is authoritative even without a B5 reply.
+    device.capabilities = {capability: False}
+    assert not entity.available
+    entity.turn_on()
+    device.set_attribute.assert_not_called()
+
+    device.capabilities = {}
     device.capabilities_reported = True
     assert not entity.available
 
