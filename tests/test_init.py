@@ -197,6 +197,10 @@ async def test_async_setup_registers_and_runs_services(  # ruff:ignore[too-many-
                     "type": Platform.SELECT,
                     "required_device_property": "supports_fresh_air",
                 },
+                "boost_mode": {
+                    "type": Platform.SWITCH,
+                    "required_any_capability": ["turbo_cool", "turbo_heat"],
+                },
                 "sensor": {"type": Platform.SENSOR},
             },
         },
@@ -360,6 +364,24 @@ async def test_async_setup_registers_and_runs_services(  # ruff:ignore[too-many-
         attr="fresh_air_mode",
         value="high",
     )
+    device.set_attribute.reset_mock()
+
+    # Boost is supported when either B5 turbo capability is advertised.
+    device.capabilities = {"turbo_cool": False, "turbo_heat": False}
+    device.capabilities_reported = True
+    await set_attribute(
+        SimpleNamespace(
+            data={"device_id": 7, "attribute": "boost_mode", "value": True},
+        ),
+    )
+    device.set_attribute.assert_not_called()
+    device.capabilities["turbo_heat"] = True
+    await set_attribute(
+        SimpleNamespace(
+            data={"device_id": 7, "attribute": "boost_mode", "value": True},
+        ),
+    )
+    device.set_attribute.assert_called_once_with(attr="boost_mode", value=True)
     device.set_attribute.reset_mock()
 
     device.device_type = DeviceType.AC
