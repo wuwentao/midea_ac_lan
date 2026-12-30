@@ -271,11 +271,16 @@ class MideaEntity(Entity):
             )
             return
 
+        availability_update_attributes = self._config.get(
+            "availability_update_attributes",
+            [],
+        )
         if (
             self._state_attribute_key not in status
             and "available" not in status
             and self._config.get("available_attribute") not in status
             and "capabilities" not in status
+            and not any(key in status for key in availability_update_attributes)
         ):
             return
 
