@@ -157,9 +157,21 @@ def test_ac_optional_controls_follow_reported_capabilities(
     device.name = "AC capability test"
     device.available = True
     device.capabilities = {}
+    device.capabilities_reported = False
     device.get_attribute.return_value = None
     entity = MideaSwitch(device, entity_key)
 
+    # Legacy devices, and new devices before their first B5 reply, retain the
+    # existing behavior rather than being hidden by an empty capability map.
+    assert entity.available
+    entity.turn_on()
+    device.set_attribute.assert_called_once_with(
+        attr=entity._attribute_key,
+        value=True,
+    )
+    device.set_attribute.reset_mock()
+
+    device.capabilities_reported = True
     assert not entity.available
 
     # HA service calls can invoke entity methods even while the entity is
