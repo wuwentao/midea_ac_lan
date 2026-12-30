@@ -897,7 +897,8 @@ def test_ac_state_and_commands(
         call(attr=ACAttributes.fan_speed, value=80),
     ]
     assert device.set_target_temperature.call_args_list == [
-        call(target_temperature=22.5, mode=None, zone=None),
+        # The device step was changed to 1 C above; don't send a 0.5 C value.
+        call(target_temperature=22.0, mode=None, zone=None),
         call(target_temperature=23.0, mode=2, zone=None),
     ]
     device.set_swing.assert_called_once_with(
@@ -905,8 +906,6 @@ def test_ac_state_and_commands(
         swing_horizontal=True,
     )
     assert "Error setting temperature" in caplog.text
-
-
 
 @pytest.mark.parametrize(
     "temperature_step",
