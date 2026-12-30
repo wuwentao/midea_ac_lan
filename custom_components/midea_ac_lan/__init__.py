@@ -423,6 +423,30 @@ async def async_setup(  # ruff: ignore[complex-structure, too-many-statements]
                     requested_attr,
                 )
                 return
+            if item is not None and item.get("type") == Platform.SELECT:
+                options: Any = item.get("options")
+                options_dict_name = item.get("options_dict")
+                options_method = item.get("options_method")
+                if options_method:
+                    options = getattr(dev, options_method)(attr)
+                elif options_dict_name:
+                    options = getattr(dev, options_dict_name, None)
+                elif isinstance(options, str):
+                    options = getattr(dev, options, None)
+                if options is not None:
+                    allowed_values = (
+                        options.keys() if isinstance(options, Mapping) else options
+                    )
+                    if value not in allowed_values and str(value) not in {
+                        str(option) for option in allowed_values
+                    }:
+                        _LOGGER.error(
+                            "Appliance [%s] does not support option %s for %s",
+                            device_id,
+                            value,
+                            requested_attr,
+                        )
+                        return
             if item is not None and item.get("type") in EXTRA_SWITCH:
                 if item.get("off_only_when_active"):
                     await hass.async_add_executor_job(
