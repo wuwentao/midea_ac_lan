@@ -782,6 +782,37 @@ def test_ac_state_and_commands(
     assert "Error setting temperature" in caplog.text
 
 
+
+def test_ac_climate_rejects_unsupported_hvac_mode_writes(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Reject direct mode and combined setpoint writes outside B5 modes."""
+    entity, device, _ = make_ac(device_factory, install_config)
+    device.capabilities = {"modes": ["cool"]}
+    device.capabilities_reported = True
+
+    assert entity.hvac_modes == [HVACMode.OFF, HVACMode.COOL, HVACMode.FAN_ONLY]
+    entity.set_hvac_mode(HVACMode.HEAT)
+    entity.set_temperature(
+        **{ATTR_TEMPERATURE: 22, ATTR_HVAC_MODE: HVACMode.HEAT},
+    )
+
+    device.set_attribute.assert_not_called()
+    device.set_target_temperature.assert_not_called()
+
+    entity.set_hvac_mode(HVACMode.COOL)
+    entity.set_temperature(
+        **{ATTR_TEMPERATURE: 22, ATTR_HVAC_MODE: HVACMode.COOL},
+    )
+    device.set_attribute.assert_called_once_with(attr="mode", value=2)
+    device.set_target_temperature.assert_called_once_with(
+        target_temperature=22.0,
+        mode=2,
+        zone=None,
+    )
+
+
 @pytest.mark.parametrize(
     "temperature_step",
     [0, -0.5, float("nan"), float("inf"), True],
