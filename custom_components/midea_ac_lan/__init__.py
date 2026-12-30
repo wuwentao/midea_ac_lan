@@ -353,7 +353,8 @@ async def async_setup(  # ruff: ignore[complex-structure, too-many-statements]
                     capability_available = not capabilities_reported
                 if not capability_available:
                     _LOGGER.error(
-                        "Appliance [%s] has not reported capability %s for attribute %s",
+                        "Appliance [%s] has not reported capability %s "
+                        "for attribute %s",
                         device_id,
                         required_capability,
                         requested_attr,
