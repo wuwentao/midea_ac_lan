@@ -5112,6 +5112,9 @@
       "ieco": {
         "name": "iECO"
       },
+      "cool_power_saving": {
+        "name": "Energisparende kjøling"
+      },
       "sound": {
         "name": "Lyd"
       },

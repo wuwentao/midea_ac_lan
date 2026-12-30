@@ -5069,6 +5069,9 @@
       "ieco": {
         "name": "iECO"
       },
+      "cool_power_saving": {
+        "name": "Raffrescamento a risparmio energetico"
+      },
       "sound": {
         "name": "Suono"
       },

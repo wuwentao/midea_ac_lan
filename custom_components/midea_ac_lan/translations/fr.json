@@ -5075,6 +5075,9 @@
       "ieco": {
         "name": "iECO"
       },
+      "cool_power_saving": {
+        "name": "Climatisation économique"
+      },
       "sound": {
         "name": "Son"
       },
