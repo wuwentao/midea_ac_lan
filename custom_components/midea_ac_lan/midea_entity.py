@@ -150,6 +150,13 @@ class MideaEntity(Entity):
         """Whether the entity is available."""
         if not self._device.available:
             return False
+        required_capability = self._config.get("required_capability")
+        if required_capability:
+            capabilities = getattr(self._device, "capabilities", {})
+            if not isinstance(capabilities, dict) or not capabilities.get(
+                required_capability,
+            ):
+                return False
         state_attribute = self._config.get("available_attribute")
         if state_attribute and not self._device.get_attribute(state_attribute):
             return False
@@ -241,6 +248,7 @@ class MideaEntity(Entity):
             self._state_attribute_key not in status
             and "available" not in status
             and self._config.get("available_attribute") not in status
+            and "capabilities" not in status
         ):
             return
 
