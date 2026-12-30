@@ -201,9 +201,13 @@ class MideaEntity(Entity):
     def _required_attribute_available(self) -> bool:
         """Whether this entity's optional reported state has been received."""
         value_attribute = self._config.get("available_value_attribute")
+        required_attribute = self._config.get("required_attribute")
         return (
-            value_attribute is None
-            or self._device.get_attribute(value_attribute) is not None
+            (value_attribute is None or self._device.get_attribute(value_attribute) is not None)
+            and (
+                required_attribute is None
+                or self._device.get_attribute(required_attribute) is not None
+            )
         )
 
     @property
