@@ -161,6 +161,19 @@ class MideaEntity(Entity):
             return not getattr(self._device, "capabilities_reported", False)
         return bool(capabilities[required_capability])
 
+    def _required_any_capability_available(self) -> bool:
+        """Whether at least one of the alternative hardware features exists."""
+        required = self._config.get("required_any_capability")
+        if not required:
+            return True
+        capabilities = getattr(self._device, "capabilities", {})
+        if not isinstance(capabilities, Mapping):
+            return not getattr(self._device, "capabilities_reported", False)
+        reported = [key for key in required if key in capabilities]
+        if not reported:
+            return not getattr(self._device, "capabilities_reported", False)
+        return any(bool(capabilities[key]) for key in reported)
+
     def _required_device_property_available(self) -> bool:
         """Whether the library confirms this optional device feature."""
         property_name = self._config.get("required_device_property")
@@ -185,6 +198,7 @@ class MideaEntity(Entity):
             return False
         if (
             not self._required_capability_available()
+            or not self._required_any_capability_available()
             or not self._required_device_property_available()
         ):
             return False
