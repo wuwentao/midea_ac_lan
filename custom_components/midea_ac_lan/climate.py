@@ -764,9 +764,9 @@ class MideaACClimate(MideaClimate):  # ruff: ignore[too-many-public-methods]
         if ATTR_TEMPERATURE not in kwargs:
             return
         temperature = self._target_native_to_celsius(float(kwargs[ATTR_TEMPERATURE]))
-        # Match the increment advertised by the device (B5 capability or
-        # customize override). Rounding every model to 0.5 C can send a value
-        # the appliance cannot represent and make HA/device state disagree.
+        # Honor the increment exposed by the library (currently its
+        # customize override/default). Rounding every model to 0.5 C can send a
+        # value the appliance cannot represent when a different step is known.
         temperature_step = self._device.temperature_step
         if (
             not isinstance(temperature_step, (int, float))
