@@ -223,5 +223,13 @@ def test_ac_controls_use_their_own_capability_sources() -> None:
     assert entities["sound"]["required_capability"] == "sound"
     assert entities["self_clean"]["required_capability"] == "self_clean"
     assert entities["ieco"]["required_capability"] == "ieco"
+    assert entities["anion"]["required_capability"] == "anion"
+    assert entities["cool_power_saving"]["required_capability"] == "cool_power_saving"
+    assert entities["out_silent"]["required_capability"] == "out_silent"
+    assert entities["breezeless"]["required_capability"] == "breezeless"
+    assert entities["indirect_wind"]["required_capability"] == "indirect_wind"
+    assert entities["eco_mode"]["required_capability"] == "eco"
     assert "required_capability" not in entities["screen_display_alternate"]
     assert "required_capability" not in entities["prompt_tone"]
+    # Degerming is B1-only, not a B5-advertised capability.
+    assert "required_capability" not in entities["degerming"]
