@@ -4317,12 +4317,14 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
             },
             ACAttributes.swing_horizontal: {
                 "type": Platform.SWITCH,
+                "required_swing_mode": "horizontal",
                 "translation_key": "swing_horizontal",
                 "name": "Swing Horizontal",
                 "icon": "mdi:arrow-split-vertical",
             },
             ACAttributes.swing_vertical: {
                 "type": Platform.SWITCH,
+                "required_swing_mode": "vertical",
                 "translation_key": "swing_vertical",
                 "name": "Swing Vertical",
                 "icon": "mdi:arrow-split-horizontal",
