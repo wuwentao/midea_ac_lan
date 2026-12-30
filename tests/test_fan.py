@@ -283,6 +283,43 @@ def test_fresh_air_fan_is_hidden_and_write_guarded_without_support(
     device.set_attribute.assert_not_called()
 
 
+def test_fresh_air_exhaust_waits_for_reported_power_state(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Keep exhaust controls dormant until B1 reports their power attribute."""
+    install_config(
+        {
+            FRESH_AIR_EXHAUST: {
+                "type": Platform.FAN,
+                "available_value_attribute": FRESH_AIR_EXHAUST_POWER,
+                "availability_update_attributes": [FRESH_AIR_EXHAUST_POWER],
+            },
+        },
+        DeviceType.AC,
+    )
+    device, values = device_factory(
+        device_type=DeviceType.AC,
+        attributes={FRESH_AIR_EXHAUST_POWER: None},
+    )
+    device.supports_fresh_air = True
+    device.fresh_air_exhaust_fan_speeds = ["low", "high"]
+    fan = MideaACFreshAirFan(device, FRESH_AIR_EXHAUST)
+
+    assert not fan.available
+    fan.turn_on()
+    fan.set_preset_mode("high")
+    device.set_attribute.assert_not_called()
+
+    values[FRESH_AIR_EXHAUST_POWER] = False
+    assert fan.available
+    fan.turn_on()
+    device.set_attribute.assert_called_once_with(
+        attr=FRESH_AIR_EXHAUST_POWER,
+        value=True,
+    )
+
+
 def test_fresh_air_fan_rejects_invalid_direct_commands(
     device_factory: DeviceFactory,
     install_config: InstallConfig,
