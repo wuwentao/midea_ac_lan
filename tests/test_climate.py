@@ -782,6 +782,45 @@ def test_ac_state_and_commands(
     assert "Error setting temperature" in caplog.text
 
 
+@pytest.mark.parametrize(
+    "temperature_step",
+    [0, -0.5, float("nan"), float("inf")],
+)
+def test_ac_climate_invalid_temperature_step_falls_back(
+    temperature_step: float,
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Use the conservative half-degree increment for invalid device values."""
+    entity, device, _ = make_ac(device_factory, install_config)
+    device.temperature_step = temperature_step
+
+    entity.set_temperature(**{ATTR_TEMPERATURE: 22.26})
+
+    device.set_target_temperature.assert_called_once_with(
+        target_temperature=22.5,
+        mode=None,
+        zone=None,
+    )
+
+
+def test_ac_climate_quarter_degree_temperature_step(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Preserve quarter-degree increments reported by capable devices."""
+    entity, device, _ = make_ac(device_factory, install_config)
+    device.temperature_step = 0.25
+
+    entity.set_temperature(**{ATTR_TEMPERATURE: 22.26})
+
+    device.set_target_temperature.assert_called_once_with(
+        target_temperature=22.25,
+        mode=None,
+        zone=None,
+    )
+
+
 def test_ac_climate_converter_fallback_for_older_library(
     device_factory: DeviceFactory,
     install_config: InstallConfig,
