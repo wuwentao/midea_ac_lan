@@ -206,6 +206,10 @@ async def test_async_setup_registers_and_runs_services(  # ruff:ignore[too-many-
                     "type": Platform.SWITCH,
                     "required_any_capability": ["turbo_cool", "turbo_heat"],
                 },
+                "swing_horizontal": {
+                    "type": Platform.SWITCH,
+                    "required_swing_mode": "horizontal",
+                },
                 "sensor": {"type": Platform.SENSOR},
             },
         },
@@ -372,6 +376,28 @@ async def test_async_setup_registers_and_runs_services(  # ruff:ignore[too-many-
     device.set_attribute.reset_mock()
     device.get_attribute.side_effect = None
     device.get_attribute.return_value = False
+
+    # Swing service writes must match the direction reported in B5.
+    device.capabilities = {"swing_modes": ["vertical"]}
+    device.capabilities_reported = True
+    await set_attribute(
+        SimpleNamespace(
+            data={"device_id": 7, "attribute": "swing_horizontal", "value": True},
+        ),
+    )
+    device.set_attribute.assert_not_called()
+    device.capabilities = {"swing_modes": ["horizontal"]}
+    await set_attribute(
+        SimpleNamespace(
+            data={"device_id": 7, "attribute": "swing_horizontal", "value": True},
+        ),
+    )
+    device.set_attribute.assert_called_once_with(
+        attr="swing_horizontal",
+        value=True,
+    )
+    device.set_attribute.reset_mock()
+    device.capabilities = {}
 
     # Fresh Air selector writes require the library's confirmed model/protocol path.
     device.supports_fresh_air = False
