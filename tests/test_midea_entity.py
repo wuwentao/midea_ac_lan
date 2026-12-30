@@ -158,7 +158,7 @@ def test_ac_optional_controls_follow_reported_capabilities(
     entity_key: str,
     capability: str,
 ) -> None:
-    """Hide AC controls until B5 confirms the corresponding hardware feature."""
+    """Gate optional AC controls when the device reports B5 capabilities."""
     device = Mock()
     device.device_type = 0xAC
     device.device_id = 1
