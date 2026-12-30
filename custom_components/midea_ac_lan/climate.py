@@ -872,11 +872,14 @@ class MideaACClimate(MideaClimate):  # ruff: ignore[too-many-public-methods]
 
     @property
     def swing_mode(self) -> str:
-        """Midea AC Climate swing mode."""
+        """Midea AC Climate swing mode, normalized to the reported capabilities."""
         swing_mode = (
             1 if self._device.get_attribute(ACAttributes.swing_vertical) else 0
         ) + (2 if self._device.get_attribute(ACAttributes.swing_horizontal) else 0)
-        return self._attr_swing_modes[swing_mode]
+        reported_mode = self._attr_swing_modes[swing_mode]
+        # Firmware can retain/report a louver bit that B5 says this model does
+        # not support. Never expose a state outside the entity's own options.
+        return reported_mode if reported_mode in self.swing_modes else SWING_OFF
 
     @property
     def current_humidity(self) -> float | None:
