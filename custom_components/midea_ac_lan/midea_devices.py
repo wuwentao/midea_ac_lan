@@ -4208,6 +4208,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
             },
             ACAttributes.breezeless: {
                 "type": Platform.SWITCH,
+                "required_capability": "breezeless",
                 "translation_key": "breezeless",
                 "name": "Breezeless",
                 "icon": "mdi:tailwind",
@@ -4226,6 +4227,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
             },
             ACAttributes.eco_mode: {
                 "type": Platform.SWITCH,
+                "required_capability": "eco",
                 "translation_key": "eco_mode",
                 "name": "ECO Mode",
                 "icon": "mdi:leaf-circle",
@@ -4244,6 +4246,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
             },
             ACAttributes.indirect_wind: {
                 "type": Platform.SWITCH,
+                "required_capability": "indirect_wind",
                 "translation_key": "indirect_wind",
                 "name": "Indirect Wind",
                 "icon": "mdi:tailwind",
@@ -4334,7 +4337,6 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
             },
             ACAttributes.degerming: {
                 "type": Platform.SWITCH,
-                "required_capability": "degerming",
                 "translation_key": "degerming",
                 "name": "Degerming",
                 "icon": "mdi:bacteria-outline",
