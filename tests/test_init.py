@@ -189,6 +189,10 @@ async def test_async_setup_registers_and_runs_services(  # ruff:ignore[too-many-
                     "type": Platform.SWITCH,
                     "required_capability": "feature_x",
                 },
+                "optional_b1": {
+                    "type": Platform.SWITCH,
+                    "available_value_attribute": "optional_b1",
+                },
                 "sensor": {"type": Platform.SENSOR},
             },
         },
@@ -311,6 +315,28 @@ async def test_async_setup_registers_and_runs_services(  # ruff:ignore[too-many-
     device.set_attribute.assert_not_called()
     device.capabilities = {"feature_x": True}
     device.set_attribute.reset_mock()
+
+    # B1-only writes are blocked until the device has reported that attribute.
+    device.get_attribute.side_effect = (
+        lambda attribute: None if attribute == "optional_b1" else False
+    )
+    await set_attribute(
+        SimpleNamespace(
+            data={"device_id": 7, "attribute": "optional_b1", "value": True},
+        ),
+    )
+    device.set_attribute.assert_not_called()
+    # An explicit False is a valid report, not a missing capability.
+    device.get_attribute.side_effect = lambda _attribute: False
+    await set_attribute(
+        SimpleNamespace(
+            data={"device_id": 7, "attribute": "optional_b1", "value": True},
+        ),
+    )
+    device.set_attribute.assert_called_once_with(attr="optional_b1", value=True)
+    device.set_attribute.reset_mock()
+    device.get_attribute.side_effect = None
+    device.get_attribute.return_value = False
 
     device.device_type = DeviceType.AC
     await set_attribute(
