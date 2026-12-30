@@ -161,6 +161,14 @@ class MideaEntity(Entity):
             return not getattr(self._device, "capabilities_reported", False)
         return bool(capabilities[required_capability])
 
+    def _required_attribute_available(self) -> bool:
+        """Whether this entity's optional reported state has been received."""
+        value_attribute = self._config.get("available_value_attribute")
+        return (
+            value_attribute is None
+            or self._device.get_attribute(value_attribute) is not None
+        )
+
     @property
     def available(self) -> bool:
         """Whether the entity is available."""
@@ -171,11 +179,7 @@ class MideaEntity(Entity):
         state_attribute = self._config.get("available_attribute")
         if state_attribute and not self._device.get_attribute(state_attribute):
             return False
-        value_attribute = self._config.get("available_value_attribute")
-        return (
-            value_attribute is None
-            or self._device.get_attribute(value_attribute) is not None
-        )
+        return self._required_attribute_available()
 
     @property
     def icon(self) -> str:
