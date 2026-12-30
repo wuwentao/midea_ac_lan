@@ -907,6 +907,54 @@ def test_ac_state_and_commands(
     assert "Error setting temperature" in caplog.text
 
 
+
+@pytest.mark.parametrize(
+    "temperature_step",
+    [0, -0.5, float("nan"), float("inf"), True],
+)
+def test_ac_climate_invalid_temperature_step_falls_back(
+    temperature_step: float,
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Use the conservative half-degree increment for invalid device values."""
+    entity, device, _ = make_ac(device_factory, install_config)
+    device.temperature_step = temperature_step
+
+    assert entity.target_temperature_step == pytest.approx(0.5)
+    entity.set_temperature(**{ATTR_TEMPERATURE: 22.26})
+
+    device.set_target_temperature.assert_called_once_with(
+        target_temperature=22.5,
+        mode=None,
+        zone=None,
+    )
+
+
+@pytest.mark.parametrize(
+    "temperature_step",
+    [1.0, 0.25],
+)
+def test_ac_climate_uses_reported_temperature_step(
+    temperature_step: float,
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Round setpoints to the actual device increment."""
+    entity, device, _ = make_ac(device_factory, install_config)
+    device.temperature_step = temperature_step
+
+    expected = 22.0 if temperature_step == 1.0 else 22.25
+    assert entity.target_temperature_step == pytest.approx(temperature_step)
+    entity.set_temperature(**{ATTR_TEMPERATURE: 22.26})
+
+    device.set_target_temperature.assert_called_once_with(
+        target_temperature=expected,
+        mode=None,
+        zone=None,
+    )
+
+
 def test_ac_climate_converter_fallback_for_older_library(
     device_factory: DeviceFactory,
     install_config: InstallConfig,
