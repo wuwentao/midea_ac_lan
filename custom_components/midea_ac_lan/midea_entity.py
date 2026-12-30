@@ -151,6 +151,11 @@ class MideaEntity(Entity):
         required_capability = self._config.get("required_capability")
         if not required_capability:
             return True
+        # Older/legacy AC protocols do not return B5 capability frames. Keep
+        # their existing controls available; enforce the gate only after the
+        # library confirms that a B5 response was received.
+        if not getattr(self._device, "capabilities_reported", False):
+            return True
         capabilities = getattr(self._device, "capabilities", {})
         return isinstance(capabilities, Mapping) and bool(
             capabilities.get(required_capability),
