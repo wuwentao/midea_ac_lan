@@ -769,7 +769,8 @@ class MideaACClimate(MideaClimate):  # ruff: ignore[too-many-public-methods]
         # value the appliance cannot represent when a different step is known.
         temperature_step = self._device.temperature_step
         if (
-            not isinstance(temperature_step, (int, float))
+            isinstance(temperature_step, bool)
+            or not isinstance(temperature_step, (int, float))
             or not isfinite(temperature_step)
             or temperature_step <= 0
         ):
