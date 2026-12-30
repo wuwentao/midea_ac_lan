@@ -146,6 +146,8 @@ class MideaSelect(MideaEntity, SelectEntity):
             If a mapped option is not supported.
 
         """
+        if not self._required_device_property_available():
+            return
         value: Any = option
         if isinstance(self._options_name, dict):
             value = self._get_dict_key_by_value(self._options_name, option)
