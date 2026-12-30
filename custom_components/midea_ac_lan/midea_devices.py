@@ -4288,6 +4288,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
             },
             ACAttributes.out_silent: {
                 "type": Platform.SWITCH,
+                "required_capability": "out_silent",
                 "translation_key": "out_silent",
                 "name": "Outdoor Silent Mode",
                 "icon": "mdi:hvac-off",
@@ -4312,6 +4313,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
             },
             ACAttributes.anion: {
                 "type": Platform.SWITCH,
+                "required_capability": "anion",
                 "translation_key": "anion",
                 "name": "Anion",
                 "icon": "mdi:vanish",
@@ -4332,6 +4334,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
             },
             ACAttributes.degerming: {
                 "type": Platform.SWITCH,
+                "required_capability": "degerming",
                 "translation_key": "degerming",
                 "name": "Degerming",
                 "icon": "mdi:bacteria-outline",
@@ -4345,6 +4348,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
             },
             ACAttributes.cool_power_saving: {
                 "type": Platform.SWITCH,
+                "required_capability": "cool_power_saving",
                 "translation_key": "cool_power_saving",
                 "name": "Cool Power Saving",
                 "icon": "mdi:leaf-circle-outline",
