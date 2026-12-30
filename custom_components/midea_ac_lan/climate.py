@@ -854,9 +854,11 @@ class MideaACClimate(MideaClimate):  # ruff: ignore[too-many-public-methods]
         caps = getattr(self._device, "capabilities", {})
         if not isinstance(caps, dict) or not caps:
             return list(self._fan_speeds.keys())
-        fan_speeds_list = caps.get("fan_speeds")
-        if not isinstance(fan_speeds_list, list):
+        if "fan_speeds" not in caps:
             return list(self._fan_speeds.keys())
+        fan_speeds_list = caps["fan_speeds"]
+        if not isinstance(fan_speeds_list, list):
+            return []
         # stepless/inverter fan: expose every discrete speed, not just "full"
         if "custom" in fan_speeds_list:
             return list(self._fan_speeds.keys())
@@ -868,10 +870,9 @@ class MideaACClimate(MideaClimate):  # ruff: ignore[too-many-public-methods]
             FAN_FULL_SPEED: "custom",
             FAN_AUTO: "auto",
         }
-        modes = [
+        return [
             name for name in self._fan_speeds if cap_by_fan.get(name) in fan_speeds_list
         ]
-        return modes or list(self._fan_speeds.keys())
 
     @property
     def target_temperature_step(self) -> float:
