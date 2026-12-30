@@ -144,6 +144,8 @@ def test_capability_updates_keep_shutdown_guard(
     [
         ("screen_display", "display_control"),
         ("sound", "sound"),
+        ("self_clean", "self_clean"),
+        ("ieco", "ieco"),
     ],
 )
 def test_ac_optional_controls_follow_reported_capabilities(
