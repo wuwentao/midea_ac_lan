@@ -185,6 +185,10 @@ async def test_async_setup_registers_and_runs_services(  # ruff:ignore[too-many-
                     "type": Platform.SWITCH,
                     "off_only_when_active": True,
                 },
+                "capability_mode": {
+                    "type": Platform.SWITCH,
+                    "required_capability": "feature_x",
+                },
                 "sensor": {"type": Platform.SENSOR},
             },
         },
@@ -263,6 +267,27 @@ async def test_async_setup_registers_and_runs_services(  # ruff:ignore[too-many-
         call(attr="mode", value=True),
         call(attr="other_mode", value=True),
     ]
+    device.set_attribute.reset_mock()
+
+    # A capability-gated switch must also be protected through the service,
+    # not only hidden in the entity registry/UI.
+    device.capabilities = {}
+    await set_attribute(
+        SimpleNamespace(
+            data={"device_id": 7, "attribute": "capability_mode", "value": True},
+        ),
+    )
+    device.set_attribute.assert_not_called()
+    device.capabilities = {"feature_x": True}
+    await set_attribute(
+        SimpleNamespace(
+            data={"device_id": 7, "attribute": "capability_mode", "value": True},
+        ),
+    )
+    device.set_attribute.assert_called_once_with(
+        attr="capability_mode",
+        value=True,
+    )
     device.set_attribute.reset_mock()
 
     device.device_type = DeviceType.AC
