@@ -4168,6 +4168,12 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "type": Platform.SELECT,
                 "required_attribute": ACAttributes.fresh_air_mode,
                 "required_device_property": "supports_fresh_air",
+                "availability_update_attributes": [
+                    "fresh_air_1",
+                    "fresh_air_2",
+                    "fresh_air_power",
+                    "fresh_air_fan_speed",
+                ],
                 "translation_key": "fresh_air_mode",
                 "name": "Fresh Air Speed",
                 "icon": "mdi:fan-chevron-up",
