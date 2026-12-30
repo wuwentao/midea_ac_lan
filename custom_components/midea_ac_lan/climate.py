@@ -782,7 +782,10 @@ class MideaACClimate(MideaClimate):  # ruff: ignore[too-many-public-methods]
         temperature = float(int((temperature * 2) + 0.5)) / 2
         hvac_mode = kwargs.get(ATTR_HVAC_MODE)
         if hvac_mode is not None and hvac_mode not in self.hvac_modes:
-            _LOGGER.debug("Ignoring temperature request with unsupported HVAC mode: %s", hvac_mode)
+            _LOGGER.debug(
+                "Ignoring temperature request with unsupported HVAC mode: %s",
+                hvac_mode,
+            )
             return
         if hvac_mode == HVACMode.OFF:
             self.turn_off()
