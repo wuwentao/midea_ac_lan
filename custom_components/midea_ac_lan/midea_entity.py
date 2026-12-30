@@ -1,6 +1,7 @@
 """Base entity for Midea Lan."""
 
 import logging
+from collections.abc import Mapping
 from typing import Any, cast
 
 from homeassistant.const import MAJOR_VERSION, MINOR_VERSION
@@ -145,18 +146,23 @@ class MideaEntity(Entity):
         """Whether the integration should poll for updates."""
         return False
 
+    def _required_capability_available(self) -> bool:
+        """Whether this entity's optional hardware feature was reported."""
+        required_capability = self._config.get("required_capability")
+        if not required_capability:
+            return True
+        capabilities = getattr(self._device, "capabilities", {})
+        return isinstance(capabilities, Mapping) and bool(
+            capabilities.get(required_capability),
+        )
+
     @property
     def available(self) -> bool:
         """Whether the entity is available."""
         if not self._device.available:
             return False
-        required_capability = self._config.get("required_capability")
-        if required_capability:
-            capabilities = getattr(self._device, "capabilities", {})
-            if not isinstance(capabilities, dict) or not capabilities.get(
-                required_capability,
-            ):
-                return False
+        if not self._required_capability_available():
+            return False
         state_attribute = self._config.get("available_attribute")
         if state_attribute and not self._device.get_attribute(state_attribute):
             return False
