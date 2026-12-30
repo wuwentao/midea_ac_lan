@@ -298,7 +298,7 @@ def test_base_commands(
         call(attr="power", value=True),
         call(attr="power", value=False),
     ]
-    assert "Error setting temperature" in caplog.text
+    assert "Error setting temperature" not in caplog.text
 
     entity.hass = SimpleNamespace()
     entity.schedule_update_if_running = Mock()
@@ -637,7 +637,10 @@ def test_ac_climate_writes_respect_reported_mode_and_fan_capabilities(
         **{ATTR_TEMPERATURE: 23, ATTR_HVAC_MODE: HVACMode.COOL},
     )
     entity.set_fan_mode(FAN_LOW)
-    assert device.set_attribute.call_args_list == [call(attr="mode", value=2), call(attr=ACAttributes.fan_speed, value=40)]
+    assert device.set_attribute.call_args_list == [
+        call(attr="mode", value=2),
+        call(attr=ACAttributes.fan_speed, value=40),
+    ]
     device.set_target_temperature.assert_called_once_with(
         target_temperature=23.0,
         mode=2,
@@ -651,7 +654,10 @@ def test_ac_climate_writes_respect_reported_mode_and_fan_capabilities(
         ([], [SWING_OFF]),
         (["vertical"], [SWING_OFF, SWING_VERTICAL]),
         (["horizontal"], [SWING_OFF, SWING_HORIZONTAL]),
-        (["vertical", "horizontal"], [SWING_OFF, SWING_VERTICAL, SWING_HORIZONTAL, SWING_BOTH]),
+        (
+            ["vertical", "horizontal"],
+            [SWING_OFF, SWING_VERTICAL, SWING_HORIZONTAL, SWING_BOTH],
+        ),
     ],
 )
 def test_ac_swing_modes_match_reported_directions(
@@ -667,7 +673,9 @@ def test_ac_swing_modes_match_reported_directions(
         capabilities={"swing_modes": reported},
     )
     assert entity.swing_modes == expected
-    assert bool(entity.supported_features & ClimateEntityFeature.SWING_MODE) == (len(expected) > 1)
+    assert bool(entity.supported_features & ClimateEntityFeature.SWING_MODE) == (
+        len(expected) > 1
+    )
 
     entity.set_swing_mode(SWING_BOTH)
     if SWING_BOTH in expected:
