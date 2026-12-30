@@ -337,10 +337,18 @@ async def async_setup(  # ruff: ignore[complex-structure, too-many-statements]
             required_capability = item.get("required_capability") if item else None
             if required_capability:
                 capabilities = getattr(dev, "capabilities", {})
-                if (
-                    not isinstance(capabilities, Mapping)
-                    or not capabilities.get(required_capability)
-                ):
+                capabilities_reported = getattr(
+                    dev,
+                    "capabilities_reported",
+                    False,
+                )
+                if isinstance(capabilities, Mapping) and required_capability in capabilities:
+                    capability_available = bool(capabilities[required_capability])
+                else:
+                    # Preserve legacy devices that do not report B5. An explicit
+                    # customize override remains authoritative even before B5.
+                    capability_available = not capabilities_reported
+                if not capability_available:
                     _LOGGER.error(
                         "Appliance [%s] has not reported capability %s for attribute %s",
                         device_id,
