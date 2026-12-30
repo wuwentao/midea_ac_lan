@@ -795,6 +795,7 @@ def test_ac_climate_invalid_temperature_step_falls_back(
     entity, device, _ = make_ac(device_factory, install_config)
     device.temperature_step = temperature_step
 
+    assert entity.target_temperature_step == pytest.approx(0.5)
     entity.set_temperature(**{ATTR_TEMPERATURE: 22.26})
 
     device.set_target_temperature.assert_called_once_with(
@@ -812,6 +813,7 @@ def test_ac_climate_quarter_degree_temperature_step(
     entity, device, _ = make_ac(device_factory, install_config)
     device.temperature_step = 0.25
 
+    assert entity.target_temperature_step == pytest.approx(0.25)
     entity.set_temperature(**{ATTR_TEMPERATURE: 22.26})
 
     device.set_target_temperature.assert_called_once_with(
