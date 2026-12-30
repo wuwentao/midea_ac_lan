@@ -238,17 +238,21 @@ def test_fresh_air_fan(
         device_type=DeviceType.AC,
         attributes={power: True, speed: 25, mode: "auto"},
     )
-    device.fresh_air_fan_speeds = ["auto"]
+    device.fresh_air_fan_speeds = ["auto", "high"]
     device.fresh_air_exhaust_fan_speeds = ["low", "high"]
     fan = MideaACFreshAirFan(device, entity_key)
-    assert fan.preset_modes == (["low", "high"] if is_exhaust else ["auto"])
+    assert fan.preset_modes == (["low", "high"] if is_exhaust else ["auto", "high"])
     assert fan.is_on
     assert fan.fan_speed == 25
     assert fan.preset_mode == "auto"
     fan.turn_on(preset_mode="high")
+    fan.turn_on(preset_mode="unsupported")
     fan.turn_on(percentage=50)
     fan.turn_on()
     fan.turn_off()
+    fan.set_percentage(-1)
+    fan.set_percentage(101)
+    fan.set_preset_mode("unsupported")
     assert device.set_attribute.call_args_list == [
         call(attr=mode, value="high"),
         call(attr=speed, value=50),
@@ -277,6 +281,32 @@ def test_fresh_air_fan_is_hidden_and_write_guarded_without_support(
     fan.set_percentage(40)
     fan.set_preset_mode("low")
     device.set_attribute.assert_not_called()
+
+
+def test_fresh_air_fan_rejects_invalid_direct_commands(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Reject invalid presets and percentages even on supported devices."""
+    install_config({"fresh_air": {"type": Platform.FAN}}, DeviceType.AC)
+    device, _ = device_factory(device_type=DeviceType.AC)
+    device.supports_fresh_air = True
+    device.fresh_air_fan_speeds = ["auto", "low"]
+    fan = MideaACFreshAirFan(device, "fresh_air")
+
+    fan.set_preset_mode("turbo")
+    fan.turn_on(preset_mode="turbo")
+    fan.set_percentage(-1)
+    fan.set_percentage(101)
+    fan.turn_on(percentage=101)
+    device.set_attribute.assert_not_called()
+
+    fan.set_preset_mode("low")
+    fan.set_percentage(100)
+    assert device.set_attribute.call_args_list == [
+        call(attr=ACAttributes.fresh_air_mode, value="low"),
+        call(attr=ACAttributes.fresh_air_fan_speed, value=100),
+    ]
 
 
 def test_fresh_air_exhaust_missing_presets(
