@@ -147,9 +147,11 @@ def test_capability_updates_keep_shutdown_guard(
         ("self_clean", "self_clean"),
         ("ieco", "ieco"),
         ("anion", "anion"),
-        ("degerming", "degerming"),
         ("cool_power_saving", "cool_power_saving"),
         ("out_silent", "out_silent"),
+        ("breezeless", "breezeless"),
+        ("indirect_wind", "indirect_wind"),
+        ("eco_mode", "eco"),
     ],
 )
 def test_ac_optional_controls_follow_reported_capabilities(
