@@ -4269,12 +4269,14 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
             },
             ACAttributes.screen_display: {
                 "type": Platform.SWITCH,
+                "required_capability": "display_control",
                 "translation_key": "screen_display",
                 "name": "Screen Display",
                 "icon": "mdi:television-ambient-light",
             },
             ACAttributes.screen_display_alternate: {
                 "type": Platform.SWITCH,
+                "required_capability": "display_control",
                 "translation_key": "screen_display_alternate",
                 "name": "Screen Display Alternate",
                 "icon": "mdi:television-ambient-light",
@@ -4317,6 +4319,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
             },
             ACAttributes.sound: {
                 "type": Platform.SWITCH,
+                "required_capability": "sound",
                 "translation_key": "sound",
                 "name": "Sound",
                 "icon": "mdi:volume-high",
