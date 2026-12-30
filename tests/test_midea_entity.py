@@ -162,17 +162,31 @@ def test_ac_optional_controls_follow_reported_capabilities(
 
     assert not entity.available
 
+    # HA service calls can invoke entity methods even while the entity is
+    # unavailable, so the write path must enforce the same hardware gate.
+    entity.turn_on()
+    entity.turn_off()
+    device.set_attribute.assert_not_called()
+
     device.capabilities = {capability: True}
     with patch.object(entity, "schedule_update_if_running") as refresh:
         entity.update_state({"capabilities": device.capabilities})
     refresh.assert_called_once_with()
     assert entity.available
+    entity.turn_on()
+    device.set_attribute.assert_called_once_with(
+        attr=entity._attribute_key,
+        value=True,
+    )
+    device.set_attribute.reset_mock()
 
     device.capabilities = {capability: False}
     with patch.object(entity, "schedule_update_if_running") as refresh:
         entity.update_state({"capabilities": device.capabilities})
     refresh.assert_called_once_with()
     assert not entity.available
+    entity.turn_off()
+    device.set_attribute.assert_not_called()
 
 
 def test_ac_prompt_tone_is_not_misclassified_as_b5_capability() -> None:
