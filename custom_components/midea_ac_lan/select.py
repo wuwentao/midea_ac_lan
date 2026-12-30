@@ -148,6 +148,7 @@ class MideaSelect(MideaEntity, SelectEntity):
         """
         if (
             not self._required_capability_available()
+            or not self._required_any_capability_available()
             or not self._required_device_property_available()
         ):
             return
