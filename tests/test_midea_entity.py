@@ -263,6 +263,43 @@ def test_ac_boost_switch_accepts_either_turbo_capability() -> None:
     )
 
 
+def test_ac_swing_switches_follow_reported_direction_capabilities() -> None:
+    """Gate the independent swing switches using the matching B5 direction."""
+    device = Mock()
+    device.device_type = 0xAC
+    device.device_id = 1
+    device.name = "AC swing capability test"
+    device.available = True
+    device.capabilities_reported = True
+    device.capabilities = {"swing_modes": ["vertical"]}
+    horizontal = MideaSwitch(device, "swing_horizontal")
+    vertical = MideaSwitch(device, "swing_vertical")
+
+    assert not horizontal.available
+    assert vertical.available
+    horizontal.turn_on()
+    device.set_attribute.assert_not_called()
+    vertical.turn_on()
+    device.set_attribute.assert_called_once_with(
+        attr=vertical._attribute_key,
+        value=True,
+    )
+    device.set_attribute.reset_mock()
+
+    device.capabilities = {}
+    assert not horizontal.available
+    horizontal.turn_off()
+    device.set_attribute.assert_not_called()
+
+    device.capabilities_reported = False
+    assert horizontal.available
+    horizontal.turn_on()
+    device.set_attribute.assert_called_once_with(
+        attr=horizontal._attribute_key,
+        value=True,
+    )
+
+
 def test_ac_controls_use_their_own_capability_sources() -> None:
     """Do not conflate B5 display, B1 alternate display, and local prompt tone."""
     entities = MIDEA_DEVICES[0xAC]["entities"]
@@ -276,6 +313,8 @@ def test_ac_controls_use_their_own_capability_sources() -> None:
     assert entities["breezeless"]["required_capability"] == "breezeless"
     assert entities["indirect_wind"]["required_capability"] == "indirect_wind"
     assert entities["eco_mode"]["required_capability"] == "eco"
+    assert entities["swing_horizontal"]["required_swing_mode"] == "horizontal"
+    assert entities["swing_vertical"]["required_swing_mode"] == "vertical"
     assert "required_capability" not in entities["screen_display_alternate"]
     assert "required_capability" not in entities["prompt_tone"]
     # Degerming is B1-only, not a B5-advertised capability.
