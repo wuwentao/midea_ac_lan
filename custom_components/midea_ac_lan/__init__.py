@@ -359,6 +359,20 @@ async def async_setup(  # ruff: ignore[complex-structure, too-many-statements]
                         requested_attr,
                     )
                     return
+            required_value_attribute = (
+                item.get("available_value_attribute") if item else None
+            )
+            if (
+                required_value_attribute is not None
+                and dev.get_attribute(required_value_attribute) is None
+            ):
+                _LOGGER.error(
+                    "Appliance [%s] has not reported attribute %s for %s",
+                    device_id,
+                    required_value_attribute,
+                    requested_attr,
+                )
+                return
             if item is not None and item.get("type") in EXTRA_SWITCH:
                 if item.get("off_only_when_active"):
                     await hass.async_add_executor_job(
