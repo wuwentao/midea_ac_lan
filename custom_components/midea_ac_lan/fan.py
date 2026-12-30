@@ -339,7 +339,10 @@ class MideaACFreshAirFan(MideaFan):
         if not self._fresh_air_supported:
             return
         if not 0 <= percentage <= 100:
-            _LOGGER.debug("Ignoring out-of-range Fresh Air percentage: %s", percentage)
+            _LOGGER.debug(
+                "Ignoring out-of-range Fresh Air percentage: %s",
+                percentage,
+            )
             return
         fan_speed = int(percentage / self.percentage_step + 0.5)
         attribute = (
