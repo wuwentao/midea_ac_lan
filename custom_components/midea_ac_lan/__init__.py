@@ -359,6 +359,19 @@ async def async_setup(  # ruff: ignore[complex-structure, too-many-statements]
                         requested_attr,
                     )
                     return
+            required_device_property = (
+                item.get("required_device_property") if item else None
+            )
+            if (
+                required_device_property is not None
+                and not bool(getattr(dev, required_device_property, True))
+            ):
+                _LOGGER.error(
+                    "Appliance [%s] does not report support for %s",
+                    device_id,
+                    requested_attr,
+                )
+                return
             required_value_attribute = (
                 item.get("available_value_attribute") if item else None
             )
