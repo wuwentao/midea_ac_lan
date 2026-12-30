@@ -4276,7 +4276,6 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
             },
             ACAttributes.screen_display_alternate: {
                 "type": Platform.SWITCH,
-                "required_capability": "display_control",
                 "translation_key": "screen_display_alternate",
                 "name": "Screen Display Alternate",
                 "icon": "mdi:television-ambient-light",
