@@ -635,6 +635,8 @@ class MideaACClimate(MideaClimate):  # ruff: ignore[too-many-public-methods]
                 if vertical and horizontal:
                     modes.append(SWING_BOTH)
                 return modes
+            if getattr(self._device, "capabilities_reported", False):
+                return [SWING_OFF]
         return list(self._attr_swing_modes)
 
     def _capability_swing(self) -> bool:
