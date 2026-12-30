@@ -119,6 +119,38 @@ def test_switch_state_and_commands(
     ]
 
 
+def test_optional_b1_switch_waits_for_report_and_guards_writes(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Hide B1-only switches and block writes until their state is reported."""
+    install_config(
+        {
+            "optional_b1": {
+                "type": Platform.SWITCH,
+                "available_value_attribute": "optional_b1",
+            },
+        },
+    )
+    device, values = device_factory(attributes={"optional_b1": None})
+    entity = MideaSwitch(device, "optional_b1")
+
+    assert not entity.available
+    entity.turn_on()
+    entity.turn_off()
+    device.set_attribute.assert_not_called()
+
+    # An explicit B1 off value is a valid report and enables the control.
+    values["optional_b1"] = False
+    assert entity.available
+    entity.turn_on()
+    entity.turn_off()
+    assert device.set_attribute.call_args_list == [
+        call(attr="optional_b1", value=True),
+        call(attr="optional_b1", value=False),
+    ]
+
+
 async def test_ca_switch_awaits_device_transaction(
     device_factory: DeviceFactory,
     install_config: InstallConfig,
