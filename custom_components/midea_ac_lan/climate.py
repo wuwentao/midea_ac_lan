@@ -2,6 +2,7 @@
 
 import json
 import logging
+from math import floor
 from typing import Any, ClassVar, cast, override
 
 from homeassistant.components.climate import (
@@ -763,7 +764,14 @@ class MideaACClimate(MideaClimate):  # ruff: ignore[too-many-public-methods]
         if ATTR_TEMPERATURE not in kwargs:
             return
         temperature = self._target_native_to_celsius(float(kwargs[ATTR_TEMPERATURE]))
-        temperature = float(int((temperature * 2) + 0.5)) / 2
+        # Match the increment advertised by the device (B5 capability or
+        # customize override). Rounding every model to 0.5 C can send a value
+        # the appliance cannot represent and make HA/device state disagree.
+        temperature_step = self._device.temperature_step
+        if not isinstance(temperature_step, (int, float)) or temperature_step <= 0:
+            temperature_step = 0.5
+        temperature = floor((temperature / temperature_step) + 0.5) * temperature_step
+        temperature = round(temperature, 2)
         hvac_mode = kwargs.get(ATTR_HVAC_MODE)
         if hvac_mode == HVACMode.OFF:
             self.turn_off()
