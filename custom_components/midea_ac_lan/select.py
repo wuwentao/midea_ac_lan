@@ -150,6 +150,8 @@ class MideaSelect(MideaEntity, SelectEntity):
             not self._required_capability_available()
             or not self._required_any_capability_available()
             or not self._required_device_property_available()
+            or not self._required_attribute_available()
+            or not self._required_swing_mode_available()
         ):
             return
         if option not in self.options:
