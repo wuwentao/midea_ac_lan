@@ -608,6 +608,77 @@ def test_ac_preset_writes_respect_reported_capabilities(
     device.set_attribute.assert_not_called()
 
 
+def test_ac_climate_writes_respect_reported_mode_and_fan_capabilities(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Direct climate calls cannot bypass B5-filtered HVAC or fan modes."""
+    entity, device, _ = make_ac(
+        device_factory,
+        install_config,
+        capabilities={
+            "modes": ["cool"],
+            "fan_speeds": ["low"],
+        },
+    )
+    assert HVACMode.HEAT not in entity.hvac_modes
+    assert FAN_HIGH not in entity.fan_modes
+
+    entity.set_hvac_mode(HVACMode.HEAT)
+    entity.set_temperature(
+        **{ATTR_TEMPERATURE: 23, ATTR_HVAC_MODE: HVACMode.HEAT},
+    )
+    entity.set_fan_mode(FAN_HIGH)
+    device.set_attribute.assert_not_called()
+    device.set_target_temperature.assert_not_called()
+
+    entity.set_hvac_mode(HVACMode.COOL)
+    entity.set_temperature(
+        **{ATTR_TEMPERATURE: 23, ATTR_HVAC_MODE: HVACMode.COOL},
+    )
+    entity.set_fan_mode(FAN_LOW)
+    assert device.set_attribute.call_args_list == [call(attr="mode", value=2), call(attr=ACAttributes.fan_speed, value=40)]
+    device.set_target_temperature.assert_called_once_with(
+        target_temperature=23.0,
+        mode=2,
+        zone=None,
+    )
+
+
+@pytest.mark.parametrize(
+    ("reported", "expected"),
+    [
+        ([], [SWING_OFF]),
+        (["vertical"], [SWING_OFF, SWING_VERTICAL]),
+        (["horizontal"], [SWING_OFF, SWING_HORIZONTAL]),
+        (["vertical", "horizontal"], [SWING_OFF, SWING_VERTICAL, SWING_HORIZONTAL, SWING_BOTH]),
+    ],
+)
+def test_ac_swing_modes_match_reported_directions(
+    reported: list[str],
+    expected: list[str],
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Expose only valid combined swing commands for the B5 directions."""
+    entity, device, _ = make_ac(
+        device_factory,
+        install_config,
+        capabilities={"swing_modes": reported},
+    )
+    assert entity.swing_modes == expected
+    assert bool(entity.supported_features & ClimateEntityFeature.SWING_MODE) == (len(expected) > 1)
+
+    entity.set_swing_mode(SWING_BOTH)
+    if SWING_BOTH in expected:
+        device.set_swing.assert_called_once_with(
+            swing_vertical=True,
+            swing_horizontal=True,
+        )
+    else:
+        device.set_swing.assert_not_called()
+
+
 @pytest.mark.parametrize(
     ("capabilities", "expected_presets"),
     [
