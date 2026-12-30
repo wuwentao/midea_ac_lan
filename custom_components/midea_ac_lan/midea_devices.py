@@ -4190,12 +4190,14 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
             },
             ACAttributes.aux_heating: {
                 "type": Platform.SWITCH,
+                "required_capability": "ptc",
                 "translation_key": "aux_heating",
                 "name": "Aux Heating",
                 "icon": "mdi:heat-wave",
             },
             ACAttributes.aux_heat_mode: {
                 "type": Platform.SELECT,
+                "required_capability": "ptc",
                 "translation_key": "aux_heat_mode",
                 "name": "Aux Heat Mode",
                 "icon": "mdi:heat-wave",
