@@ -391,6 +391,29 @@ async def async_setup(  # ruff: ignore[complex-structure, too-many-statements]
                         requested_attr,
                     )
                     return
+            required_swing_mode = (
+                item.get("required_swing_mode") if item else None
+            )
+            if required_swing_mode is not None:
+                capabilities = getattr(dev, "capabilities", {})
+                reported_modes = (
+                    capabilities.get("swing_modes")
+                    if isinstance(capabilities, Mapping)
+                    else None
+                )
+                swing_available = (
+                    required_swing_mode in reported_modes
+                    if isinstance(reported_modes, list)
+                    else not getattr(dev, "capabilities_reported", False)
+                )
+                if not swing_available:
+                    _LOGGER.error(
+                        "Appliance [%s] does not report %s swing support for %s",
+                        device_id,
+                        required_swing_mode,
+                        requested_attr,
+                    )
+                    return
             required_device_property = (
                 item.get("required_device_property") if item else None
             )
