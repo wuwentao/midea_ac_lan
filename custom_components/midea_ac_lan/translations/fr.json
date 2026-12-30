@@ -889,6 +889,18 @@
       "total_water_shortage": {
         "name": "Manque d'eau"
       },
+      "remain_time_adjust": {
+        "name": "Recalcul du temps restant"
+      },
+      "drain_filter_clean": {
+        "name": "Nettoyer le filtre de vidange"
+      },
+      "tub_water_exist": {
+        "name": "Eau dans le tambour"
+      },
+      "over_capacity": {
+        "name": "Surcharge"
+      },
       "door_open": {
         "name": "Porte Ouverte"
       },

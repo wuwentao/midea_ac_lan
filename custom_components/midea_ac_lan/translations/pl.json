@@ -886,6 +886,18 @@
       "total_water_shortage": {
         "name": "Brak wody"
       },
+      "remain_time_adjust": {
+        "name": "Ponowne obliczanie pozostałego czasu"
+      },
+      "drain_filter_clean": {
+        "name": "Wyczyść filtr odpływowy"
+      },
+      "tub_water_exist": {
+        "name": "Woda w bębnie"
+      },
+      "over_capacity": {
+        "name": "Przeciążenie"
+      },
       "door_open": {
         "name": "Drzwiczki otwarte"
       },

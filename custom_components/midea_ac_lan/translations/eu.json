@@ -886,6 +886,18 @@
       "total_water_shortage": {
         "name": "Ur eskasia"
       },
+      "remain_time_adjust": {
+        "name": "Geratzen den denbora birkalkulatzen"
+      },
+      "drain_filter_clean": {
+        "name": "Garbitu hustubideko iragazkia"
+      },
+      "tub_water_exist": {
+        "name": "Ura danborrean"
+      },
+      "over_capacity": {
+        "name": "Gainkarga"
+      },
       "door_open": {
         "name": "Atea irekita"
       },

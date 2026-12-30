@@ -889,6 +889,18 @@
       "total_water_shortage": {
         "name": "Wassermangel"
       },
+      "remain_time_adjust": {
+        "name": "Restzeit wird neu berechnet"
+      },
+      "drain_filter_clean": {
+        "name": "Ablauffilter reinigen"
+      },
+      "tub_water_exist": {
+        "name": "Wasser in der Trommel"
+      },
+      "over_capacity": {
+        "name": "Überladen"
+      },
       "door_open": {
         "name": "Tür Offen"
       },

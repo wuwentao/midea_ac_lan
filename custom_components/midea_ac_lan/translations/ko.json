@@ -886,6 +886,18 @@
       "total_water_shortage": {
         "name": "급수 부족"
       },
+      "remain_time_adjust": {
+        "name": "남은 시간 재계산 중"
+      },
+      "drain_filter_clean": {
+        "name": "배수 필터 청소 필요"
+      },
+      "tub_water_exist": {
+        "name": "세탁조에 물 있음"
+      },
+      "over_capacity": {
+        "name": "용량 초과"
+      },
       "door_open": {
         "name": "도어 열림"
       },

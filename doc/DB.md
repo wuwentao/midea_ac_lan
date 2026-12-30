@@ -1,5 +1,11 @@
 # Front Load Washer
 
+## Toshiba DB24
+
+Manufacturer `0008`, model `0000000C` or subtype `9216`. Status is read-only. Progress distinguishes washing, rinsing, spinning, drying and soft keep. Remaining time is in seconds. Optional binary sensors show door open, remaining time recalculation, drain filter cleaning, water in the drum and overload. If LAN authentication fails, select cloud control during discovery with the appliance powered on.
+
+[T_0008_DB_24.lua](https://github.com/wuwentao/midea-lua/blob/main/lua/0xDB/T_0008_DB_24.lua)
+
 ## Find your washer
 
 Match **both** the model code (or SN8) and subtype reported by your device. The integration requires the version of `midea-lan` specified in its manifest. The library selects the profile automatically. Keep the reported identifiers. Using another model's settings can send incorrect commands.

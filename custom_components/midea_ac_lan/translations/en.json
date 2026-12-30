@@ -886,6 +886,18 @@
       "total_water_shortage": {
         "name": "Water Shortage"
       },
+      "remain_time_adjust": {
+        "name": "Recalculating remaining time"
+      },
+      "drain_filter_clean": {
+        "name": "Clean drain filter"
+      },
+      "tub_water_exist": {
+        "name": "Water in drum"
+      },
+      "over_capacity": {
+        "name": "Overloaded"
+      },
       "door_open": {
         "name": "Door Open"
       },

@@ -886,6 +886,18 @@
       "total_water_shortage": {
         "name": "缺水"
       },
+      "remain_time_adjust": {
+        "name": "正在重新计算剩余时间"
+      },
+      "drain_filter_clean": {
+        "name": "需要清洁排水过滤器"
+      },
+      "tub_water_exist": {
+        "name": "筒内有水"
+      },
+      "over_capacity": {
+        "name": "超载"
+      },
       "door_open": {
         "name": "门已打开"
       },

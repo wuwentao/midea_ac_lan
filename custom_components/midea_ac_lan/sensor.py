@@ -14,13 +14,13 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import CONF_DEVICE_ID, CONF_SENSORS, Platform
+from homeassistant.const import CONF_DEVICE_ID, CONF_SENSORS, Platform, UnitOfTime
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.event import async_call_later, async_track_time_interval
 from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.helpers.typing import StateType
-from midealan.device import MideaDevice
+from midealan.device import DeviceType, MideaDevice
 from midealan.devices.e1 import MideaE1Device
 from midealan.devices.e3.cloud import E3DayReport
 
@@ -186,6 +186,12 @@ class MideaSensor(MideaEntity, SensorEntity):
     @property
     def native_unit_of_measurement(self) -> str | None:
         """Unit of measurement for the sensor."""
+        if (
+            self._device.device_type == DeviceType.DB
+            and self._entity_key == "time_remaining"
+            and self._device.toshiba_protocol
+        ):
+            return str(UnitOfTime.SECONDS)
         return cast("str | None", self._config.get("unit"))
 
     @property
