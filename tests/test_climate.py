@@ -1050,6 +1050,25 @@ def test_ac_swing_commands_preserve_legacy_modes(
         )
 
 
+def test_ac_swing_state_is_normalized_to_reported_capabilities(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Do not report a swing combination that B5 says the unit cannot support."""
+    entity, device, _ = make_ac(
+        device_factory,
+        install_config,
+        attributes={
+            ACAttributes.swing_vertical: True,
+            ACAttributes.swing_horizontal: True,
+        },
+        capabilities={"swing_modes": ["vertical"]},
+    )
+    device.capabilities_reported = True
+    assert entity.swing_modes == [SWING_OFF, SWING_VERTICAL]
+    assert entity.swing_mode == SWING_OFF
+
+
 @pytest.mark.parametrize("raw", [0, 0xFF, "invalid", None])
 def test_ac_invalid_or_disabled_humidity(
     raw: object,
