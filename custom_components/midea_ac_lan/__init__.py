@@ -404,25 +404,26 @@ async def async_setup(  # ruff: ignore[complex-structure, too-many-statements]
                     requested_attr,
                 )
                 return
-            required_value_attribute = (
+            required_value_attributes = (
                 (
-                    item.get("available_value_attribute")
-                    or item.get("required_attribute")
+                    item.get("available_value_attribute"),
+                    item.get("required_attribute"),
                 )
                 if item
-                else None
+                else ()
             )
-            if (
-                required_value_attribute is not None
-                and dev.get_attribute(required_value_attribute) is None
-            ):
-                _LOGGER.error(
-                    "Appliance [%s] has not reported attribute %s for %s",
-                    device_id,
-                    required_value_attribute,
-                    requested_attr,
-                )
-                return
+            for required_value_attribute in required_value_attributes:
+                if (
+                    required_value_attribute is not None
+                    and dev.get_attribute(required_value_attribute) is None
+                ):
+                    _LOGGER.error(
+                        "Appliance [%s] has not reported attribute %s for %s",
+                        device_id,
+                        required_value_attribute,
+                        requested_attr,
+                    )
+                    return
             if item is not None and item.get("type") == Platform.SELECT:
                 options: Any = item.get("options")
                 options_dict_name = item.get("options_dict")
