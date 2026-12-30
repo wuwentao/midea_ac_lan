@@ -338,6 +338,9 @@ class MideaACFreshAirFan(MideaFan):
         """Midea AC Fan set percentage."""
         if not self._fresh_air_supported:
             return
+        if not 0 <= percentage <= 100:
+            _LOGGER.debug("Ignoring out-of-range Fresh Air percentage: %s", percentage)
+            return
         fan_speed = int(percentage / self.percentage_step + 0.5)
         attribute = (
             FRESH_AIR_EXHAUST_SPEED
@@ -352,6 +355,9 @@ class MideaACFreshAirFan(MideaFan):
     def set_preset_mode(self, preset_mode: str) -> None:
         """Midea AC Fan set preset mode."""
         if not self._fresh_air_supported:
+            return
+        if preset_mode not in (self.preset_modes or []):
+            _LOGGER.debug("Ignoring unsupported Fresh Air preset: %s", preset_mode)
             return
         attribute = (
             FRESH_AIR_EXHAUST_MODE if self._is_exhaust else ACAttributes.fresh_air_mode
