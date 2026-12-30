@@ -106,6 +106,7 @@ class MideaSwitch(MideaEntity, ToggleEntity):
             not self._required_capability_available()
             or not self._required_any_capability_available()
             or not self._required_attribute_available()
+            or not self._required_swing_mode_available()
         ):
             return
         if self._config.get("off_only_when_active"):
@@ -132,6 +133,7 @@ class MideaSwitch(MideaEntity, ToggleEntity):
             not self._required_capability_available()
             or not self._required_any_capability_available()
             or not self._required_attribute_available()
+            or not self._required_swing_mode_available()
         ):
             return
         if self._config.get("off_only_when_active"):
