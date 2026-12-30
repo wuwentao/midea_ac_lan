@@ -528,6 +528,30 @@ def test_ac_swing_capability(
     assert entity._capability_swing() is expected
 
 
+def test_ac_swing_modes_do_not_fallback_after_b5_report(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Do not advertise swing axes omitted from a completed B5 response."""
+    entity, device, _ = make_ac(
+        device_factory,
+        install_config,
+        capabilities={"modes": ["cool"]},
+    )
+    device.capabilities_reported = True
+    assert entity.swing_modes == [SWING_OFF]
+    assert not entity.supported_features & ClimateEntityFeature.SWING_MODE
+
+    # Devices without a B5 response retain the historical default profile.
+    device.capabilities_reported = False
+    assert entity.swing_modes == [
+        SWING_OFF,
+        SWING_VERTICAL,
+        SWING_HORIZONTAL,
+        SWING_BOTH,
+    ]
+
+
 def test_ac_capability_and_customize_priority(
     device_factory: DeviceFactory,
     install_config: InstallConfig,
