@@ -258,6 +258,34 @@ def test_availability_and_selection(
     assert not entity.available
 
 
+def test_fresh_air_select_requires_confirmed_device_support(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Hide Fresh Air speed and block writes when the appliance lacks support."""
+    install_config(
+        {
+            "fresh_air_mode": {
+                "type": Platform.SELECT,
+                "options": ["off", "low", "high"],
+                "required_device_property": "supports_fresh_air",
+            },
+        },
+    )
+    device, _ = device_factory(attributes={"fresh_air_mode": "off"})
+    device.supports_fresh_air = False
+    entity = MideaSelect(device, "fresh_air_mode")
+
+    assert not entity.available
+    entity.select_option("high")
+    device.set_attribute.assert_not_called()
+
+    device.supports_fresh_air = True
+    assert entity.available
+    entity.select_option("high")
+    device.set_attribute.assert_called_once_with("fresh_air_mode", "high")
+
+
 def test_airflow_select_availability_tracks_capabilities(
     device_factory: DeviceFactory,
     install_config: InstallConfig,
