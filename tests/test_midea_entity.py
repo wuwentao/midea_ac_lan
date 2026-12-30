@@ -207,5 +207,8 @@ def test_ac_controls_use_their_own_capability_sources() -> None:
     """Do not conflate B5 display, B1 alternate display, and local prompt tone."""
     entities = MIDEA_DEVICES[0xAC]["entities"]
     assert entities["screen_display"]["required_capability"] == "display_control"
+    assert entities["sound"]["required_capability"] == "sound"
+    assert entities["self_clean"]["required_capability"] == "self_clean"
+    assert entities["ieco"]["required_capability"] == "ieco"
     assert "required_capability" not in entities["screen_display_alternate"]
     assert "required_capability" not in entities["prompt_tone"]
