@@ -857,9 +857,15 @@ class MideaACClimate(MideaClimate):  # ruff: ignore[too-many-public-methods]
         """Midea AC Climate target temperature step."""
         if self._uses_lua_fahrenheit:
             return float(PRECISION_WHOLE)
-        return float(
-            PRECISION_WHOLE if self._device.temperature_step == 1 else PRECISION_HALVES,
-        )
+        temperature_step = self._device.temperature_step
+        if (
+            isinstance(temperature_step, bool)
+            or not isinstance(temperature_step, (int, float))
+            or not isfinite(temperature_step)
+            or temperature_step <= 0
+        ):
+            return float(PRECISION_HALVES)
+        return float(temperature_step)
 
     @property
     def swing_mode(self) -> str:
