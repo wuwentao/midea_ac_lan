@@ -782,7 +782,6 @@ def test_ac_state_and_commands(
     assert "Error setting temperature" in caplog.text
 
 
-
 def test_ac_climate_rejects_unsupported_hvac_mode_writes(
     device_factory: DeviceFactory,
     install_config: InstallConfig,
