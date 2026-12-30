@@ -48,6 +48,7 @@ def _gated_controls() -> list[tuple["MideaEntity", dict[str, bool], str]]:
             device.device_type = device_type
             device.device_id = 1
             device.name = "Offline availability test"
+            device.get_parameter_options.return_value = ["supported"]
             device.available = True
             device.get_attribute.side_effect = attributes.get
             entity = ENTITY_CLASSES[config["type"]](device, key)

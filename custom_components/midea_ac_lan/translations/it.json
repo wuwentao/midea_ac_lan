@@ -1691,7 +1691,31 @@
           "stain_wash": "Lavaggio antimacchia",
           "sport_clothes": "Abbigliamento sportivo",
           "yoga": "Abbigliamento yoga",
-          "quick_drying_clothes": "Capi ad asciugatura rapida"
+          "quick_drying_clothes": "Capi ad asciugatura rapida",
+          "single_drying": "Solo asciugatura",
+          "wash_drying_60": "Lavaggio e asciugatura 60 min",
+          "blue_oxygen": "Cura dei colori con ossigeno blu",
+          "whites": "Capi bianchi",
+          "color_protect": "Protezione dei colori",
+          "water_outdoor": "Abbigliamento outdoor",
+          "air_down": "Lavaggio ad aria · Piumini",
+          "air_deodorize": "Lavaggio ad aria · Rimozione odori",
+          "air_suit": "Lavaggio ad aria · Abito",
+          "air_wool_coat": "Lavaggio ad aria · Cappotto di lana",
+          "air_mink": "Lavaggio ad aria · Visone",
+          "air_towels": "Lavaggio ad aria · Teli da bagno",
+          "air_chiffon": "Lavaggio ad aria · Chiffon",
+          "air_fur": "Lavaggio ad aria · Pelliccia",
+          "air_bedding": "Lavaggio ad aria · Biancheria da letto",
+          "air_silk_quilt": "Lavaggio ad aria · Trapunta di seta",
+          "air_pajamas": "Lavaggio ad aria · Pigiami",
+          "air_baby": "Lavaggio ad aria · Capi per neonati",
+          "air_jacket": "Lavaggio ad aria · Giacca da trekking",
+          "air_toys": "Lavaggio ad aria · Peluche",
+          "air_cotton": "Lavaggio ad aria · Cotone e lino",
+          "air_shirt": "Lavaggio ad aria · Camicia",
+          "air_silk": "Lavaggio ad aria · Seta",
+          "air_wool": "Lavaggio ad aria · Tessuto di lana"
         }
       },
       "washer_temperature_control": {
@@ -1746,6 +1770,69 @@
           "l3": "L3",
           "l4": "L4"
         }
+      },
+      "softener_control": {
+        "name": "Ammorbidente",
+        "state": {
+          "smart": "Intelligente",
+          "off": "Spento",
+          "l1": "L1",
+          "l2": "L2",
+          "l3": "L3",
+          "l4": "L4"
+        }
+      },
+      "drying_control": {
+        "name": "Asciugatura",
+        "state": {
+          "off": "Spento",
+          "auto_low": "Auto · Bassa",
+          "auto_high": "Auto · Alta",
+          "30": "30 min",
+          "60": "60 min",
+          "90": "90 min",
+          "120": "120 min",
+          "180": "180 min"
+        }
+      },
+      "stain_control": {
+        "name": "Tipo di macchia",
+        "state": {
+          "off": "Spento",
+          "sauce": "Sugo",
+          "makeup": "Trucco",
+          "fruit": "Frutta",
+          "milk": "Latte",
+          "tea": "Tè",
+          "wine": "Vino",
+          "grass": "Erba",
+          "mud": "Fango",
+          "blood": "Sangue",
+          "coffee": "Caffè",
+          "sweat": "Sudore",
+          "oil": "Olio",
+          "ketchup": "Ketchup",
+          "marker": "Pennarello acquerellabile",
+          "dragon_fruit": "Frutto del drago",
+          "bean_paste": "Pasta di fagioli",
+          "pastel": "Pastello a olio",
+          "egg": "Uovo",
+          "curry": "Curry",
+          "strawberry": "Fragola",
+          "hot_pot": "Fonduta cinese",
+          "chili": "Salsa piccante",
+          "watermelon": "Succo di anguria",
+          "carrot": "Purè di carote",
+          "iodine": "Iodio",
+          "cola": "Cola",
+          "vinegar": "Aceto",
+          "milk_tea": "Tè al latte",
+          "urine": "Urina",
+          "baby_food": "Pappa per neonati"
+        }
+      },
+      "fresh_air_time": {
+        "name": "Cura senza pensieri (h)"
       },
       "washer_wash_time_control": {
         "name": "Tempo di lavaggio (min)"

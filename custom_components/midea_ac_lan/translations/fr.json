@@ -1691,7 +1691,31 @@
           "stain_wash": "Lavage anti-taches",
           "sport_clothes": "Vêtements de sport",
           "yoga": "Tenues de yoga",
-          "quick_drying_clothes": "Vêtements à séchage rapide"
+          "quick_drying_clothes": "Vêtements à séchage rapide",
+          "single_drying": "Séchage seul",
+          "wash_drying_60": "Lavage et séchage 60 min",
+          "blue_oxygen": "Soin des couleurs à l’oxygène bleu",
+          "whites": "Linge blanc",
+          "color_protect": "Protection contre la décoloration",
+          "water_outdoor": "Vêtements de plein air",
+          "air_down": "Lavage à l’air · Duvet",
+          "air_deodorize": "Lavage à l’air · Désodorisation",
+          "air_suit": "Lavage à l’air · Costume",
+          "air_wool_coat": "Lavage à l’air · Manteau en laine",
+          "air_mink": "Lavage à l’air · Vison",
+          "air_towels": "Lavage à l’air · Serviettes de bain",
+          "air_chiffon": "Lavage à l’air · Mousseline",
+          "air_fur": "Lavage à l’air · Fourrure",
+          "air_bedding": "Lavage à l’air · Linge de lit",
+          "air_silk_quilt": "Lavage à l’air · Couette en soie",
+          "air_pajamas": "Lavage à l’air · Pyjamas",
+          "air_baby": "Lavage à l’air · Vêtements de bébé",
+          "air_jacket": "Lavage à l’air · Veste de plein air",
+          "air_toys": "Lavage à l’air · Peluches",
+          "air_cotton": "Lavage à l’air · Coton et lin",
+          "air_shirt": "Lavage à l’air · Chemise",
+          "air_silk": "Lavage à l’air · Soie",
+          "air_wool": "Lavage à l’air · Lainage"
         }
       },
       "washer_temperature_control": {
@@ -1746,6 +1770,69 @@
           "l3": "L3",
           "l4": "L4"
         }
+      },
+      "softener_control": {
+        "name": "Adoucissant",
+        "state": {
+          "smart": "Intelligent",
+          "off": "Désactivé",
+          "l1": "L1",
+          "l2": "L2",
+          "l3": "L3",
+          "l4": "L4"
+        }
+      },
+      "drying_control": {
+        "name": "Séchage",
+        "state": {
+          "off": "Désactivé",
+          "auto_low": "Auto · Basse",
+          "auto_high": "Auto · Haute",
+          "30": "30 min",
+          "60": "60 min",
+          "90": "90 min",
+          "120": "120 min",
+          "180": "180 min"
+        }
+      },
+      "stain_control": {
+        "name": "Type de tache",
+        "state": {
+          "off": "Désactivé",
+          "sauce": "Sauce",
+          "makeup": "Maquillage",
+          "fruit": "Fruits",
+          "milk": "Lait",
+          "tea": "Thé",
+          "wine": "Vin",
+          "grass": "Herbe",
+          "mud": "Boue",
+          "blood": "Sang",
+          "coffee": "Café",
+          "sweat": "Transpiration",
+          "oil": "Huile",
+          "ketchup": "Ketchup",
+          "marker": "Feutre aquarelle",
+          "dragon_fruit": "Fruit du dragon",
+          "bean_paste": "Pâte de haricots",
+          "pastel": "Pastel à l’huile",
+          "egg": "Œuf",
+          "curry": "Curry",
+          "strawberry": "Fraise",
+          "hot_pot": "Fondue chinoise",
+          "chili": "Sauce pimentée",
+          "watermelon": "Jus de pastèque",
+          "carrot": "Purée de carottes",
+          "iodine": "Iode",
+          "cola": "Cola",
+          "vinegar": "Vinaigre",
+          "milk_tea": "Thé au lait",
+          "urine": "Urine",
+          "baby_food": "Aliments pour bébé"
+        }
+      },
+      "fresh_air_time": {
+        "name": "Entretien sans souci (h)"
       },
       "washer_wash_time_control": {
         "name": "Durée de lavage (min)"

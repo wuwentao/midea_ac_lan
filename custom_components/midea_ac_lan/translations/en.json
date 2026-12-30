@@ -1707,7 +1707,31 @@
           "stain_wash": "Stain wash",
           "sport_clothes": "Sportswear",
           "yoga": "Yoga clothes",
-          "quick_drying_clothes": "Quick-drying clothes"
+          "quick_drying_clothes": "Quick-drying clothes",
+          "single_drying": "Dry only",
+          "wash_drying_60": "Wash and dry 60 min",
+          "blue_oxygen": "Blue oxygen color care",
+          "whites": "Whites",
+          "color_protect": "Color protection",
+          "water_outdoor": "Outdoor clothing",
+          "air_down": "Air wash · Down",
+          "air_deodorize": "Air wash · Deodorize",
+          "air_suit": "Air wash · Suit",
+          "air_wool_coat": "Air wash · Wool coat",
+          "air_mink": "Air wash · Mink",
+          "air_towels": "Air wash · Bath towels",
+          "air_chiffon": "Air wash · Chiffon",
+          "air_fur": "Air wash · Fur",
+          "air_bedding": "Air wash · Bedding",
+          "air_silk_quilt": "Air wash · Silk quilt",
+          "air_pajamas": "Air wash · Pajamas",
+          "air_baby": "Air wash · Baby clothes",
+          "air_jacket": "Air wash · Outdoor jacket",
+          "air_toys": "Air wash · Plush toys",
+          "air_cotton": "Air wash · Cotton and linen",
+          "air_shirt": "Air wash · Shirt",
+          "air_silk": "Air wash · Silk",
+          "air_wool": "Air wash · Wool fabric"
         }
       },
       "washer_temperature_control": {
@@ -1762,6 +1786,69 @@
           "l3": "L3",
           "l4": "L4"
         }
+      },
+      "softener_control": {
+        "name": "Fabric softener",
+        "state": {
+          "smart": "Smart",
+          "off": "Off",
+          "l1": "L1",
+          "l2": "L2",
+          "l3": "L3",
+          "l4": "L4"
+        }
+      },
+      "drying_control": {
+        "name": "Drying setting",
+        "state": {
+          "off": "Off",
+          "auto_low": "Automatic low heat",
+          "auto_high": "Automatic high heat",
+          "30": "30 min",
+          "60": "60 min",
+          "90": "90 min",
+          "120": "120 min",
+          "180": "180 min"
+        }
+      },
+      "stain_control": {
+        "name": "Stain type",
+        "state": {
+          "off": "Off",
+          "sauce": "Sauce",
+          "makeup": "Makeup",
+          "fruit": "Fruit",
+          "milk": "Milk",
+          "tea": "Tea",
+          "wine": "Wine",
+          "grass": "Grass",
+          "mud": "Mud",
+          "blood": "Blood",
+          "coffee": "Coffee",
+          "sweat": "Sweat",
+          "oil": "Oil",
+          "ketchup": "Ketchup",
+          "marker": "Watercolor pen",
+          "dragon_fruit": "Dragon fruit",
+          "bean_paste": "Bean paste",
+          "pastel": "Oil pastel",
+          "egg": "Egg",
+          "curry": "Curry",
+          "strawberry": "Strawberry",
+          "hot_pot": "Hot pot",
+          "chili": "Chili sauce",
+          "watermelon": "Watermelon juice",
+          "carrot": "Carrot purée",
+          "iodine": "Iodine",
+          "cola": "Cola",
+          "vinegar": "Vinegar",
+          "milk_tea": "Milk tea",
+          "urine": "Urine",
+          "baby_food": "Baby food"
+        }
+      },
+      "fresh_air_time": {
+        "name": "Forget-free care (h)"
       },
       "washer_wash_time_control": {
         "name": "Wash time (min)"

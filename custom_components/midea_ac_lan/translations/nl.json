@@ -1707,7 +1707,31 @@
           "stain_wash": "Vlekken wassen",
           "sport_clothes": "Sportkleding",
           "yoga": "Yogakleding",
-          "quick_drying_clothes": "Sneldrogende kleding"
+          "quick_drying_clothes": "Sneldrogende kleding",
+          "single_drying": "Alleen drogen",
+          "wash_drying_60": "Wassen en drogen 60 min",
+          "blue_oxygen": "Kleurverzorging met blauwe zuurstof",
+          "whites": "Witte was",
+          "color_protect": "Kleurbescherming",
+          "water_outdoor": "Outdoorkleding",
+          "air_down": "Luchtwas · Dons",
+          "air_deodorize": "Luchtwas · Geuren verwijderen",
+          "air_suit": "Luchtwas · Pak",
+          "air_wool_coat": "Luchtwas · Wollen mantel",
+          "air_mink": "Luchtwas · Nerts",
+          "air_towels": "Luchtwas · Badhanddoeken",
+          "air_chiffon": "Luchtwas · Chiffon",
+          "air_fur": "Luchtwas · Bont",
+          "air_bedding": "Luchtwas · Beddengoed",
+          "air_silk_quilt": "Luchtwas · Zijden dekbed",
+          "air_pajamas": "Luchtwas · Pyjama’s",
+          "air_baby": "Luchtwas · Babykleding",
+          "air_jacket": "Luchtwas · Outdoorjas",
+          "air_toys": "Luchtwas · Knuffels",
+          "air_cotton": "Luchtwas · Katoen en linnen",
+          "air_shirt": "Luchtwas · Overhemd",
+          "air_silk": "Luchtwas · Zijde",
+          "air_wool": "Luchtwas · Wollen stof"
         }
       },
       "washer_temperature_control": {
@@ -1762,6 +1786,69 @@
           "l3": "L3",
           "l4": "L4"
         }
+      },
+      "softener_control": {
+        "name": "Wasverzachter",
+        "state": {
+          "smart": "Slim",
+          "off": "Uit",
+          "l1": "L1",
+          "l2": "L2",
+          "l3": "L3",
+          "l4": "L4"
+        }
+      },
+      "drying_control": {
+        "name": "Drogen",
+        "state": {
+          "off": "Uit",
+          "auto_low": "Auto · Laag",
+          "auto_high": "Auto · Hoog",
+          "30": "30 min",
+          "60": "60 min",
+          "90": "90 min",
+          "120": "120 min",
+          "180": "180 min"
+        }
+      },
+      "stain_control": {
+        "name": "Soort vlek",
+        "state": {
+          "off": "Uit",
+          "sauce": "Saus",
+          "makeup": "Make-up",
+          "fruit": "Fruit",
+          "milk": "Melk",
+          "tea": "Thee",
+          "wine": "Wijn",
+          "grass": "Gras",
+          "mud": "Modder",
+          "blood": "Bloed",
+          "coffee": "Koffie",
+          "sweat": "Zweet",
+          "oil": "Olie",
+          "ketchup": "Ketchup",
+          "marker": "Aquarelstift",
+          "dragon_fruit": "Drakenfruit",
+          "bean_paste": "Bonenpasta",
+          "pastel": "Oliepastel",
+          "egg": "Ei",
+          "curry": "Kerrie",
+          "strawberry": "Aardbei",
+          "hot_pot": "Chinese fondue",
+          "chili": "Chilisaus",
+          "watermelon": "Watermeloensap",
+          "carrot": "Wortelpuree",
+          "iodine": "Jodium",
+          "cola": "Cola",
+          "vinegar": "Azijn",
+          "milk_tea": "Thee met melk",
+          "urine": "Urine",
+          "baby_food": "Babyvoeding"
+        }
+      },
+      "fresh_air_time": {
+        "name": "Zorgeloze verzorging (h)"
       },
       "washer_wash_time_control": {
         "name": "Wastijd (min)"
