@@ -161,6 +161,15 @@ class MideaEntity(Entity):
             return not getattr(self._device, "capabilities_reported", False)
         return bool(capabilities[required_capability])
 
+    def _required_device_property_available(self) -> bool:
+        """Whether the library confirms this optional device feature."""
+        property_name = self._config.get("required_device_property")
+        # Older midea-lan releases do not expose this feature property. Keep
+        # their historical behavior until the library API is available.
+        return property_name is None or bool(
+            getattr(self._device, property_name, True),
+        )
+
     def _required_attribute_available(self) -> bool:
         """Whether this entity's optional reported state has been received."""
         value_attribute = self._config.get("available_value_attribute")
@@ -174,7 +183,10 @@ class MideaEntity(Entity):
         """Whether the entity is available."""
         if not self._device.available:
             return False
-        if not self._required_capability_available():
+        if (
+            not self._required_capability_available()
+            or not self._required_device_property_available()
+        ):
             return False
         state_attribute = self._config.get("available_attribute")
         if state_attribute and not self._device.get_attribute(state_attribute):
