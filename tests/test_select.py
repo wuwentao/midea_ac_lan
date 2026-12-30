@@ -286,6 +286,35 @@ def test_fresh_air_select_requires_confirmed_device_support(
     device.set_attribute.assert_called_once_with("fresh_air_mode", "high")
 
 
+def test_optional_select_requires_reported_b5_capability(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Hide PTC mode selection and block writes when B5 reports no PTC."""
+    install_config(
+        {
+            "aux_heat_mode": {
+                "type": Platform.SELECT,
+                "options": ["off", "aux_heat", "aux_only"],
+                "required_capability": "ptc",
+            },
+        },
+    )
+    device, _ = device_factory(attributes={"aux_heat_mode": "off"})
+    device.capabilities = {"ptc": False}
+    device.capabilities_reported = True
+    entity = MideaSelect(device, "aux_heat_mode")
+
+    assert not entity.available
+    entity.select_option("aux_only")
+    device.set_attribute.assert_not_called()
+
+    device.capabilities = {"ptc": True}
+    assert entity.available
+    entity.select_option("aux_only")
+    device.set_attribute.assert_called_once_with("aux_heat_mode", "aux_only")
+
+
 def test_airflow_select_availability_tracks_capabilities(
     device_factory: DeviceFactory,
     install_config: InstallConfig,
