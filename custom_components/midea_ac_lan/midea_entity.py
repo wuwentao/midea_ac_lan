@@ -183,6 +183,21 @@ class MideaEntity(Entity):
             getattr(self._device, property_name, True),
         )
 
+    def _required_swing_mode_available(self) -> bool:
+        """Whether the B5 profile reports this swing direction."""
+        required_swing_mode = self._config.get("required_swing_mode")
+        if required_swing_mode is None:
+            return True
+        capabilities = getattr(self._device, "capabilities", {})
+        reported_modes = (
+            capabilities.get("swing_modes")
+            if isinstance(capabilities, Mapping)
+            else None
+        )
+        if isinstance(reported_modes, list):
+            return required_swing_mode in reported_modes
+        return not getattr(self._device, "capabilities_reported", False)
+
     def _required_attribute_available(self) -> bool:
         """Whether this entity's optional reported state has been received."""
         value_attribute = self._config.get("available_value_attribute")
@@ -200,6 +215,7 @@ class MideaEntity(Entity):
             not self._required_capability_available()
             or not self._required_any_capability_available()
             or not self._required_device_property_available()
+            or not self._required_swing_mode_available()
         ):
             return False
         state_attribute = self._config.get("available_attribute")
