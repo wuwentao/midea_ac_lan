@@ -4325,6 +4325,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
             },
             ACAttributes.self_clean: {
                 "type": Platform.SWITCH,
+                "required_capability": "self_clean",
                 "translation_key": "self_clean",
                 "name": "Self Clean",
                 "icon": "mdi:air-filter",
@@ -4337,6 +4338,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
             },
             ACAttributes.ieco: {
                 "type": Platform.SWITCH,
+                "required_capability": "ieco",
                 "translation_key": "ieco",
                 "name": "iECO",
                 "icon": "mdi:leaf",
