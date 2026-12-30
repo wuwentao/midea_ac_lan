@@ -585,6 +585,29 @@ def test_ac_capability_and_customize_priority(
     assert not customized.supported_features & ClimateEntityFeature.PRESET_MODE
 
 
+def test_ac_preset_writes_respect_reported_capabilities(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Do not send hidden ECO/boost presets when B5 reports no support."""
+    entity, device, _ = make_ac(
+        device_factory,
+        install_config,
+        capabilities={
+            "modes": ["cool"],
+            "eco": False,
+            "turbo_cool": False,
+            "turbo_heat": False,
+        },
+    )
+    assert PRESET_ECO not in entity.preset_modes
+    assert PRESET_BOOST not in entity.preset_modes
+
+    entity.set_preset_mode(PRESET_ECO)
+    entity.set_preset_mode(PRESET_BOOST)
+    device.set_attribute.assert_not_called()
+
+
 @pytest.mark.parametrize(
     ("capabilities", "expected_presets"),
     [
