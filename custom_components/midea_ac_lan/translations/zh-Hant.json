@@ -2431,6 +2431,15 @@
       "in_tds": {
         "name": "進水 TDS"
       },
+      "indoor_co2": {
+        "name": "CO₂"
+      },
+      "indoor_pm25": {
+        "name": "PM2.5"
+      },
+      "indoor_tvoc": {
+        "name": "TVOC 指數"
+      },
       "indoor_humidity": {
         "name": "室內濕度"
       },

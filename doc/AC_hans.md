@@ -163,6 +163,9 @@
 | EntityID                                       | 类型          | 名称                                      | 描述                         |
 | ---------------------------------------------- | ------------- | ----------------------------------------- | ---------------------------- |
 | sensor.{DEVICEID}\_full_dust                   | binary_sensor | Full of Dust                              | 尘满                         |
+| sensor.{DEVICEID}\_indoor_co2                  | sensor        | CO₂                                       | 二氧化碳                     |
+| sensor.{DEVICEID}\_indoor_pm25                 | sensor        | PM2.5                                     | PM2.5                        |
+| sensor.{DEVICEID}\_indoor_tvoc                 | sensor        | TVOC Index                                | TVOC 指数                    |
 | sensor.{DEVICEID}\_indoor_humidity             | sensor        | Indoor humidity                           | 湿度                         |
 | binary_sensor.{DEVICEID}\_humidify             | binary_sensor | Humidify                                  | 加湿                         |
 | sensor.{DEVICEID}\_target_humidity             | sensor        | Target Humidity                           | 目标湿度                     |
@@ -308,3 +311,7 @@ data:
   attribute: fan_speed
   value: 65
 ```
+
+### BB 室内空气质量
+
+室内 CO₂（ppm）、PM2.5（µg/m³）和 TVOC 指数（无单位）取自现有 X10 状态报文。集成加载时，已上报非零读数的通道会分别创建传感器，后续零值会正常显示。

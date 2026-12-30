@@ -2391,6 +2391,15 @@
       "in_tds": {
         "name": "TDS Ingresso"
       },
+      "indoor_co2": {
+        "name": "CO₂"
+      },
+      "indoor_pm25": {
+        "name": "PM2.5"
+      },
+      "indoor_tvoc": {
+        "name": "Indice TVOC"
+      },
       "indoor_humidity": {
         "name": "Umidità Interna"
       },

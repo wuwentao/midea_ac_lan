@@ -2431,6 +2431,15 @@
       "in_tds": {
         "name": "Влезен TDS"
       },
+      "indoor_co2": {
+        "name": "CO₂"
+      },
+      "indoor_pm25": {
+        "name": "PM2.5"
+      },
+      "indoor_tvoc": {
+        "name": "Индекс TVOC"
+      },
       "indoor_humidity": {
         "name": "Внатрешна влажност"
       },

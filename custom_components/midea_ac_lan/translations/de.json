@@ -2373,6 +2373,15 @@
       "in_tds": {
         "name": "TDS-Wert rein"
       },
+      "indoor_co2": {
+        "name": "CO₂"
+      },
+      "indoor_pm25": {
+        "name": "PM2.5"
+      },
+      "indoor_tvoc": {
+        "name": "TVOC Index"
+      },
       "indoor_humidity": {
         "name": "Innenraumluftfeuchtigkeit"
       },

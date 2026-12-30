@@ -182,6 +182,9 @@ Known settings:
 | EntityID                                       | Class         | Description                               |
 | ---------------------------------------------- | ------------- | ----------------------------------------- |
 | sensor.{DEVICEID}\_full_dust                   | binary_sensor | Full of Dust                              |
+| sensor.{DEVICEID}\_indoor_co2                  | sensor        | CO₂                                       |
+| sensor.{DEVICEID}\_indoor_pm25                 | sensor        | PM2.5                                     |
+| sensor.{DEVICEID}\_indoor_tvoc                 | sensor        | TVOC Index                                |
 | sensor.{DEVICEID}\_indoor_humidity             | sensor        | Indoor humidity                           |
 | binary_sensor.{DEVICEID}\_humidify             | binary_sensor | Humidify                                  |
 | sensor.{DEVICEID}\_target_humidity             | sensor        | Target Humidity                           |
@@ -344,3 +347,7 @@ data:
   attribute: fan_speed
   value: auto
 ```
+
+### BB indoor air quality
+
+Indoor CO₂ (ppm), PM2.5 (µg/m³) and the unitless TVOC index use existing X10 reports. Each sensor appears at setup if its channel has reported a nonzero reading. Later zero readings are retained.
