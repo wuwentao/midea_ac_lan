@@ -784,7 +784,7 @@ def test_ac_state_and_commands(
 
 @pytest.mark.parametrize(
     "temperature_step",
-    [0, -0.5, float("nan"), float("inf")],
+    [0, -0.5, float("nan"), float("inf"), True],
 )
 def test_ac_climate_invalid_temperature_step_falls_back(
     temperature_step: float,
