@@ -239,6 +239,30 @@ def test_ac_optional_controls_follow_reported_capabilities(
     device.set_attribute.assert_not_called()
 
 
+def test_ac_boost_switch_accepts_either_turbo_capability() -> None:
+    """Expose boost when either cooling or heating turbo is advertised."""
+    device = Mock()
+    device.device_type = 0xAC
+    device.device_id = 1
+    device.name = "AC boost capability test"
+    device.available = True
+    device.capabilities = {}
+    device.capabilities_reported = True
+    entity = MideaSwitch(device, "boost_mode")
+
+    assert not entity.available
+    entity.turn_on()
+    device.set_attribute.assert_not_called()
+
+    device.capabilities = {"turbo_cool": False, "turbo_heat": True}
+    assert entity.available
+    entity.turn_on()
+    device.set_attribute.assert_called_once_with(
+        attr=entity._attribute_key,
+        value=True,
+    )
+
+
 def test_ac_controls_use_their_own_capability_sources() -> None:
     """Do not conflate B5 display, B1 alternate display, and local prompt tone."""
     entities = MIDEA_DEVICES[0xAC]["entities"]
