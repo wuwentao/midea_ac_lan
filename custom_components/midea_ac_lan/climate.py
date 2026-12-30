@@ -2,6 +2,7 @@
 
 import json
 import logging
+from math import floor, isfinite
 from typing import Any, ClassVar, cast, override
 
 from homeassistant.components.climate import (
@@ -781,7 +782,18 @@ class MideaACClimate(MideaClimate):  # ruff: ignore[too-many-public-methods]
         if ATTR_TEMPERATURE not in kwargs:
             return
         temperature = self._target_native_to_celsius(float(kwargs[ATTR_TEMPERATURE]))
-        temperature = float(int((temperature * 2) + 0.5)) / 2
+        temperature_step = self._device.temperature_step
+        if (
+            isinstance(temperature_step, bool)
+            or not isinstance(temperature_step, (int, float))
+            or not isfinite(temperature_step)
+            or temperature_step <= 0
+        ):
+            temperature_step = 0.5
+        temperature = (
+            floor((temperature / temperature_step) + 0.5) * temperature_step
+        )
+        temperature = round(temperature, 2)
         hvac_mode = kwargs.get(ATTR_HVAC_MODE)
         if hvac_mode is not None and hvac_mode not in self.hvac_modes:
             _LOGGER.debug(
@@ -866,9 +878,15 @@ class MideaACClimate(MideaClimate):  # ruff: ignore[too-many-public-methods]
         """Midea AC Climate target temperature step."""
         if self._uses_lua_fahrenheit:
             return float(PRECISION_WHOLE)
-        return float(
-            PRECISION_WHOLE if self._device.temperature_step == 1 else PRECISION_HALVES,
-        )
+        temperature_step = self._device.temperature_step
+        if (
+            isinstance(temperature_step, bool)
+            or not isinstance(temperature_step, (int, float))
+            or not isfinite(temperature_step)
+            or temperature_step <= 0
+        ):
+            return float(PRECISION_HALVES)
+        return float(temperature_step)
 
     @property
     def swing_mode(self) -> str:
