@@ -193,6 +193,10 @@ async def test_async_setup_registers_and_runs_services(  # ruff:ignore[too-many-
                     "type": Platform.SWITCH,
                     "available_value_attribute": "optional_b1",
                 },
+                "fresh_air_mode": {
+                    "type": Platform.SELECT,
+                    "required_device_property": "supports_fresh_air",
+                },
                 "sensor": {"type": Platform.SENSOR},
             },
         },
@@ -337,6 +341,26 @@ async def test_async_setup_registers_and_runs_services(  # ruff:ignore[too-many-
     device.set_attribute.reset_mock()
     device.get_attribute.side_effect = None
     device.get_attribute.return_value = False
+
+    # Fresh Air selector writes require the library's confirmed model/protocol path.
+    device.supports_fresh_air = False
+    await set_attribute(
+        SimpleNamespace(
+            data={"device_id": 7, "attribute": "fresh_air_mode", "value": "high"},
+        ),
+    )
+    device.set_attribute.assert_not_called()
+    device.supports_fresh_air = True
+    await set_attribute(
+        SimpleNamespace(
+            data={"device_id": 7, "attribute": "fresh_air_mode", "value": "high"},
+        ),
+    )
+    device.set_attribute.assert_called_once_with(
+        attr="fresh_air_mode",
+        value="high",
+    )
+    device.set_attribute.reset_mock()
 
     device.device_type = DeviceType.AC
     await set_attribute(
