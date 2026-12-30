@@ -4279,6 +4279,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
             },
             ACAttributes.screen_display_alternate: {
                 "type": Platform.SWITCH,
+                "available_value_attribute": ACAttributes.screen_display_alternate,
                 "translation_key": "screen_display_alternate",
                 "name": "Screen Display Alternate",
                 "icon": "mdi:television-ambient-light",
@@ -4337,6 +4338,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
             },
             ACAttributes.degerming: {
                 "type": Platform.SWITCH,
+                "available_value_attribute": ACAttributes.degerming,
                 "translation_key": "degerming",
                 "name": "Degerming",
                 "icon": "mdi:bacteria-outline",
