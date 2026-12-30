@@ -193,6 +193,10 @@ async def test_async_setup_registers_and_runs_services(  # ruff:ignore[too-many-
                     "type": Platform.SWITCH,
                     "available_value_attribute": "optional_b1",
                 },
+                "required_b1": {
+                    "type": Platform.SELECT,
+                    "required_attribute": "required_b1",
+                },
                 "fresh_air_mode": {
                     "type": Platform.SELECT,
                     "required_device_property": "supports_fresh_air",
@@ -342,6 +346,28 @@ async def test_async_setup_registers_and_runs_services(  # ruff:ignore[too-many-
         ),
     )
     device.set_attribute.assert_called_once_with(attr="optional_b1", value=True)
+    device.set_attribute.reset_mock()
+    device.get_attribute.side_effect = None
+    device.get_attribute.return_value = False
+
+    # required_attribute is also a write guard for controls whose state must
+    # already have been reported (e.g. the Fresh Air exhaust mode selector).
+    device.get_attribute.side_effect = (
+        lambda attribute: None if attribute == "required_b1" else False
+    )
+    await set_attribute(
+        SimpleNamespace(
+            data={"device_id": 7, "attribute": "required_b1", "value": "high"},
+        ),
+    )
+    device.set_attribute.assert_not_called()
+    device.get_attribute.side_effect = lambda _attribute: False
+    await set_attribute(
+        SimpleNamespace(
+            data={"device_id": 7, "attribute": "required_b1", "value": "high"},
+        ),
+    )
+    device.set_attribute.assert_called_once_with(attr="required_b1", value="high")
     device.set_attribute.reset_mock()
     device.get_attribute.side_effect = None
     device.get_attribute.return_value = False
