@@ -104,6 +104,7 @@ class MideaSwitch(MideaEntity, ToggleEntity):
         """Turn on switch."""
         if (
             not self._required_capability_available()
+            or not self._required_any_capability_available()
             or not self._required_attribute_available()
         ):
             return
@@ -129,6 +130,7 @@ class MideaSwitch(MideaEntity, ToggleEntity):
         """Turn off switch."""
         if (
             not self._required_capability_available()
+            or not self._required_any_capability_available()
             or not self._required_attribute_available()
         ):
             return
