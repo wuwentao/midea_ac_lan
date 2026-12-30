@@ -271,6 +271,9 @@ class MideaClimate(NativeTemperatureCompat, MideaEntity, ClimateEntity):
         """Midea Climate set preset mode."""
         old_mode = self.preset_mode
         preset_mode = preset_mode.lower()
+        if preset_mode not in self.preset_modes:
+            _LOGGER.debug("Ignoring unsupported preset mode: %s", preset_mode)
+            return
         if preset_mode == PRESET_AWAY:
             self._device.set_attribute(attr="frost_protect", value=True)
         elif preset_mode == PRESET_COMFORT:
