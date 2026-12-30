@@ -2,7 +2,7 @@
 
 import json
 import logging
-from math import floor
+from math import floor, isfinite
 from typing import Any, ClassVar, cast, override
 
 from homeassistant.components.climate import (
@@ -768,9 +768,15 @@ class MideaACClimate(MideaClimate):  # ruff: ignore[too-many-public-methods]
         # customize override). Rounding every model to 0.5 C can send a value
         # the appliance cannot represent and make HA/device state disagree.
         temperature_step = self._device.temperature_step
-        if not isinstance(temperature_step, (int, float)) or temperature_step <= 0:
+        if (
+            not isinstance(temperature_step, (int, float))
+            or not isfinite(temperature_step)
+            or temperature_step <= 0
+        ):
             temperature_step = 0.5
-        temperature = floor((temperature / temperature_step) + 0.5) * temperature_step
+        temperature = (
+            floor((temperature / temperature_step) + 0.5) * temperature_step
+        )
         temperature = round(temperature, 2)
         hvac_mode = kwargs.get(ATTR_HVAC_MODE)
         if hvac_mode == HVACMode.OFF:
