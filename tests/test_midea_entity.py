@@ -189,7 +189,9 @@ def test_ac_optional_controls_follow_reported_capabilities(
     device.set_attribute.assert_not_called()
 
 
-def test_ac_prompt_tone_is_not_misclassified_as_b5_capability() -> None:
-    """Prompt Tone is a locally retained setting, not a B5-advertised feature."""
-    config = MIDEA_DEVICES[0xAC]["entities"]["prompt_tone"]
-    assert "required_capability" not in config
+def test_ac_controls_use_their_own_capability_sources() -> None:
+    """Do not conflate B5 display, B1 alternate display, and local prompt tone."""
+    entities = MIDEA_DEVICES[0xAC]["entities"]
+    assert entities["screen_display"]["required_capability"] == "display_control"
+    assert "required_capability" not in entities["screen_display_alternate"]
+    assert "required_capability" not in entities["prompt_tone"]
