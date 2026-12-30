@@ -4211,6 +4211,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
             },
             ACAttributes.boost_mode: {
                 "type": Platform.SWITCH,
+                "required_any_capability": ["turbo_cool", "turbo_heat"],
                 "translation_key": "boost_mode",
                 "name": "Boost Mode",
                 "icon": "mdi:turbine",
