@@ -152,6 +152,8 @@ class MideaSelect(MideaEntity, SelectEntity):
             or not self._required_device_property_available()
         ):
             return
+        if option not in self.options:
+            raise ValueError(f"Unsupported select option: {option}")
         value: Any = option
         if isinstance(self._options_name, dict):
             value = self._get_dict_key_by_value(self._options_name, option)
