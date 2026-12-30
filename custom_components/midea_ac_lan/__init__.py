@@ -342,7 +342,10 @@ async def async_setup(  # ruff: ignore[complex-structure, too-many-statements]
                     "capabilities_reported",
                     False,
                 )
-                if isinstance(capabilities, Mapping) and required_capability in capabilities:
+                if (
+                    isinstance(capabilities, Mapping)
+                    and required_capability in capabilities
+                ):
                     capability_available = bool(capabilities[required_capability])
                 else:
                     # Preserve legacy devices that do not report B5. An explicit
