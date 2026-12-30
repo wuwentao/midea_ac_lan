@@ -4184,7 +4184,8 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "translation_key": "fresh_air_exhaust",
                 "name": "Fresh Air Exhaust",
                 "icon": "mdi:fan-reverse",
-                "required_attribute": FRESH_AIR_EXHAUST_POWER,
+                "available_value_attribute": FRESH_AIR_EXHAUST_POWER,
+                "availability_update_attributes": [FRESH_AIR_EXHAUST_POWER],
             },
             FRESH_AIR_EXHAUST_MODE: {
                 "type": Platform.SELECT,
@@ -4192,7 +4193,8 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "name": "Fresh Air Exhaust Speed",
                 "icon": "mdi:fan-chevron-down",
                 "options": "fresh_air_exhaust_fan_speeds",
-                "required_attribute": FRESH_AIR_EXHAUST_POWER,
+                "available_value_attribute": FRESH_AIR_EXHAUST_POWER,
+                "availability_update_attributes": [FRESH_AIR_EXHAUST_POWER],
             },
             ACAttributes.aux_heating: {
                 "type": Platform.SWITCH,
