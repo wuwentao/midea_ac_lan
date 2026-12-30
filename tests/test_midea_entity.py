@@ -146,6 +146,10 @@ def test_capability_updates_keep_shutdown_guard(
         ("sound", "sound"),
         ("self_clean", "self_clean"),
         ("ieco", "ieco"),
+        ("anion", "anion"),
+        ("degerming", "degerming"),
+        ("cool_power_saving", "cool_power_saving"),
+        ("out_silent", "out_silent"),
     ],
 )
 def test_ac_optional_controls_follow_reported_capabilities(
