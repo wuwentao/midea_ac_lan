@@ -2,6 +2,7 @@
   "config": {
     "error": {
       "preset_account": "Přihlášení pomocí přednastaveného účtu selhalo, nahlaste prosím tento problém",
+      "lan_auth_failed": "Ověření v LAN selhalo. Zkuste to znovu nebo vyberte cloudové ovládání.",
       "login_failed": "Přihlášení selhalo, nesprávný účet nebo heslo",
       "no_devices": "V síti nebyly nalezeny žádné nové dostupné spotřebiče",
       "device_exist": "Spotřebič je již nakonfigurován",
@@ -51,6 +52,7 @@
       },
       "auto": {
         "data": {
+          "cloud_control": "Ovládat toto zařízení přes cloud Midea (pro zařízení bez ovládání po síti LAN; veškerý provoz prochází přes servery Midea)",
           "device": "Spotřebiče"
         },
         "description": "Vyberte spotřebič k přidání",

@@ -2,6 +2,7 @@
   "config": {
     "error": {
       "preset_account": "Falha ao iniciar sessão com a conta predefinida, por favor reporte este problema",
+      "lan_auth_failed": "A autenticação LAN falhou. Tente novamente ou escolha o controlo na nuvem.",
       "login_failed": "Falha ao iniciar sessão, a conta ou a palavra-passe estavam incorretas",
       "no_devices": "Não foram encontrados novos aparelhos disponíveis na rede",
       "device_exist": "O aparelho já está configurado",
@@ -51,6 +52,7 @@
       },
       "auto": {
         "data": {
+          "cloud_control": "Controlar este dispositivo através da cloud da Midea (para dispositivos sem controlo por LAN; envia todo o tráfego através dos servidores da Midea)",
           "device": "Aparelhos"
         },
         "description": "Escolha um aparelho para adicionar",

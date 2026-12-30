@@ -2,6 +2,7 @@
   "config": {
     "error": {
       "preset_account": "使用預設帳號登入失敗，請回報此問題",
+      "lan_auth_failed": "區域網路驗證失敗。請重試，或勾選雲端控制，使用個人帳號新增此裝置。",
       "login_failed": "登入失敗，帳號或密碼錯誤",
       "no_devices": "網路上找不到新的可用家電",
       "device_exist": "此家電已設定完成",
@@ -51,6 +52,7 @@
       },
       "auto": {
         "data": {
+          "cloud_control": "透過 Midea 雲端控制此裝置（用於不支援區域網路控制的裝置；所有流量將經過 Midea 伺服器）",
           "device": "家電"
         },
         "description": "選擇要新增的家電",

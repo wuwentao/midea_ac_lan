@@ -2,6 +2,7 @@
   "config": {
     "error": {
       "preset_account": "预置账户登录失败，请报告此问题",
+      "lan_auth_failed": "局域网认证失败。请重试，或勾选云端控制，使用个人账号添加此设备。",
       "login_failed": "登录失败, 用户名或密码错",
       "no_devices": "未在网络上发现可用新设备",
       "device_exist": "设备已经存在, 请添加其它设备",
@@ -51,6 +52,7 @@
       },
       "auto": {
         "data": {
+          "cloud_control": "通过美的云控制此设备（用于不支持局域网控制的设备；所有通信将经过美的服务器）",
           "device": "设备"
         },
         "description": "选择设备并添加",

@@ -30,6 +30,7 @@ from custom_components.midea_ac_lan.const import (
     ALL_PLATFORM,
     CLOUD_CREDENTIALS,
     CONF_ACCOUNT,
+    CONF_CLOUD_CONTROL,
     CONF_CLOUD_NAME,
     CONF_KEY,
     CONF_MAC,
@@ -1735,3 +1736,26 @@ async def test_prepare_cloud_control_caches_when_no_prior_account() -> None:
     # Even an account-less read is cached so resolve_cloud_credentials later finds
     # a mapping instead of a missing key.
     assert hass.data[DOMAIN][CLOUD_CREDENTIALS] is credentials
+
+
+async def test_v3_cloud_only_requires_sender() -> None:
+    """Empty LAN keys are valid only with an explicit cloud sender."""
+    hass, _, _ = setup_hass(None)
+    entry = config_entry(
+        data=entry_data(
+            **{
+                CONF_PROTOCOL: ProtocolVersion.V3,
+                CONF_CLOUD_CONTROL: True,
+            },
+        ),
+    )
+    with (
+        patch.object(midea_ac_lan, "build_cloud_sender", return_value=None),
+        pytest.raises(midea_ac_lan.ConfigEntryNotReady),
+    ):
+        await midea_ac_lan.async_setup_entry(hass, entry)
+    hass.async_add_import_executor_job.assert_not_awaited()
+    sender = AsyncMock()
+    with patch.object(midea_ac_lan, "build_cloud_sender", return_value=sender):
+        assert not await midea_ac_lan.async_setup_entry(hass, entry)
+    assert hass.async_add_import_executor_job.await_args.args[-2:] == (sender, True)

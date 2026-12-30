@@ -2,6 +2,7 @@
   "config": {
     "error": {
       "preset_account": "Inloggen met vooraf ingesteld account is mislukt, meld dit probleem",
+      "lan_auth_failed": "LAN-verificatie mislukt. Probeer het opnieuw of kies cloudbediening.",
       "login_failed": "Inloggen mislukt, account of wachtwoord was onjuist",
       "no_devices": "Geen nieuwe beschikbare apparaten op het netwerk gevonden",
       "device_exist": "Apparaat is al geconfigureerd",
@@ -51,6 +52,7 @@
       },
       "auto": {
         "data": {
+          "cloud_control": "Dit apparaat via de Midea-cloud bedienen (voor apparaten zonder LAN-bediening; verzendt al het verkeer via de servers van Midea)",
           "device": "Apparaten"
         },
         "description": "Kies een apparaat om toe te voegen",

@@ -2,6 +2,7 @@
   "config": {
     "error": {
       "preset_account": "Failed to login with preset account, please report this issue",
+      "lan_auth_failed": "LAN authentication failed. Retry or select cloud control to add this appliance through your account.",
       "login_failed": "Failed to login, account or password was wrong",
       "no_devices": "No new available appliances found on the network",
       "device_exist": "Appliance is already configured",
@@ -51,6 +52,7 @@
       },
       "auto": {
         "data": {
+          "cloud_control": "Control this device over the Midea cloud (for devices without LAN control; sends all traffic through Midea's servers)",
           "device": "Appliances"
         },
         "description": "Choose a appliance to add",

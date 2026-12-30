@@ -2,6 +2,7 @@
   "config": {
     "error": {
       "preset_account": "Kunne ikke logge inn med forhåndsinnstilt konto, vennligst rapporter dette problemet",
+      "lan_auth_failed": "LAN-autentisering mislyktes. Prøv igjen eller velg skystyring.",
       "login_failed": "Kunne ikke logge inn, konto eller passord var feil",
       "no_devices": "Ingen nye tilgjengelige apparater funnet på nettverket",
       "device_exist": "Apparatet er allerede konfigurert",
@@ -51,6 +52,7 @@
       },
       "auto": {
         "data": {
+          "cloud_control": "Styr denne enheten via Midea-skyen (for enheter uten LAN-styring; sender all trafikk gjennom Mideas servere)",
           "device": "Apparater"
         },
         "description": "Velg et apparat å legge til",

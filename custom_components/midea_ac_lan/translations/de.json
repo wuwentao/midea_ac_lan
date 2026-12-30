@@ -2,6 +2,7 @@
   "config": {
     "error": {
       "preset_account": "Anmeldung mit voreingestelltem Konto fehlgeschlagen, bitte dieses Problem melden",
+      "lan_auth_failed": "LAN-Authentifizierung fehlgeschlagen. Erneut versuchen oder Cloud-Steuerung wählen.",
       "login_failed": "Anmeldung fehlgeschlagen, Konto oder Passwort ist falsch",
       "no_devices": "Keine neuen verfügbaren Geräte im Netzwerk gefunden",
       "device_exist": "Das Gerät ist bereits konfiguriert",
@@ -51,6 +52,7 @@
       },
       "auto": {
         "data": {
+          "cloud_control": "Dieses Gerät über die Midea-Cloud steuern (für Geräte ohne LAN-Steuerung; sendet den gesamten Datenverkehr über die Server von Midea)",
           "device": "Geräte"
         },
         "description": "Gerät auswählen um es hinzufügen",

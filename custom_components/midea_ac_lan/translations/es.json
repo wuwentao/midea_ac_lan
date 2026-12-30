@@ -2,6 +2,7 @@
   "config": {
     "error": {
       "preset_account": "Fallo al iniciar sesión con la cuenta preestablecida, por favor reporte este problema",
+      "lan_auth_failed": "Falló la autenticación LAN. Vuelve a intentarlo o selecciona el control en la nube.",
       "login_failed": "Fallo al iniciar sesión, la cuenta o la contraseña son incorrectas",
       "no_devices": "No se encontraron nuevos electrodomésticos disponibles en la red",
       "device_exist": "El electrodoméstico ya está configurado",
@@ -51,6 +52,7 @@
       },
       "auto": {
         "data": {
+          "cloud_control": "Controlar este dispositivo a través de la nube de Midea (para dispositivos sin control por LAN; envía todo el tráfico a través de los servidores de Midea)",
           "device": "Electrodomésticos"
         },
         "description": "Elija un electrodoméstico para añadir",

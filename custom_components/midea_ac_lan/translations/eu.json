@@ -2,6 +2,7 @@
   "config": {
     "error": {
       "preset_account": "Ezin izan da aurrez ezarritako kontuarekin saioa hasi, mesedez eman arazo honen berri",
+      "lan_auth_failed": "LAN autentifikazioak huts egin du. Saiatu berriro edo aukeratu hodeiko kontrola.",
       "login_failed": "Ezin izan da saioa hasi, kontua edo pasahitza okerra zen",
       "no_devices": "Ez da gailu erabilgarri berririk aurkitu sarean",
       "device_exist": "Gailua jada konfiguratuta dago",
@@ -51,6 +52,7 @@
       },
       "auto": {
         "data": {
+          "cloud_control": "Kontrolatu gailu hau Midea hodeiaren bidez (LAN bidezko kontrolik gabeko gailuentzat; trafiko guztia Midearen zerbitzarien bidez bidaltzen du)",
           "device": "Gailuak"
         },
         "description": "Aukeratu gehitu beharreko gailua",

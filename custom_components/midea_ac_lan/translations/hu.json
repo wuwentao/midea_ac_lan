@@ -2,6 +2,7 @@
   "config": {
     "error": {
       "preset_account": "Failed to login with preset account, please report this issue",
+      "lan_auth_failed": "A LAN-hitelesítés sikertelen. Próbálja újra, vagy válassza a felhőalapú vezérlést.",
       "login_failed": "Bejelentkezés sikertelen, a fiók vagy a jelszó helytelen",
       "no_devices": "Nem találhatóak új eszközök a hálózaton",
       "device_exist": "Az eszköz már be van állítva",
@@ -51,6 +52,7 @@
       },
       "auto": {
         "data": {
+          "cloud_control": "Az eszköz vezérlése a Midea-felhőn keresztül (LAN-vezérlés nélküli eszközökhöz; minden forgalmat a Midea szerverein keresztül küld)",
           "device": "Eszközök"
         },
         "description": "Válassza ki a hozzáadandó eszközt",

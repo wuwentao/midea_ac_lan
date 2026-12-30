@@ -2,6 +2,7 @@
   "config": {
     "error": {
       "preset_account": "Accesso con account predefinito non riuscito, per favore segnala questo problema",
+      "lan_auth_failed": "Autenticazione LAN non riuscita. Riprova o scegli il controllo tramite cloud.",
       "login_failed": "Accesso non riuscito, account o password errati",
       "no_devices": "Nessun nuovo elettrodomestico disponibile trovato nella rete",
       "device_exist": "L’elettrodomestico è già configurato",
@@ -51,6 +52,7 @@
       },
       "auto": {
         "data": {
+          "cloud_control": "Controlla questo dispositivo tramite il cloud Midea (per i dispositivi senza controllo LAN; invia tutto il traffico attraverso i server di Midea)",
           "device": "Elettrodomestici"
         },
         "description": "Scegli un elettrodomestico da aggiungere",

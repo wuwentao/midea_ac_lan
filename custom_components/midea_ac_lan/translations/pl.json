@@ -2,6 +2,7 @@
   "config": {
     "error": {
       "preset_account": "Logowanie z domyślnym kontem nie powiodło się, zgłoś ten problem",
+      "lan_auth_failed": "Uwierzytelnianie LAN nie powiodło się. Spróbuj ponownie lub wybierz sterowanie w chmurze.",
       "login_failed": "Logowanie nie powiodło się, nieprawidłowe konto lub hasło",
       "no_devices": "Nie znaleziono w sieci nowych dostępnych urządzeń",
       "device_exist": "Urządzenie jest już skonfigurowane",
@@ -51,6 +52,7 @@
       },
       "auto": {
         "data": {
+          "cloud_control": "Steruj tym urządzeniem przez chmurę Midea (dla urządzeń bez sterowania przez sieć LAN; cały ruch przechodzi przez serwery Midea)",
           "device": "Urządzenia"
         },
         "description": "Wybierz urządzenie do dodania",

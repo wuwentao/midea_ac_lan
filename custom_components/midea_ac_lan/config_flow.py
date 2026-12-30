@@ -72,6 +72,7 @@ from midealan.cloud import (
     get_midea_cloud,
 )
 from midealan.device import DeviceType, MideaDevice, ProtocolVersion
+from midealan.devices import device_selector
 from midealan.discover import discover
 from midealan.exceptions import CloudError, MideaLanError
 
@@ -82,6 +83,8 @@ if TYPE_CHECKING:
 from homeassistant.config_entries import ConfigFlowResult  # pylint: disable=E0611
 
 from .cloud import (
+    _supports_transparent_send,
+    account_cloud_sender,
     account_lock,
     finish_account_write,
     load_account_credentials,
@@ -138,11 +141,6 @@ _DEVICE_NOT_BOUND_ERROR = (
 _DEVICE_LOOKUP_ERROR = (
     "Unable to verify whether the appliance is added to this SmartHome or "
     "Meiju account. Check the cloud connection and try again."
-)
-_ACCOUNT_AUTH_ERROR = (
-    "The appliance could not be authenticated using this account's cloud "
-    "credentials. Confirm the appliance is added to the selected SmartHome "
-    "or Meiju account."
 )
 
 
@@ -212,8 +210,10 @@ def _uses_cloud_account(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         ConfigEntryState.SETUP_RETRY,
     }:
         return False
-    if entry.entry_id in hass.data[DOMAIN].get(CLOUD_CONSUMERS, ()) or (
-        entry.data.get(CONF_TLS) and entry.options.get(CONF_CLOUD_CONTROL)
+    if (
+        entry.data.get(CONF_CLOUD_CONTROL)
+        or entry.entry_id in hass.data[DOMAIN].get(CLOUD_CONSUMERS, ())
+        or (entry.data.get(CONF_TLS) and entry.options.get(CONF_CLOUD_CONTROL))
     ):
         return True
     device = MIDEA_DEVICES.get(entry.data.get(CONF_TYPE), {})
@@ -916,7 +916,16 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
             return {"error": "cloud_none"}
 
         # get device token/key from cloud
-        cloud_keys = await self.cloud.get_cloud_keys(appliance_id)
+        if device.get("udp_id") and hasattr(self.cloud, "iter_cloud_keys"):
+            cloud_keys = {
+                method: pair
+                async for method, pair in self.cloud.iter_cloud_keys(
+                    appliance_id,
+                    device["udp_id"],
+                )
+            }
+        else:
+            cloud_keys = await self.cloud.get_cloud_keys(appliance_id)
         default_keys = await MideaCloud.get_default_keys()
         # Keep the cloud candidates first and try the built-in fallback last.
         # The existing default_key flag controls whether that fallback is used.
@@ -1130,6 +1139,15 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                     device.get(CONF_MANUFACTURER_CODE),
                 ),
             }
+            if user_input.get(CONF_CLOUD_CONTROL):
+                if not self._classic_v3(device):
+                    return await self.async_step_auto(error="config_incorrect")
+                async with account_lock(self.hass):
+                    return await self._async_provision_device(
+                        device_id,
+                        device,
+                        cloud_only=True,
+                    )
             storage_device = await self.hass.async_add_executor_job(
                 self._load_device_config,
                 device_id,
@@ -1188,24 +1206,117 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
             # Finish provisioning before a concurrent account change commits.
             async with account_lock(self.hass):
                 return await self._async_provision_device(device_id, device)
+        # Keep the failed appliance selected, but always require explicit opt-in.
+        selected = self.found_device.get(CONF_DEVICE_ID)
+        if selected not in self.available_device:
+            selected = next(iter(self.available_device))
+        fields: dict[Any, Any] = {
+            vol.Required(CONF_DEVICE, default=selected): vol.In(self.available_device),
+        }
+        login = self.hass.data.get(DOMAIN, {}).get("login_data", {})
+        can_relay = _supports_transparent_send(login.get(CONF_SERVER, DEFAULT_CLOUD))
+        if not can_relay and error == "lan_auth_failed":
+            error = "connect_error"
+        if can_relay and any(
+            self._classic_v3(self.devices.get(key, {})) for key in self.available_device
+        ):
+            fields[vol.Optional(CONF_CLOUD_CONTROL, default=False)] = bool
         # show available device list in UI
         return self.async_show_form(
             step_id="auto",
-            data_schema=vol.Schema(
-                {
-                    vol.Required(
-                        CONF_DEVICE,
-                        default=next(iter(self.available_device.keys())),
-                    ): vol.In(self.available_device),
-                },
-            ),
+            data_schema=vol.Schema(fields),
             errors={"base": error} if error else None,
         )
+
+    @staticmethod
+    def _classic_v3(device: dict) -> bool:
+        """Identify devices normally provisioned with LAN token/key.
+
+        Returns
+        -------
+        Whether this is a classic V3 device.
+
+        """
+        return device.get(CONF_PROTOCOL) == ProtocolVersion.V3 and not device.get(
+            "sn_encrypted",
+        )
+
+    async def _add_cloud_only(self, device: dict, login: dict) -> ConfigFlowResult:
+        """Require one decoded status reply before persisting a cloud-only entry.
+
+        Returns
+        -------
+        A validated entry or the discovery form with an error.
+
+        """
+        data = self.found_device.copy()
+        device_id = data[CONF_DEVICE_ID]
+        name = (
+            data.get(CONF_NAME) or self.supports.get(data[CONF_TYPE]) or str(device_id)
+        )
+        data.update(
+            {
+                CONF_CLOUD_CONTROL: True,
+                CONF_CLOUD_NAME: login[CONF_SERVER],
+                CONF_TOKEN: "",
+                CONF_KEY: "",
+                CONF_NAME: name,
+                CONF_MAC: device.get(CONF_MAC),
+                CONF_SN: device.get(CONF_SN),
+                CONF_SUBTYPE: data.get(CONF_SUBTYPE)
+                or device.get("device_subtype")
+                or device.get(CONF_SUBTYPE)
+                or 0,
+            },
+        )
+        sender = account_cloud_sender(
+            self.hass,
+            device_id,
+            login[CONF_ACCOUNT],
+            login[CONF_PASSWORD],
+            login[CONF_SERVER],
+        )
+        if sender is None:
+            return await self.async_step_auto(error="cannot_connect")
+        try:
+            appliance = await self.hass.async_add_executor_job(
+                device_selector,
+                name,
+                device_id,
+                data[CONF_TYPE],
+                data[CONF_IP_ADDRESS],
+                data[CONF_PORT],
+                "",
+                "",
+                ProtocolVersion.V3,
+                data[CONF_MODEL],
+                data[CONF_SUBTYPE],
+                "",
+                data[CONF_MAC],
+                data[CONF_SN],
+                data.get(CONF_SN8),
+                data.get(CONF_MANUFACTURER_CODE),
+                login[CONF_SERVER],
+                None,
+                sender,
+                True,
+            )
+            if appliance is None:
+                return await self.async_step_auto(error="config_incorrect")
+            for query in appliance.build_query():
+                reply = await sender(bytes(query.serialize()))
+                if reply and appliance.process_message(reply):
+                    return self.async_create_entry(title=name, data=data)
+        except (MideaLanError, TimeoutError, ValueError, IndexError):
+            _LOGGER.debug("Cloud status probe failed")
+        return await self.async_step_auto(error="connect_error")
 
     async def _async_provision_device(
         self,
         device_id: int,
         device: dict,
+        *,
+        cloud_only: bool = False,
     ) -> ConfigFlowResult:
         """Provision against one consistent discovery session.
 
@@ -1216,7 +1327,7 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
         """
         data = self.hass.data[DOMAIN]
         login = data.get("login_data")
-        if not login:
+        if not login or (cloud_only and data.get("login_mode") != "input"):
             self.cloud = None
             return await self.async_step_login()
         # A previous step may have used a different cached login.
@@ -1271,7 +1382,9 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                 CONF_NAME: device_info.get("name"),
                 CONF_SUBTYPE: device_info.get("model_number"),
                 CONF_SN8: device_info.get("sn8"),
-                CONF_MANUFACTURER_CODE: device_info.get("manufacturer_code"),
+                CONF_MANUFACTURER_CODE: normalize_manufacturer_code(
+                    device_info.get("manufacturer_code"),
+                ),
             }
             self.found_device.update(
                 {
@@ -1280,11 +1393,14 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                     if value is not None
                 },
             )
-            cloud_manufacturer_code = normalize_manufacturer_code(
-                device_info.get("manufacturer_code"),
-            )
-            if cloud_manufacturer_code is not None:
-                self.found_device[CONF_MANUFACTURER_CODE] = cloud_manufacturer_code
+
+        if cloud_only:
+            if (
+                not device_info
+                or device_info.get("type", device[CONF_TYPE]) != device[CONF_TYPE]
+            ):
+                return await self.async_step_auto(error="config_incorrect")
+            return await self._add_cloud_only(device, login)
 
         # TLS (udp_version >= 4) devices use a cloud-issued app certificate
         # instead of a token/key. Provision and persist it during setup, so
@@ -1308,7 +1424,10 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                 # These clouds do not issue a user's device token to the
                 # preset account, so retrying with it cannot repair lookup
                 # or LAN authentication failures.
-                if _is_account_bound_cloud(cloud_name):
+                if (
+                    _is_account_bound_cloud(cloud_name)
+                    or cloud_name == "Toshiba Iolife"
+                ):
                     _LOGGER.error(
                         "Unable to retrieve or authenticate a device token "
                         "from the %s account; verify the appliance is added "
@@ -1316,7 +1435,7 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                         cloud_name,
                     )
                     return await self.async_step_auto(
-                        error=_ACCOUNT_AUTH_ERROR,
+                        error="lan_auth_failed",
                     )
 
                 # exclude: user selected not login and phase 1 is preset account
@@ -1329,7 +1448,7 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                 if not await self._check_cloud_login(force_login=True):
                     self.cloud = None
                     return await self.async_step_auto(
-                        error="Perset account login failed!",
+                        error="lan_auth_failed",
                     )
                 # try to get a passed key, without default_key
                 keys = await self._check_key_from_cloud(
@@ -1346,10 +1465,7 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                     # Retry with the submitted account, not this preset cloud.
                     self.cloud = None
                     return await self.async_step_auto(
-                        error=(
-                            f"Can't get available token from Midea server"
-                            f" for device {device_id}"
-                        ),
+                        error="lan_auth_failed",
                     )
             # get key pass
             self.found_device[CONF_TOKEN] = keys["token"]
@@ -1864,9 +1980,8 @@ class MideaLanOptionsFlowHandler(OptionsFlow):
     def _offered_cloud_servers(self) -> list[str]:
         """Return the cloud servers this device's options form offers.
 
-        An E3 usage report accepts any registered cloud; the signed proxy the
-        filter query and TLS transparent control need is only on the alias=
-        clouds, so a non-E3 device is offered just those.
+        E3 reports and cloud control support all registered services.
+        Standalone filter queries still require the signed proxy.
 
         Returns
         -------
@@ -1876,6 +1991,14 @@ class MideaLanOptionsFlowHandler(OptionsFlow):
         """
         if self._device_type == DeviceType.E3:
             return list(SUPPORTED_CLOUDS)
+        if self._config_entry.data.get(CONF_TLS) or self._config_entry.data.get(
+            CONF_CLOUD_CONTROL,
+        ):
+            return [
+                server
+                for server in SUPPORTED_CLOUDS
+                if _supports_transparent_send(server)
+            ]
         return [
             name
             for name, config in SUPPORTED_CLOUDS.items()
@@ -1918,12 +2041,12 @@ class MideaLanOptionsFlowHandler(OptionsFlow):
                     ): bool,
                 },
             )
-        # E3 reports accept any registered cloud; the signed proxy the filter
-        # query and transparent control need is only on the alias= clouds.
+        # Cloud-only V3 entries use the shared account selected at setup.
         if (
             self._device_type == DeviceType.E3
             or "filter_wash_time" in sensors
             or is_tls
+            or self._config_entry.data.get(CONF_CLOUD_CONTROL)
         ):
             cloud_servers = self._offered_cloud_servers()
             # The shared store is the single source of truth, so one account

@@ -2,6 +2,7 @@
   "config": {
     "error": {
       "preset_account": "Autentificarea cu contul prestabilit a eșuat, vă rugăm să raportați această problemă",
+      "lan_auth_failed": "Autentificarea LAN a eșuat. Încercați din nou sau alegeți controlul prin cloud.",
       "login_failed": "Autentificarea a eșuat, contul sau parola au fost greșite",
       "no_devices": "Nu au fost găsite aparate noi disponibile în rețea",
       "device_exist": "Aparatul este deja configurat",
@@ -51,6 +52,7 @@
       },
       "auto": {
         "data": {
+          "cloud_control": "Controlează acest dispozitiv prin cloudul Midea (pentru dispozitive fără control prin LAN; trimite tot traficul prin serverele Midea)",
           "device": "Aparate"
         },
         "description": "Alegeți un aparat de adăugat",

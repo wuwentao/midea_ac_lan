@@ -2,6 +2,7 @@
   "config": {
     "error": {
       "preset_account": "Failed to login with preset account, please report this issue",
+      "lan_auth_failed": "Overenie v LAN zlyhalo. Skúste to znova alebo zvoľte ovládanie cez cloud.",
       "login_failed": "Failed to login, account or password was wrong",
       "no_devices": "V sieti sa nenašli žiadne nové dostupné zariadenia",
       "device_exist": "Spotrebič je už nakonfigurovaný",
@@ -51,6 +52,7 @@
       },
       "auto": {
         "data": {
+          "cloud_control": "Ovládať toto zariadenie cez cloud Midea (pre zariadenia bez ovládania cez sieť LAN; všetka komunikácia prechádza cez servery Midea)",
           "device": "Spotrebiče"
         },
         "description": "Vyberte zariadenie, ktoré chcete pridať",

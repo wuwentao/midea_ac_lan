@@ -2,6 +2,7 @@
   "config": {
     "error": {
       "preset_account": "사전 설정된 계정으로 로그인하지 못했습니다. 이 문제를 신고해 주세요",
+      "lan_auth_failed": "LAN 인증에 실패했습니다. 다시 시도하거나 클라우드 제어를 선택하세요.",
       "login_failed": "로그인하지 못했습니다. 계정 또는 비밀번호가 올바르지 않습니다",
       "no_devices": "네트워크에서 새로 사용할 수 있는 기기를 찾지 못했습니다",
       "device_exist": "이미 구성된 기기입니다",
@@ -51,6 +52,7 @@
       },
       "auto": {
         "data": {
+          "cloud_control": "이 기기를 Midea 클라우드를 통해 제어 (LAN 제어가 없는 기기용, 모든 트래픽이 Midea 서버를 거칩니다)",
           "device": "기기"
         },
         "description": "추가할 기기를 선택하세요",

@@ -2,6 +2,7 @@
   "config": {
     "error": {
       "preset_account": "Prijava s prednastavljenim računom ni uspela, prosimo, prijavite to težavo",
+      "lan_auth_failed": "Preverjanje pristnosti v LAN ni uspelo. Poskusite znova ali izberite upravljanje prek oblaka.",
       "login_failed": "Prijava ni uspela, račun ali geslo je bilo napačno",
       "no_devices": "V omrežju ni bilo najdenih novih razpoložljivih naprav",
       "device_exist": "Naprava je že konfigurirana",
@@ -51,6 +52,7 @@
       },
       "auto": {
         "data": {
+          "cloud_control": "Upravljanje te naprave prek oblaka Midea (za naprave brez upravljanja prek omrežja LAN; ves promet poteka prek Mideinih strežnikov)",
           "device": "Naprave"
         },
         "description": "Izberite napravo za dodajanje",

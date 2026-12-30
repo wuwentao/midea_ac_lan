@@ -2,6 +2,7 @@
   "config": {
     "error": {
       "preset_account": "Failed to login with preset account, please report this issue",
+      "lan_auth_failed": "Échec de l’authentification LAN. Réessayez ou choisissez le contrôle via le cloud.",
       "login_failed": "Failed to login, account or password was wrong",
       "no_devices": "Aucun nouvel apparel trouvé sur le réseau",
       "device_exist": "L'appareil est déjà configurée",
@@ -51,6 +52,7 @@
       },
       "auto": {
         "data": {
+          "cloud_control": "Contrôler cet appareil via le cloud Midea (pour les appareils sans contrôle LAN ; tout le trafic transite par les serveurs de Midea)",
           "device": "Apparel"
         },
         "description": "Choisissez un apparel à ajouter",

@@ -2,6 +2,7 @@
   "config": {
     "error": {
       "preset_account": "Ön tanımlı hesapla giriş yapılamadı, lütfen bu sorunu bildirin",
+      "lan_auth_failed": "LAN kimlik doğrulaması başarısız oldu. Tekrar deneyin veya bulut kontrolünü seçin.",
       "login_failed": "Giriş yapılamadı, hesap veya parola hatalı",
       "no_devices": "Ağda yeni kullanılabilir cihaz bulunamadı",
       "device_exist": "Cihaz zaten yapılandırılmış",
@@ -51,6 +52,7 @@
       },
       "auto": {
         "data": {
+          "cloud_control": "Bu cihazı Midea bulutu üzerinden kontrol et (LAN kontrolü olmayan cihazlar için; tüm trafiği Midea'nın sunucuları üzerinden gönderir)",
           "device": "Cihazlar"
         },
         "description": "Eklenecek bir cihaz seçin",

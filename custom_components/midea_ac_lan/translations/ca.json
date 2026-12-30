@@ -2,6 +2,7 @@
   "config": {
     "error": {
       "preset_account": "No s'ha pogut iniciar la sessió amb el compte predefinit; informeu d'aquest problema",
+      "lan_auth_failed": "Ha fallat l’autenticació LAN. Torna-ho a provar o tria el control al núvol.",
       "login_failed": "No s'ha pogut iniciar la sessió; el compte o la contrasenya són incorrectes",
       "no_devices": "No s'ha trobat cap electrodomèstic nou disponible a la xarxa",
       "device_exist": "L'electrodomèstic ja està configurat",
@@ -51,6 +52,7 @@
       },
       "auto": {
         "data": {
+          "cloud_control": "Controla aquest dispositiu a través del núvol de Midea (per a dispositius sense control per LAN; envia tot el trànsit a través dels servidors de Midea)",
           "device": "Electrodomèstics"
         },
         "description": "Trieu un electrodomèstic per afegir",
