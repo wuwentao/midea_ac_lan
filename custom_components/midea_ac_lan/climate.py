@@ -747,6 +747,9 @@ class MideaACClimate(MideaClimate):  # ruff: ignore[too-many-public-methods]
 
     def set_hvac_mode(self, hvac_mode: HVACMode) -> None:
         """Midea AC Climate set hvac mode (via the fixed map index)."""
+        if hvac_mode not in self.hvac_modes:
+            _LOGGER.debug("Ignoring unsupported HVAC mode: %s", hvac_mode)
+            return
         if hvac_mode == HVACMode.OFF:
             self.turn_off()
         else:
@@ -780,6 +783,12 @@ class MideaACClimate(MideaClimate):  # ruff: ignore[too-many-public-methods]
         )
         temperature = round(temperature, 2)
         hvac_mode = kwargs.get(ATTR_HVAC_MODE)
+        if hvac_mode is not None and hvac_mode not in self.hvac_modes:
+            _LOGGER.debug(
+                "Ignoring temperature request with unsupported HVAC mode: %s",
+                hvac_mode,
+            )
+            return
         if hvac_mode == HVACMode.OFF:
             self.turn_off()
         else:
