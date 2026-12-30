@@ -1707,7 +1707,31 @@
           "stain_wash": "얼룩 세탁",
           "sport_clothes": "스포츠웨어",
           "yoga": "요가복",
-          "quick_drying_clothes": "빠른 건조 의류"
+          "quick_drying_clothes": "빠른 건조 의류",
+          "single_drying": "건조만",
+          "wash_drying_60": "세탁 및 건조 60분",
+          "blue_oxygen": "블루 산소 색상 보호",
+          "whites": "흰옷",
+          "color_protect": "이염 방지",
+          "water_outdoor": "아웃도어 의류",
+          "air_down": "에어워시 · 다운 의류",
+          "air_deodorize": "에어워시 · 탈취",
+          "air_suit": "에어워시 · 정장",
+          "air_wool_coat": "에어워시 · 울 코트",
+          "air_mink": "에어워시 · 밍크",
+          "air_towels": "에어워시 · 목욕 수건",
+          "air_chiffon": "에어워시 · 시폰",
+          "air_fur": "에어워시 · 모피",
+          "air_bedding": "에어워시 · 침구",
+          "air_silk_quilt": "에어워시 · 실크 이불",
+          "air_pajamas": "에어워시 · 잠옷",
+          "air_baby": "에어워시 · 아기 옷",
+          "air_jacket": "에어워시 · 등산 재킷",
+          "air_toys": "에어워시 · 봉제 인형",
+          "air_cotton": "에어워시 · 면과 리넨",
+          "air_shirt": "에어워시 · 셔츠",
+          "air_silk": "에어워시 · 실크",
+          "air_wool": "에어워시 · 모직물"
         }
       },
       "washer_temperature_control": {
@@ -1762,6 +1786,69 @@
           "l3": "L3",
           "l4": "L4"
         }
+      },
+      "softener_control": {
+        "name": "섬유유연제",
+        "state": {
+          "smart": "스마트",
+          "off": "끄기",
+          "l1": "L1",
+          "l2": "L2",
+          "l3": "L3",
+          "l4": "L4"
+        }
+      },
+      "drying_control": {
+        "name": "건조 설정",
+        "state": {
+          "off": "끄기",
+          "auto_low": "자동 저온",
+          "auto_high": "자동 고온",
+          "30": "30분",
+          "60": "60분",
+          "90": "90분",
+          "120": "120분",
+          "180": "180분"
+        }
+      },
+      "stain_control": {
+        "name": "얼룩 종류",
+        "state": {
+          "off": "끄기",
+          "sauce": "소스",
+          "makeup": "화장품",
+          "fruit": "과일",
+          "milk": "우유",
+          "tea": "차",
+          "wine": "와인",
+          "grass": "풀",
+          "mud": "진흙",
+          "blood": "혈액",
+          "coffee": "커피",
+          "sweat": "땀",
+          "oil": "기름",
+          "ketchup": "케첩",
+          "marker": "수성펜",
+          "dragon_fruit": "용과",
+          "bean_paste": "된장",
+          "pastel": "오일 파스텔",
+          "egg": "달걀",
+          "curry": "카레",
+          "strawberry": "딸기",
+          "hot_pot": "훠궈",
+          "chili": "칠리소스",
+          "watermelon": "수박 주스",
+          "carrot": "당근 퓌레",
+          "iodine": "요오드",
+          "cola": "콜라",
+          "vinegar": "식초",
+          "milk_tea": "밀크티",
+          "urine": "소변",
+          "baby_food": "이유식"
+        }
+      },
+      "fresh_air_time": {
+        "name": "잊음 방지 케어 (h)"
       },
       "washer_wash_time_control": {
         "name": "세탁 시간 (분)"

@@ -120,31 +120,6 @@ def supports_model(model: object, config: dict[str, Any]) -> bool:
     return not models or str(model) in cast("list[str]", models)
 
 
-def supports_capability(
-    device: "MideaDevice | None",
-    config: dict[str, Any],
-    *,
-    selected: bool = False,
-) -> bool:
-    """Check the effective AC capability, including explicit user overrides.
-
-    Returns
-    -------
-    Whether the device supports the configured feature.
-
-    """
-    capability = config.get("available_capability")
-    if capability is None:
-        return True
-    # Preserve saved options during discovery without enabling the entity.
-    if device is None:
-        return selected
-    capabilities = getattr(device, "capabilities", {})
-    if capability in capabilities:
-        return bool(capabilities[capability])
-    return selected or device.model in config.get("capability_fallback_models", ())
-
-
 def supports_device(
     model: object,
     subtype: object,

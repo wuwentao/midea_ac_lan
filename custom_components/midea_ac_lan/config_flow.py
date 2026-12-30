@@ -115,7 +115,6 @@ from .const import (
     STORAGE_PATH,
     normalize_entity_options,
     normalize_manufacturer_code,
-    supports_capability,
     supports_device,
 )
 from .midea_devices import MIDEA_DEVICES
@@ -1796,12 +1795,6 @@ class MideaLanOptionsFlowHandler(OptionsFlow):
             attribute_name = (
                 attribute if isinstance(attribute, str) else attribute.value
             )
-            if not supports_capability(
-                device,
-                attribute_config,
-                selected=attribute_name in selected_attributes,
-            ):
-                continue
             required_attribute = attribute_config.get("required_attribute")
             if (
                 required_attribute is not None

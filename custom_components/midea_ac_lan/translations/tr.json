@@ -1707,7 +1707,31 @@
           "stain_wash": "Leke yıkama",
           "sport_clothes": "Spor giyim",
           "yoga": "Yoga kıyafetleri",
-          "quick_drying_clothes": "Hızlı kuruyan kıyafetler"
+          "quick_drying_clothes": "Hızlı kuruyan kıyafetler",
+          "single_drying": "Yalnızca kurutma",
+          "wash_drying_60": "Yıkama ve kurutma 60 dk",
+          "blue_oxygen": "Mavi oksijenle renk bakımı",
+          "whites": "Beyazlar",
+          "color_protect": "Renk koruma",
+          "water_outdoor": "Doğa sporları giysileri",
+          "air_down": "Havayla yenileme · Kuş tüyü",
+          "air_deodorize": "Havayla yenileme · Koku giderme",
+          "air_suit": "Havayla yenileme · Takım elbise",
+          "air_wool_coat": "Havayla yenileme · Yün palto",
+          "air_mink": "Havayla yenileme · Vizon",
+          "air_towels": "Havayla yenileme · Banyo havluları",
+          "air_chiffon": "Havayla yenileme · Şifon",
+          "air_fur": "Havayla yenileme · Kürk",
+          "air_bedding": "Havayla yenileme · Nevresim",
+          "air_silk_quilt": "Havayla yenileme · İpek yorgan",
+          "air_pajamas": "Havayla yenileme · Pijama",
+          "air_baby": "Havayla yenileme · Bebek giysileri",
+          "air_jacket": "Havayla yenileme · Dağcı montu",
+          "air_toys": "Havayla yenileme · Pelüş oyuncaklar",
+          "air_cotton": "Havayla yenileme · Pamuk ve keten",
+          "air_shirt": "Havayla yenileme · Gömlek",
+          "air_silk": "Havayla yenileme · İpek",
+          "air_wool": "Havayla yenileme · Yünlü kumaş"
         }
       },
       "washer_temperature_control": {
@@ -1762,6 +1786,69 @@
           "l3": "L3",
           "l4": "L4"
         }
+      },
+      "softener_control": {
+        "name": "Yumuşatıcı",
+        "state": {
+          "smart": "Akıllı",
+          "off": "Kapalı",
+          "l1": "L1",
+          "l2": "L2",
+          "l3": "L3",
+          "l4": "L4"
+        }
+      },
+      "drying_control": {
+        "name": "Kurutma",
+        "state": {
+          "off": "Kapalı",
+          "auto_low": "Otomatik Düşük",
+          "auto_high": "Otomatik Yüksek",
+          "30": "30 dk",
+          "60": "60 dk",
+          "90": "90 dk",
+          "120": "120 dk",
+          "180": "180 dk"
+        }
+      },
+      "stain_control": {
+        "name": "Leke türü",
+        "state": {
+          "off": "Kapalı",
+          "sauce": "Sos",
+          "makeup": "Makyaj",
+          "fruit": "Meyve",
+          "milk": "Süt",
+          "tea": "Çay",
+          "wine": "Şarap",
+          "grass": "Çimen",
+          "mud": "Çamur",
+          "blood": "Kan",
+          "coffee": "Kahve",
+          "sweat": "Ter",
+          "oil": "Yağ",
+          "ketchup": "Ketçap",
+          "marker": "Sulu boya kalemi",
+          "dragon_fruit": "Ejder meyvesi",
+          "bean_paste": "Fasulye ezmesi",
+          "pastel": "Yağlı pastel",
+          "egg": "Yumurta",
+          "curry": "Köri",
+          "strawberry": "Çilek",
+          "hot_pot": "Çin fondüsü",
+          "chili": "Acı sos",
+          "watermelon": "Karpuz suyu",
+          "carrot": "Havuç püresi",
+          "iodine": "İyot",
+          "cola": "Kola",
+          "vinegar": "Sirke",
+          "milk_tea": "Sütlü çay",
+          "urine": "İdrar",
+          "baby_food": "Bebek maması"
+        }
+      },
+      "fresh_air_time": {
+        "name": "Unutma karşıtı bakım (h)"
       },
       "washer_wash_time_control": {
         "name": "Yıkama süresi (dk)"
