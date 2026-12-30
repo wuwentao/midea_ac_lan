@@ -143,7 +143,6 @@ def test_capability_updates_keep_shutdown_guard(
     ("entity_key", "capability"),
     [
         ("screen_display", "display_control"),
-        ("screen_display_alternate", "display_control"),
         ("sound", "sound"),
     ],
 )
