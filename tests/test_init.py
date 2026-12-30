@@ -200,6 +200,7 @@ async def test_async_setup_registers_and_runs_services(  # ruff:ignore[too-many-
                 "fresh_air_mode": {
                     "type": Platform.SELECT,
                     "required_device_property": "supports_fresh_air",
+                    "options": "fresh_air_fan_speeds",
                 },
                 "boost_mode": {
                     "type": Platform.SWITCH,
@@ -381,9 +382,19 @@ async def test_async_setup_registers_and_runs_services(  # ruff:ignore[too-many-
     )
     device.set_attribute.assert_not_called()
     device.supports_fresh_air = True
+    device.fresh_air_fan_speeds = ["low", "high"]
     await set_attribute(
         SimpleNamespace(
             data={"device_id": 7, "attribute": "fresh_air_mode", "value": "high"},
+        ),
+    )
+    device.set_attribute.assert_called_once_with(
+        attr="fresh_air_mode",
+        value="high",
+    )
+    await set_attribute(
+        SimpleNamespace(
+            data={"device_id": 7, "attribute": "fresh_air_mode", "value": "turbo"},
         ),
     )
     device.set_attribute.assert_called_once_with(
