@@ -334,6 +334,20 @@ async def async_setup(  # ruff: ignore[complex-structure, too-many-statements]
                     requested_attr,
                 )
                 return
+            required_capability = item.get("required_capability") if item else None
+            if required_capability:
+                capabilities = getattr(dev, "capabilities", {})
+                if (
+                    not isinstance(capabilities, Mapping)
+                    or not capabilities.get(required_capability)
+                ):
+                    _LOGGER.error(
+                        "Appliance [%s] has not reported capability %s for attribute %s",
+                        device_id,
+                        required_capability,
+                        requested_attr,
+                    )
+                    return
             if item is not None and item.get("type") in EXTRA_SWITCH:
                 if item.get("off_only_when_active"):
                     await hass.async_add_executor_job(
