@@ -284,6 +284,9 @@ def test_fresh_air_select_requires_confirmed_device_support(
     assert entity.available
     entity.select_option("high")
     device.set_attribute.assert_called_once_with("fresh_air_mode", "high")
+    with pytest.raises(ValueError, match="Unsupported select option"):
+        entity.select_option("turbo")
+    device.set_attribute.assert_called_once_with("fresh_air_mode", "high")
 
 
 def test_optional_select_requires_reported_b5_capability(
