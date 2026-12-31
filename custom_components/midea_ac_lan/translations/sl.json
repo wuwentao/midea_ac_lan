@@ -913,6 +913,18 @@
       "total_water_shortage": {
         "name": "Pomanjkanje vode"
       },
+      "remain_time_adjust": {
+        "name": "Ponovni izračun preostalega časa"
+      },
+      "drain_filter_clean": {
+        "name": "Očistite odtočni filter"
+      },
+      "tub_water_exist": {
+        "name": "Voda v bobnu"
+      },
+      "over_capacity": {
+        "name": "Preobremenitev"
+      },
       "door_open": {
         "name": "Vrata odprta"
       },

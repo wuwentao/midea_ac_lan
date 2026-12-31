@@ -913,6 +913,18 @@
       "total_water_shortage": {
         "name": "Manca d'aigua"
       },
+      "remain_time_adjust": {
+        "name": "Recàlcul del temps restant"
+      },
+      "drain_filter_clean": {
+        "name": "Neteja el filtre de desguàs"
+      },
+      "tub_water_exist": {
+        "name": "Aigua al tambor"
+      },
+      "over_capacity": {
+        "name": "Sobrecàrrega"
+      },
       "door_open": {
         "name": "Porta oberta"
       },

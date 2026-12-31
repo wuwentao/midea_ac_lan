@@ -913,6 +913,18 @@
       "total_water_shortage": {
         "name": "Su Eksikliği"
       },
+      "remain_time_adjust": {
+        "name": "Kalan süre yeniden hesaplanıyor"
+      },
+      "drain_filter_clean": {
+        "name": "Tahliye filtresini temizleyin"
+      },
+      "tub_water_exist": {
+        "name": "Tamburda su var"
+      },
+      "over_capacity": {
+        "name": "Aşırı yük"
+      },
       "door_open": {
         "name": "Kapı Açık"
       },

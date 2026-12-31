@@ -913,6 +913,18 @@
       "total_water_shortage": {
         "name": "Нестача води"
       },
+      "remain_time_adjust": {
+        "name": "Перерахунок часу, що залишився"
+      },
+      "drain_filter_clean": {
+        "name": "Очистіть зливний фільтр"
+      },
+      "tub_water_exist": {
+        "name": "Вода в барабані"
+      },
+      "over_capacity": {
+        "name": "Перевантаження"
+      },
       "door_open": {
         "name": "Дверцята відкрито"
       },

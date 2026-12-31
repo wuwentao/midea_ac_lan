@@ -916,6 +916,18 @@
       "total_water_shortage": {
         "name": "Vízhiány"
       },
+      "remain_time_adjust": {
+        "name": "Hátralévő idő újraszámítása"
+      },
+      "drain_filter_clean": {
+        "name": "Tisztítsa meg a leeresztőszűrőt"
+      },
+      "tub_water_exist": {
+        "name": "Víz a dobban"
+      },
+      "over_capacity": {
+        "name": "Túlterhelés"
+      },
       "door_open": {
         "name": "Ajtó Nyitva"
       },

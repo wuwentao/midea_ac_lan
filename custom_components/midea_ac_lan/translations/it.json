@@ -913,6 +913,18 @@
       "total_water_shortage": {
         "name": "Mancanza acqua"
       },
+      "remain_time_adjust": {
+        "name": "Ricalcolo del tempo rimanente"
+      },
+      "drain_filter_clean": {
+        "name": "Pulire il filtro di scarico"
+      },
+      "tub_water_exist": {
+        "name": "Acqua nel cestello"
+      },
+      "over_capacity": {
+        "name": "Sovraccarico"
+      },
       "door_open": {
         "name": "Porta Aperta"
       },

@@ -186,6 +186,9 @@ class MideaSensor(MideaEntity, SensorEntity):
     @property
     def native_unit_of_measurement(self) -> str | None:
         """Unit of measurement for the sensor."""
+        for flag, unit in self._config.get("unit_by_device_flag", {}).items():
+            if getattr(self._device, flag, False):
+                return str(unit)
         return cast("str | None", self._config.get("unit"))
 
     @property

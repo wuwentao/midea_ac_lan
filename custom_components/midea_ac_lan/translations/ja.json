@@ -913,6 +913,18 @@
       "total_water_shortage": {
         "name": "水不足"
       },
+      "remain_time_adjust": {
+        "name": "残り時間を見直し中"
+      },
+      "drain_filter_clean": {
+        "name": "排水フィルターのお手入れ"
+      },
+      "tub_water_exist": {
+        "name": "槽内に水あり"
+      },
+      "over_capacity": {
+        "name": "容量オーバー"
+      },
       "door_open": {
         "name": "ドア開放"
       },
