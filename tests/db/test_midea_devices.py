@@ -342,3 +342,35 @@ async def test_db_service_preserves_select_keys() -> None:
         schema({"device_id": 7, "attribute": "forget_free", "value": "off"})["value"]
         is False
     )
+
+
+@pytest.mark.parametrize(
+    ("manufacturer", "unit"),
+    [("0008", UnitOfTime.SECONDS), ("0000", UnitOfTime.MINUTES)],
+)
+def test_toshiba_db_time_unit(manufacturer: str, unit: UnitOfTime) -> None:
+    """Only Toshiba DB uses seconds for the remaining cycle time."""
+    device = MideaDBDevice(
+        name="Washer",
+        device_id=1,
+        ip_address="192.0.2.1",
+        port=6444,
+        token="",
+        key="",
+        device_protocol=ProtocolVersion.V3,
+        model="0000000C",
+        subtype=9216,
+        manufacturer_code=manufacturer,
+        customize="",
+    )
+    entity = sensor.MideaSensor(device, DBAttributes.time_remaining)
+    assert entity.native_unit_of_measurement == unit
+    for attribute in (
+        DBAttributes.door_open,
+        DBAttributes.remain_time_adjust,
+        DBAttributes.drain_filter_clean,
+        DBAttributes.tub_water_exist,
+        DBAttributes.over_capacity,
+    ):
+        assert db_entities()[attribute]["required_attribute"] == attribute
+        assert (attribute in device.attributes) == (manufacturer == "0008")

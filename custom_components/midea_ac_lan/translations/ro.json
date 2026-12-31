@@ -919,6 +919,18 @@
       "total_water_shortage": {
         "name": "Lipsă apă"
       },
+      "remain_time_adjust": {
+        "name": "Recalcularea timpului rămas"
+      },
+      "drain_filter_clean": {
+        "name": "Curățați filtrul de evacuare"
+      },
+      "tub_water_exist": {
+        "name": "Apă în tambur"
+      },
+      "over_capacity": {
+        "name": "Supraîncărcare"
+      },
       "door_open": {
         "name": "Ușă deschisă"
       },

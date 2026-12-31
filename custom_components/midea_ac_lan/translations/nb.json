@@ -919,6 +919,18 @@
       "total_water_shortage": {
         "name": "Vannmangel"
       },
+      "remain_time_adjust": {
+        "name": "Beregner gjenværende tid på nytt"
+      },
+      "drain_filter_clean": {
+        "name": "Rengjør avløpsfilteret"
+      },
+      "tub_water_exist": {
+        "name": "Vann i trommelen"
+      },
+      "over_capacity": {
+        "name": "Overbelastet"
+      },
       "door_open": {
         "name": "Dør åpen"
       },

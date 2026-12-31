@@ -922,6 +922,18 @@
       "total_water_shortage": {
         "name": "Nedostatok vody"
       },
+      "remain_time_adjust": {
+        "name": "Prepočet zostávajúceho času"
+      },
+      "drain_filter_clean": {
+        "name": "Vyčistite odtokový filter"
+      },
+      "tub_water_exist": {
+        "name": "Voda v bubne"
+      },
+      "over_capacity": {
+        "name": "Preťaženie"
+      },
       "door_open": {
         "name": "Dvere otvorené"
       },

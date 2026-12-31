@@ -919,6 +919,18 @@
       "total_water_shortage": {
         "name": "Watertekort"
       },
+      "remain_time_adjust": {
+        "name": "Resterende tijd wordt herberekend"
+      },
+      "drain_filter_clean": {
+        "name": "Afvoerfilter reinigen"
+      },
+      "tub_water_exist": {
+        "name": "Water in trommel"
+      },
+      "over_capacity": {
+        "name": "Overbelast"
+      },
       "door_open": {
         "name": "Deur open"
       },

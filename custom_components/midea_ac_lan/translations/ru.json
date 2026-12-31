@@ -922,6 +922,18 @@
       "total_water_shortage": {
         "name": "Нехватка воды"
       },
+      "remain_time_adjust": {
+        "name": "Пересчёт оставшегося времени"
+      },
+      "drain_filter_clean": {
+        "name": "Очистите сливной фильтр"
+      },
+      "tub_water_exist": {
+        "name": "Вода в барабане"
+      },
+      "over_capacity": {
+        "name": "Перегрузка"
+      },
       "door_open": {
         "name": "Дверца открыта"
       },
