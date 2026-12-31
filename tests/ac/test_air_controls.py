@@ -4,8 +4,7 @@ import json
 from unittest.mock import Mock
 
 import pytest
-import voluptuous as vol
-from homeassistant.const import CONF_SWITCHES, STATE_OFF, STATE_UNAVAILABLE
+from homeassistant.const import CONF_SWITCHES, STATE_OFF, STATE_ON
 from homeassistant.core import HomeAssistant
 from midealan.devices.ac import DeviceAttributes as ACAttributes
 
@@ -19,7 +18,6 @@ SWITCHES = {
     "humidify_switch": ACAttributes.humidify,
     "purify": ACAttributes.purify,
 }
-SUPPORT = "humidify_control_supported"
 SPEED = ACAttributes.auxiliary_fan_mode
 CONTROLS = [*SWITCHES, SPEED.value]
 OPTIONS = ["low", "medium", "high", "full"]
@@ -50,7 +48,6 @@ async def test_air_controls(
         attributes={
             **dict.fromkeys(SWITCHES.values(), False),
             SPEED: "off",
-            SUPPORT: True,
         },
     )
     device.auxiliary_fan_modes = OPTIONS
@@ -132,27 +129,23 @@ async def test_fresh_air_uses_existing_fan(device_factory: DeviceFactory) -> Non
     "mock_device_selector",
     "switch_platform",
 )
-async def test_humidify_requires_control_support(
+async def test_humidify_is_optional(
     hass: HomeAssistant,
     config_entry: MockConfigEntry,
     mock_device: Mock,
 ) -> None:
-    """A purification-only report must not offer a humidification switch."""
+    """Users can select humidification without a control report."""
     mock_device.attributes.update(
         humidify=False,
         purify=True,
         auxiliary_fan_mode="low",
-        humidify_control_supported=None,
     )
     await setup_integration(hass, config_entry)
     flow = hass.config_entries.options
     schema = (await flow.async_init(config_entry.entry_id))["data_schema"]
     selection = {CONF_SWITCHES: ["humidify_switch"]}
-    with pytest.raises(vol.Invalid):
-        schema(selection)
+    assert schema({CONF_SWITCHES: []})[CONF_SWITCHES] == []
     assert schema({CONF_SWITCHES: ["purify"]})[CONF_SWITCHES] == ["purify"]
-    mock_device.notify_update({SUPPORT: True})
-    schema = (await flow.async_init(config_entry.entry_id))["data_schema"]
     assert schema(selection)[CONF_SWITCHES] == ["humidify_switch"]
 
 
@@ -161,20 +154,20 @@ async def test_humidify_requires_control_support(
     "mock_device_selector",
     "switch_platform",
 )
-async def test_saved_humidify_waits_for_control_support(
+async def test_saved_humidify_uses_reported_state(
     hass: HomeAssistant,
     config_entry: MockConfigEntry,
     mock_device: Mock,
 ) -> None:
-    """An opted-in switch becomes available after a fresh control report."""
-    mock_device.attributes.update(humidify=False, humidify_control_supported=None)
+    """An opted-in switch reads the existing humidify attribute."""
+    mock_device.attributes.update(humidify=False)
     hass.config_entries.async_update_entry(
         config_entry,
         options={CONF_SWITCHES: ["humidify_switch"]},
     )
     await setup_integration(hass, config_entry)
     entity_id = "switch.test_appliance_humidify"
-    assert hass.states.get(entity_id).state == STATE_UNAVAILABLE
-    mock_device.notify_update({SUPPORT: True})
-    await hass.async_block_till_done()
     assert hass.states.get(entity_id).state == STATE_OFF
+    mock_device.notify_update({ACAttributes.humidify: True})
+    await hass.async_block_till_done()
+    assert hass.states.get(entity_id).state == STATE_ON

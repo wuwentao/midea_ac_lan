@@ -4196,8 +4196,6 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "translation_key": "humidify",
                 "name": "Humidify",
                 "icon": "mdi:water-percent",
-                "required_attribute": "humidify_control_supported",
-                "available_attribute": "humidify_control_supported",
             },
             ACAttributes.purify: {
                 "type": Platform.SWITCH,

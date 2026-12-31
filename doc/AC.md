@@ -260,14 +260,13 @@ does not expire that value automatically.
 ### Optional air controls
 
 The new Humidify and Purify switches and the Auxiliary Fan Speed select are
-disabled by default. Enable them individually in the integration options after
-the AC reports the corresponding attributes. Use the existing Fresh Air fan
-entity to control fresh air.
+disabled by default. Enable the controls you want in the integration options.
+Test each one on your AC and disable any that your model does not support.
+Use the existing Fresh Air fan entity to control fresh air.
 
-The existing Humidify binary sensor remains available for compatibility with
-automations. It reports the humidification state. The optional switch of the
-same name appears in the options once the AC reports a writable humidification
-record. Both read `humidify`.
+The Humidify binary sensor and the optional switch both read `humidify`.
+Some models report the state but cannot change it over the LAN. On those
+models, keep the sensor and leave the switch disabled.
 
 On units with a shared fan, turn on Humidify, Purify or Fresh Air before
 selecting Low, Medium, High or Full. Auxiliary Fan Speed applies to all active
