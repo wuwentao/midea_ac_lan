@@ -3,6 +3,7 @@
 # mypy: disable-error-code="method-assign"
 
 import asyncio
+import json
 from pathlib import Path
 from threading import Event
 from types import SimpleNamespace
@@ -31,7 +32,14 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.exceptions import HomeAssistantError
 from midealan.device import DeviceType, ProtocolVersion
+from midealan.diagnostics import ConnectionErrorCode
 from midealan.exceptions import CloudError
+from midealan.message import MessageBase, MessageType, encode_toshiba_frame
+from midealan.setup_diagnostics import (
+    CloudErrorCode,
+    SetupFailure,
+    SetupStage,
+)
 
 from custom_components import midea_ac_lan
 from custom_components.midea_ac_lan import cloud, config_flow
@@ -757,7 +765,16 @@ async def test_login_form_and_input_paths() -> None:
             {CONF_SERVER: 2, CONF_ACCOUNT: "user", CONF_PASSWORD: "password"},
         )
         assert result["step_id"] == "login"
-        assert result["errors"] == {"base": "login_failed"}
+        assert result["errors"] == {"base": "cloud_login_failed"}
+        flow.cloud = Mock(spec=config_flow.MideaCloud)
+        flow.cloud.request_failure.return_value = SetupFailure(
+            SetupStage.CLOUD_LOGIN,
+            CloudErrorCode.CLOUD_TIMEOUT,
+        )
+        result = await flow.async_step_login(
+            {CONF_SERVER: 2, CONF_ACCOUNT: "user", CONF_PASSWORD: "password"},
+        )
+        assert result["errors"] == {"base": "cloud_timeout"}
 
 
 async def test_discovery_login_superseded_by_removal() -> None:
@@ -1014,10 +1031,8 @@ async def test_cloud_key_helper() -> None:
         ) == {"token": "22", "key": "33"}
 
         flow._try_connect_device = AsyncMock(side_effect=[False, False])
-        assert await flow._check_key_from_cloud(
-            DEVICE_ID,
-            default_key=False,
-        ) == {"error": "connect_error"}
+        result = await flow._check_key_from_cloud(DEVICE_ID, default_key=False)
+        assert result["error"] == "lan_unknown_error"
 
 
 async def test_discovered_udp_key_order() -> None:
@@ -1063,11 +1078,13 @@ async def test_discovered_udp_key_order() -> None:
         assert await flow._check_key_from_cloud(DEVICE_ID) == fallback
         defaults.assert_awaited_once()
         flow._try_connect_device = AsyncMock(return_value=False)
-        assert await flow._check_key_from_cloud(DEVICE_ID) == {"error": "connect_error"}
+        assert (await flow._check_key_from_cloud(DEVICE_ID))[
+            "error"
+        ] == "lan_unknown_error"
         del cloud.iter_cloud_keys
         flow._try_connect_device = AsyncMock(return_value=True)
         assert await flow._check_key_from_cloud(DEVICE_ID) == second
-        cloud.get_cloud_keys.assert_awaited_once_with(DEVICE_ID)
+        cloud.get_cloud_keys.assert_awaited_once_with(DEVICE_ID, validate=True)
 
 
 async def test_try_connect_device() -> None:
@@ -1172,16 +1189,17 @@ async def test_auto_login_and_v2_paths() -> None:
 @pytest.mark.parametrize(
     ("mode", "login_result", "phase_two_keys", "expected_error"),
     [
-        ("preset", True, None, "can't get valid token from Midea server"),
-        ("input", False, None, "Perset account login failed!"),
+        ("preset", True, None, "token_unavailable"),
+        ("input", False, None, "token_unavailable"),
         (
             "input",
             True,
             {},
-            f"Can't get available token from Midea server for device {DEVICE_ID}",
+            "token_unavailable",
         ),
     ],
 )
+@patch.object(cloud.MideaAirCloud, "enable_cloud_control", new=Mock(), create=True)
 async def test_auto_v3_failure_paths(
     mode: str,
     login_result: bool,
@@ -1205,7 +1223,7 @@ async def test_auto_v3_failure_paths(
     }
     flow.cloud = Mock()
     flow.cloud.get_device_info = AsyncMock(return_value={"name": "Device"})
-    keys = [{"error": "missing"}]
+    keys = [{"error": "token_unavailable"}]
     if phase_two_keys is not None:
         keys.append(phase_two_keys)
     flow._check_key_from_cloud = AsyncMock(side_effect=keys)
@@ -1240,7 +1258,7 @@ async def test_auto_v3_key_success_paths() -> None:
     assert flow.found_device[CONF_TOKEN] == "00"
 
     flow._check_key_from_cloud = AsyncMock(
-        side_effect=[{"error": "missing"}, {"token": "22", "key": "33"}],
+        side_effect=[{"error": "token_unavailable"}, {"token": "22", "key": "33"}],
     )
     flow._check_cloud_login = AsyncMock(return_value=True)
     assert await flow.async_step_auto({CONF_DEVICE: DEVICE_ID}) == "manual"
@@ -1252,6 +1270,7 @@ async def test_auto_v3_key_success_paths() -> None:
     ]
 
 
+@patch.object(cloud.MideaAirCloud, "enable_cloud_control", new=Mock(), create=True)
 async def test_auto_v3_retry_restores_user_cloud_after_preset_fallback() -> None:
     """Retry cloud lookups with the submitted account after preset fallback."""
     flow = make_flow()
@@ -1281,8 +1300,8 @@ async def test_auto_v3_retry_restores_user_cloud_after_preset_fallback() -> None
     flow._check_cloud_login = AsyncMock(side_effect=login)
     flow._check_key_from_cloud = AsyncMock(
         side_effect=[
-            {"error": "missing"},
-            {"error": "missing"},
+            {"error": "token_unavailable"},
+            {"error": "token_unavailable"},
             {"token": "00", "key": "11"},
         ],
     )
@@ -1290,7 +1309,7 @@ async def test_auto_v3_retry_restores_user_cloud_after_preset_fallback() -> None
 
     first_attempt = await flow.async_step_auto({CONF_DEVICE: DEVICE_ID})
     assert first_attempt["errors"] == {
-        "base": f"Can't get available token from Midea server for device {DEVICE_ID}",
+        "base": "token_unavailable",
     }
     assert flow.cloud is None
 
@@ -1308,6 +1327,7 @@ async def test_auto_v3_retry_restores_user_cloud_after_preset_fallback() -> None
     assert flow.cloud is user_cloud
 
 
+@patch.object(cloud.MideaAirCloud, "enable_cloud_control", new=Mock(), create=True)
 async def test_auto_v3_retry_restores_user_cloud_after_preset_login_failure() -> None:
     """Retry user-account lookups after preset-account login itself fails."""
     flow = make_flow()
@@ -1338,14 +1358,14 @@ async def test_auto_v3_retry_restores_user_cloud_after_preset_login_failure() ->
     flow._check_cloud_login = AsyncMock(side_effect=login)
     flow._check_key_from_cloud = AsyncMock(
         side_effect=[
-            {"error": "missing"},
+            {"error": "token_unavailable"},
             {"token": "00", "key": "11"},
         ],
     )
     flow.async_step_manually = AsyncMock(return_value="manual")
 
     first_attempt = await flow.async_step_auto({CONF_DEVICE: DEVICE_ID})
-    assert first_attempt["errors"] == {"base": "Perset account login failed!"}
+    assert first_attempt["errors"] == {"base": "token_unavailable"}
     assert flow.cloud is None
 
     assert await flow.async_step_auto({CONF_DEVICE: DEVICE_ID}) == "manual"
@@ -1386,10 +1406,7 @@ async def test_auto_v3_requires_device_bound_to_account(cloud_name: str) -> None
     result = await flow.async_step_auto({CONF_DEVICE: DEVICE_ID})
 
     assert result["errors"] == {
-        "base": (
-            "The appliance is not added to this SmartHome or Meiju account. "
-            "Add it in the official app before setup."
-        ),
+        "base": "device_not_bound",
     }
     flow._check_key_from_cloud.assert_not_awaited()
     flow._check_cloud_login.assert_not_awaited()
@@ -1421,10 +1438,7 @@ async def test_auto_v3_reports_account_lookup_failure(cloud_name: str) -> None:
     result = await flow.async_step_auto({CONF_DEVICE: DEVICE_ID})
 
     assert result["errors"] == {
-        "base": (
-            "Unable to verify whether the appliance is added to this SmartHome "
-            "or Meiju account. Check the cloud connection and try again."
-        ),
+        "base": "cloud_api_error",
     }
     flow._check_key_from_cloud.assert_not_awaited()
 
@@ -1525,17 +1539,13 @@ async def test_auto_v3_bound_account_failure_skips_preset_fallback(
     }
     flow.cloud = Mock()
     flow.cloud.get_account_device_info = AsyncMock(return_value={"name": "Device"})
-    flow._check_key_from_cloud = AsyncMock(return_value={"error": "missing"})
+    flow._check_key_from_cloud = AsyncMock(return_value={"error": "token_unavailable"})
     flow._check_cloud_login = AsyncMock()
 
     result = await flow.async_step_auto({CONF_DEVICE: DEVICE_ID})
 
     assert result["errors"] == {
-        "base": (
-            "The appliance could not be authenticated using this account's cloud "
-            "credentials. Confirm the appliance is added to the selected SmartHome "
-            "or Meiju account."
-        ),
+        "base": "token_unavailable",
     }
     flow._check_key_from_cloud.assert_awaited_once_with(DEVICE_ID)
     flow._check_cloud_login.assert_not_awaited()
@@ -1581,7 +1591,7 @@ async def test_manual_form_and_validation_errors() -> None:
     # coroutine would open a socket, which HA's test harness blocks.
     flow._try_connect_device = AsyncMock(return_value=False)
     assert (await flow.async_step_manually(valid.copy()))["errors"] == {
-        "base": "Device auth failed with input config",
+        "base": "lan_unknown_error",
     }
     flow.hass.async_add_executor_job.side_effect = None
 
@@ -1603,8 +1613,8 @@ async def test_manual_form_and_validation_errors() -> None:
 @pytest.mark.parametrize(
     ("login", "keys", "expected_error"),
     [
-        (False, {}, "Perset account login failed!"),
-        (True, {}, f"Can't get a valid token from Midea server for device {DEVICE_ID}"),
+        (False, {}, "preset_account"),
+        (True, {}, "token_unavailable"),
     ],
 )
 async def test_manual_v3_credential_failures(
@@ -1656,7 +1666,7 @@ async def test_manual_connection_success_and_failure() -> None:
     flow.devices = {DEVICE_ID: discovered_device()}
     flow._try_connect_device = AsyncMock(return_value=False)
     result = await flow.async_step_manually(manual_input())
-    assert result["errors"] == {"base": "Device auth failed with input config"}
+    assert result["errors"] == {"base": "lan_unknown_error"}
 
 
 @pytest.mark.parametrize(
@@ -2139,16 +2149,17 @@ async def test_options_flow_tls_offers_cloud_control(
     assert enabled[CONF_CLOUD_CONTROL] is True
 
 
-async def test_options_flow_tls_prefill_discards_unavailable_server(
+@pytest.mark.parametrize(
+    ("server", "expected"),
+    [("NetHome Plus", "NetHome Plus"), ("removed", DEFAULT_CLOUD)],
+)
+@patch.object(cloud.MideaAirCloud, "enable_cloud_control", new=Mock(), create=True)
+async def test_options_flow_tls_prefill(
     monkeypatch: pytest.MonkeyPatch,
+    server: str,
+    expected: str,
 ) -> None:
-    """Snap the prefilled server back to the default when it is unavailable.
-
-    A TLS device only offers the alias-proxy clouds. A report-only server left
-    in the shared store (e.g. from an earlier E1/E3 report config) is not among
-    them, so the prefilled default must fall back to DEFAULT_CLOUD to stay a
-    valid choice for the ``vol.In`` validator.
-    """
+    """Preserve direct relay choices and ignore removed services."""
     monkeypatch.setitem(
         config_flow.MIDEA_DEVICES,
         0xAC,
@@ -2172,7 +2183,7 @@ async def test_options_flow_tls_prefill_discards_unavailable_server(
             return_value={
                 CONF_ACCOUNT: "stored@example.com",
                 CONF_PASSWORD: "stored-pass",
-                CONF_SERVER: "NetHome Plus",
+                CONF_SERVER: server,
             },
         ),
     )
@@ -2180,7 +2191,7 @@ async def test_options_flow_tls_prefill_discards_unavailable_server(
     defaults = result["data_schema"](
         {CONF_IP_ADDRESS: "192.0.2.1", CONF_REFRESH_INTERVAL: 30},
     )
-    assert defaults[CONF_SERVER] == DEFAULT_CLOUD
+    assert defaults[CONF_SERVER] == expected
 
 
 def test_ca_options_flow_migrates_legacy_mode_switch_selections() -> None:
@@ -2240,3 +2251,311 @@ def test_ca_options_flow_excludes_toshiba_modes() -> None:
     result = asyncio.run(handler.async_step_init())
     schema = result["data_schema"].schema
     assert all(field.schema != CONF_SWITCHES for field in schema)
+
+
+@pytest.mark.parametrize("server", ["SmartHome", "Toshiba Iolife"])
+@patch.object(cloud.MideaAirCloud, "enable_cloud_control", new=Mock(), create=True)
+async def test_explicit_v3_cloud_only(server: str) -> None:
+    """Bypass cached LAN keys and save only after a decoded cloud reply."""
+    flow = make_flow()
+    flow.available_device = {DEVICE_ID: "Device"}
+    flow.devices = {DEVICE_ID: discovered_device(protocol=ProtocolVersion.V3)}
+    flow.hass.data = {
+        DOMAIN: {
+            "login_data": {
+                CONF_SERVER: server,
+                CONF_ACCOUNT: "user",
+                CONF_PASSWORD: "password",
+            },
+            "login_mode": "input",
+        },
+    }
+    flow.cloud = Mock()
+    flow._get_cloud_device_info = AsyncMock(
+        return_value={"name": "Device", "type": 0xAC},
+    )
+    flow._check_key_from_cloud = AsyncMock()
+    appliance = Mock()
+    appliance.build_query.return_value = [Mock()]
+    appliance.build_query.return_value[0].serialize.return_value = b"query"
+    appliance.process_message.return_value = {"power": False}
+    flow.hass.async_add_executor_job.return_value = appliance
+    sender = AsyncMock(side_effect=[None, b"reply"])
+    selection = {CONF_DEVICE: DEVICE_ID, CONF_CLOUD_CONTROL: True}
+    with patch.object(
+        config_flow,
+        "account_cloud_sender",
+        return_value=sender,
+    ) as factory:
+        result = await flow.async_step_auto(selection)
+        assert result["errors"] == {"base": "cloud_query_failed"}
+        assert (
+            result["data_schema"]({CONF_DEVICE: DEVICE_ID})[CONF_CLOUD_CONTROL] is False
+        )
+        result = await flow.async_step_auto(selection)
+    expected = call(flow.hass, DEVICE_ID, "user", "password", server)
+    assert factory.call_args_list == [expected, expected]
+    assert result["data"][CONF_CLOUD_CONTROL] is True
+    assert result["data"][CONF_CLOUD_NAME] == server
+    assert result["data"][CONF_TOKEN] == result["data"][CONF_KEY] == ""
+    assert CONF_PASSWORD not in result["data"]
+    flow._check_key_from_cloud.assert_not_awaited()
+    appliance.process_message.assert_called_once_with(b"reply")
+
+
+async def test_cloud_only_setup_rejections() -> None:
+    """Reject unsupported devices and unverified cloud responses."""
+    flow = make_flow()
+    flow.available_device = {DEVICE_ID: "Device"}
+    flow.devices = {DEVICE_ID: discovered_device()}
+    selection = {CONF_DEVICE: DEVICE_ID, CONF_CLOUD_CONTROL: True}
+    result = await flow.async_step_auto(selection)
+    assert result["errors"]["base"] == "config_incorrect"
+    flow.devices[DEVICE_ID][CONF_PROTOCOL] = ProtocolVersion.V3
+    flow.hass.data = {
+        DOMAIN: {
+            "login_data": {
+                CONF_SERVER: "Toshiba Iolife",
+                CONF_ACCOUNT: "u",
+                CONF_PASSWORD: "p",
+            },
+            "login_mode": "input",
+        },
+    }
+    flow.cloud = Mock()
+    flow._get_cloud_device_info = AsyncMock(return_value=None)
+    result = await flow.async_step_auto(selection)
+    assert result["errors"]["base"] == "config_incorrect"
+    flow._get_cloud_device_info.return_value = {"type": 0xAC}
+    with patch.object(
+        config_flow,
+        "account_cloud_sender",
+        return_value=None,
+    ) as factory:
+        result = await flow.async_step_auto(selection)
+        assert result["errors"]["base"] == "cannot_connect"
+        factory.return_value = AsyncMock()
+        flow.hass.async_add_executor_job.return_value = None
+        result = await flow.async_step_auto(selection)
+        assert result["errors"]["base"] == "config_incorrect"
+        flow.hass.async_add_executor_job.side_effect = ValueError
+        result = await flow.async_step_auto(selection)
+        assert result["errors"]["base"] == "cloud_invalid_response"
+
+
+@pytest.mark.parametrize(
+    ("server", "kind", "model", "subtype"),
+    [("SmartHome", 0xC1, "2760002B", 0), ("Toshiba Iolife", 0xDB, "0000000C", 9216)],
+)
+async def test_cloud_only_real_device_probe(
+    server: str,
+    kind: int,
+    model: str,
+    subtype: int,
+) -> None:
+    """Exercise the actual query and response decoders before saving the entry."""
+    flow = make_flow()
+    flow.available_device = {DEVICE_ID: "Device"}
+    device = discovered_device(protocol=ProtocolVersion.V3, device_type=kind)
+    device[CONF_MODEL] = model
+    device["device_subtype"] = subtype
+    flow.devices = {DEVICE_ID: device}
+    flow.hass.data = {
+        DOMAIN: {
+            "login_data": {CONF_SERVER: server, CONF_ACCOUNT: "u", CONF_PASSWORD: "p"},
+            "login_mode": "input",
+        },
+    }
+    flow.cloud = Mock()
+    flow._get_cloud_device_info = AsyncMock(
+        return_value={
+            "name": "Device",
+            "type": kind,
+            "manufacturer_code": "0008" if kind == 0xDB else "0000",
+        },
+    )
+    flow.hass.async_add_executor_job.side_effect = lambda fn, *args: fn(*args)
+    if kind == 0xDB:
+        body = bytearray(47)
+        body[19], body[22] = 18, 0x50
+        reply = bytes(encode_toshiba_frame(kind, 3, body))
+    else:
+        frame = bytearray(
+            [0xAA, 40, kind, 0, 0, 0, 0, 0, 3, MessageType.query, 1, 0, 5],
+        ) + bytes(27)
+        reply = bytes(frame) + bytes([MessageBase.checksum(frame)])
+    sender = AsyncMock(return_value=reply)
+    with patch.object(
+        config_flow,
+        "account_cloud_sender",
+        return_value=sender,
+    ) as factory:
+        result = await flow.async_step_auto(
+            {CONF_DEVICE: DEVICE_ID, CONF_CLOUD_CONTROL: True},
+        )
+    assert result["data"][CONF_CLOUD_CONTROL] is True
+    factory.assert_called_once_with(flow.hass, DEVICE_ID, "u", "p", server)
+    assert result["data"][CONF_SUBTYPE] == subtype
+    sender.assert_awaited_once()
+    assert sender.await_args is not None
+    assert sender.await_args.args[0].startswith(
+        b"\x55\xaa" if kind == 0xDB else b"\xaa",
+    )
+
+
+async def test_cloud_only_rejects_short_c1_reply() -> None:
+    """A C1 decoder can derive an off status without decoding a single field."""
+    flow = make_flow()
+    device = discovered_device(protocol=ProtocolVersion.V3, device_type=DeviceType.C1)
+    flow.found_device = {**device, CONF_DEVICE_ID: DEVICE_ID, CONF_MODEL: "2760002B"}
+    flow.available_device = {DEVICE_ID: "Device"}
+    flow.hass.async_add_executor_job.side_effect = lambda fn, *args: fn(*args)
+    login = {CONF_ACCOUNT: "u", CONF_PASSWORD: "p", CONF_SERVER: "SmartHome"}
+    frame = bytes(
+        [0xAA, 13, DeviceType.C1, 0, 0, 0, 0, 0, 3, MessageType.query, 1, 0, 5],
+    )
+    sender = AsyncMock(return_value=frame + bytes([MessageBase.checksum(frame)]))
+    with patch.object(config_flow, "account_cloud_sender", return_value=sender):
+        result = await flow._add_cloud_only(device, login)
+    assert result["errors"] == {"base": "cloud_query_failed"}
+
+
+async def test_unavailable_cloud_transport_does_not_offer_opt_in() -> None:
+    """Older library versions cannot relay direct cloud services."""
+    flow = make_flow()
+    flow.available_device = {DEVICE_ID: "Device"}
+    flow.devices = {DEVICE_ID: discovered_device(protocol=ProtocolVersion.V3)}
+    with patch.object(config_flow, "_supports_transparent_send", return_value=False):
+        result = await flow.async_step_auto(error="token_unavailable")
+    assert result["errors"] == {"base": "token_unavailable"}
+    assert CONF_CLOUD_CONTROL not in result["data_schema"].schema
+
+
+async def test_preserve_lan_probe_failure() -> None:
+    """An explicit rejection survives a later fallback and a cloud retry."""
+    flow = make_flow()
+    flow.devices = {DEVICE_ID: discovered_device(protocol=ProtocolVersion.V3)}
+    flow.available_device = {DEVICE_ID: "Device"}
+    flow.hass.data = {
+        DOMAIN: {
+            "login_mode": "input",
+            "login_data": {
+                CONF_SERVER: "SmartHome",
+                CONF_ACCOUNT: "u",
+                CONF_PASSWORD: "p",
+            },
+        },
+    }
+    flow.cloud = Mock()
+    flow.cloud.get_cloud_keys = AsyncMock(
+        return_value={1: {"token": "00", "key": "11"}},
+    )
+    flow._get_cloud_device_info = AsyncMock(return_value={"type": 0xAC})
+    flow.hass.async_add_executor_job.return_value = {}
+    flow._try_connect_device = AsyncMock(return_value=False)
+    with patch.object(config_flow, "MideaDevice") as device:
+        device.return_value.last_connection_error = SetupFailure(
+            "token_auth",
+            "token_auth_failed",
+        )
+        result = await flow.async_step_auto({CONF_DEVICE: DEVICE_ID})
+    assert result["errors"] == {"base": "token_auth_failed"}
+    appliance = Mock()
+    appliance.build_query.return_value = [Mock()]
+    appliance.build_query.return_value[0].serialize.return_value = b"query"
+    appliance.process_message.return_value = {"power": False}
+    flow.hass.async_add_executor_job.return_value = appliance
+    selection = {CONF_DEVICE: DEVICE_ID, CONF_CLOUD_CONTROL: True}
+    with patch.object(
+        config_flow,
+        "account_cloud_sender",
+        return_value=AsyncMock(side_effect=[TimeoutError, CloudError, b"reply"]),
+    ):
+        assert (await flow.async_step_auto(selection))["errors"] == {
+            "base": "cloud_query_timeout",
+        }
+        assert (await flow.async_step_auto(selection))["errors"] == {
+            "base": "cloud_query_failed",
+        }
+        detail = (await flow.async_step_auto(selection))["data"]["last_lan_error"]
+    assert detail["code"] == "token_auth_failed"
+    assert detail["method"] == 1
+    assert "token" not in detail
+    assert "key" not in detail
+
+
+async def test_empty_lookup_with_no_default() -> None:
+    """A missing credential and an unexpected local failure have distinct errors."""
+    flow = make_flow()
+    flow.devices = {DEVICE_ID: discovered_device(protocol=ProtocolVersion.V3)}
+    flow.available_device = {DEVICE_ID: "Device"}
+    flow.cloud = Mock()
+    flow.cloud.get_cloud_keys = AsyncMock(return_value={})
+    result = await flow._check_key_from_cloud(DEVICE_ID, default_key=False)
+    assert result == {"error": "token_unavailable"}
+    form = await flow._report_lan_failure(DEVICE_ID, {"error": "unexpected"})
+    assert form["errors"] == {"base": "lan_unknown_error"}
+
+
+async def test_cloud_probe_transport_errors() -> None:
+    """Surface swallowed timeouts and interrupted HTTP payloads in the form."""
+    flow = make_flow()
+    flow.found_device = {
+        CONF_DEVICE_ID: DEVICE_ID,
+        CONF_TYPE: 0xAC,
+        CONF_IP_ADDRESS: "192.0.2.1",
+        CONF_PORT: 6444,
+        CONF_MODEL: "AC",
+    }
+    flow.available_device = {DEVICE_ID: "Device"}
+    appliance = Mock()
+    appliance.build_query.return_value = [Mock()]
+    appliance.build_query.return_value[0].serialize.return_value = b"query"
+    flow.hass.async_add_executor_job.return_value = appliance
+    login = {CONF_ACCOUNT: "u", CONF_PASSWORD: "p", CONF_SERVER: "SmartHome"}
+    session = Mock()
+    session.request = AsyncMock(side_effect=TimeoutError)
+    client = cloud.get_midea_cloud("SmartHome", session, "u", "p")
+    assert client is not None
+    sender = cloud._CloudSender(client, DEVICE_ID)
+
+    async def send(_device: int, _frame: bytes) -> None:
+        await client._api_request("/v1/appliance/transparent/send", {})
+
+    with (
+        patch.object(config_flow, "account_cloud_sender", return_value=sender),
+        patch.object(client, "login_with_backoff", return_value=True),
+        patch.object(client, "send_transparent", side_effect=send),
+    ):
+        for failure, expected in (
+            (TimeoutError, "cloud_query_timeout"),
+            (config_flow.ClientPayloadError, "cloud_invalid_response"),
+        ):
+            session.request.side_effect = failure
+            form = await flow._add_cloud_only({}, login)
+            assert form["errors"] == {"base": expected}
+
+
+def test_setup_diagnostics_show_codes_in_every_language() -> None:
+    """Keep translated setup explanations traceable to library diagnostics."""
+    codes = {
+        *ConnectionErrorCode,
+        CloudErrorCode.CLOUD_LOGIN_FAILED,
+        CloudErrorCode.CLOUD_UNAVAILABLE,
+        CloudErrorCode.CLOUD_TIMEOUT,
+        CloudErrorCode.CLOUD_API_ERROR,
+        CloudErrorCode.DEVICE_NOT_BOUND,
+        CloudErrorCode.TOKEN_UNAVAILABLE,
+        CloudErrorCode.TOKEN_INVALID,
+        CloudErrorCode.TLS_CERT_FAILED,
+        CloudErrorCode.CLOUD_QUERY_FAILED,
+        CloudErrorCode.CLOUD_QUERY_TIMEOUT,
+        CloudErrorCode.CLOUD_INVALID_RESPONSE,
+    }
+    directory = Path(config_flow.__file__).parent / "translations"
+    files = sorted(directory.glob("*.json"))
+    assert files
+    for path in files:
+        errors = json.loads(path.read_text(encoding="utf-8"))["config"]["error"]
+        for code in codes:
+            assert errors[code].endswith(f" [{code}]"), (path.name, code)

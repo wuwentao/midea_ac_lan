@@ -22,12 +22,14 @@ from homeassistant.util.json import load_json
 from midealan.cloud import (
     AUTH_ERROR_CODES,
     SUPPORTED_CLOUDS,
+    MideaAirCloud,
     MideaCloud,
     get_midea_cloud,
 )
 from midealan.devices.e1.cloud import E1CloudClient
 from midealan.devices.e3.cloud import E3CloudClient, E3DayReport
 from midealan.exceptions import CloudError, ElementMissing
+from midealan.setup_diagnostics import CloudErrorCode, SetupStage
 
 from .const import (
     ACCOUNT_STORE_FILE,
@@ -37,6 +39,7 @@ from .const import (
     CLOUD_CREDENTIALS,
     CONF_ACCOUNT,
     CONF_CLOUD_CONTROL,
+    CONF_CLOUD_NAME,
     CONF_SERVER,
     CONF_TLS,
     DEFAULT_CLOUD,
@@ -471,6 +474,19 @@ class _CloudSender:
         self._cloud = cloud
         self._appliance_id = appliance_id
 
+    def query_failure(self) -> str:
+        """Recover the request failure after a silent status probe.
+
+        Returns
+        -------
+        A translated error key, including a fallback for asynchronous replies.
+
+        """
+        return self._cloud.request_failure(
+            SetupStage.CLOUD_QUERY,
+            CloudErrorCode.CLOUD_QUERY_FAILED,
+        ).code
+
     async def __call__(self, frame: bytes) -> bytes | None:
         """Log in if needed, then transparently send the frame to the cloud.
 
@@ -503,18 +519,18 @@ class _CloudSender:
 
 
 def _supports_transparent_send(server: str) -> bool:
-    """Return whether a cloud exposes the transparent-control proxy alias.
-
-    Only the clouds whose ``api_url`` carries the per-account ``alias=`` proxy
-    accept the transparent send used for cloud control.
+    """Check for a proxy or a direct relay implementation.
 
     Returns
     -------
-    True if the named cloud can proxy a transparent-control request.
+    Whether this library supports the selected server.
 
     """
     config = SUPPORTED_CLOUDS.get(server, {})
-    return "alias=" in str(config.get("api_url", ""))
+    return "alias=" in str(config.get("api_url", "")) or (
+        config.get("class_name") in {"MideaAirCloud", "ToshibaIOLife"}
+        and hasattr(MideaAirCloud, "enable_cloud_control")
+    )
 
 
 def build_cloud_sender(
@@ -522,20 +538,17 @@ def build_cloud_sender(
     config_entry: ConfigEntry,
     device_id: int,
 ) -> CloudSendFactory | None:
-    """Build the cloud transparent-send factory for a dead-LAN TLS device.
+    """Bind explicit cloud-only entries or opted-in TLS devices.
 
     Returns
     -------
-    CloudSendFactory | None
-        The factory to pass to ``device_selector`` (and None otherwise, leaving
-        the device on its normal LAN path). None is returned unless the entry is
-        a TLS device with cloud control enabled and shared cloud credentials are
-        available.
+    A bound cloud sender when enabled and configured.
 
     """
-    if not config_entry.data.get(CONF_TLS):
-        return None
-    if not config_entry.options.get(CONF_CLOUD_CONTROL):
+    cloud_only = config_entry.data.get(CONF_CLOUD_CONTROL)
+    if not cloud_only and not (
+        config_entry.data.get(CONF_TLS) and config_entry.options.get(CONF_CLOUD_CONTROL)
+    ):
         return None
     account, password, server = resolve_cloud_credentials(hass)
     if not account or not password:
@@ -546,17 +559,28 @@ def build_cloud_sender(
             device_id,
         )
         return None
-    # Transparent control needs an alias= proxy cloud. The shared server is also
-    # used by the E3 report, which allows report-only clouds, so fall back to
-    # the alias-capable DEFAULT_CLOUD rather than failing every send silently.
+    if cloud_only and config_entry.data.get(CONF_CLOUD_NAME) != server:
+        _LOGGER.error("Restore the original cloud service for cloud-only control")
+        return None
+    return account_cloud_sender(hass, device_id, account, password, server)
+
+
+def account_cloud_sender(
+    hass: HomeAssistant,
+    device_id: int,
+    account: str,
+    password: str,
+    server: str,
+) -> CloudSendFactory | None:
+    """Share one relay session across setup probes and runtime queries.
+
+    Returns
+    -------
+    The bound sender or None if initialization failed.
+
+    """
     if not _supports_transparent_send(server):
-        _LOGGER.warning(
-            "Cloud %s cannot proxy transparent control for device %s; using %s instead",
-            server,
-            device_id,
-            DEFAULT_CLOUD,
-        )
-        server = DEFAULT_CLOUD
+        return None
     client_store = hass.data.setdefault(DOMAIN, {}).setdefault(CLOUD_CLIENTS, {})
     client_key = (server, str(account), str(password))
     cloud = client_store.get(client_key)
@@ -575,5 +599,8 @@ def build_cloud_sender(
                 device_id,
             )
             return None
+        if isinstance(cloud, MideaAirCloud):
+            # The capability check above also supports older library releases.
+            cast("Any", cloud).enable_cloud_control()
         client_store[client_key] = cloud
     return _CloudSender(cloud, device_id)

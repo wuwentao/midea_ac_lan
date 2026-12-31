@@ -304,9 +304,13 @@ setting: it also restores the additional recorder writes and database growth.
 
 ### 8.5 Cloud control for cloud-only appliances
 
-Some newer appliances (reported as TLS / `udp_version >= 4` devices, such as the 0xE3 gas water heater in [issue #1168](https://github.com/wuwentao/midea_ac_lan/issues/1168)) complete the LAN handshake but do not answer control or status frames over the local network; even the official app drives them through Midea Cloud. For these devices only, the options form (`CONFIGURE`) offers a **Cloud control** toggle. It is off by default and appears only for TLS appliances.
+For classic V3 appliances, sign in with the app account that owns the device. Select the appliance after LAN discovery. Leave **Cloud control** off to try LAN authentication. If all credentials fail, retry with **Cloud control** selected. You can also select it on the first attempt. Setup checks the account and requires a readable status reply. Turn the appliance on before retrying.
 
-When enabled, the integration sends commands and reads status through your Midea cloud account, following the official app's "LAN first, otherwise cloud" behavior. Normal LAN appliances are unaffected and never use this path.
+This selection creates a cloud-only entry without LAN keys. All queries and supported commands use the selected service. To switch back to LAN, remove the entry and add it again with cloud control off. The separate TLS option below is unchanged.
+
+Some newer appliances (reported as TLS / `udp_version >= 4` devices, such as the 0xE3 gas water heater in [issue #1168](https://github.com/wuwentao/midea_ac_lan/issues/1168)) complete the LAN handshake but do not answer control or status frames over the local network; even the official app drives them through Midea Cloud. For TLS devices, the options form (`CONFIGURE`) offers a **Cloud control** toggle. It is off by default and appears only for TLS appliances.
+
+Cloud control is optional. LAN entries continue to use local control.
 
 > ❗ Cloud control depends on Midea Cloud and your Internet connection, so it is slower and less reliable than LAN control. Enable it only for appliances that cannot be controlled over the LAN.
 
