@@ -5329,6 +5329,11 @@
       "account_option": "Ta račun ne podpira te operacije.\nKliknite \"DODAJ NAPRAVO\" za  dodajanje nove naprave."
     }
   },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Naprava ni na voljo."
+    }
+  },
   "services": {
     "set_attribute": {
       "name": "Nastavi atribut",

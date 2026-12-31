@@ -5329,6 +5329,11 @@
       "account_option": "Kontoen støtter ikke denne operasjonen.\nKlikk \"LEGG TIL ENHET\" for å  legge til en ny enhet."
     }
   },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Enheten er utilgjengelig."
+    }
+  },
   "services": {
     "set_attribute": {
       "name": "Angi attributt",

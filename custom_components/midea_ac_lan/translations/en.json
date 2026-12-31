@@ -5329,6 +5329,11 @@
       "account_option": "The account does not supports this operation.\nClick \"ADD DEVICE\" to  add a new device."
     }
   },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "The appliance is unavailable. Wait for it to reconnect before sending a command."
+    }
+  },
   "services": {
     "set_attribute": {
       "name": "Set attribute",

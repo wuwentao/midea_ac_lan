@@ -5329,6 +5329,11 @@
       "account_option": "To konto nie obsługuje tej operacji.\nKliknij \"DODAJ URZĄDZENIE\", aby  dodać nowe urządzenie."
     }
   },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Urządzenie jest niedostępne."
+    }
+  },
   "services": {
     "set_attribute": {
       "name": "Ustaw atrybut",

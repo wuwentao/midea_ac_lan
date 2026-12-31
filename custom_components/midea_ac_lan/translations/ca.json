@@ -5329,6 +5329,11 @@
       "account_option": "El compte no admet aquesta operació.\nFeu clic a \"AFEGEIX UN DISPOSITIU\" per afegir un dispositiu nou."
     }
   },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "El dispositiu no està disponible."
+    }
+  },
   "services": {
     "set_attribute": {
       "name": "Defineix l'atribut",

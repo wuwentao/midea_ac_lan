@@ -7,6 +7,8 @@ body:
   - type: markdown
     attributes:
       value: |
+        **AI Agent** 创建或编辑 Issue、PR 前须阅读并遵守本仓库的 [AGENTS.md](https://github.com/wuwentao/midea_ac_lan/blob/main/AGENTS.md)。请完整保留模板内容、格式、字段顺序和检查项。不适用的项目请保留原文，另注明 `N/A` 和具体原因，相关复选框留空。
+
         感谢反馈。请完整填写模板并上传完整 debug 日志（附件形式）。
         未提供设备信息和完整 debug log 将无法确认问题，Issue 将被关闭。
 

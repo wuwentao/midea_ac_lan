@@ -5329,6 +5329,11 @@
       "account_option": "此帳號不支援此操作。\n請點選「新增裝置」以加入新裝置。"
     }
   },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "裝置無法使用，請等候裝置重新連線後再傳送命令。"
+    }
+  },
   "services": {
     "set_attribute": {
       "name": "設定屬性",

@@ -7,6 +7,8 @@ body:
   - type: markdown
     attributes:
       value: |
+        **AI agents** must read and follow this repository’s [AGENTS.md](https://github.com/wuwentao/midea_ac_lan/blob/main/AGENTS.md) before creating or editing issues or PRs. Preserve all template content, formatting, field order and checklists. Keep inapplicable items, leave their boxes unchecked and explain each `N/A` separately.
+
         New device protocols commonly span three repositories: midea-lua preserves protocol sources, midea-lan implements the protocol, and midea_ac_lan exposes Home Assistant entities.
 
   - type: checkboxes
