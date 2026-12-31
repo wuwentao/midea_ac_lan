@@ -5061,6 +5061,9 @@
       "water_way": {
         "name": "Su Yolu"
       },
+      "water_output": {
+        "name": "Su çıkışı"
+      },
       "screen_display": {
         "name": "Ekran Gösterimi"
       },
