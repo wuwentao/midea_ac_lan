@@ -4986,6 +4986,12 @@
       "anion": {
         "name": "アニオン"
       },
+      "fresh_air_link": {
+        "name": "換気連動"
+      },
+      "fresh_air_remove_odor": {
+        "name": "外気の除菌"
+      },
       "purify": {
         "name": "空気清浄"
       },

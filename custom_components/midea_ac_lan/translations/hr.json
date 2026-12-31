@@ -4986,6 +4986,12 @@
       "anion": {
         "name": "Anion"
       },
+      "fresh_air_link": {
+        "name": "Povezivanje ventilacije"
+      },
+      "fresh_air_remove_odor": {
+        "name": "Sterilizacija svježeg zraka"
+      },
       "purify": {
         "name": "Pročišćavanje"
       },

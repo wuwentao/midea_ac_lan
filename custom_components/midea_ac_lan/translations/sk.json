@@ -4952,6 +4952,12 @@
       "anion": {
         "name": "Anion"
       },
+      "fresh_air_link": {
+        "name": "Prepojenie vetrania"
+      },
+      "fresh_air_remove_odor": {
+        "name": "Sterilizácia čerstvého vzduchu"
+      },
       "purify": {
         "name": "Čistenie vzduchu"
       },

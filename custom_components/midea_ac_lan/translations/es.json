@@ -4952,6 +4952,12 @@
       "anion": {
         "name": "Anión"
       },
+      "fresh_air_link": {
+        "name": "Vinculación de ventilación"
+      },
+      "fresh_air_remove_odor": {
+        "name": "Esterilización del aire fresco"
+      },
       "purify": {
         "name": "Purificación"
       },

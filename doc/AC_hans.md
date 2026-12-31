@@ -199,6 +199,8 @@
 | fan.{DEVICEID}\_fresh_air_exhaust              | fan           | Fresh Air Exhaust                         | 排风                         |
 | select.{DEVICEID}\_auxiliary_fan_mode          | select        | Auxiliary Fan Speed                       | 辅助风机风速                 |
 | switch.{DEVICEID}\_humidify                    | switch        | Humidify                                  | 加湿                         |
+| switch.{DEVICEID}\_fresh_air_link              | switch        | Fresh Air Link                            | 新风联动                     |
+| switch.{DEVICEID}\_fresh_air_remove_odor       | switch        | Fresh Air Sterilization                   | 新风除菌                     |
 | switch.{DEVICEID}\_purify                      | switch        | Purify                                    | 净化                         |
 | select.{DEVICEID}\_fresh_air_mode              | select        | Fresh Air Speed                           | 新风风速                     |
 | select.{DEVICEID}\_fresh_air_ventilation_mode  | select        | Fresh Air Mode                            | 新风模式                     |
@@ -306,6 +308,8 @@
 | `wind_straight`              | `true`、`false`                                                                                                                                                                                                   |
 | `wind_avoid`                 | `true`、`false`                                                                                                                                                                                                   |
 | `dry_mode`                   | `dry`、`dryconstant`（恒温恒湿）、`dryauto`（自动抽湿）                                                                                                                                                           |
+| `fresh_air_link`             | `true`、`false`（开启新风后可用，开关联动都会切换到自动模式）                                                                                                                                                     |
+| `fresh_air_remove_odor`      | `true`、`false`（开启新风后可用，仅支持除菌的设备显示）                                                                                                                                                           |
 
 示例
 

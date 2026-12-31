@@ -4986,6 +4986,12 @@
       "anion": {
         "name": "Anyon"
       },
+      "fresh_air_link": {
+        "name": "Havalandırma bağlantısı"
+      },
+      "fresh_air_remove_odor": {
+        "name": "Taze hava sterilizasyonu"
+      },
       "purify": {
         "name": "Hava temizleme"
       },
