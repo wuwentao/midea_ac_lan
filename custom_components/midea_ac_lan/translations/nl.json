@@ -1538,6 +1538,14 @@
       "water_level_set": {
         "name": "Instelling waterniveau"
       },
+      "dry_mode": {
+        "name": "Vochtigheidsmodus",
+        "state": {
+          "dry": "Ontvochtigen",
+          "dryconstant": "Constante temperatuur en vochtigheid",
+          "dryauto": "Automatisch ontvochtigen"
+        }
+      },
       "wind_lr_angle": {
         "name": "Luchtstroom horizontaal",
         "state": {
@@ -4946,6 +4954,18 @@
       },
       "boost_mode": {
         "name": "Boostmodus"
+      },
+      "cool_hot_sense": {
+        "name": "Warmtedetectie"
+      },
+      "nobody_energy_save": {
+        "name": "Besparen bij afwezigheid"
+      },
+      "wind_straight": {
+        "name": "Lucht naar personen"
+      },
+      "wind_avoid": {
+        "name": "Personen vermijden"
       },
       "breezeless": {
         "name": "Tochtvrij"

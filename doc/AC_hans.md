@@ -203,6 +203,11 @@
 | switch.{DEVICEID}\_anion                       | switch        | Anion (Ionizer)                           | 负离子                       |
 | switch.{DEVICEID}\_aux_heating                 | switch        | Aux Heating                               | 电辅热                       |
 | switch.{DEVICEID}\_boost_mode                  | switch        | Boost Mode                                | 强劲模式                     |
+| switch.{DEVICEID}\_cool_hot_sense              | switch        | Thermal Sensing                           | 知冷暖                       |
+| switch.{DEVICEID}\_nobody_energy_save          | switch        | Unoccupied Energy Saving                  | 无人节能                     |
+| switch.{DEVICEID}\_wind_straight               | switch        | Follow Occupant                           | 风吹人                       |
+| switch.{DEVICEID}\_wind_avoid                  | switch        | Avoid Occupant                            | 风避人                       |
+| select.{DEVICEID}\_dry_mode                    | select        | Humidity Mode                             | 湿度模式                     |
 | switch.{DEVICEID}\_breezeless                  | switch        | Breezeless                                | 无风感                       |
 | switch.{DEVICEID}\_comfort_mode                | switch        | Comfort Mode                              | 舒省模式                     |
 | switch.{DEVICEID}\_degerming                   | switch        | Degerming                                 | 除菌                         |
@@ -244,6 +249,10 @@
 
 在共用风机的设备上，请先开启加湿、净化或新风，再选择低速、中速、高速或强劲。辅助风机风速对所有已开启的功能生效。全部关闭时，风速显示为未知，更改风速不会启动风机。
 
+### BB 风向和湿度控制
+
+复用现有摆风和固定风向控件。在集成选项中按需启用湿度模式、知冷暖、无人节能、风吹人和风避人。湿度模式可选择普通除湿、温湿灵控（恒温恒湿）和自动抽湿。选择后空调开机，Climate 显示除湿。自动模式仍为独立模式。短状态帧未声明可用模式，需实机验证。风吹人、风避人和无风感互斥，启用时停止摆风。智清洁和无风感沿用原有开关。
+
 ### 可选 C1 第 5 组诊断传感器
 
 在设备库提供相应属性时，可在传感器选项中启用以下诊断：
@@ -277,6 +286,13 @@
 | device_id | 设备的编号(Device ID)                                                                                                                                                                                                                                                                                                                |
 | attribute | "aux_heating"<br/>"aux_heat_mode"<br/>"breezeless"<br/>"comfort_mode"<br/>"cool_power_saving"<br/>"dry"<br/>"eco_mode"<br/>"follow_me"<br/>"indirect_wind"<br/>"natural_wind"<br/>"prompt_tone"<br/>"power"<br/>"screen_display"<br/>"screen_display_2"<br/>"smart_eye"<br/>"swing_horizontal"<br/>"swing_vertical"<br/>"turbo_mode" |
 | value     | 开关类（含 "cool_power_saving"）为 true 或 false；"aux_heat_mode" 取值为 "off" / "aux_heat" / "aux_only"                                                                                                                                                                                                                             |
+
+兼容的 BB 控制
+
+| attribute                                                             | value                           |
+| --------------------------------------------------------------------- | ------------------------------- |
+| `cool_hot_sense`, `nobody_energy_save`, `wind_straight`, `wind_avoid` | `true`, `false`                 |
+| `mode`                                                                | `dry`, `dryconstant`, `dryauto` |
 
 | 名称      | 描述                  |
 | --------- | --------------------- |

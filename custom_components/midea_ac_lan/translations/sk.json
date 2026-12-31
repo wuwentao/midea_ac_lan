@@ -1522,6 +1522,14 @@
       "water_level_set": {
         "name": "Water Level Setting"
       },
+      "dry_mode": {
+        "name": "Režim vlhkosti",
+        "state": {
+          "dry": "Odvlhčovanie",
+          "dryconstant": "Stála teplota a vlhkosť",
+          "dryauto": "Automatické odvlhčovanie"
+        }
+      },
       "wind_lr_angle": {
         "name": "Vodorovné prúdenie vzduchu",
         "state": {
@@ -4912,6 +4920,18 @@
       },
       "boost_mode": {
         "name": "Boost Mode"
+      },
+      "cool_hot_sense": {
+        "name": "Detekcia tepla"
+      },
+      "nobody_energy_save": {
+        "name": "Úspora v neprítomnosti"
+      },
+      "wind_straight": {
+        "name": "Prúdenie na osoby"
+      },
+      "wind_avoid": {
+        "name": "Vyhnúť sa osobám"
       },
       "breezeless": {
         "name": "Breezeless"

@@ -1538,6 +1538,14 @@
       "water_level_set": {
         "name": "Налаштування рівня води"
       },
+      "dry_mode": {
+        "name": "Режим вологості",
+        "state": {
+          "dry": "Осушення",
+          "dryconstant": "Сталі температура й вологість",
+          "dryauto": "Автоосушення"
+        }
+      },
       "wind_lr_angle": {
         "name": "Горизонтальний повітряний потік",
         "state": {
@@ -4946,6 +4954,18 @@
       },
       "boost_mode": {
         "name": "Режим Boost"
+      },
+      "cool_hot_sense": {
+        "name": "Теплове виявлення"
+      },
+      "nobody_energy_save": {
+        "name": "Економія за відсутності людей"
+      },
+      "wind_straight": {
+        "name": "Потік на людей"
+      },
+      "wind_avoid": {
+        "name": "Потік в обхід людей"
       },
       "breezeless": {
         "name": "Без протягів"

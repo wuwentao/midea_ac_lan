@@ -1522,6 +1522,14 @@
       "water_level_set": {
         "name": "Water Level Setting"
       },
+      "dry_mode": {
+        "name": "Páratartalom mód",
+        "state": {
+          "dry": "Párátlanítás",
+          "dryconstant": "Állandó hőmérséklet és páratartalom",
+          "dryauto": "Automatikus párátlanítás"
+        }
+      },
       "wind_lr_angle": {
         "name": "Légáramlás vízszintes",
         "state": {
@@ -4912,6 +4920,18 @@
       },
       "boost_mode": {
         "name": "Boost Mode"
+      },
+      "cool_hot_sense": {
+        "name": "Hőérzékelés"
+      },
+      "nobody_energy_save": {
+        "name": "Energiatakarékosság távollétkor"
+      },
+      "wind_straight": {
+        "name": "Légáram az emberekre"
+      },
+      "wind_avoid": {
+        "name": "Emberek elkerülése"
       },
       "breezeless": {
         "name": "Breezeless"

@@ -1538,6 +1538,14 @@
       "water_level_set": {
         "name": "수위 설정"
       },
+      "dry_mode": {
+        "name": "습도 모드",
+        "state": {
+          "dry": "제습",
+          "dryconstant": "항온 항습",
+          "dryauto": "자동 제습"
+        }
+      },
       "wind_lr_angle": {
         "name": "좌우 풍향",
         "state": {
@@ -4946,6 +4954,18 @@
       },
       "boost_mode": {
         "name": "부스트 모드"
+      },
+      "cool_hot_sense": {
+        "name": "온열 감지"
+      },
+      "nobody_energy_save": {
+        "name": "부재 시 절전"
+      },
+      "wind_straight": {
+        "name": "사람에게 송풍"
+      },
+      "wind_avoid": {
+        "name": "사람 피하기"
       },
       "breezeless": {
         "name": "무풍"

@@ -1812,6 +1812,14 @@ class MideaLanOptionsFlowHandler(OptionsFlow):
             attribute_name = (
                 attribute if isinstance(attribute, str) else attribute.value
             )
+            options = attribute_config.get("options")
+            if (
+                attribute_config.get("omit_when_no_options")
+                and isinstance(options, str)
+                and attribute_name not in selected_attributes
+                and not getattr(device, options, None)
+            ):
+                continue
             required_attribute = attribute_config.get("required_attribute")
             if (
                 required_attribute is not None

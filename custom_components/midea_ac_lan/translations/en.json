@@ -1538,6 +1538,14 @@
       "water_level_set": {
         "name": "Water Level Setting"
       },
+      "dry_mode": {
+        "name": "Humidity Mode",
+        "state": {
+          "dry": "Dry",
+          "dryconstant": "Constant Temperature and Humidity",
+          "dryauto": "Auto Dry"
+        }
+      },
       "wind_lr_angle": {
         "name": "Airflow Horizontal",
         "state": {
@@ -4946,6 +4954,18 @@
       },
       "boost_mode": {
         "name": "Boost Mode"
+      },
+      "cool_hot_sense": {
+        "name": "Thermal Sensing"
+      },
+      "nobody_energy_save": {
+        "name": "Unoccupied Energy Saving"
+      },
+      "wind_straight": {
+        "name": "Follow Occupant"
+      },
+      "wind_avoid": {
+        "name": "Avoid Occupant"
       },
       "breezeless": {
         "name": "Breezeless"

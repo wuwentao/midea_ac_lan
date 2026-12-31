@@ -46,6 +46,7 @@ else:
     )
 from midealan.devices.a1 import DeviceAttributes as A1Attributes
 from midealan.devices.ac import DeviceAttributes as ACAttributes
+from midealan.devices.ac.message import BB_DRY_MODES
 from midealan.devices.ad import DeviceAttributes as ADAttributes
 from midealan.devices.b0 import DeviceAttributes as B0Attributes
 from midealan.devices.b1 import DeviceAttributes as B1Attributes
@@ -4233,6 +4234,34 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "name": "Boost Mode",
                 "icon": "mdi:turbine",
             },
+            ACAttributes.cool_hot_sense: {
+                "type": Platform.SWITCH,
+                "translation_key": "cool_hot_sense",
+                "name": "Thermal Sensing",
+                "icon": "mdi:thermometer",
+                "required_attribute": ACAttributes.cool_hot_sense,
+            },
+            ACAttributes.nobody_energy_save: {
+                "type": Platform.SWITCH,
+                "translation_key": "nobody_energy_save",
+                "name": "Unoccupied Energy Saving",
+                "icon": "mdi:home-export-outline",
+                "required_attribute": ACAttributes.nobody_energy_save,
+            },
+            ACAttributes.wind_straight: {
+                "type": Platform.SWITCH,
+                "translation_key": "wind_straight",
+                "name": "Follow Occupant",
+                "icon": "mdi:account-arrow-left",
+                "required_attribute": ACAttributes.wind_straight,
+            },
+            ACAttributes.wind_avoid: {
+                "type": Platform.SWITCH,
+                "translation_key": "wind_avoid",
+                "name": "Avoid Occupant",
+                "icon": "mdi:account-arrow-right",
+                "required_attribute": ACAttributes.wind_avoid,
+            },
             ACAttributes.breezeless: {
                 "type": Platform.SWITCH,
                 "translation_key": "breezeless",
@@ -4653,6 +4682,15 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "device_class": SensorDeviceClass.POWER,
                 "unit": UnitOfPower.WATT,
                 "state_class": SensorStateClass.MEASUREMENT,
+            },
+            "dry_mode": {
+                "type": Platform.SELECT,
+                "translation_key": "dry_mode",
+                "name": "Humidity Mode",
+                "options": "dry_modes",
+                "attribute": ACAttributes.mode,
+                "state_map": BB_DRY_MODES,
+                "omit_when_no_options": True,
             },
             # Fixed-airflow selects are opt-in controls, filtered by direction support.
             ACAttributes.wind_lr_angle: {

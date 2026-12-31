@@ -1538,6 +1538,14 @@
       "water_level_set": {
         "name": "Ustawienie poziomu wody"
       },
+      "dry_mode": {
+        "name": "Tryb wilgotności",
+        "state": {
+          "dry": "Osuszanie",
+          "dryconstant": "Stała temperatura i wilgotność",
+          "dryauto": "Automatyczne osuszanie"
+        }
+      },
       "wind_lr_angle": {
         "name": "Nawiew poziomy",
         "state": {
@@ -4946,6 +4954,18 @@
       },
       "boost_mode": {
         "name": "Tryb Boost"
+      },
+      "cool_hot_sense": {
+        "name": "Wykrywanie ciepła"
+      },
+      "nobody_energy_save": {
+        "name": "Oszczędzanie podczas nieobecności"
+      },
+      "wind_straight": {
+        "name": "Nawiew na osoby"
+      },
+      "wind_avoid": {
+        "name": "Omijanie osób"
       },
       "breezeless": {
         "name": "Bez przeciągów"

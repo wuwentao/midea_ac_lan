@@ -44,6 +44,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from midealan.device import DeviceType
 from midealan.devices.ac import DeviceAttributes as ACAttributes
 from midealan.devices.ac import MideaACDevice
+from midealan.devices.ac.message import BB_DRY_MODES
 from midealan.devices.c1 import DeviceAttributes as C1Attributes
 from midealan.devices.c1 import MideaC1Device
 from midealan.devices.c3 import DeviceAttributes as C3Attributes
@@ -705,6 +706,14 @@ class MideaACClimate(MideaClimate):  # ruff: ignore[too-many-public-methods]
         """Midea AC Climate hvac mode (device mode int -> fixed map)."""
         if self._device.get_attribute("power"):
             mode = cast("int", self._device.get_attribute("mode"))
+            # Only confirmed BB variants extend the normal AC mode range.
+            variants = getattr(self._device, "dry_modes", None)
+            if (
+                mode in {6, 7}
+                and isinstance(variants, list)
+                and BB_DRY_MODES[mode] in variants
+            ):
+                return HVACMode.DRY
             # The AC `mode` field is a 3-bit value (0-7) but `_mode_index` only
             # maps 0-5; guard so an out-of-spec 6/7 cannot raise IndexError.
             if 0 <= mode < len(self._mode_index):

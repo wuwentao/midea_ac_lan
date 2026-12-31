@@ -1522,6 +1522,14 @@
       "water_level_set": {
         "name": "Impostazione Livello Acqua"
       },
+      "dry_mode": {
+        "name": "Modalità umidità",
+        "state": {
+          "dry": "Deumidifica",
+          "dryconstant": "Temperatura e umidità costanti",
+          "dryauto": "Deumidifica automatica"
+        }
+      },
       "wind_lr_angle": {
         "name": "Flusso Aria Orizzontale",
         "state": {
@@ -4906,6 +4914,18 @@
       },
       "boost_mode": {
         "name": "Modalità Boost"
+      },
+      "cool_hot_sense": {
+        "name": "Rilevamento termico"
+      },
+      "nobody_energy_save": {
+        "name": "Risparmio in assenza"
+      },
+      "wind_straight": {
+        "name": "Aria verso le persone"
+      },
+      "wind_avoid": {
+        "name": "Evita le persone"
       },
       "breezeless": {
         "name": "Senza Corrente d’Aria"
