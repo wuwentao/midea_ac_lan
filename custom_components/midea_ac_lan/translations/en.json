@@ -10,6 +10,7 @@
       "token_unavailable": "No matching LAN token or key. Retry or select cloud control with your personal account.",
       "token_invalid": "Cloud Token/Key · Invalid or incomplete response",
       "token_auth_failed": "Device rejected the LAN token or key. Retry or select cloud control with your personal account.",
+      "legacy_login_invalid_response": "V1 LAN · Invalid or incomplete response",
       "token_auth_invalid_response": "Token/Key · Invalid or incomplete response",
       "token_auth_verification_failed": "Token/Key · Verification failed",
       "token_auth_timeout": "Connected to the appliance, but the authentication reply timed out.",

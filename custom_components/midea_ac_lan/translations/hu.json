@@ -10,6 +10,7 @@
       "token_unavailable": "Nincs megfelelő LAN-token vagy kulcs",
       "token_invalid": "Cloud Token/Key · Érvénytelen vagy hiányos válasz",
       "token_auth_failed": "Az eszköz elutasította a LAN-tokent vagy a kulcsot",
+      "legacy_login_invalid_response": "V1 LAN · Érvénytelen vagy hiányos válasz",
       "token_auth_invalid_response": "Token/Key · Érvénytelen vagy hiányos válasz",
       "token_auth_verification_failed": "Token/Key · Sikertelen ellenőrzés",
       "token_auth_timeout": "Token/Key · Időtúllépés",

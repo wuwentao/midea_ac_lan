@@ -10,6 +10,7 @@
       "token_unavailable": "Nenalezen odpovídající token nebo klíč LAN",
       "token_invalid": "Cloud Token/Key · Neplatná nebo neúplná odpověď",
       "token_auth_failed": "Zařízení odmítlo token nebo klíč LAN",
+      "legacy_login_invalid_response": "V1 LAN · Neplatná nebo neúplná odpověď",
       "token_auth_invalid_response": "Token/Key · Neplatná nebo neúplná odpověď",
       "token_auth_verification_failed": "Token/Key · Ověření selhalo",
       "token_auth_timeout": "Token/Key · Vypršel časový limit",

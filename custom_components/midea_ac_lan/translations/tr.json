@@ -10,6 +10,7 @@
       "token_unavailable": "Uygun LAN belirteci veya anahtarı yok",
       "token_invalid": "Cloud Token/Key · Geçersiz veya eksik yanıt",
       "token_auth_failed": "Cihaz LAN belirtecini veya anahtarını reddetti",
+      "legacy_login_invalid_response": "V1 LAN · Geçersiz veya eksik yanıt",
       "token_auth_invalid_response": "Token/Key · Geçersiz veya eksik yanıt",
       "token_auth_verification_failed": "Token/Key · Doğrulama başarısız",
       "token_auth_timeout": "Token/Key · Zaman aşımı",

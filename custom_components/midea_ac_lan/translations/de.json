@@ -10,6 +10,7 @@
       "token_unavailable": "Kein passendes LAN-Token oder kein Schlüssel",
       "token_invalid": "Cloud Token/Key · Ungültige oder unvollständige Antwort",
       "token_auth_failed": "Gerät hat das LAN-Token oder den Schlüssel abgelehnt",
+      "legacy_login_invalid_response": "V1 LAN · Ungültige oder unvollständige Antwort",
       "token_auth_invalid_response": "Token/Key · Ungültige oder unvollständige Antwort",
       "token_auth_verification_failed": "Token/Key · Prüfung fehlgeschlagen",
       "token_auth_timeout": "Token/Key · Zeitüberschreitung",

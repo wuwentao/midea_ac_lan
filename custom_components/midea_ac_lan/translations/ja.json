@@ -10,6 +10,7 @@
       "token_unavailable": "該当する LAN トークンまたはキーがありません",
       "token_invalid": "Cloud Token/Key · 応答が不正または不完全です",
       "token_auth_failed": "機器が LAN トークンまたはキーを拒否しました",
+      "legacy_login_invalid_response": "V1 LAN · 応答が不正または不完全です",
       "token_auth_invalid_response": "Token/Key · 応答が不正または不完全です",
       "token_auth_verification_failed": "Token/Key · 検証に失敗しました",
       "token_auth_timeout": "Token/Key · タイムアウトしました",

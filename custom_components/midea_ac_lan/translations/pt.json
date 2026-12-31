@@ -10,6 +10,7 @@
       "token_unavailable": "Token ou chave LAN não encontrados",
       "token_invalid": "Cloud Token/Key · Resposta inválida ou incompleta",
       "token_auth_failed": "O dispositivo rejeitou o token ou a chave LAN",
+      "legacy_login_invalid_response": "V1 LAN · Resposta inválida ou incompleta",
       "token_auth_invalid_response": "Token/Key · Resposta inválida ou incompleta",
       "token_auth_verification_failed": "Token/Key · Falha na verificação",
       "token_auth_timeout": "Token/Key · Tempo de espera esgotado",

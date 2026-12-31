@@ -10,6 +10,7 @@
       "token_unavailable": "云端未返回匹配的 LAN Token/Key。请重试，或使用个人账号选择云端控制。",
       "token_invalid": "云端返回的 Token/Key 格式不正确。",
       "token_auth_failed": "设备拒绝了 LAN Token/Key 认证。请重试，或使用个人账号选择云端控制。",
+      "legacy_login_invalid_response": "V1 LAN · 响应格式错误或数据不完整",
       "token_auth_invalid_response": "设备返回的认证响应格式错误或数据不完整。",
       "token_auth_verification_failed": "Token/Key · 响应校验失败，请检查 Token/Key 是否匹配。",
       "token_auth_timeout": "已连接设备，但等待 Token/Key 认证响应超时。",

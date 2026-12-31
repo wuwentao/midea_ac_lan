@@ -10,6 +10,7 @@
       "token_unavailable": "Нет подходящего токена или ключа LAN",
       "token_invalid": "Cloud Token/Key · Неверный или неполный ответ",
       "token_auth_failed": "Устройство отклонило токен или ключ LAN",
+      "legacy_login_invalid_response": "V1 LAN · Неверный или неполный ответ",
       "token_auth_invalid_response": "Token/Key · Неверный или неполный ответ",
       "token_auth_verification_failed": "Token/Key · Ошибка проверки",
       "token_auth_timeout": "Token/Key · Время ожидания истекло",

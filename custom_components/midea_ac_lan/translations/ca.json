@@ -10,6 +10,7 @@
       "token_unavailable": "No s’ha trobat cap testimoni o clau LAN compatible",
       "token_invalid": "Cloud Token/Key · Resposta no vàlida o incompleta",
       "token_auth_failed": "El dispositiu ha rebutjat el testimoni o la clau LAN",
+      "legacy_login_invalid_response": "V1 LAN · Resposta no vàlida o incompleta",
       "token_auth_invalid_response": "Token/Key · Resposta no vàlida o incompleta",
       "token_auth_verification_failed": "Token/Key · Error de verificació",
       "token_auth_timeout": "Token/Key · Temps d’espera esgotat",

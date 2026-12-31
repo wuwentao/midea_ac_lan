@@ -10,6 +10,7 @@
       "token_unavailable": "Fant ingen passende LAN-token eller nøkkel",
       "token_invalid": "Cloud Token/Key · Ugyldig eller ufullstendig svar",
       "token_auth_failed": "Enheten avviste LAN-tokenet eller nøkkelen",
+      "legacy_login_invalid_response": "V1 LAN · Ugyldig eller ufullstendig svar",
       "token_auth_invalid_response": "Token/Key · Ugyldig eller ufullstendig svar",
       "token_auth_verification_failed": "Token/Key · Bekreftelse mislyktes",
       "token_auth_timeout": "Token/Key · Tidsavbrudd",

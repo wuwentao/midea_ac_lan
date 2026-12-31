@@ -10,6 +10,7 @@
       "token_unavailable": "Nu există token sau cheie LAN corespunzătoare",
       "token_invalid": "Cloud Token/Key · Răspuns invalid sau incomplet",
       "token_auth_failed": "Dispozitivul a respins tokenul sau cheia LAN",
+      "legacy_login_invalid_response": "V1 LAN · Răspuns invalid sau incomplet",
       "token_auth_invalid_response": "Token/Key · Răspuns invalid sau incomplet",
       "token_auth_verification_failed": "Token/Key · Verificarea a eșuat",
       "token_auth_timeout": "Token/Key · Timpul de așteptare a expirat",

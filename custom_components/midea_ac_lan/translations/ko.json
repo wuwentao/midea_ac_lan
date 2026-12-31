@@ -10,6 +10,7 @@
       "token_unavailable": "일치하는 LAN 토큰 또는 키가 없습니다",
       "token_invalid": "Cloud Token/Key · 잘못되거나 불완전한 응답",
       "token_auth_failed": "기기가 LAN 토큰 또는 키를 거부했습니다",
+      "legacy_login_invalid_response": "V1 LAN · 잘못되거나 불완전한 응답",
       "token_auth_invalid_response": "Token/Key · 잘못되거나 불완전한 응답",
       "token_auth_verification_failed": "Token/Key · 검증 실패",
       "token_auth_timeout": "Token/Key · 시간 초과",

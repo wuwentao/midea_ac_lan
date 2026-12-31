@@ -10,6 +10,7 @@
       "token_unavailable": "Nema odgovarajućeg LAN tokena ili ključa",
       "token_invalid": "Cloud Token/Key · Neispravan ili nepotpun odgovor",
       "token_auth_failed": "Uređaj je odbio LAN token ili ključ",
+      "legacy_login_invalid_response": "V1 LAN · Neispravan ili nepotpun odgovor",
       "token_auth_invalid_response": "Token/Key · Neispravan ili nepotpun odgovor",
       "token_auth_verification_failed": "Token/Key · Provjera nije uspjela",
       "token_auth_timeout": "Token/Key · Vrijeme čekanja je isteklo",

@@ -10,6 +10,7 @@
       "token_unavailable": "Ez dago LAN token edo gako egokirik",
       "token_invalid": "Cloud Token/Key · Erantzun baliogabea edo osatugabea",
       "token_auth_failed": "Gailuak LAN tokena edo gakoa baztertu du",
+      "legacy_login_invalid_response": "V1 LAN · Erantzun baliogabea edo osatugabea",
       "token_auth_invalid_response": "Token/Key · Erantzun baliogabea edo osatugabea",
       "token_auth_verification_failed": "Token/Key · Egiaztapenak huts egin du",
       "token_auth_timeout": "Token/Key · Denbora agortu da",

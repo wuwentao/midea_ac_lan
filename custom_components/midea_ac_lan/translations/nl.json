@@ -10,6 +10,7 @@
       "token_unavailable": "Geen passend LAN-token of sleutel",
       "token_invalid": "Cloud Token/Key · Ongeldig of onvolledig antwoord",
       "token_auth_failed": "Apparaat heeft LAN-token of sleutel geweigerd",
+      "legacy_login_invalid_response": "V1 LAN · Ongeldig of onvolledig antwoord",
       "token_auth_invalid_response": "Token/Key · Ongeldig of onvolledig antwoord",
       "token_auth_verification_failed": "Token/Key · Verificatie mislukt",
       "token_auth_timeout": "Token/Key · Time-out",

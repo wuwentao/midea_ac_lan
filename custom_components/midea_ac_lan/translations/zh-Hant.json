@@ -10,6 +10,7 @@
       "token_unavailable": "雲端未傳回符合的 LAN Token/Key。請重試或選擇雲端控制。",
       "token_invalid": "雲端 Token/Key · 回應格式錯誤或資料不完整",
       "token_auth_failed": "裝置拒絕 LAN Token/Key 驗證。請重試或選擇雲端控制。",
+      "legacy_login_invalid_response": "V1 LAN · 回應格式錯誤或資料不完整",
       "token_auth_invalid_response": "Token/Key · 回應格式錯誤或資料不完整",
       "token_auth_verification_failed": "Token/Key · 回應驗證失敗",
       "token_auth_timeout": "Token/Key · 請求逾時",
