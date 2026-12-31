@@ -12,6 +12,7 @@ integration load process:
 import asyncio
 import logging
 from collections.abc import Callable, Mapping
+from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
@@ -404,6 +405,16 @@ async def async_setup(  # ruff: ignore[complex-structure, too-many-statements]
                         attr=item.get("attribute", attr),
                         value=value,
                     )
+                elif dev.device_type == DeviceType.AC:
+                    # Match the climate setters. A direct write on the stream
+                    # loop could overtake a write queued by an executor thread.
+                    await hass.async_add_executor_job(
+                        partial(
+                            dev.set_attribute,
+                            attr=item.get("attribute", attr),
+                            value=value,
+                        ),
+                    )
                 else:
                     dev.set_attribute(attr=item.get("attribute", attr), value=value)
             elif (
@@ -411,7 +422,9 @@ async def async_setup(  # ruff: ignore[complex-structure, too-many-statements]
                 and attr == "fan_speed"
                 and value in range(103)
             ):
-                dev.set_attribute(attr=attr, value=value)
+                await hass.async_add_executor_job(
+                    partial(dev.set_attribute, attr=attr, value=value),
+                )
             else:
                 _LOGGER.error(
                     "Appliance [%s] has no attribute %s or value is invalid",

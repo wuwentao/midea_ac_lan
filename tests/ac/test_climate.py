@@ -1,18 +1,68 @@
 """Tests for AC climate temperature-unit adaptation."""
 
-from unittest.mock import Mock, call
+from threading import get_ident
+from unittest.mock import Mock, call, patch
 
 import pytest
+from homeassistant.components.climate import SWING_VERTICAL
 from homeassistant.const import (
     ATTR_TEMPERATURE,
     PRECISION_HALVES,
     PRECISION_WHOLE,
     UnitOfTemperature,
 )
+from homeassistant.core import HomeAssistant
+from midealan.const import ProtocolVersion
 from midealan.devices.ac import DeviceAttributes as ACAttributes
+from midealan.devices.ac import MideaACDevice
+from midealan.devices.ac.message import StateSet
 
+from custom_components.midea_ac_lan import async_setup
+from custom_components.midea_ac_lan.climate import MideaACClimate
+from custom_components.midea_ac_lan.const import DEVICES, DOMAIN
 from tests.helpers import DeviceFactory, InstallConfig
-from tests.test_climate import make_ac
+from tests.test_climate import config_entry, make_ac
+
+
+async def test_ac_fan_service_then_climate_swing(hass: HomeAssistant) -> None:
+    """Keep an unconfirmed fan setting across consecutive service and entity writes."""
+    device = MideaACDevice(
+        name="AC",
+        device_id=1,
+        ip_address="192.0.2.10",
+        port=6444,
+        token="",
+        key="",
+        device_protocol=ProtocolVersion.V3,
+        model="22040057",
+        subtype=44204,
+        customize="",
+    )
+    device.set_available()
+    device._attributes[ACAttributes.fan_speed] = 40
+    await async_setup(hass, {})
+    hass.data[DOMAIN][DEVICES] = {device.device_id: device}
+    entity = MideaACClimate(device, "climate", config_entry())
+    loop_thread = get_ident()
+    writes: list[StateSet] = []
+
+    def capture(message: StateSet) -> None:
+        assert get_ident() != loop_thread
+        writes.append(message)
+
+    with patch.object(device, "build_send", side_effect=capture):
+        await hass.services.async_call(
+            DOMAIN,
+            "set_attribute",
+            {"device_id": device.device_id, "attribute": "fan_speed", "value": 60},
+            blocking=True,
+        )
+        await hass.async_add_executor_job(entity.set_swing_mode, SWING_VERTICAL)
+
+    fan, swing = writes
+    assert fan.fan_speed == swing.fan_speed == 60
+    assert swing.swing_vertical
+    assert device.get_attribute(ACAttributes.fan_speed) == 40
 
 
 def enable_fahrenheit_api(device: Mock) -> None:

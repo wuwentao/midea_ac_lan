@@ -306,6 +306,9 @@ async def test_service_availability_gate(*, cloud_only: bool) -> None:
     """Offline devices reject both writes and accept commands after recovery."""
     hass = Mock()
     hass.data = {}
+    hass.async_add_executor_job = AsyncMock(
+        side_effect=lambda target, *args: target(*args),
+    )
     assert await midea_ac_lan.async_setup(hass, {})
     setter, sender = (
         args.args[2] for args in hass.services.async_register.call_args_list
@@ -329,6 +332,7 @@ async def test_service_availability_gate(*, cloud_only: bool) -> None:
     device.send_command.assert_not_called()
     device.available = True
     await setter(attribute)
+    hass.async_add_executor_job.assert_awaited_once()
     sender(command)
     device.set_attribute.assert_called_once_with(attr="fan_speed", value=20)
     device.send_command.assert_called_once_with(2, bytearray([1]))
