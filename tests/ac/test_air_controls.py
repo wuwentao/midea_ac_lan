@@ -219,11 +219,17 @@ async def test_special_fresh_air_menu(device_factory: DeviceFactory) -> None:
     device.set_attribute.assert_called_once_with(key, "holiday")
     values[key] = "holiday"
     assert mode.current_option == "holiday"
+
+
+def test_special_air_translations() -> None:
+    """Every locale names all four options in the special menu."""
+    key = "fresh_air_ventilation_mode"
+    options = ("heat_exchange", "boost", "holiday", "auto")
     for path in (INTEGRATION_ROOT / "translations").glob("*.json"):
         states = json.loads(path.read_text(encoding="utf-8"))["entity"]["select"][key][
             "state"
         ]
-        assert all(states[option].strip() for option in mode.options), path
+        assert all(states[option].strip() for option in options), path
 
 
 async def test_fresh_air_uses_existing_fan(device_factory: DeviceFactory) -> None:
