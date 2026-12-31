@@ -1467,6 +1467,7 @@
         "name": "Fresh Air Speed",
         "state": {
           "off": "Off",
+          "silent": "Silent",
           "low": "Low",
           "medium": "Medium",
           "high": "High",

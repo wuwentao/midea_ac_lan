@@ -1467,6 +1467,7 @@
         "name": "新風風速",
         "state": {
           "off": "關閉",
+          "silent": "靜音",
           "low": "低",
           "medium": "中",
           "high": "高",

@@ -1467,6 +1467,7 @@
         "name": "Frisklufthastighet",
         "state": {
           "off": "Av",
+          "silent": "Stille",
           "low": "Lav",
           "medium": "Middels",
           "high": "Høy",

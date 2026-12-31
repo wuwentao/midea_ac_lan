@@ -1451,6 +1451,7 @@
         "name": "Velocidad de aire fresco",
         "state": {
           "off": "Apagado",
+          "silent": "Silencioso",
           "low": "Baja",
           "medium": "Media",
           "high": "Alta",

@@ -1467,6 +1467,7 @@
         "name": "換気風量",
         "state": {
           "off": "オフ",
+          "silent": "静音",
           "low": "弱",
           "medium": "中",
           "high": "強",

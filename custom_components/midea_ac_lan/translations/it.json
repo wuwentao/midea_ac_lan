@@ -1451,6 +1451,7 @@
         "name": "Velocità Aria Fresca",
         "state": {
           "off": "Spento",
+          "silent": "Silenzioso",
           "low": "Bassa",
           "medium": "Media",
           "high": "Alta",

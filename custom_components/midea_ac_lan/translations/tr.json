@@ -1467,6 +1467,7 @@
         "name": "Taze Hava Hızı",
         "state": {
           "off": "Kapalı",
+          "silent": "Sessiz",
           "low": "Düşük",
           "medium": "Orta",
           "high": "Yüksek",

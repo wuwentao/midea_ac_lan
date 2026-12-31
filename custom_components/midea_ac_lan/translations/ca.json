@@ -1467,6 +1467,7 @@
         "name": "Velocitat de l'aire fresc",
         "state": {
           "off": "Apagat",
+          "silent": "Silenciós",
           "low": "Baixa",
           "medium": "Mitjana",
           "high": "Alta",

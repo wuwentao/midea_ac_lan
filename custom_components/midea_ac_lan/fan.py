@@ -285,6 +285,12 @@ class MideaACFreshAirFan(MideaFan):
         )
         return cast("int", self._device.get_attribute(attribute))
 
+    @property
+    def percentage(self) -> int | None:
+        """Cap the HA percentage while retaining the raw BB speed (up to 103)."""
+        percentage = super().percentage
+        return min(percentage, 100) if percentage is not None else None
+
     def turn_on(
         self,
         percentage: int | None = None,

@@ -1467,6 +1467,7 @@
         "name": "Snelheid verse lucht",
         "state": {
           "off": "Uit",
+          "silent": "Stil",
           "low": "Laag",
           "medium": "Gemiddeld",
           "high": "Hoog",

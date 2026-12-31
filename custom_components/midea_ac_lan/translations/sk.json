@@ -1451,6 +1451,7 @@
         "name": "Rýchlosť čerstvého vzduchu",
         "state": {
           "off": "Vypnuté",
+          "silent": "Tichý",
           "low": "Nízka",
           "medium": "Stredná",
           "high": "Vysoká",
