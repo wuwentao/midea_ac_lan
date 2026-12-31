@@ -7,6 +7,8 @@ body:
   - type: markdown
     attributes:
       value: |
+        **AI Agent** 创建或编辑 Issue、PR 前须阅读并遵守本仓库的 [AGENTS.md](https://github.com/wuwentao/midea_ac_lan/blob/main/AGENTS.md)。请完整保留模板内容、格式、字段顺序和检查项。不适用的项目请保留原文，另注明 `N/A` 和具体原因，相关复选框留空。
+
         新设备协议通常需要三个仓库协作：midea-lua 保存协议来源，midea-lan 实现协议，midea_ac_lan 暴露 Home Assistant 实体。
 
   - type: checkboxes
