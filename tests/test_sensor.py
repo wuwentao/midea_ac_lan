@@ -794,7 +794,6 @@ def test_target_humidity_native_value(
     assert entity.native_value is None
 
 
-
 async def test_ac_setup_skips_unreported_telemetry_attributes(
     device_factory: DeviceFactory,
     install_config: InstallConfig,
