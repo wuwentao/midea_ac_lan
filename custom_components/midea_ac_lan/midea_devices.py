@@ -9469,6 +9469,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "name": "Time Remaining",
                 "icon": "mdi:progress-clock",
                 "unit": UnitOfTime.MINUTES,
+                "unit_by_device_flag": {"toshiba_protocol": UnitOfTime.SECONDS},
                 "state_class": SensorStateClass.MEASUREMENT,
             },
             DBAttributes.progress: {

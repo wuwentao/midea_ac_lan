@@ -8,10 +8,11 @@ Manufacturer `0008`, model `0000000C` or subtype `9216`. Status is read-only. Pr
 
 ## Find your washer
 
-Match **both** the model code (or SN8) and subtype reported by your device. The integration requires the version of `midea-lan` specified in its manifest. The library selects the profile automatically. Keep the reported identifiers. Using another model's settings can send incorrect commands.
+For DB24 with manufacturer `0008`, either identifier above is sufficient. For other washers, match **both** the model code (or SN8) and subtype reported by your device. The integration requires the version of `midea-lan` specified in its manifest. The library selects the profile automatically. Keep the reported identifiers. Using another model's settings can send incorrect commands.
 
 | Profile     | Model / SN8 | Subtype | Product           | Supported controls                                                                  |
 | ----------- | ----------- | ------- | ----------------- | ----------------------------------------------------------------------------------- |
+| DB24        | `0000000C`  | `9216`  | Toshiba           | Read-only                                                                           |
 | [v33](#v33) | `38131140`  | `13145` | —                 | Power, start/pause, 30 programs, parameter settings and finish-time reservations    |
 | [v41](#v41) | `38132386`  | `0`     | MF201W110WB/GK-01 | Read-only                                                                           |
 | [v41](#v41) | `38123703`  | `16695` | MF200D80WB/T-A1   | Read-only                                                                           |
@@ -30,7 +31,7 @@ No default entity
 
 ### Extra entities
 
-Enable the entities you need in **CONFIGURE**. Common entities keep their existing IDs. Check the table above before using the power and start switches, which can still appear on read-only washers.
+Enable the entities you need in **CONFIGURE**. Common entities keep their existing IDs. Check the table above before using the power and start switches, which can still appear on read-only washers. Washers with manufacturer `0008` omit both switches.
 
 | EntityID                                      | Class         | Description                    | Applies to      |
 | --------------------------------------------- | ------------- | ------------------------------ | --------------- |
@@ -45,7 +46,12 @@ Enable the entities you need in **CONFIGURE**. Common entities keep their existi
 | sensor.{DEVICEID}\_dehydration_time_value     | sensor        | Dehydration Time Value         | Common          |
 | sensor.{DEVICEID}\_wash_time                  | sensor        | Wash Time Level                | Common          |
 | sensor.{DEVICEID}\_wash_time_value            | sensor        | Wash Time Value                | Common          |
-| sensor.{DEVICEID}\_time_remaining             | sensor        | Time Remaining                 | Common          |
+| sensor.{DEVICEID}\_time_remaining             | sensor        | Time remaining (Toshiba in s)  | Common          |
+| binary_sensor.{DEVICEID}\_door_open           | binary_sensor | Door open                      | DB24            |
+| binary_sensor.{DEVICEID}\_remain_time_adjust  | binary_sensor | Recalculating remaining time   | DB24            |
+| binary_sensor.{DEVICEID}\_drain_filter_clean  | binary_sensor | Clean drain filter             | DB24            |
+| binary_sensor.{DEVICEID}\_tub_water_exist     | binary_sensor | Water in drum                  | DB24            |
+| binary_sensor.{DEVICEID}\_over_capacity       | binary_sensor | Overloaded                     | DB24            |
 | sensor.{DEVICEID}\_detergent                  | sensor        | Detergent                      | Common          |
 | sensor.{DEVICEID}\_softener                   | sensor        | Softener                       | Common          |
 | sensor.{DEVICEID}\_stains                     | sensor        | Stains                         | Common          |
@@ -71,7 +77,7 @@ Enable the entities you need in **CONFIGURE**. Common entities keep their existi
 | sensor.{DEVICEID}\_dryer                      | sensor        | Drying level                   | v41 / v66       |
 | sensor.{DEVICEID}\_soak_count                 | sensor        | Soak count                     | v41 / v66       |
 | sensor.{DEVICEID}\_appointment_time           | sensor        | Delay start time               | v41 / v66       |
-| sensor.{DEVICEID}\_error_code                 | sensor        | Error code                     | v41 / v66       |
+| sensor.{DEVICEID}\_error_code                 | sensor        | Error code                     | v41, v66, DB24  |
 | sensor.{DEVICEID}\_water_consumption          | sensor        | Last cycle water (raw)         | v41             |
 | sensor.{DEVICEID}\_power_consumption          | sensor        | Last cycle power (raw)         | v41             |
 | sensor.{DEVICEID}\_wash_count                 | sensor        | Wash count                     | v41             |

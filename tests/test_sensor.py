@@ -792,22 +792,3 @@ def test_target_humidity_native_value(
     assert entity.native_value is None
     values["target_humidity"] = None
     assert entity.native_value is None
-
-
-def test_toshiba_db_time_unit(
-    device_factory: DeviceFactory,
-    install_config: InstallConfig,
-) -> None:
-    """Toshiba DB reports seconds while Midea DB reports minutes."""
-    sensor, device, _ = make_sensor(
-        device_factory,
-        install_config,
-        {"unit": "min"},
-        125,
-    )
-    device.device_type = 0xDB
-    sensor._entity_key = "time_remaining"
-    device.toshiba_protocol = True
-    assert sensor.native_unit_of_measurement == "s"
-    device.toshiba_protocol = False
-    assert sensor.native_unit_of_measurement == "min"

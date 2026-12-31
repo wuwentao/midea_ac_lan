@@ -8,10 +8,11 @@
 
 ## 查找设备支持的功能
 
-请同时核对设备上报的**型号代码（或 SN8）和子类型**。请使用集成在 `manifest.json` 中指定的 `midea-lan` 版本，协议库会自动匹配。请保留设备的真实信息，套用其他型号可能发出错误指令。
+厂商为 `0008` 的 DB24 满足上文任一型号或子类型条件即可。其他设备请同时核对设备上报的**型号代码（或 SN8）和子类型**。请使用集成在 `manifest.json` 中指定的 `midea-lan` 版本，协议库会自动匹配。请保留设备的真实信息，套用其他型号可能发出错误指令。
 
 | 协议        | 型号代码 / SN8 | 子类型  | 产品型号          | 支持的控制                                                           |
 | ----------- | -------------- | ------- | ----------------- | -------------------------------------------------------------------- |
+| DB24        | `0000000C`     | `9216`  | Toshiba           | 只读                                                                 |
 | [v33](#v33) | `38131140`     | `13145` | —                 | 电源、启动／暂停、30 个程序、参数调节、预约完成时间                  |
 | [v41](#v41) | `38132386`     | `0`     | MF201W110WB/GK-01 | 只读                                                                 |
 | [v41](#v41) | `38123703`     | `16695` | MF200D80WB/T-A1   | 只读                                                                 |
@@ -30,58 +31,63 @@
 
 ### 额外生成实体
 
-在集成的“配置”中勾选所需实体。公共实体沿用原有 ID。只读机型也可能显示电源和启停开关，请先根据上表确认设备是否支持控制。
+在集成的“配置”中勾选所需实体。公共实体沿用原有 ID。只读机型也可能显示电源和启停开关，请先根据上表确认设备是否支持控制。 厂商为 `0008` 的洗衣机不显示电源和启停开关。
 
-| EntityID                                      | 类型          | 描述                       | 适用范围  |
-| --------------------------------------------- | ------------- | -------------------------- | --------- |
-| sensor.{DEVICEID}\_status                     | sensor        | 状态                       | 公共      |
-| sensor.{DEVICEID}\_mode                       | sensor        | 模式                       | 公共      |
-| sensor.{DEVICEID}\_progress                   | sensor        | 进度                       | 公共      |
-| sensor.{DEVICEID}\_program                    | sensor        | 程序                       | 公共      |
-| sensor.{DEVICEID}\_water_level                | sensor        | 水位                       | 公共      |
-| sensor.{DEVICEID}\_temperature                | sensor        | 温度                       | 公共      |
-| sensor.{DEVICEID}\_dehydration_speed          | sensor        | 脱水速度                   | 公共      |
-| sensor.{DEVICEID}\_dehydration_time           | sensor        | 脱水时间档位               | 公共      |
-| sensor.{DEVICEID}\_dehydration_time_value     | sensor        | 脱水时间值                 | 公共      |
-| sensor.{DEVICEID}\_wash_time                  | sensor        | 洗涤时间档位               | 公共      |
-| sensor.{DEVICEID}\_wash_time_value            | sensor        | 洗涤时间值                 | 公共      |
-| sensor.{DEVICEID}\_time_remaining             | sensor        | 剩余时间                   | 公共      |
-| sensor.{DEVICEID}\_detergent                  | sensor        | 洗涤剂                     | 公共      |
-| sensor.{DEVICEID}\_softener                   | sensor        | 柔顺剂                     | 公共      |
-| sensor.{DEVICEID}\_stains                     | sensor        | 污渍                       | 公共      |
-| sensor.{DEVICEID}\_dirty_degree               | sensor        | 脏度                       | 公共      |
-| switch.{DEVICEID}\_power                      | switch        | 电源开关                   | 见型号表  |
-| switch.{DEVICEID}\_start                      | switch        | 启动暂停                   | 见型号表  |
-| select.{DEVICEID}\_program_control            | select        | 洗衣程序                   | v33 / v66 |
-| select.{DEVICEID}\_temperature_control        | select        | 水温                       | v33 / v66 |
-| select.{DEVICEID}\_spin_speed_control         | select        | 转速                       | v33 / v66 |
-| select.{DEVICEID}\_rinse_count                | select        | 漂洗次数                   | v33 / v66 |
-| select.{DEVICEID}\_water_level_control        | select        | 水位                       | v33 / v66 |
-| select.{DEVICEID}\_detergent_control          | select        | 洗衣液                     | v33 / v66 |
-| select.{DEVICEID}\_fresh_air_time             | select        | 忘取无忧时长（小时）       | v66       |
-| select.{DEVICEID}\_softener_control           | select        | 柔顺剂                     | v66       |
-| select.{DEVICEID}\_drying_control             | select        | 烘干设置                   | v66       |
-| select.{DEVICEID}\_stain_control              | select        | 污渍类型                   | v66       |
-| select.{DEVICEID}\_wash_time_control          | select        | 洗涤时间（分钟）           | v33 / v66 |
-| select.{DEVICEID}\_spin_time_control          | select        | 脱水时间（分钟）           | v33 / v66 |
-| switch.{DEVICEID}\_forget_free                | switch        | 忘取无忧                   | v33 / v66 |
-| time.{DEVICEID}\_appointment_finish           | time          | 预约完成时间（设置即预约） | v33       |
-| button.{DEVICEID}\_cancel_appointment         | button        | 取消预约                   | v33       |
-| binary_sensor.{DEVICEID}\_appointment         | binary_sensor | 已预约                     | v33       |
-| sensor.{DEVICEID}\_dryer                      | sensor        | 烘干等级                   | v41 / v66 |
-| sensor.{DEVICEID}\_soak_count                 | sensor        | 浸泡次数                   | v41 / v66 |
-| sensor.{DEVICEID}\_appointment_time           | sensor        | 预约时间                   | v41 / v66 |
-| sensor.{DEVICEID}\_error_code                 | sensor        | 故障代码                   | v41 / v66 |
-| sensor.{DEVICEID}\_water_consumption          | sensor        | 上次用水量（原始值）       | v41       |
-| sensor.{DEVICEID}\_power_consumption          | sensor        | 上次耗电量（原始值）       | v41       |
-| sensor.{DEVICEID}\_wash_count                 | sensor        | 洗涤次数                   | v41       |
-| binary_sensor.{DEVICEID}\_speedy              | binary_sensor | 快洗                       | v41       |
-| binary_sensor.{DEVICEID}\_lock                | binary_sensor | 童锁                       | v41 / v66 |
-| binary_sensor.{DEVICEID}\_beforehand_wash     | binary_sensor | 预洗                       | v41       |
-| binary_sensor.{DEVICEID}\_steam_wash          | binary_sensor | 蒸汽洗                     | v41       |
-| binary_sensor.{DEVICEID}\_add_rinse           | binary_sensor | 加漂洗                     | v41       |
-| binary_sensor.{DEVICEID}\_wind_dispel         | binary_sensor | 风除味                     | v41       |
-| binary_sensor.{DEVICEID}\_remote_control_flag | binary_sensor | 远程控制                   | v41       |
+| EntityID                                      | 类型          | 描述                       | 适用范围       |
+| --------------------------------------------- | ------------- | -------------------------- | -------------- |
+| sensor.{DEVICEID}\_status                     | sensor        | 状态                       | 公共           |
+| sensor.{DEVICEID}\_mode                       | sensor        | 模式                       | 公共           |
+| sensor.{DEVICEID}\_progress                   | sensor        | 进度                       | 公共           |
+| sensor.{DEVICEID}\_program                    | sensor        | 程序                       | 公共           |
+| sensor.{DEVICEID}\_water_level                | sensor        | 水位                       | 公共           |
+| sensor.{DEVICEID}\_temperature                | sensor        | 温度                       | 公共           |
+| sensor.{DEVICEID}\_dehydration_speed          | sensor        | 脱水速度                   | 公共           |
+| sensor.{DEVICEID}\_dehydration_time           | sensor        | 脱水时间档位               | 公共           |
+| sensor.{DEVICEID}\_dehydration_time_value     | sensor        | 脱水时间值                 | 公共           |
+| sensor.{DEVICEID}\_wash_time                  | sensor        | 洗涤时间档位               | 公共           |
+| sensor.{DEVICEID}\_wash_time_value            | sensor        | 洗涤时间值                 | 公共           |
+| sensor.{DEVICEID}\_time_remaining             | sensor        | 剩余时间（东芝用秒）       | 公共           |
+| binary_sensor.{DEVICEID}\_door_open           | binary_sensor | 门已打开                   | DB24           |
+| binary_sensor.{DEVICEID}\_remain_time_adjust  | binary_sensor | 正在重新计算剩余时间       | DB24           |
+| binary_sensor.{DEVICEID}\_drain_filter_clean  | binary_sensor | 需要清洁排水过滤器         | DB24           |
+| binary_sensor.{DEVICEID}\_tub_water_exist     | binary_sensor | 筒内有水                   | DB24           |
+| binary_sensor.{DEVICEID}\_over_capacity       | binary_sensor | 超载                       | DB24           |
+| sensor.{DEVICEID}\_detergent                  | sensor        | 洗涤剂                     | 公共           |
+| sensor.{DEVICEID}\_softener                   | sensor        | 柔顺剂                     | 公共           |
+| sensor.{DEVICEID}\_stains                     | sensor        | 污渍                       | 公共           |
+| sensor.{DEVICEID}\_dirty_degree               | sensor        | 脏度                       | 公共           |
+| switch.{DEVICEID}\_power                      | switch        | 电源开关                   | 见型号表       |
+| switch.{DEVICEID}\_start                      | switch        | 启动暂停                   | 见型号表       |
+| select.{DEVICEID}\_program_control            | select        | 洗衣程序                   | v33 / v66      |
+| select.{DEVICEID}\_temperature_control        | select        | 水温                       | v33 / v66      |
+| select.{DEVICEID}\_spin_speed_control         | select        | 转速                       | v33 / v66      |
+| select.{DEVICEID}\_rinse_count                | select        | 漂洗次数                   | v33 / v66      |
+| select.{DEVICEID}\_water_level_control        | select        | 水位                       | v33 / v66      |
+| select.{DEVICEID}\_detergent_control          | select        | 洗衣液                     | v33 / v66      |
+| select.{DEVICEID}\_fresh_air_time             | select        | 忘取无忧时长（小时）       | v66            |
+| select.{DEVICEID}\_softener_control           | select        | 柔顺剂                     | v66            |
+| select.{DEVICEID}\_drying_control             | select        | 烘干设置                   | v66            |
+| select.{DEVICEID}\_stain_control              | select        | 污渍类型                   | v66            |
+| select.{DEVICEID}\_wash_time_control          | select        | 洗涤时间（分钟）           | v33 / v66      |
+| select.{DEVICEID}\_spin_time_control          | select        | 脱水时间（分钟）           | v33 / v66      |
+| switch.{DEVICEID}\_forget_free                | switch        | 忘取无忧                   | v33 / v66      |
+| time.{DEVICEID}\_appointment_finish           | time          | 预约完成时间（设置即预约） | v33            |
+| button.{DEVICEID}\_cancel_appointment         | button        | 取消预约                   | v33            |
+| binary_sensor.{DEVICEID}\_appointment         | binary_sensor | 已预约                     | v33            |
+| sensor.{DEVICEID}\_dryer                      | sensor        | 烘干等级                   | v41 / v66      |
+| sensor.{DEVICEID}\_soak_count                 | sensor        | 浸泡次数                   | v41 / v66      |
+| sensor.{DEVICEID}\_appointment_time           | sensor        | 预约时间                   | v41 / v66      |
+| sensor.{DEVICEID}\_error_code                 | sensor        | 故障代码                   | v41、v66、DB24 |
+| sensor.{DEVICEID}\_water_consumption          | sensor        | 上次用水量（原始值）       | v41            |
+| sensor.{DEVICEID}\_power_consumption          | sensor        | 上次耗电量（原始值）       | v41            |
+| sensor.{DEVICEID}\_wash_count                 | sensor        | 洗涤次数                   | v41            |
+| binary_sensor.{DEVICEID}\_speedy              | binary_sensor | 快洗                       | v41            |
+| binary_sensor.{DEVICEID}\_lock                | binary_sensor | 童锁                       | v41 / v66      |
+| binary_sensor.{DEVICEID}\_beforehand_wash     | binary_sensor | 预洗                       | v41            |
+| binary_sensor.{DEVICEID}\_steam_wash          | binary_sensor | 蒸汽洗                     | v41            |
+| binary_sensor.{DEVICEID}\_add_rinse           | binary_sensor | 加漂洗                     | v41            |
+| binary_sensor.{DEVICEID}\_wind_dispel         | binary_sensor | 风除味                     | v41            |
+| binary_sensor.{DEVICEID}\_remote_control_flag | binary_sensor | 远程控制                   | v41            |
 
 ## 服务
 
