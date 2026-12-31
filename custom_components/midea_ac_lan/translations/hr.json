@@ -2,6 +2,32 @@
   "config": {
     "error": {
       "preset_account": "Prijava s unaprijed postavljenim računom nije uspjela, prijavite ovaj problem",
+      "cloud_login_failed": "Prijava u oblak nije uspjela [cloud_login_failed]",
+      "cloud_unavailable": "Cloud · Usluga nije dostupna [cloud_unavailable]",
+      "cloud_timeout": "Cloud · Vrijeme čekanja je isteklo [cloud_timeout]",
+      "cloud_api_error": "Pogreška API-ja oblaka [cloud_api_error]",
+      "device_not_bound": "Uređaj nije povezan s ovim računom [device_not_bound]",
+      "token_unavailable": "Nema odgovarajućeg LAN tokena ili ključa [token_unavailable]",
+      "token_invalid": "Cloud Token/Key · Neispravan ili nepotpun odgovor [token_invalid]",
+      "token_auth_failed": "Uređaj je odbio LAN token ili ključ [token_auth_failed]",
+      "legacy_login_invalid_response": "V1 LAN · Neispravan ili nepotpun odgovor [legacy_login_invalid_response]",
+      "token_auth_invalid_response": "Token/Key · Neispravan ili nepotpun odgovor [token_auth_invalid_response]",
+      "token_auth_verification_failed": "Token/Key · Provjera nije uspjela [token_auth_verification_failed]",
+      "token_auth_timeout": "Token/Key · Vrijeme čekanja je isteklo [token_auth_timeout]",
+      "lan_timeout": "LAN TCP · Vrijeme čekanja je isteklo [lan_timeout]",
+      "lan_unreachable": "LAN · Nedostupno [lan_unreachable]",
+      "lan_connection_refused": "LAN · Veza odbijena [lan_connection_refused]",
+      "lan_connection_reset": "LAN · Veza prekinuta [lan_connection_reset]",
+      "lan_connection_closed": "LAN · Veza zatvorena [lan_connection_closed]",
+      "lan_protocol_unsupported": "LAN · Nema podržanog odgovora o stanju [lan_protocol_unsupported]",
+      "lan_unknown_error": "LAN · Nepoznata pogreška veze [lan_unknown_error]",
+      "lan_query_timeout": "LAN Status · Vrijeme čekanja je isteklo [lan_query_timeout]",
+      "cloud_query_failed": "Cloud · Upit nije uspio [cloud_query_failed]",
+      "cloud_query_timeout": "Cloud Status · Vrijeme čekanja je isteklo [cloud_query_timeout]",
+      "cloud_invalid_response": "Cloud · Neispravan ili nepotpun odgovor [cloud_invalid_response]",
+      "tls_cert_failed": "TLS · Zahtjev za certifikat nije uspio [tls_cert_failed]",
+      "tls_handshake_failed": "TLS · Rukovanje nije uspjelo [tls_handshake_failed]",
+      "tls_handshake_timeout": "TLS · Vrijeme čekanja je isteklo [tls_handshake_timeout]",
       "login_failed": "Prijava nije uspjela, račun ili lozinka su pogrešni",
       "no_devices": "Na mreži nisu pronađeni novi dostupni uređaji",
       "device_exist": "Uređaj je već konfiguriran",
@@ -51,6 +77,7 @@
       },
       "auto": {
         "data": {
+          "cloud_control": "Upravljaj ovim uređajem putem Midea oblaka (za uređaje bez upravljanja putem LAN-a; sav promet ide preko Mideinih poslužitelja)",
           "device": "Uređaji"
         },
         "description": "Odaberite uređaj za dodavanje",
@@ -1304,6 +1331,15 @@
           "reverse": "Obrnuto"
         }
       },
+      "breeze_mode": {
+        "name": "Način strujanja zraka",
+        "state": {
+          "off": "Isključeno",
+          "breeze_away": "Neizravno strujanje",
+          "breeze_mild": "Blago strujanje",
+          "breezeless": "Bez propuha"
+        }
+      },
       "aux_heat_mode": {
         "name": "Način pomoćnog grijanja",
         "state": {
@@ -2438,6 +2474,15 @@
       },
       "in_tds": {
         "name": "Ulazni TDS"
+      },
+      "indoor_co2": {
+        "name": "CO₂"
+      },
+      "indoor_pm25": {
+        "name": "PM2.5"
+      },
+      "indoor_tvoc": {
+        "name": "TVOC"
       },
       "indoor_humidity": {
         "name": "Unutarnja vlažnost"
@@ -5335,6 +5380,11 @@
     },
     "abort": {
       "account_option": "Račun ne podržava ovu radnju.\nKliknite \"ADD DEVICE\" za  dodavanje novog uređaja."
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Uređaj nije dostupan."
     }
   },
   "services": {

@@ -2,6 +2,32 @@
   "config": {
     "error": {
       "preset_account": "Fallo al iniciar sesión con la cuenta preestablecida, por favor reporte este problema",
+      "cloud_login_failed": "Error de inicio de sesión en la nube [cloud_login_failed]",
+      "cloud_unavailable": "Cloud · Servicio no disponible [cloud_unavailable]",
+      "cloud_timeout": "Cloud · Tiempo de espera agotado [cloud_timeout]",
+      "cloud_api_error": "Error de la API de la nube [cloud_api_error]",
+      "device_not_bound": "Dispositivo no vinculado a esta cuenta [device_not_bound]",
+      "token_unavailable": "No se encontró un token o clave LAN compatible [token_unavailable]",
+      "token_invalid": "Cloud Token/Key · Respuesta inválida o incompleta [token_invalid]",
+      "token_auth_failed": "El dispositivo rechazó el token o la clave LAN [token_auth_failed]",
+      "legacy_login_invalid_response": "V1 LAN · Respuesta inválida o incompleta [legacy_login_invalid_response]",
+      "token_auth_invalid_response": "Token/Key · Respuesta inválida o incompleta [token_auth_invalid_response]",
+      "token_auth_verification_failed": "Token/Key · Error de verificación [token_auth_verification_failed]",
+      "token_auth_timeout": "Token/Key · Tiempo de espera agotado [token_auth_timeout]",
+      "lan_timeout": "LAN TCP · Tiempo de espera agotado [lan_timeout]",
+      "lan_unreachable": "LAN · Inaccesible [lan_unreachable]",
+      "lan_connection_refused": "LAN · Conexión rechazada [lan_connection_refused]",
+      "lan_connection_reset": "LAN · Conexión interrumpida [lan_connection_reset]",
+      "lan_connection_closed": "LAN · Conexión cerrada [lan_connection_closed]",
+      "lan_protocol_unsupported": "LAN · Sin respuesta de estado compatible [lan_protocol_unsupported]",
+      "lan_unknown_error": "LAN · Error de conexión desconocido [lan_unknown_error]",
+      "lan_query_timeout": "LAN Status · Tiempo de espera agotado [lan_query_timeout]",
+      "cloud_query_failed": "Cloud · Error de consulta [cloud_query_failed]",
+      "cloud_query_timeout": "Cloud Status · Tiempo de espera agotado [cloud_query_timeout]",
+      "cloud_invalid_response": "Cloud · Respuesta inválida o incompleta [cloud_invalid_response]",
+      "tls_cert_failed": "TLS · Error al solicitar el certificado [tls_cert_failed]",
+      "tls_handshake_failed": "TLS · Error de negociación [tls_handshake_failed]",
+      "tls_handshake_timeout": "TLS · Tiempo de espera agotado [tls_handshake_timeout]",
       "login_failed": "Fallo al iniciar sesión, la cuenta o la contraseña son incorrectas",
       "no_devices": "No se encontraron nuevos electrodomésticos disponibles en la red",
       "device_exist": "El electrodoméstico ya está configurado",
@@ -51,6 +77,7 @@
       },
       "auto": {
         "data": {
+          "cloud_control": "Controlar este dispositivo a través de la nube de Midea (para dispositivos sin control por LAN; envía todo el tráfico a través de los servidores de Midea)",
           "device": "Electrodomésticos"
         },
         "description": "Elija un electrodoméstico para añadir",
@@ -1288,6 +1315,15 @@
           "reverse": "Inversa"
         }
       },
+      "breeze_mode": {
+        "name": "Modo de brisa",
+        "state": {
+          "off": "Apagado",
+          "breeze_away": "Brisa indirecta",
+          "breeze_mild": "Brisa suave",
+          "breezeless": "Sin corrientes"
+        }
+      },
       "aux_heat_mode": {
         "name": "Modo de calor auxiliar",
         "state": {
@@ -2407,6 +2443,15 @@
       },
       "in_tds": {
         "name": "TDS de entrada"
+      },
+      "indoor_co2": {
+        "name": "CO₂"
+      },
+      "indoor_pm25": {
+        "name": "PM2.5"
+      },
+      "indoor_tvoc": {
+        "name": "TVOC"
       },
       "indoor_humidity": {
         "name": "Humedad interior"
@@ -5301,6 +5346,11 @@
     },
     "abort": {
       "account_option": "La cuenta no admite esta operación.\nHaga clic en \"AÑADIR DISPOSITIVO\" para agregar un nuevo dispositivo."
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "El dispositivo no está disponible."
     }
   },
   "services": {

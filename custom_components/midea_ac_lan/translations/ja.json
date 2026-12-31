@@ -2,6 +2,32 @@
   "config": {
     "error": {
       "preset_account": "プリセットアカウントでのログインに失敗しました。この問題を報告してください",
+      "cloud_login_failed": "クラウドへのログインに失敗しました [cloud_login_failed]",
+      "cloud_unavailable": "Cloud · サービスを利用できません [cloud_unavailable]",
+      "cloud_timeout": "Cloud · タイムアウトしました [cloud_timeout]",
+      "cloud_api_error": "クラウド API エラー [cloud_api_error]",
+      "device_not_bound": "このアカウントに機器が登録されていません [device_not_bound]",
+      "token_unavailable": "該当する LAN トークンまたはキーがありません [token_unavailable]",
+      "token_invalid": "Cloud Token/Key · 応答が不正または不完全です [token_invalid]",
+      "token_auth_failed": "機器が LAN トークンまたはキーを拒否しました [token_auth_failed]",
+      "legacy_login_invalid_response": "V1 LAN · 応答が不正または不完全です [legacy_login_invalid_response]",
+      "token_auth_invalid_response": "Token/Key · 応答が不正または不完全です [token_auth_invalid_response]",
+      "token_auth_verification_failed": "Token/Key · 検証に失敗しました [token_auth_verification_failed]",
+      "token_auth_timeout": "Token/Key · タイムアウトしました [token_auth_timeout]",
+      "lan_timeout": "LAN TCP · タイムアウトしました [lan_timeout]",
+      "lan_unreachable": "LAN · 到達できません [lan_unreachable]",
+      "lan_connection_refused": "LAN · 接続が拒否されました [lan_connection_refused]",
+      "lan_connection_reset": "LAN · 接続がリセットされました [lan_connection_reset]",
+      "lan_connection_closed": "LAN · 接続が閉じられました [lan_connection_closed]",
+      "lan_protocol_unsupported": "LAN · 対応する状態応答がありません [lan_protocol_unsupported]",
+      "lan_unknown_error": "LAN · 原因不明の接続エラー [lan_unknown_error]",
+      "lan_query_timeout": "LAN Status · タイムアウトしました [lan_query_timeout]",
+      "cloud_query_failed": "Cloud · 照会に失敗しました [cloud_query_failed]",
+      "cloud_query_timeout": "Cloud Status · タイムアウトしました [cloud_query_timeout]",
+      "cloud_invalid_response": "Cloud · 応答が不正または不完全です [cloud_invalid_response]",
+      "tls_cert_failed": "TLS · 証明書の取得に失敗しました [tls_cert_failed]",
+      "tls_handshake_failed": "TLS · ハンドシェイクに失敗しました [tls_handshake_failed]",
+      "tls_handshake_timeout": "TLS · タイムアウトしました [tls_handshake_timeout]",
       "login_failed": "ログインに失敗しました。アカウントまたはパスワードが正しくありません",
       "no_devices": "ネットワーク上に追加可能な新しい機器が見つかりませんでした",
       "device_exist": "この機器はすでに設定されています",
@@ -51,6 +77,7 @@
       },
       "auto": {
         "data": {
+          "cloud_control": "この機器を Midea クラウド経由で制御する（LAN 制御のない機器向け。すべての通信が Midea のサーバーを経由します）",
           "device": "機器"
         },
         "description": "追加する機器を選択してください",
@@ -1304,6 +1331,15 @@
           "reverse": "逆方向"
         }
       },
+      "breeze_mode": {
+        "name": "気流モード",
+        "state": {
+          "off": "オフ",
+          "breeze_away": "風よけ",
+          "breeze_mild": "そよ風",
+          "breezeless": "無風感"
+        }
+      },
       "aux_heat_mode": {
         "name": "補助暖房モード",
         "state": {
@@ -2438,6 +2474,15 @@
       },
       "in_tds": {
         "name": "入口 TDS"
+      },
+      "indoor_co2": {
+        "name": "CO₂"
+      },
+      "indoor_pm25": {
+        "name": "PM2.5"
+      },
+      "indoor_tvoc": {
+        "name": "TVOC"
       },
       "indoor_humidity": {
         "name": "室内湿度"
@@ -5335,6 +5380,11 @@
     },
     "abort": {
       "account_option": "このアカウントではこの操作に対応していません。\n「機器を追加」をクリックして新しい機器を追加してください。"
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "機器が利用できません。"
     }
   },
   "services": {

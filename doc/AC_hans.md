@@ -163,6 +163,9 @@
 | EntityID                                       | 类型          | 名称                                      | 描述                         |
 | ---------------------------------------------- | ------------- | ----------------------------------------- | ---------------------------- |
 | sensor.{DEVICEID}\_full_dust                   | binary_sensor | Full of Dust                              | 尘满                         |
+| sensor.{DEVICEID}\_indoor_co2                  | sensor        | CO₂                                       | CO₂（BB 中央空调和分体机）   |
+| sensor.{DEVICEID}\_indoor_pm25                 | sensor        | PM2.5                                     | PM2.5（BB 中央空调和分体机） |
+| sensor.{DEVICEID}\_indoor_tvoc                 | sensor        | TVOC                                      | TVOC（BB 中央空调和分体机）  |
 | sensor.{DEVICEID}\_indoor_humidity             | sensor        | Indoor humidity                           | 湿度                         |
 | binary_sensor.{DEVICEID}\_humidify             | binary_sensor | Humidify                                  | 加湿                         |
 | sensor.{DEVICEID}\_target_humidity             | sensor        | Target Humidity                           | 目标湿度                     |
@@ -200,7 +203,7 @@
 | select.{DEVICEID}\_fresh_air_mode              | select        | Fresh Air Speed                           | 新风风速                     |
 | select.{DEVICEID}\_fresh_air_exhaust_mode      | select        | Fresh Air Exhaust Speed                   | 排风风速                     |
 | select.{DEVICEID}\_aux_heat_mode               | select        | Aux Heat Mode                             | 电辅热模式                   |
-| switch.{DEVICEID}\_anion                       | switch        | Anion (Ionizer)                           | 负离子                       |
+| switch.{DEVICEID}\_anion                       | switch        | Anion (Ionizer, Air Magic)                | 负离子（Air Magic）          |
 | switch.{DEVICEID}\_aux_heating                 | switch        | Aux Heating                               | 电辅热                       |
 | switch.{DEVICEID}\_boost_mode                  | switch        | Boost Mode                                | 强劲模式                     |
 | switch.{DEVICEID}\_cool_hot_sense              | switch        | Thermal Sensing                           | 知冷暖（中央空调 BB）        |
@@ -208,6 +211,7 @@
 | switch.{DEVICEID}\_wind_straight               | switch        | Follow Occupant                           | 风吹人（中央空调 BB）        |
 | switch.{DEVICEID}\_wind_avoid                  | switch        | Avoid Occupant                            | 风避人（中央空调 BB）        |
 | select.{DEVICEID}\_dry_mode                    | select        | Humidity Mode                             | BB：除湿、恒温恒湿、自动抽湿 |
+| select.{DEVICEID}\_breeze_mode                 | select        | Breeze Mode                               | 风感模式                     |
 | switch.{DEVICEID}\_breezeless                  | switch        | Breezeless                                | 无风感                       |
 | switch.{DEVICEID}\_comfort_mode                | switch        | Comfort Mode                              | 舒省模式                     |
 | switch.{DEVICEID}\_degerming                   | switch        | Degerming                                 | 除菌                         |
@@ -277,11 +281,11 @@
 
 设置设备属性, 服务数据:
 
-| 名称      | 描述                                                                                                                                                                                                                                                                                                                                 |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| device_id | 设备的编号(Device ID)                                                                                                                                                                                                                                                                                                                |
-| attribute | "aux_heating"<br/>"aux_heat_mode"<br/>"breezeless"<br/>"comfort_mode"<br/>"cool_power_saving"<br/>"dry"<br/>"eco_mode"<br/>"follow_me"<br/>"indirect_wind"<br/>"natural_wind"<br/>"prompt_tone"<br/>"power"<br/>"screen_display"<br/>"screen_display_2"<br/>"smart_eye"<br/>"swing_horizontal"<br/>"swing_vertical"<br/>"turbo_mode" |
-| value     | 开关类（含 "cool_power_saving"）为 true 或 false；"aux_heat_mode" 取值为 "off" / "aux_heat" / "aux_only"                                                                                                                                                                                                                             |
+| 名称      | 描述                                                                                                                                                                                                                                                                                                                                                               |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| device_id | 设备的编号(Device ID)                                                                                                                                                                                                                                                                                                                                              |
+| attribute | "anion"<br/>"aux_heating"<br/>"aux_heat_mode"<br/>"breeze_mode"<br/>"breezeless"<br/>"comfort_mode"<br/>"cool_power_saving"<br/>"dry"<br/>"eco_mode"<br/>"follow_me"<br/>"indirect_wind"<br/>"natural_wind"<br/>"prompt_tone"<br/>"power"<br/>"screen_display"<br/>"screen_display_2"<br/>"smart_eye"<br/>"swing_horizontal"<br/>"swing_vertical"<br/>"turbo_mode" |
+| value     | 开关类（含 "cool_power_saving"）为 true 或 false；"aux_heat_mode" 取值为 "off" / "aux_heat" / "aux_only"<br/>"breeze_mode" — "off" / "breeze_away" / "breeze_mild" / "breezeless"                                                                                                                                                                                  |
 
 | 名称      | 描述                  |
 | --------- | --------------------- |

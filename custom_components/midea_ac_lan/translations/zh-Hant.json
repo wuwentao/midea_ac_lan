@@ -2,6 +2,32 @@
   "config": {
     "error": {
       "preset_account": "使用預設帳號登入失敗，請回報此問題",
+      "cloud_login_failed": "雲端帳號登入失敗，請檢查帳號及所選 App。 [cloud_login_failed]",
+      "cloud_unavailable": "雲端 · 雲端服務無法使用，請檢查網路。 [cloud_unavailable]",
+      "cloud_timeout": "雲端 · 請求逾時 [cloud_timeout]",
+      "cloud_api_error": "雲端介面請求失敗，請稍後重試。 [cloud_api_error]",
+      "device_not_bound": "目前帳號未綁定此裝置。 [device_not_bound]",
+      "token_unavailable": "雲端未傳回符合的 LAN Token/Key。請重試或選擇雲端控制。 [token_unavailable]",
+      "token_invalid": "雲端 Token/Key · 回應格式錯誤或資料不完整 [token_invalid]",
+      "token_auth_failed": "裝置拒絕 LAN Token/Key 驗證。請重試或選擇雲端控制。 [token_auth_failed]",
+      "legacy_login_invalid_response": "V1 LAN · 回應格式錯誤或資料不完整 [legacy_login_invalid_response]",
+      "token_auth_invalid_response": "Token/Key · 回應格式錯誤或資料不完整 [token_auth_invalid_response]",
+      "token_auth_verification_failed": "Token/Key · 回應驗證失敗 [token_auth_verification_failed]",
+      "token_auth_timeout": "Token/Key · 請求逾時 [token_auth_timeout]",
+      "lan_timeout": "區域網路 TCP · 請求逾時 [lan_timeout]",
+      "lan_unreachable": "區域網路 · 無法存取裝置 [lan_unreachable]",
+      "lan_connection_refused": "區域網路 · 裝置拒絕連線 [lan_connection_refused]",
+      "lan_connection_reset": "區域網路 · 裝置重設連線 [lan_connection_reset]",
+      "lan_connection_closed": "區域網路 · 連線已關閉 [lan_connection_closed]",
+      "lan_protocol_unsupported": "區域網路 · 未收到支援的狀態回應 [lan_protocol_unsupported]",
+      "lan_unknown_error": "區域網路 · 未知的連線錯誤 [lan_unknown_error]",
+      "lan_query_timeout": "區域網路 狀態查詢 · 請求逾時 [lan_query_timeout]",
+      "cloud_query_failed": "雲端 · 狀態查詢失敗 [cloud_query_failed]",
+      "cloud_query_timeout": "雲端 狀態查詢 · 請求逾時 [cloud_query_timeout]",
+      "cloud_invalid_response": "雲端 · 回應格式錯誤或資料不完整 [cloud_invalid_response]",
+      "tls_cert_failed": "TLS · 憑證申請失敗 [tls_cert_failed]",
+      "tls_handshake_failed": "TLS · 交握失敗 [tls_handshake_failed]",
+      "tls_handshake_timeout": "TLS · 請求逾時 [tls_handshake_timeout]",
       "login_failed": "登入失敗，帳號或密碼錯誤",
       "no_devices": "網路上找不到新的可用家電",
       "device_exist": "此家電已設定完成",
@@ -51,6 +77,7 @@
       },
       "auto": {
         "data": {
+          "cloud_control": "透過 Midea 雲端控制此裝置（用於不支援區域網路控制的裝置；所有流量將經過 Midea 伺服器）",
           "device": "家電"
         },
         "description": "選擇要新增的家電",
@@ -1304,6 +1331,15 @@
           "reverse": "反向"
         }
       },
+      "breeze_mode": {
+        "name": "風感模式",
+        "state": {
+          "off": "關閉",
+          "breeze_away": "防直吹",
+          "breeze_mild": "柔風感",
+          "breezeless": "無風感"
+        }
+      },
       "aux_heat_mode": {
         "name": "電輔熱模式",
         "state": {
@@ -2438,6 +2474,15 @@
       },
       "in_tds": {
         "name": "進水 TDS"
+      },
+      "indoor_co2": {
+        "name": "CO₂"
+      },
+      "indoor_pm25": {
+        "name": "PM2.5"
+      },
+      "indoor_tvoc": {
+        "name": "TVOC"
       },
       "indoor_humidity": {
         "name": "室內濕度"
@@ -5335,6 +5380,11 @@
     },
     "abort": {
       "account_option": "此帳號不支援此操作。\n請點選「新增裝置」以加入新裝置。"
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "裝置無法使用，請等候裝置重新連線後再傳送命令。"
     }
   },
   "services": {

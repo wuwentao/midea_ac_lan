@@ -2,6 +2,32 @@
   "config": {
     "error": {
       "preset_account": "Неуспешно влизане с предварително зададен акаунт, моля, докладвайте този проблем",
+      "cloud_login_failed": "Неуспешен вход в облака [cloud_login_failed]",
+      "cloud_unavailable": "Cloud · Услугата е недостъпна [cloud_unavailable]",
+      "cloud_timeout": "Cloud · Времето за изчакване изтече [cloud_timeout]",
+      "cloud_api_error": "Грешка в облачния API [cloud_api_error]",
+      "device_not_bound": "Устройството не е свързано с този акаунт [device_not_bound]",
+      "token_unavailable": "Няма подходящ токен или ключ за LAN [token_unavailable]",
+      "token_invalid": "Cloud Token/Key · Невалиден или непълен отговор [token_invalid]",
+      "token_auth_failed": "Устройството отхвърли токена или ключа за LAN [token_auth_failed]",
+      "legacy_login_invalid_response": "V1 LAN · Невалиден или непълен отговор [legacy_login_invalid_response]",
+      "token_auth_invalid_response": "Token/Key · Невалиден или непълен отговор [token_auth_invalid_response]",
+      "token_auth_verification_failed": "Token/Key · Неуспешна проверка [token_auth_verification_failed]",
+      "token_auth_timeout": "Token/Key · Времето за изчакване изтече [token_auth_timeout]",
+      "lan_timeout": "LAN TCP · Времето за изчакване изтече [lan_timeout]",
+      "lan_unreachable": "LAN · Недостъпно [lan_unreachable]",
+      "lan_connection_refused": "LAN · Отказана връзка [lan_connection_refused]",
+      "lan_connection_reset": "LAN · Връзката е прекъсната [lan_connection_reset]",
+      "lan_connection_closed": "LAN · Връзката е затворена [lan_connection_closed]",
+      "lan_protocol_unsupported": "LAN · Липсва поддържан отговор за състоянието [lan_protocol_unsupported]",
+      "lan_unknown_error": "LAN · Неизвестна грешка при свързване [lan_unknown_error]",
+      "lan_query_timeout": "LAN Status · Времето за изчакване изтече [lan_query_timeout]",
+      "cloud_query_failed": "Cloud · Неуспешна заявка [cloud_query_failed]",
+      "cloud_query_timeout": "Cloud Status · Времето за изчакване изтече [cloud_query_timeout]",
+      "cloud_invalid_response": "Cloud · Невалиден или непълен отговор [cloud_invalid_response]",
+      "tls_cert_failed": "TLS · Неуспешна заявка за сертификат [tls_cert_failed]",
+      "tls_handshake_failed": "TLS · Неуспешно договаряне [tls_handshake_failed]",
+      "tls_handshake_timeout": "TLS · Времето за изчакване изтече [tls_handshake_timeout]",
       "login_failed": "Неуспешно влизане, грешен акаунт или парола",
       "no_devices": "В мрежата не са открити нови налични уреди",
       "device_exist": "Уредът вече е конфигуриран",
@@ -51,6 +77,7 @@
       },
       "auto": {
         "data": {
+          "cloud_control": "Управление на това устройство през облака на Midea (за устройства без управление по локалната мрежа; целият трафик минава през сървърите на Midea)",
           "device": "Уреди"
         },
         "description": "Изберете уред за добавяне",
@@ -1304,6 +1331,15 @@
           "reverse": "Обратна"
         }
       },
+      "breeze_mode": {
+        "name": "Режим на въздушната струя",
+        "state": {
+          "off": "Изключено",
+          "breeze_away": "Непряка струя",
+          "breeze_mild": "Мека струя",
+          "breezeless": "Без течение"
+        }
+      },
       "aux_heat_mode": {
         "name": "Режим на допълнително отопление",
         "state": {
@@ -2438,6 +2474,15 @@
       },
       "in_tds": {
         "name": "Входящ TDS"
+      },
+      "indoor_co2": {
+        "name": "CO₂"
+      },
+      "indoor_pm25": {
+        "name": "PM2.5"
+      },
+      "indoor_tvoc": {
+        "name": "TVOC"
       },
       "indoor_humidity": {
         "name": "Влажност на закрито"
@@ -5335,6 +5380,11 @@
     },
     "abort": {
       "account_option": "Акаунтът не поддържа тази операция.\nНатиснете „ДОБАВИ УСТРОЙСТВО“, за да добавите ново устройство."
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Устройството не е достъпно."
     }
   },
   "services": {

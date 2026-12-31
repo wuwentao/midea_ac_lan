@@ -97,7 +97,7 @@ async def test_tls_device_no_cloud_returns_to_auto() -> None:
     ) as auto:
         assert await flow._async_add_tls_device(_DEVICE_ID, _tls_device()) == "auto"
     assert auto.await_args is not None
-    assert "Cloud login is required" in auto.await_args.kwargs["error"]
+    assert auto.await_args.kwargs["error"] == "cloud_login_failed"
 
 
 async def test_tls_device_uses_supplied_stored_certificate() -> None:
@@ -139,7 +139,7 @@ async def test_tls_device_apply_cert_none_returns_to_auto() -> None:
     ) as auto:
         assert await flow._async_add_tls_device(_DEVICE_ID, _tls_device()) == "auto"
     assert auto.await_args is not None
-    assert "personal Midea account" in auto.await_args.kwargs["error"]
+    assert auto.await_args.kwargs["error"] == "tls_cert_failed"
 
 
 async def test_tls_device_interrupted_cert_response_returns_to_auto() -> None:
@@ -155,7 +155,7 @@ async def test_tls_device_interrupted_cert_response_returns_to_auto() -> None:
     ) as auto:
         assert await flow._async_add_tls_device(_DEVICE_ID, _tls_device()) == "auto"
     auto.assert_awaited_once_with(
-        error="Certificate provisioning failed; please retry",
+        error="tls_cert_failed",
     )
 
 
@@ -176,7 +176,7 @@ async def test_tls_device_connect_failure_returns_to_auto() -> None:
         assert await flow._async_add_tls_device(_DEVICE_ID, _tls_device()) == "auto"
     assert auto.await_args is not None
     error = auto.await_args.kwargs["error"]
-    assert f"Can't connect to TLS device {_DEVICE_ID}" in error
+    assert error == "lan_unknown_error"
 
 
 async def test_try_connect_device_awaits_and_closes() -> None:

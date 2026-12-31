@@ -2,6 +2,32 @@
   "config": {
     "error": {
       "preset_account": "Ezin izan da aurrez ezarritako kontuarekin saioa hasi, mesedez eman arazo honen berri",
+      "cloud_login_failed": "Ezin izan da hodeian saioa hasi [cloud_login_failed]",
+      "cloud_unavailable": "Cloud · Zerbitzua ez dago erabilgarri [cloud_unavailable]",
+      "cloud_timeout": "Cloud · Denbora agortu da [cloud_timeout]",
+      "cloud_api_error": "Hodeiko APIaren errorea [cloud_api_error]",
+      "device_not_bound": "Gailua ez dago kontu honi lotuta [device_not_bound]",
+      "token_unavailable": "Ez dago LAN token edo gako egokirik [token_unavailable]",
+      "token_invalid": "Cloud Token/Key · Erantzun baliogabea edo osatugabea [token_invalid]",
+      "token_auth_failed": "Gailuak LAN tokena edo gakoa baztertu du [token_auth_failed]",
+      "legacy_login_invalid_response": "V1 LAN · Erantzun baliogabea edo osatugabea [legacy_login_invalid_response]",
+      "token_auth_invalid_response": "Token/Key · Erantzun baliogabea edo osatugabea [token_auth_invalid_response]",
+      "token_auth_verification_failed": "Token/Key · Egiaztapenak huts egin du [token_auth_verification_failed]",
+      "token_auth_timeout": "Token/Key · Denbora agortu da [token_auth_timeout]",
+      "lan_timeout": "LAN TCP · Denbora agortu da [lan_timeout]",
+      "lan_unreachable": "LAN · Ezin da atzitu [lan_unreachable]",
+      "lan_connection_refused": "LAN · Konexioa ukatu da [lan_connection_refused]",
+      "lan_connection_reset": "LAN · Konexioa eten da [lan_connection_reset]",
+      "lan_connection_closed": "LAN · Konexioa itxi da [lan_connection_closed]",
+      "lan_protocol_unsupported": "LAN · Ez dago egoera-erantzun bateragarririk [lan_protocol_unsupported]",
+      "lan_unknown_error": "LAN · Konexio-errore ezezaguna [lan_unknown_error]",
+      "lan_query_timeout": "LAN Status · Denbora agortu da [lan_query_timeout]",
+      "cloud_query_failed": "Cloud · Kontsultak huts egin du [cloud_query_failed]",
+      "cloud_query_timeout": "Cloud Status · Denbora agortu da [cloud_query_timeout]",
+      "cloud_invalid_response": "Cloud · Erantzun baliogabea edo osatugabea [cloud_invalid_response]",
+      "tls_cert_failed": "TLS · Ziurtagiri-eskaerak huts egin du [tls_cert_failed]",
+      "tls_handshake_failed": "TLS · Negoziaketak huts egin du [tls_handshake_failed]",
+      "tls_handshake_timeout": "TLS · Denbora agortu da [tls_handshake_timeout]",
       "login_failed": "Ezin izan da saioa hasi, kontua edo pasahitza okerra zen",
       "no_devices": "Ez da gailu erabilgarri berririk aurkitu sarean",
       "device_exist": "Gailua jada konfiguratuta dago",
@@ -51,6 +77,7 @@
       },
       "auto": {
         "data": {
+          "cloud_control": "Kontrolatu gailu hau Midea hodeiaren bidez (LAN bidezko kontrolik gabeko gailuentzat; trafiko guztia Midearen zerbitzarien bidez bidaltzen du)",
           "device": "Gailuak"
         },
         "description": "Aukeratu gehitu beharreko gailua",
@@ -1304,6 +1331,15 @@
           "reverse": "Alderantzizkoa"
         }
       },
+      "breeze_mode": {
+        "name": "Aire-fluxuaren modua",
+        "state": {
+          "off": "Itzalita",
+          "breeze_away": "Zeharkako aire-fluxua",
+          "breeze_mild": "Aire-fluxu leuna",
+          "breezeless": "Haize gabekoa"
+        }
+      },
       "aux_heat_mode": {
         "name": "Laguntza-berogailu modua",
         "state": {
@@ -2438,6 +2474,15 @@
       },
       "in_tds": {
         "name": "Sarrerako TDS"
+      },
+      "indoor_co2": {
+        "name": "CO₂"
+      },
+      "indoor_pm25": {
+        "name": "PM2.5"
+      },
+      "indoor_tvoc": {
+        "name": "TVOC"
       },
       "indoor_humidity": {
         "name": "Barneko hezetasuna"
@@ -5335,6 +5380,11 @@
     },
     "abort": {
       "account_option": "Kontuak ez du eragiketa hau onartzen.\nEgin klik \"GEHITU GAILUA\" botoian gailu berria gehitzeko."
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Gailua ez dago erabilgarri."
     }
   },
   "services": {

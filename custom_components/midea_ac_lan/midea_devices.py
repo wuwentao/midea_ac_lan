@@ -46,7 +46,7 @@ else:
     )
 from midealan.devices.a1 import DeviceAttributes as A1Attributes
 from midealan.devices.ac import DeviceAttributes as ACAttributes
-from midealan.devices.ac.message import BB_DRY_MODES
+from midealan.devices.ac.message import BB_DRY_MODES, BREEZE_MODE_CODES
 from midealan.devices.ad import DeviceAttributes as ADAttributes
 from midealan.devices.b0 import DeviceAttributes as B0Attributes
 from midealan.devices.b1 import DeviceAttributes as B1Attributes
@@ -4262,6 +4262,15 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "icon": "mdi:account-arrow-right",
                 "available_value_attribute": ACAttributes.wind_avoid,
             },
+            ACAttributes.breeze_mode: {
+                "type": Platform.SELECT,
+                "translation_key": "breeze_mode",
+                "name": "Breeze Mode",
+                "icon": "mdi:tailwind",
+                "options": list(BREEZE_MODE_CODES),
+                "required_attribute": ACAttributes.breeze_mode,
+                "available_value_attribute": ACAttributes.breeze_mode,
+            },
             ACAttributes.breezeless: {
                 "type": Platform.SWITCH,
                 "translation_key": "breezeless",
@@ -4435,6 +4444,32 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "models": ["22396933", "22396945", "22396937"],
                 "subtypes": [0, 1],
                 "default": True,
+            },
+            ACAttributes.indoor_co2: {
+                "type": Platform.SENSOR,
+                "translation_key": "indoor_co2",
+                "name": "CO₂",
+                "device_class": SensorDeviceClass.CO2,
+                "unit": CONCENTRATION_PARTS_PER_MILLION,
+                "state_class": SensorStateClass.MEASUREMENT,
+                "available_value_attribute": ACAttributes.indoor_co2,
+            },
+            ACAttributes.indoor_pm25: {
+                "type": Platform.SENSOR,
+                "translation_key": "indoor_pm25",
+                "name": "PM2.5",
+                "device_class": SensorDeviceClass.PM25,
+                "unit": CONCENTRATION_MICROGRAMS_PER_CUBIC_METER,
+                "state_class": SensorStateClass.MEASUREMENT,
+                "available_value_attribute": ACAttributes.indoor_pm25,
+            },
+            ACAttributes.indoor_tvoc: {
+                "type": Platform.SENSOR,
+                "translation_key": "indoor_tvoc",
+                "name": "TVOC",
+                "icon": "mdi:molecule",
+                "state_class": SensorStateClass.MEASUREMENT,
+                "available_value_attribute": ACAttributes.indoor_tvoc,
             },
             ACAttributes.indoor_humidity: {
                 "type": Platform.SENSOR,

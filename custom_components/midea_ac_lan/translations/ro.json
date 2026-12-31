@@ -2,6 +2,32 @@
   "config": {
     "error": {
       "preset_account": "Autentificarea cu contul prestabilit a eșuat, vă rugăm să raportați această problemă",
+      "cloud_login_failed": "Autentificarea în cloud a eșuat [cloud_login_failed]",
+      "cloud_unavailable": "Cloud · Serviciu indisponibil [cloud_unavailable]",
+      "cloud_timeout": "Cloud · Timpul de așteptare a expirat [cloud_timeout]",
+      "cloud_api_error": "Eroare API cloud [cloud_api_error]",
+      "device_not_bound": "Dispozitivul nu este asociat acestui cont [device_not_bound]",
+      "token_unavailable": "Nu există token sau cheie LAN corespunzătoare [token_unavailable]",
+      "token_invalid": "Cloud Token/Key · Răspuns invalid sau incomplet [token_invalid]",
+      "token_auth_failed": "Dispozitivul a respins tokenul sau cheia LAN [token_auth_failed]",
+      "legacy_login_invalid_response": "V1 LAN · Răspuns invalid sau incomplet [legacy_login_invalid_response]",
+      "token_auth_invalid_response": "Token/Key · Răspuns invalid sau incomplet [token_auth_invalid_response]",
+      "token_auth_verification_failed": "Token/Key · Verificarea a eșuat [token_auth_verification_failed]",
+      "token_auth_timeout": "Token/Key · Timpul de așteptare a expirat [token_auth_timeout]",
+      "lan_timeout": "LAN TCP · Timpul de așteptare a expirat [lan_timeout]",
+      "lan_unreachable": "LAN · Inaccesibil [lan_unreachable]",
+      "lan_connection_refused": "LAN · Conexiune refuzată [lan_connection_refused]",
+      "lan_connection_reset": "LAN · Conexiune întreruptă [lan_connection_reset]",
+      "lan_connection_closed": "LAN · Conexiune închisă [lan_connection_closed]",
+      "lan_protocol_unsupported": "LAN · Niciun răspuns de stare compatibil [lan_protocol_unsupported]",
+      "lan_unknown_error": "LAN · Eroare de conexiune necunoscută [lan_unknown_error]",
+      "lan_query_timeout": "LAN Status · Timpul de așteptare a expirat [lan_query_timeout]",
+      "cloud_query_failed": "Cloud · Interogarea a eșuat [cloud_query_failed]",
+      "cloud_query_timeout": "Cloud Status · Timpul de așteptare a expirat [cloud_query_timeout]",
+      "cloud_invalid_response": "Cloud · Răspuns invalid sau incomplet [cloud_invalid_response]",
+      "tls_cert_failed": "TLS · Solicitarea certificatului a eșuat [tls_cert_failed]",
+      "tls_handshake_failed": "TLS · Negocierea a eșuat [tls_handshake_failed]",
+      "tls_handshake_timeout": "TLS · Timpul de așteptare a expirat [tls_handshake_timeout]",
       "login_failed": "Autentificarea a eșuat, contul sau parola au fost greșite",
       "no_devices": "Nu au fost găsite aparate noi disponibile în rețea",
       "device_exist": "Aparatul este deja configurat",
@@ -51,6 +77,7 @@
       },
       "auto": {
         "data": {
+          "cloud_control": "Controlează acest dispozitiv prin cloudul Midea (pentru dispozitive fără control prin LAN; trimite tot traficul prin serverele Midea)",
           "device": "Aparate"
         },
         "description": "Alegeți un aparat de adăugat",
@@ -1304,6 +1331,15 @@
           "reverse": "Inversă"
         }
       },
+      "breeze_mode": {
+        "name": "Mod de adiere",
+        "state": {
+          "off": "Oprit",
+          "breeze_away": "Adiere indirectă",
+          "breeze_mild": "Adiere ușoară",
+          "breezeless": "Fără curent de aer"
+        }
+      },
       "aux_heat_mode": {
         "name": "Mod încălzire auxiliară",
         "state": {
@@ -2438,6 +2474,15 @@
       },
       "in_tds": {
         "name": "TDS intrare"
+      },
+      "indoor_co2": {
+        "name": "CO₂"
+      },
+      "indoor_pm25": {
+        "name": "PM2.5"
+      },
+      "indoor_tvoc": {
+        "name": "TVOC"
       },
       "indoor_humidity": {
         "name": "Umiditate interioară"
@@ -5335,6 +5380,11 @@
     },
     "abort": {
       "account_option": "Contul nu acceptă această operație.\nFaceți clic pe \"ADĂUGARE DISPOZITIV\" pentru a  adăuga un dispozitiv nou."
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Dispozitivul nu este disponibil."
     }
   },
   "services": {

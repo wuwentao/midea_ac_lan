@@ -2,6 +2,32 @@
   "config": {
     "error": {
       "preset_account": "Anmeldung mit voreingestelltem Konto fehlgeschlagen, bitte dieses Problem melden",
+      "cloud_login_failed": "Cloud-Anmeldung fehlgeschlagen [cloud_login_failed]",
+      "cloud_unavailable": "Cloud · Dienst nicht verfügbar [cloud_unavailable]",
+      "cloud_timeout": "Cloud · Zeitüberschreitung [cloud_timeout]",
+      "cloud_api_error": "Cloud-API-Fehler [cloud_api_error]",
+      "device_not_bound": "Gerät nicht mit diesem Konto verknüpft [device_not_bound]",
+      "token_unavailable": "Kein passendes LAN-Token oder kein Schlüssel [token_unavailable]",
+      "token_invalid": "Cloud Token/Key · Ungültige oder unvollständige Antwort [token_invalid]",
+      "token_auth_failed": "Gerät hat das LAN-Token oder den Schlüssel abgelehnt [token_auth_failed]",
+      "legacy_login_invalid_response": "V1 LAN · Ungültige oder unvollständige Antwort [legacy_login_invalid_response]",
+      "token_auth_invalid_response": "Token/Key · Ungültige oder unvollständige Antwort [token_auth_invalid_response]",
+      "token_auth_verification_failed": "Token/Key · Prüfung fehlgeschlagen [token_auth_verification_failed]",
+      "token_auth_timeout": "Token/Key · Zeitüberschreitung [token_auth_timeout]",
+      "lan_timeout": "LAN TCP · Zeitüberschreitung [lan_timeout]",
+      "lan_unreachable": "LAN · Nicht erreichbar [lan_unreachable]",
+      "lan_connection_refused": "LAN · Verbindung verweigert [lan_connection_refused]",
+      "lan_connection_reset": "LAN · Verbindung zurückgesetzt [lan_connection_reset]",
+      "lan_connection_closed": "LAN · Verbindung geschlossen [lan_connection_closed]",
+      "lan_protocol_unsupported": "LAN · Keine unterstützte Statusantwort [lan_protocol_unsupported]",
+      "lan_unknown_error": "LAN · Unbekannter Verbindungsfehler [lan_unknown_error]",
+      "lan_query_timeout": "LAN Status · Zeitüberschreitung [lan_query_timeout]",
+      "cloud_query_failed": "Cloud · Abfrage fehlgeschlagen [cloud_query_failed]",
+      "cloud_query_timeout": "Cloud Status · Zeitüberschreitung [cloud_query_timeout]",
+      "cloud_invalid_response": "Cloud · Ungültige oder unvollständige Antwort [cloud_invalid_response]",
+      "tls_cert_failed": "TLS · Zertifikatsanforderung fehlgeschlagen [tls_cert_failed]",
+      "tls_handshake_failed": "TLS · Handshake fehlgeschlagen [tls_handshake_failed]",
+      "tls_handshake_timeout": "TLS · Zeitüberschreitung [tls_handshake_timeout]",
       "login_failed": "Anmeldung fehlgeschlagen, Konto oder Passwort ist falsch",
       "no_devices": "Keine neuen verfügbaren Geräte im Netzwerk gefunden",
       "device_exist": "Das Gerät ist bereits konfiguriert",
@@ -51,6 +77,7 @@
       },
       "auto": {
         "data": {
+          "cloud_control": "Dieses Gerät über die Midea-Cloud steuern (für Geräte ohne LAN-Steuerung; sendet den gesamten Datenverkehr über die Server von Midea)",
           "device": "Geräte"
         },
         "description": "Gerät auswählen um es hinzufügen",
@@ -1288,6 +1315,15 @@
           "reverse": "Rückwärts"
         }
       },
+      "breeze_mode": {
+        "name": "Breeze-Modus",
+        "state": {
+          "off": "Aus",
+          "breeze_away": "Indirekter Luftstrom",
+          "breeze_mild": "Sanfter Luftstrom",
+          "breezeless": "Breezeless"
+        }
+      },
       "aux_heat_mode": {
         "name": "Zusatzheizmodus",
         "state": {
@@ -2380,6 +2416,15 @@
       },
       "in_tds": {
         "name": "TDS-Wert rein"
+      },
+      "indoor_co2": {
+        "name": "CO₂"
+      },
+      "indoor_pm25": {
+        "name": "PM2.5"
+      },
+      "indoor_tvoc": {
+        "name": "TVOC"
       },
       "indoor_humidity": {
         "name": "Innenraumluftfeuchtigkeit"
@@ -5301,6 +5346,11 @@
     },
     "abort": {
       "account_option": "Das Konto unterstützt diesen Vorgang nicht.\nKlicken Sie auf \"GERÄT HINZUFÜGEN\" um ein neues Gerät hinzuzufügen."
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Das Gerät ist nicht verfügbar."
     }
   },
   "services": {

@@ -2,6 +2,32 @@
   "config": {
     "error": {
       "preset_account": "Не вдалося увійти з попередньо заданим обліковим записом, повідомте про цю проблему",
+      "cloud_login_failed": "Не вдалося увійти в хмару [cloud_login_failed]",
+      "cloud_unavailable": "Cloud · Сервіс недоступний [cloud_unavailable]",
+      "cloud_timeout": "Cloud · Час очікування минув [cloud_timeout]",
+      "cloud_api_error": "Помилка хмарного API [cloud_api_error]",
+      "device_not_bound": "Пристрій не прив’язаний до цього облікового запису [device_not_bound]",
+      "token_unavailable": "Немає відповідного токена або ключа LAN [token_unavailable]",
+      "token_invalid": "Cloud Token/Key · Неправильна або неповна відповідь [token_invalid]",
+      "token_auth_failed": "Пристрій відхилив токен або ключ LAN [token_auth_failed]",
+      "legacy_login_invalid_response": "V1 LAN · Неправильна або неповна відповідь [legacy_login_invalid_response]",
+      "token_auth_invalid_response": "Token/Key · Неправильна або неповна відповідь [token_auth_invalid_response]",
+      "token_auth_verification_failed": "Token/Key · Помилка перевірки [token_auth_verification_failed]",
+      "token_auth_timeout": "Token/Key · Час очікування минув [token_auth_timeout]",
+      "lan_timeout": "LAN TCP · Час очікування минув [lan_timeout]",
+      "lan_unreachable": "LAN · Недоступно [lan_unreachable]",
+      "lan_connection_refused": "LAN · З’єднання відхилено [lan_connection_refused]",
+      "lan_connection_reset": "LAN · З’єднання скинуто [lan_connection_reset]",
+      "lan_connection_closed": "LAN · З’єднання закрито [lan_connection_closed]",
+      "lan_protocol_unsupported": "LAN · Немає підтримуваної відповіді про стан [lan_protocol_unsupported]",
+      "lan_unknown_error": "LAN · Невідома помилка підключення [lan_unknown_error]",
+      "lan_query_timeout": "LAN Status · Час очікування минув [lan_query_timeout]",
+      "cloud_query_failed": "Cloud · Помилка запиту [cloud_query_failed]",
+      "cloud_query_timeout": "Cloud Status · Час очікування минув [cloud_query_timeout]",
+      "cloud_invalid_response": "Cloud · Неправильна або неповна відповідь [cloud_invalid_response]",
+      "tls_cert_failed": "TLS · Помилка запиту сертифіката [tls_cert_failed]",
+      "tls_handshake_failed": "TLS · Помилка узгодження [tls_handshake_failed]",
+      "tls_handshake_timeout": "TLS · Час очікування минув [tls_handshake_timeout]",
       "login_failed": "Не вдалося увійти, неправильний обліковий запис або пароль",
       "no_devices": "У мережі не знайдено нових доступних приладів",
       "device_exist": "Прилад уже налаштовано",
@@ -51,6 +77,7 @@
       },
       "auto": {
         "data": {
+          "cloud_control": "Керувати цим пристроєм через хмару Midea (для пристроїв без керування через локальну мережу; увесь трафік проходить через сервери Midea)",
           "device": "Прилади"
         },
         "description": "Виберіть прилад для додавання",
@@ -1304,6 +1331,15 @@
           "reverse": "Зворотний"
         }
       },
+      "breeze_mode": {
+        "name": "Режим обдування",
+        "state": {
+          "off": "Вимк",
+          "breeze_away": "Непряме обдування",
+          "breeze_mild": "М’яке обдування",
+          "breezeless": "Без протягів"
+        }
+      },
       "aux_heat_mode": {
         "name": "Режим допоміжного нагріву",
         "state": {
@@ -2438,6 +2474,15 @@
       },
       "in_tds": {
         "name": "Вхідний TDS"
+      },
+      "indoor_co2": {
+        "name": "CO₂"
+      },
+      "indoor_pm25": {
+        "name": "PM2.5"
+      },
+      "indoor_tvoc": {
+        "name": "TVOC"
       },
       "indoor_humidity": {
         "name": "Вологість у приміщенні"
@@ -5335,6 +5380,11 @@
     },
     "abort": {
       "account_option": "Обліковий запис не підтримує цю операцію.\nНатисніть \"ДОДАТИ ПРИСТРІЙ\", щоб  додати новий пристрій."
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Пристрій недоступний."
     }
   },
   "services": {
