@@ -230,11 +230,11 @@ class MideaClimate(NativeTemperatureCompat, MideaEntity, ClimateEntity):
                 params.get("extra_climate_attributes") is True
             )
 
-    def turn_on(self, **kwargs: Any) -> None:  # ruff:ignore[any-type, unused-method-argument]
+    def turn_on(self, **kwargs: Any) -> None:  # ruff:ignore[any-type, unused-method-parameter]
         """Midea Climate turn on."""
         self._device.set_attribute(attr="power", value=True)
 
-    def turn_off(self, **kwargs: Any) -> None:  # ruff:ignore[any-type, unused-method-argument]
+    def turn_off(self, **kwargs: Any) -> None:  # ruff:ignore[any-type, unused-method-parameter]
         """Midea Climate turn off."""
         self._device.set_attribute(attr="power", value=False)
 
@@ -270,8 +270,12 @@ class MideaClimate(NativeTemperatureCompat, MideaEntity, ClimateEntity):
 
     def set_preset_mode(self, preset_mode: str) -> None:
         """Midea Climate set preset mode."""
-        old_mode = self.preset_mode
         preset_mode = preset_mode.lower()
+        if preset_mode == PRESET_NONE and isinstance(self._device, MideaACDevice):
+            # Check both reported and pending presets under the device lock.
+            self._device.clear_climate_preset()
+            return
+        old_mode = self.preset_mode
         if preset_mode == PRESET_AWAY:
             self._device.set_attribute(attr="frost_protect", value=True)
         elif preset_mode == PRESET_COMFORT:
@@ -293,7 +297,7 @@ class MideaClimate(NativeTemperatureCompat, MideaEntity, ClimateEntity):
         elif old_mode == PRESET_BOOST:
             self._device.set_attribute(attr="boost_mode", value=False)
 
-    def update_state(self, status: Any) -> None:  # ruff:ignore[any-type, unused-method-argument]
+    def update_state(self, status: Any) -> None:  # ruff:ignore[any-type, unused-method-parameter]
         """Midea Climate update state."""
         if not self.hass:
             _LOGGER.warning(
@@ -404,7 +408,7 @@ class MideaEDTeaBarClimate(NativeTemperatureCompat, MideaEntity, ClimateEntity):
         """Stop the active cycle with the official heat-start off command."""
         self._device.set_attribute(EDAttributes.boiling, False)
 
-    def update_state(self, status: Any) -> None:  # ruff:ignore[any-type, unused-method-argument]
+    def update_state(self, status: Any) -> None:  # ruff:ignore[any-type, unused-method-parameter]
         """Schedule a Home Assistant state update."""
         if not self.hass:
             _LOGGER.warning(
@@ -1116,11 +1120,11 @@ class MideaC3Climate(MideaClimate):
             self._temperature(False)[self._zone],
         )
 
-    def turn_on(self, **kwargs: Any) -> None:  # ruff:ignore[any-type, unused-method-argument]
+    def turn_on(self, **kwargs: Any) -> None:  # ruff:ignore[any-type, unused-method-parameter]
         """Midea C3 Climate turn on."""
         self._device.set_attribute(attr=self._power_attr, value=True)
 
-    def turn_off(self, **kwargs: Any) -> None:  # ruff:ignore[any-type, unused-method-argument]
+    def turn_off(self, **kwargs: Any) -> None:  # ruff:ignore[any-type, unused-method-parameter]
         """Midea C3 Climate turn off."""
         self._device.set_attribute(attr=self._power_attr, value=False)
 
