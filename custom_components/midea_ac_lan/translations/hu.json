@@ -1399,7 +1399,7 @@
           "full": "Maximális"
         }
       },
-      "ventilation_mode": {
+      "fresh_air_ventilation_mode": {
         "name": "Szellőztetési mód",
         "state": {
           "heat_exchange": "Hőcsere",

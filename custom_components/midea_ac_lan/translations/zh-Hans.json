@@ -1415,7 +1415,7 @@
           "full": "强劲"
         }
       },
-      "ventilation_mode": {
+      "fresh_air_ventilation_mode": {
         "name": "新风模式",
         "state": {
           "heat_exchange": "热交换",

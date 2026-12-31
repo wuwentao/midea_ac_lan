@@ -1415,7 +1415,7 @@
           "full": "Maksimum"
         }
       },
-      "ventilation_mode": {
+      "fresh_air_ventilation_mode": {
         "name": "Havalandırma modu",
         "state": {
           "heat_exchange": "Isı değişimi",

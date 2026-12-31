@@ -1415,7 +1415,7 @@
           "full": "Maximální"
         }
       },
-      "ventilation_mode": {
+      "fresh_air_ventilation_mode": {
         "name": "Režim větrání",
         "state": {
           "heat_exchange": "Výměna tepla",

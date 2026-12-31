@@ -1415,7 +1415,7 @@
           "full": "最大"
         }
       },
-      "ventilation_mode": {
+      "fresh_air_ventilation_mode": {
         "name": "換気モード",
         "state": {
           "heat_exchange": "熱交換",

@@ -142,7 +142,7 @@ async def test_extended_bb_fresh_air_entities(model: str, subtype: int) -> None:
         switches=[
             "fresh_air",
             "fresh_air_mode",
-            "ventilation_mode",
+            "fresh_air_ventilation_mode",
             "fresh_air_exhaust",
             "fresh_air_exhaust_mode",
         ],
@@ -152,7 +152,7 @@ async def test_extended_bb_fresh_air_entities(model: str, subtype: int) -> None:
     await select.async_setup_entry(hass, entry, add)
     selects = {entity._entity_key: entity for entity in add.call_args.args[0]}
     speed = selects["fresh_air_mode"]
-    mode = selects["ventilation_mode"]
+    mode = selects["fresh_air_ventilation_mode"]
     assert mode.current_option == "heat_exchange"
     assert mode.options == [
         "heat_exchange",
@@ -227,18 +227,18 @@ async def test_fresh_air_uses_existing_fan(device_factory: DeviceFactory) -> Non
     "mock_device_selector",
     "switch_platform",
 )
-async def test_ventilation_mode_before_known_value(
+async def test_fresh_air_ventilation_mode_before_known_value(
     hass: HomeAssistant,
     config_entry: MockConfigEntry,
     mock_device: Mock,
 ) -> None:
     """An unmapped X11 code must not hide a supported ventilation select."""
-    mock_device.attributes["ventilation_mode"] = None
+    mock_device.attributes["fresh_air_ventilation_mode"] = None
     await setup_integration(hass, config_entry)
     flow = hass.config_entries.options
     schema = (await flow.async_init(config_entry.entry_id))["data_schema"]
-    selection = {CONF_SWITCHES: ["ventilation_mode"]}
-    assert schema(selection)[CONF_SWITCHES] == ["ventilation_mode"]
+    selection = {CONF_SWITCHES: ["fresh_air_ventilation_mode"]}
+    assert schema(selection)[CONF_SWITCHES] == ["fresh_air_ventilation_mode"]
 
 
 @pytest.mark.usefixtures(

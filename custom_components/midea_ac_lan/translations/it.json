@@ -1399,7 +1399,7 @@
           "full": "Massima"
         }
       },
-      "ventilation_mode": {
+      "fresh_air_ventilation_mode": {
         "name": "Modalità di ventilazione",
         "state": {
           "heat_exchange": "Scambio termico",

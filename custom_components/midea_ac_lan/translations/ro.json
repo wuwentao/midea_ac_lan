@@ -1415,7 +1415,7 @@
           "full": "Maximă"
         }
       },
-      "ventilation_mode": {
+      "fresh_air_ventilation_mode": {
         "name": "Mod de ventilație",
         "state": {
           "heat_exchange": "Schimb de căldură",

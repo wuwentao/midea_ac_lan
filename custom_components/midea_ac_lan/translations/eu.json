@@ -1415,7 +1415,7 @@
           "full": "Gehienekoa"
         }
       },
-      "ventilation_mode": {
+      "fresh_air_ventilation_mode": {
         "name": "Aireztapen modua",
         "state": {
           "heat_exchange": "Bero-trukea",

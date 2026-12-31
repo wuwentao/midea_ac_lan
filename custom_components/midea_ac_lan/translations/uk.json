@@ -1415,7 +1415,7 @@
           "full": "Максимальна"
         }
       },
-      "ventilation_mode": {
+      "fresh_air_ventilation_mode": {
         "name": "Режим вентиляції",
         "state": {
           "heat_exchange": "Теплообмін",

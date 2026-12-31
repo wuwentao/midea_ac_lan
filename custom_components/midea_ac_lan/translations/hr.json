@@ -1415,7 +1415,7 @@
           "full": "Maksimalna"
         }
       },
-      "ventilation_mode": {
+      "fresh_air_ventilation_mode": {
         "name": "Način ventilacije",
         "state": {
           "heat_exchange": "Izmjena topline",

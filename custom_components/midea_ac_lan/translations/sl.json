@@ -1415,7 +1415,7 @@
           "full": "Najvišja"
         }
       },
-      "ventilation_mode": {
+      "fresh_air_ventilation_mode": {
         "name": "Način prezračevanja",
         "state": {
           "heat_exchange": "Izmenjava toplote",

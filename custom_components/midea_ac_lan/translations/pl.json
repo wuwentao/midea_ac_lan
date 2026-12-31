@@ -1415,7 +1415,7 @@
           "full": "Maksymalna"
         }
       },
-      "ventilation_mode": {
+      "fresh_air_ventilation_mode": {
         "name": "Tryb wentylacji",
         "state": {
           "heat_exchange": "Wymiana ciepła",

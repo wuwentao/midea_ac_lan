@@ -1415,7 +1415,7 @@
           "full": "Full"
         }
       },
-      "ventilation_mode": {
+      "fresh_air_ventilation_mode": {
         "name": "Fresh Air Mode",
         "state": {
           "heat_exchange": "Heat exchange",
