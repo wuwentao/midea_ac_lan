@@ -1451,6 +1451,18 @@
           "full": "Maximă"
         }
       },
+      "fresh_air_ventilation_mode": {
+        "name": "Mod de ventilație",
+        "state": {
+          "heat_exchange": "Schimb de căldură",
+          "gentle_intake": "Admisie lentă",
+          "rapid_intake": "Admisie rapidă",
+          "gentle_exhaust": "Evacuare lentă",
+          "rapid_exhaust": "Evacuare rapidă",
+          "recirculation": "Recirculare",
+          "auto": "Automat"
+        }
+      },
       "fresh_air_mode": {
         "name": "Viteză aer proaspăt",
         "state": {

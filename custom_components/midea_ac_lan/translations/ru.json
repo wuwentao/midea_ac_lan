@@ -1435,6 +1435,18 @@
           "full": "Максимальная"
         }
       },
+      "fresh_air_ventilation_mode": {
+        "name": "Режим вентиляции",
+        "state": {
+          "heat_exchange": "Теплообмен",
+          "gentle_intake": "Слабый приток",
+          "rapid_intake": "Быстрый приток",
+          "gentle_exhaust": "Слабая вытяжка",
+          "rapid_exhaust": "Быстрая вытяжка",
+          "recirculation": "Рециркуляция",
+          "auto": "Автоматически"
+        }
+      },
       "fresh_air_mode": {
         "name": "Скорость свежего воздуха",
         "state": {

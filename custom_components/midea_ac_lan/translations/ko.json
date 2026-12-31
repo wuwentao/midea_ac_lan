@@ -1451,6 +1451,18 @@
           "full": "최대"
         }
       },
+      "fresh_air_ventilation_mode": {
+        "name": "환기 모드",
+        "state": {
+          "heat_exchange": "열교환",
+          "gentle_intake": "약한 급기",
+          "rapid_intake": "빠른 급기",
+          "gentle_exhaust": "약한 배기",
+          "rapid_exhaust": "빠른 배기",
+          "recirculation": "내부 순환",
+          "auto": "자동"
+        }
+      },
       "fresh_air_mode": {
         "name": "신선 공기 속도",
         "state": {

@@ -1,12 +1,17 @@
 """Verify the optional AC air controls and shared fan."""
 
 import json
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 import pytest
 from homeassistant.const import CONF_SWITCHES, STATE_OFF, STATE_ON
 from homeassistant.core import HomeAssistant
+from midealan.const import DeviceType, ProtocolVersion
+from midealan.crc8 import calculate
+from midealan.device import MideaDevice
+from midealan.devices import device_selector
 from midealan.devices.ac import DeviceAttributes as ACAttributes
+from midealan.message import MessageBase
 
 from custom_components.midea_ac_lan import fan as fan_platform
 from custom_components.midea_ac_lan import select, switch
@@ -97,6 +102,99 @@ def test_air_translations() -> None:
         assert all(label.strip() for label in fan["state"].values()), path
 
 
+def _bb_x11_status(*, power: bool, mode: int, speed: int) -> bytes:
+    """Build a BB X11 response with the frame layout from issue 602."""
+    body = bytearray.fromhex("bb 58 00 ff ff 11")
+    body.extend(bytes(80))
+    body[10] = 0x08 if power else 0
+    body[21:23] = bytes((mode, speed))
+    body.append(calculate(body))
+    body.append(MessageBase.checksum(body))
+    frame = bytearray.fromhex("aa 62 ac 00 00 00 00 00 08 03") + body
+    frame.append(MessageBase.checksum(frame[1:]))
+    return bytes(frame)
+
+
+@pytest.mark.parametrize(
+    ("model", "subtype"),
+    [("24296529", 0), ("24296529", 1), ("24296693", 1)],
+)
+async def test_extended_bb_fresh_air_entities(model: str, subtype: int) -> None:
+    """Drive the existing fan and speed select through the AC BB protocol."""
+    device = device_selector(
+        name="AC BB",
+        device_id=1,
+        device_type=DeviceType.AC,
+        ip_address="192.0.2.1",
+        port=6444,
+        token=bytes([0xAA]).hex(),
+        key=bytes([0xBB]).hex(),
+        device_protocol=ProtocolVersion.V3,
+        model=model,
+        subtype=subtype,
+        customize="",
+    )
+    assert device.device_type == DeviceType.AC
+    # X11 mode 1 can be reported while the independent power bit is clear.
+    device.process_message(_bb_x11_status(power=False, mode=1, speed=100))
+    hass, entry, add = setup_context(
+        device,
+        switches=[
+            "fresh_air",
+            "fresh_air_mode",
+            "fresh_air_ventilation_mode",
+            "fresh_air_exhaust",
+            "fresh_air_exhaust_mode",
+        ],
+    )
+    await fan_platform.async_setup_entry(hass, entry, add)
+    (fan,) = add.call_args.args[0]
+    await select.async_setup_entry(hass, entry, add)
+    selects = {entity._entity_key: entity for entity in add.call_args.args[0]}
+    speed = selects["fresh_air_mode"]
+    mode = selects["fresh_air_ventilation_mode"]
+    assert mode.current_option == "heat_exchange"
+    assert mode.options == [
+        "heat_exchange",
+        "gentle_intake",
+        "rapid_intake",
+        "gentle_exhaust",
+        "rapid_exhaust",
+        "auto",
+    ]
+    with patch.object(MideaDevice, "build_send", autospec=True) as send:
+        mode.select_option("rapid_exhaust")
+        command = send.call_args.args[1].body
+        assert command[10] == 0x80
+        assert command[21:23] == bytes((3, 100))
+    assert fan.is_on is False
+    assert speed.current_option == fan.preset_mode == "off"
+    assert speed.options == fan.preset_modes
+    assert "high" in speed.options
+
+    with patch.object(MideaDevice, "build_send", autospec=True) as send:
+        fan.turn_on()
+        command = send.call_args.args[1].body
+        assert command[10] & 0x08
+        assert command[21:23] == bytes((1, 100))
+
+    # A numeric Lua mode must never replace the HA speed preset.
+    device.process_message(_bb_x11_status(power=True, mode=6, speed=80))
+    assert fan.is_on is True
+    assert fan.percentage == 80
+    assert speed.current_option == fan.preset_mode == "high"
+    with patch.object(MideaDevice, "build_send", autospec=True) as send:
+        fan.turn_off()
+        command = send.call_args.args[1].body
+        assert command[5] == 0x20
+        assert command[10] & 0x08 == 0
+        assert command[21:23] == bytes((6, 80))
+        fan.turn_on(percentage=40)
+        assert send.call_args.args[1].body[21:23] == bytes((6, 40))
+        speed.select_option("medium")
+        assert send.call_args.args[1].body[21:23] == bytes((6, 60))
+
+
 async def test_fresh_air_uses_existing_fan(device_factory: DeviceFactory) -> None:
     """The existing fan handles fresh-air power without a duplicate switch."""
     device, _ = device_factory(
@@ -122,6 +220,25 @@ async def test_fresh_air_uses_existing_fan(device_factory: DeviceFactory) -> Non
         attr=ACAttributes.fresh_air_power,
         value=False,
     )
+
+
+@pytest.mark.usefixtures(
+    "enable_integration",
+    "mock_device_selector",
+    "switch_platform",
+)
+async def test_fresh_air_ventilation_mode_before_known_value(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    mock_device: Mock,
+) -> None:
+    """An unmapped X11 code must not hide a supported ventilation select."""
+    mock_device.attributes["fresh_air_ventilation_mode"] = None
+    await setup_integration(hass, config_entry)
+    flow = hass.config_entries.options
+    schema = (await flow.async_init(config_entry.entry_id))["data_schema"]
+    selection = {CONF_SWITCHES: ["fresh_air_ventilation_mode"]}
+    assert schema(selection)[CONF_SWITCHES] == ["fresh_air_ventilation_mode"]
 
 
 @pytest.mark.usefixtures(

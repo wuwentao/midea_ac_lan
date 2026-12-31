@@ -1451,6 +1451,18 @@
           "full": "最大"
         }
       },
+      "fresh_air_ventilation_mode": {
+        "name": "換気モード",
+        "state": {
+          "heat_exchange": "熱交換",
+          "gentle_intake": "弱給気",
+          "rapid_intake": "急速給気",
+          "gentle_exhaust": "弱排気",
+          "rapid_exhaust": "急速排気",
+          "recirculation": "室内循環",
+          "auto": "自動"
+        }
+      },
       "fresh_air_mode": {
         "name": "換気風量",
         "state": {

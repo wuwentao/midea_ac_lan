@@ -220,6 +220,7 @@ Known settings:
 | switch.{DEVICEID}\_humidify                    | switch        | Humidify                                  |
 | switch.{DEVICEID}\_purify                      | switch        | Purify                                    |
 | select.{DEVICEID}\_fresh_air_mode              | select        | Fresh Air Speed                           |
+| select.{DEVICEID}\_fresh_air_ventilation_mode  | select        | Fresh Air Mode                            |
 | select.{DEVICEID}\_fresh_air_exhaust_mode      | select        | Fresh Air Exhaust Speed                   |
 | select.{DEVICEID}\_aux_heat_mode               | select        | Aux Heat Mode                             |
 | switch.{DEVICEID}\_anion                       | switch        | Anion (Ionizer, Air Magic)                |
@@ -331,15 +332,16 @@ Set the attribute of appliance. Service data:
 For the new air controls, use the following service keys and values.
 The integration maps `humidify_switch` to the device attribute `humidify`.
 
-| `attribute`                 | `value`                                                                 |
-| --------------------------- | ----------------------------------------------------------------------- |
-| `humidify_switch`, `purify` | `true` or `false`                                                       |
-| `auxiliary_fan_mode`        | `low`, `medium`, `high` or `full` (turn on at least one function first) |
-| `cool_hot_sense`            | `true`, `false`                                                         |
-| `nobody_energy_save`        | `true`, `false`                                                         |
-| `wind_straight`             | `true`, `false`                                                         |
-| `wind_avoid`                | `true`, `false`                                                         |
-| `dry_mode`                  | `dry`, `dryconstant` (constant temp/humidity), `dryauto` (Auto Dry)     |
+| `attribute`                  | `value`                                                                                                                                             |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `humidify_switch`, `purify`  | `true` or `false`                                                                                                                                   |
+| `auxiliary_fan_mode`         | `low`, `medium`, `high` or `full` (turn on at least one function first)                                                                             |
+| `fresh_air_ventilation_mode` | `heat_exchange`, `gentle_intake`, `rapid_intake`, `gentle_exhaust`, `rapid_exhaust`, `auto`, or `recirculation` (only when supported by the device) |
+| `cool_hot_sense`             | `true`, `false`                                                                                                                                     |
+| `nobody_energy_save`         | `true`, `false`                                                                                                                                     |
+| `wind_straight`              | `true`, `false`                                                                                                                                     |
+| `wind_avoid`                 | `true`, `false`                                                                                                                                     |
+| `dry_mode`                   | `dry`, `dryconstant` (constant temp/humidity), `dryauto` (Auto Dry)                                                                                 |
 
 Example
 

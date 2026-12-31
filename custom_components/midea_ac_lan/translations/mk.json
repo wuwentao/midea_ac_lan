@@ -1451,6 +1451,18 @@
           "full": "Максимална"
         }
       },
+      "fresh_air_ventilation_mode": {
+        "name": "Режим на вентилација",
+        "state": {
+          "heat_exchange": "Размена на топлина",
+          "gentle_intake": "Слаб довод",
+          "rapid_intake": "Брз довод",
+          "gentle_exhaust": "Слаб одвод",
+          "rapid_exhaust": "Брз одвод",
+          "recirculation": "Рециркулација",
+          "auto": "Автоматски"
+        }
+      },
       "fresh_air_mode": {
         "name": "Брзина на свеж воздух",
         "state": {

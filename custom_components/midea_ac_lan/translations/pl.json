@@ -1451,6 +1451,18 @@
           "full": "Maksymalna"
         }
       },
+      "fresh_air_ventilation_mode": {
+        "name": "Tryb wentylacji",
+        "state": {
+          "heat_exchange": "Wymiana ciepła",
+          "gentle_intake": "Łagodny nawiew",
+          "rapid_intake": "Szybki nawiew",
+          "gentle_exhaust": "Łagodny wywiew",
+          "rapid_exhaust": "Szybki wywiew",
+          "recirculation": "Recyrkulacja",
+          "auto": "Automatyczny"
+        }
+      },
       "fresh_air_mode": {
         "name": "Prędkość świeżego powietrza",
         "state": {

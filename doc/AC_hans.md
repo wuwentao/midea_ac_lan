@@ -201,6 +201,7 @@
 | switch.{DEVICEID}\_humidify                    | switch        | Humidify                                  | 加湿                         |
 | switch.{DEVICEID}\_purify                      | switch        | Purify                                    | 净化                         |
 | select.{DEVICEID}\_fresh_air_mode              | select        | Fresh Air Speed                           | 新风风速                     |
+| select.{DEVICEID}\_fresh_air_ventilation_mode  | select        | Fresh Air Mode                            | 新风模式                     |
 | select.{DEVICEID}\_fresh_air_exhaust_mode      | select        | Fresh Air Exhaust Speed                   | 排风风速                     |
 | select.{DEVICEID}\_aux_heat_mode               | select        | Aux Heat Mode                             | 电辅热模式                   |
 | switch.{DEVICEID}\_anion                       | switch        | Anion (Ionizer, Air Magic)                | 负离子（Air Magic）          |
@@ -295,15 +296,16 @@
 
 新增空气调节功能的服务参数如下。集成会将 `humidify_switch` 映射到设备属性 `humidify`。
 
-| `attribute`                 | `value`                                                   |
-| --------------------------- | --------------------------------------------------------- |
-| `humidify_switch`、`purify` | `true` 或 `false`                                         |
-| `auxiliary_fan_mode`        | `low`、`medium`、`high` 或 `full`（需先开启至少一个功能） |
-| `cool_hot_sense`            | `true`、`false`                                           |
-| `nobody_energy_save`        | `true`、`false`                                           |
-| `wind_straight`             | `true`、`false`                                           |
-| `wind_avoid`                | `true`、`false`                                           |
-| `dry_mode`                  | `dry`、`dryconstant`（恒温恒湿）、`dryauto`（自动抽湿）   |
+| `attribute`                  | `value`                                                                                                                                                                                                           |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `humidify_switch`、`purify`  | `true` 或 `false`                                                                                                                                                                                                 |
+| `auxiliary_fan_mode`         | `low`、`medium`、`high` 或 `full`（需先开启至少一个功能）                                                                                                                                                         |
+| `fresh_air_ventilation_mode` | `heat_exchange`（热交换）、`gentle_intake`（舒缓进风）、`rapid_intake`（快速进风）、`gentle_exhaust`（舒缓排风）、`rapid_exhaust`（快速排风）、`auto`（自动）或 `recirculation`（内循环，仅支持该功能的设备可选） |
+| `cool_hot_sense`             | `true`、`false`                                                                                                                                                                                                   |
+| `nobody_energy_save`         | `true`、`false`                                                                                                                                                                                                   |
+| `wind_straight`              | `true`、`false`                                                                                                                                                                                                   |
+| `wind_avoid`                 | `true`、`false`                                                                                                                                                                                                   |
+| `dry_mode`                   | `dry`、`dryconstant`（恒温恒湿）、`dryauto`（自动抽湿）                                                                                                                                                           |
 
 示例
 
