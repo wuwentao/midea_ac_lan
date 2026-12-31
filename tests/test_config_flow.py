@@ -2282,13 +2282,19 @@ async def test_explicit_v3_cloud_only(server: str) -> None:
     flow.hass.async_add_executor_job.return_value = appliance
     sender = AsyncMock(side_effect=[None, b"reply"])
     selection = {CONF_DEVICE: DEVICE_ID, CONF_CLOUD_CONTROL: True}
-    with patch.object(config_flow, "account_cloud_sender", return_value=sender):
+    with patch.object(
+        config_flow,
+        "account_cloud_sender",
+        return_value=sender,
+    ) as factory:
         result = await flow.async_step_auto(selection)
         assert result["errors"] == {"base": "cloud_query_failed"}
         assert (
             result["data_schema"]({CONF_DEVICE: DEVICE_ID})[CONF_CLOUD_CONTROL] is False
         )
         result = await flow.async_step_auto(selection)
+    expected = call(flow.hass, DEVICE_ID, "user", "password", server)
+    assert factory.call_args_list == [expected, expected]
     assert result["data"][CONF_CLOUD_CONTROL] is True
     assert result["data"][CONF_CLOUD_NAME] == server
     assert result["data"][CONF_TOKEN] == result["data"][CONF_KEY] == ""
@@ -2379,17 +2385,39 @@ async def test_cloud_only_real_device_probe(
         ) + bytes(27)
         reply = bytes(frame) + bytes([MessageBase.checksum(frame)])
     sender = AsyncMock(return_value=reply)
-    with patch.object(config_flow, "account_cloud_sender", return_value=sender):
+    with patch.object(
+        config_flow,
+        "account_cloud_sender",
+        return_value=sender,
+    ) as factory:
         result = await flow.async_step_auto(
             {CONF_DEVICE: DEVICE_ID, CONF_CLOUD_CONTROL: True},
         )
     assert result["data"][CONF_CLOUD_CONTROL] is True
+    factory.assert_called_once_with(flow.hass, DEVICE_ID, "u", "p", server)
     assert result["data"][CONF_SUBTYPE] == subtype
     sender.assert_awaited_once()
     assert sender.await_args is not None
     assert sender.await_args.args[0].startswith(
         b"\x55\xaa" if kind == 0xDB else b"\xaa",
     )
+
+
+async def test_cloud_only_rejects_short_c1_reply() -> None:
+    """A C1 decoder can derive an off status without decoding a single field."""
+    flow = make_flow()
+    device = discovered_device(protocol=ProtocolVersion.V3, device_type=DeviceType.C1)
+    flow.found_device = {**device, CONF_DEVICE_ID: DEVICE_ID, CONF_MODEL: "2760002B"}
+    flow.available_device = {DEVICE_ID: "Device"}
+    flow.hass.async_add_executor_job.side_effect = lambda fn, *args: fn(*args)
+    login = {CONF_ACCOUNT: "u", CONF_PASSWORD: "p", CONF_SERVER: "SmartHome"}
+    frame = bytes(
+        [0xAA, 13, DeviceType.C1, 0, 0, 0, 0, 0, 3, MessageType.query, 1, 0, 5],
+    )
+    sender = AsyncMock(return_value=frame + bytes([MessageBase.checksum(frame)]))
+    with patch.object(config_flow, "account_cloud_sender", return_value=sender):
+        result = await flow._add_cloud_only(device, login)
+    assert result["errors"] == {"base": "cloud_query_failed"}
 
 
 async def test_unavailable_cloud_transport_does_not_offer_opt_in() -> None:

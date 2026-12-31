@@ -148,6 +148,20 @@ _ACCOUNT_VISIBLE_CHARS = 3
 _ACCOUNT_BOUND_CLOUDS = ("SmartHome", "美的美居")
 
 
+def _has_cloud_status(device_type: int, decoded: dict[str, Any]) -> bool:
+    """Check that the cloud reply provided appliance data.
+
+    Returns
+    -------
+    Whether the reply contains decoded status fields.
+
+    """
+    # C1 derives status even on short frames. A full status includes power, even off.
+    if device_type == DeviceType.C1:
+        return "power" in decoded
+    return bool(decoded)
+
+
 def _mask_account(account: str | None) -> str:
     """Mask an account for logging while keeping it recognizable.
 
@@ -1346,7 +1360,10 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                 return await self.async_step_auto(error="config_incorrect")
             for query in appliance.build_query():
                 reply = await sender(bytes(query.serialize()))
-                if reply and appliance.process_message(reply):
+                if reply and _has_cloud_status(
+                    data[CONF_TYPE],
+                    appliance.process_message(reply),
+                ):
                     return self.async_create_entry(title=name, data=data)
         except TimeoutError:
             return await self.async_step_auto(error="cloud_query_timeout")
