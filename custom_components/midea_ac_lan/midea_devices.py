@@ -4414,9 +4414,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "device_class": SensorDeviceClass.CO2,
                 "unit": CONCENTRATION_PARTS_PER_MILLION,
                 "state_class": SensorStateClass.MEASUREMENT,
-                "required_attribute": ACAttributes.indoor_co2,
-                "add_on_report": True,
-                "default": True,
+                "available_value_attribute": ACAttributes.indoor_co2,
             },
             ACAttributes.indoor_pm25: {
                 "type": Platform.SENSOR,
@@ -4425,9 +4423,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "device_class": SensorDeviceClass.PM25,
                 "unit": CONCENTRATION_MICROGRAMS_PER_CUBIC_METER,
                 "state_class": SensorStateClass.MEASUREMENT,
-                "required_attribute": ACAttributes.indoor_pm25,
-                "add_on_report": True,
-                "default": True,
+                "available_value_attribute": ACAttributes.indoor_pm25,
             },
             ACAttributes.indoor_tvoc: {
                 "type": Platform.SENSOR,
@@ -4435,9 +4431,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "name": "TVOC Index",
                 "icon": "mdi:molecule",
                 "state_class": SensorStateClass.MEASUREMENT,
-                "required_attribute": ACAttributes.indoor_tvoc,
-                "add_on_report": True,
-                "default": True,
+                "available_value_attribute": ACAttributes.indoor_tvoc,
             },
             ACAttributes.indoor_humidity: {
                 "type": Platform.SENSOR,
