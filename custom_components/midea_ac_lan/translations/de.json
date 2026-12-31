@@ -1451,6 +1451,7 @@
         "name": "Frischluftgeschwindigkeit",
         "state": {
           "off": "Aus",
+          "silent": "Leise",
           "low": "Niedrig",
           "medium": "Mittel",
           "high": "Hoch",

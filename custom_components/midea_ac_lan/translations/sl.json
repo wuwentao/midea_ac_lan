@@ -1467,6 +1467,7 @@
         "name": "Hitrost svežega zraka",
         "state": {
           "off": "Izklopljeno",
+          "silent": "Tiho",
           "low": "Nizka",
           "medium": "Srednja",
           "high": "Visoka",

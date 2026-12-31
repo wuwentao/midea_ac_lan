@@ -1451,6 +1451,7 @@
         "name": "Frisslevegő sebessége",
         "state": {
           "off": "Ki",
+          "silent": "Csendes",
           "low": "Alacsony",
           "medium": "Közepes",
           "high": "Magas",

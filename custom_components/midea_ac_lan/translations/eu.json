@@ -1467,6 +1467,7 @@
         "name": "Aire freskoaren abiadura",
         "state": {
           "off": "Itzalita",
+          "silent": "Isila",
           "low": "Baxua",
           "medium": "Ertaina",
           "high": "Altua",

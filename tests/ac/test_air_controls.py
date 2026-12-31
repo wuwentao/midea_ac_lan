@@ -96,6 +96,8 @@ def test_air_translations() -> None:
         entities = json.loads(path.read_text(encoding="utf-8"))["entity"]
         for attr in SWITCHES.values():
             assert entities["switch"][attr]["name"].strip(), path
+        presets = entities["select"]["fresh_air_mode"]["state"]
+        assert presets["silent"].strip(), path
         fan = entities["select"][SPEED]
         assert fan["name"].strip(), path
         assert fan["state"].keys() == set(OPTIONS), path
@@ -177,6 +179,14 @@ async def test_extended_bb_fresh_air_entities(model: str, subtype: int) -> None:
         command = send.call_args.args[1].body
         assert command[10] & 0x08
         assert command[21:23] == bytes((1, 100))
+
+    for raw, percentage in ((0, None), (20, 20), (100, 100), (101, 100), (103, 100)):
+        device.process_message(_bb_x11_status(power=True, mode=1, speed=raw))
+        assert fan.percentage == percentage
+        assert fan.fan_speed == raw
+    with patch.object(MideaDevice, "build_send", autospec=True) as send:
+        fan.turn_off()
+        assert send.call_args.args[1].body[22] == 103
 
     # A numeric Lua mode must never replace the HA speed preset.
     device.process_message(_bb_x11_status(power=True, mode=6, speed=80))

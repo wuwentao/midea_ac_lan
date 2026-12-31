@@ -1467,6 +1467,7 @@
         "name": "Brzina svježeg zraka",
         "state": {
           "off": "Isključeno",
+          "silent": "Tiho",
           "low": "Niska",
           "medium": "Srednja",
           "high": "Visoka",

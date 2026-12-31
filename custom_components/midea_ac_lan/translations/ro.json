@@ -1467,6 +1467,7 @@
         "name": "Viteză aer proaspăt",
         "state": {
           "off": "Oprit",
+          "silent": "Silențios",
           "low": "Scăzută",
           "medium": "Medie",
           "high": "Ridicată",

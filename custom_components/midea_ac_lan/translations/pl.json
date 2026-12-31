@@ -1467,6 +1467,7 @@
         "name": "Prędkość świeżego powietrza",
         "state": {
           "off": "Wył.",
+          "silent": "Cichy",
           "low": "Niska",
           "medium": "Średnia",
           "high": "Wysoka",

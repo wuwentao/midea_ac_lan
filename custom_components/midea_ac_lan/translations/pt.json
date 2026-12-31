@@ -1467,6 +1467,7 @@
         "name": "Velocidade do ar fresco",
         "state": {
           "off": "Desligado",
+          "silent": "Silencioso",
           "low": "Baixa",
           "medium": "Média",
           "high": "Alta",

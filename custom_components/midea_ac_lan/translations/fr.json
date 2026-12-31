@@ -1451,6 +1451,7 @@
         "name": "Vitesse d'air frais",
         "state": {
           "off": "Arrêt",
+          "silent": "Silencieux",
           "low": "Faible",
           "medium": "Moyenne",
           "high": "Élevée",
