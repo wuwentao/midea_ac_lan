@@ -163,6 +163,9 @@
 | EntityID                                       | 类型          | 名称                                      | 描述                         |
 | ---------------------------------------------- | ------------- | ----------------------------------------- | ---------------------------- |
 | sensor.{DEVICEID}\_full_dust                   | binary_sensor | Full of Dust                              | 尘满                         |
+| sensor.{DEVICEID}\_indoor_co2                  | sensor        | CO₂                                       | CO₂（BB 中央空调和分体机）   |
+| sensor.{DEVICEID}\_indoor_pm25                 | sensor        | PM2.5                                     | PM2.5（BB 中央空调和分体机） |
+| sensor.{DEVICEID}\_indoor_tvoc                 | sensor        | TVOC                                      | TVOC（BB 中央空调和分体机）  |
 | sensor.{DEVICEID}\_indoor_humidity             | sensor        | Indoor humidity                           | 湿度                         |
 | binary_sensor.{DEVICEID}\_humidify             | binary_sensor | Humidify                                  | 加湿                         |
 | sensor.{DEVICEID}\_target_humidity             | sensor        | Target Humidity                           | 目标湿度                     |
