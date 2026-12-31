@@ -1304,6 +1304,15 @@
           "reverse": "Inversa"
         }
       },
+      "breeze_mode": {
+        "name": "Mode de brisa",
+        "state": {
+          "off": "Apagat",
+          "breeze_away": "Brisa indirecta",
+          "breeze_mild": "Brisa suau",
+          "breezeless": "Sense corrents d'aire"
+        }
+      },
       "aux_heat_mode": {
         "name": "Mode de calefacció auxiliar",
         "state": {

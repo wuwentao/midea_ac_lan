@@ -219,9 +219,10 @@ Known settings:
 | select.{DEVICEID}\_fresh_air_mode              | select        | Fresh Air Speed                           |
 | select.{DEVICEID}\_fresh_air_exhaust_mode      | select        | Fresh Air Exhaust Speed                   |
 | select.{DEVICEID}\_aux_heat_mode               | select        | Aux Heat Mode                             |
-| switch.{DEVICEID}\_anion                       | switch        | Anion (Ionizer)                           |
+| switch.{DEVICEID}\_anion                       | switch        | Anion (Ionizer, Air Magic)                |
 | switch.{DEVICEID}\_aux_heating                 | switch        | Aux Heating                               |
 | switch.{DEVICEID}\_boost_mode                  | switch        | Boost Mode                                |
+| select.{DEVICEID}\_breeze_mode                 | select        | Breeze Mode                               |
 | switch.{DEVICEID}\_breezeless                  | switch        | Breezeless                                |
 | switch.{DEVICEID}\_comfort_mode                | switch        | Comfort Mode                              |
 | switch.{DEVICEID}\_degerming                   | switch        | Degerming                                 |
@@ -307,11 +308,11 @@ Some Midea appliance be named "Fresh Air Appliance", the protocol that actually 
 
 Set the attribute of appliance. Service data:
 
-| Name      | Description                                                                                                                                                                                                                                                                                                                          |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| device_id | The Appliance code (Device ID) of appliance                                                                                                                                                                                                                                                                                          |
-| attribute | "aux_heating"<br/>"aux_heat_mode"<br/>"breezeless"<br/>"comfort_mode"<br/>"cool_power_saving"<br/>"dry"<br/>"eco_mode"<br/>"follow_me"<br/>"indirect_wind"<br/>"natural_wind"<br/>"prompt_tone"<br/>"power"<br/>"screen_display"<br/>"screen_display_2"<br/>"smart_eye"<br/>"swing_horizontal"<br/>"swing_vertical"<br/>"turbo_mode" |
-| value     | true or false for switches including "cool_power_saving". For "aux_heat_mode" one of "off" / "aux_heat" / "aux_only"                                                                                                                                                                                                                 |
+| Name      | Description                                                                                                                                                                                                                                                                                                                                                        |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| device_id | The Appliance code (Device ID) of appliance                                                                                                                                                                                                                                                                                                                        |
+| attribute | "anion"<br/>"aux_heating"<br/>"aux_heat_mode"<br/>"breeze_mode"<br/>"breezeless"<br/>"comfort_mode"<br/>"cool_power_saving"<br/>"dry"<br/>"eco_mode"<br/>"follow_me"<br/>"indirect_wind"<br/>"natural_wind"<br/>"prompt_tone"<br/>"power"<br/>"screen_display"<br/>"screen_display_2"<br/>"smart_eye"<br/>"swing_horizontal"<br/>"swing_vertical"<br/>"turbo_mode" |
+| value     | true or false for switches including "cool_power_saving". For "aux_heat_mode" one of "off" / "aux_heat" / "aux_only"<br/>"breeze_mode" — "off" / "breeze_away" / "breeze_mild" / "breezeless"                                                                                                                                                                      |
 
 | Name      | Description                                 |
 | --------- | ------------------------------------------- |

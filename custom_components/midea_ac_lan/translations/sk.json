@@ -1288,6 +1288,15 @@
           "reverse": "Obrátený"
         }
       },
+      "breeze_mode": {
+        "name": "Režim prúdenia vzduchu",
+        "state": {
+          "off": "Vypnuté",
+          "breeze_away": "Nepriame prúdenie",
+          "breeze_mild": "Jemné prúdenie",
+          "breezeless": "Breezeless"
+        }
+      },
       "aux_heat_mode": {
         "name": "Režim prídavného ohrevu",
         "state": {
