@@ -102,7 +102,7 @@ def test_air_translations() -> None:
         assert all(label.strip() for label in fan["state"].values()), path
 
 
-def _mqxf_status(*, power: bool, mode: int, speed: int) -> bytes:
+def _bb_x11_status(*, power: bool, mode: int, speed: int) -> bytes:
     """Build a BB X11 response with the frame layout from issue 602."""
     body = bytearray.fromhex("bb 58 00 ff ff 11")
     body.extend(bytes(80))
@@ -123,14 +123,14 @@ def _mqxf_status(*, power: bool, mode: int, speed: int) -> bytes:
         ("24296693", 1, DeviceType.CE),
     ],
 )
-async def test_mqxf_fresh_air_entities(
+async def test_extended_bb_fresh_air_entities(
     model: str,
     subtype: int,
     device_type: DeviceType,
 ) -> None:
-    """Drive the existing fan and speed select through a real MQXF device."""
+    """Drive the existing fan and speed select through the AC BB protocol."""
     device = device_selector(
-        name="MQXF",
+        name="AC BB",
         device_id=1,
         device_type=device_type,
         ip_address="192.0.2.1",
@@ -144,7 +144,7 @@ async def test_mqxf_fresh_air_entities(
     )
     assert device.device_type == DeviceType.AC
     # X11 mode 1 can be reported while the independent power bit is clear.
-    device.process_message(_mqxf_status(power=False, mode=1, speed=100))
+    device.process_message(_bb_x11_status(power=False, mode=1, speed=100))
     hass, entry, add = setup_context(
         device,
         switches=[
@@ -174,7 +174,7 @@ async def test_mqxf_fresh_air_entities(
         assert command[21:23] == bytes((1, 100))
 
     # A numeric Lua mode must never replace the HA speed preset.
-    device.process_message(_mqxf_status(power=True, mode=6, speed=80))
+    device.process_message(_bb_x11_status(power=True, mode=6, speed=80))
     assert fan.is_on is True
     assert fan.percentage == 80
     assert speed.current_option == fan.preset_mode == "high"
