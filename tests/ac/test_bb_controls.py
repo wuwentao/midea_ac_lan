@@ -11,6 +11,7 @@ from homeassistant.const import (
     CONF_TYPE,
 )
 
+from custom_components.midea_ac_lan import select, switch
 from custom_components.midea_ac_lan.config_flow import MideaLanOptionsFlowHandler
 from custom_components.midea_ac_lan.const import (
     CONF_MODEL,
@@ -21,7 +22,7 @@ from custom_components.midea_ac_lan.const import (
 )
 from custom_components.midea_ac_lan.midea_devices import MIDEA_DEVICES
 from custom_components.midea_ac_lan.select import MideaSelect
-from tests.helpers import DeviceFactory, InstallConfig
+from tests.helpers import DeviceFactory, InstallConfig, setup_context
 from tests.test_climate import make_ac
 
 
@@ -83,7 +84,9 @@ async def test_bb_humidity_options_before_dry(
     present: bool,
 ) -> None:
     """Offer the humidity selector outside Dry only on supporting devices."""
-    device, _ = device_factory(attributes={"mode": 1})
+    device, _ = device_factory(
+        attributes={"mode": 1, "cool_hot_sense": False if present else None},
+    )
     device.dry_modes = ["dry", "dryauto"] if present else []
     entry = SimpleNamespace(
         data={
@@ -100,3 +103,32 @@ async def test_bb_humidity_options_before_dry(
     result = await handler.async_step_init()
     switches = result["data_schema"].schema[CONF_SWITCHES]
     assert ("dry_mode" in switches.options) is present
+
+    assert ("cool_hot_sense" in switches.options) is present
+
+
+async def test_selected_bb_controls_after_reload(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Keep saved controls unavailable until the first BB status arrives."""
+    entities = MIDEA_DEVICES[0xAC]["entities"]
+    assert isinstance(entities, dict)
+    keys = ["cool_hot_sense", "nobody_energy_save", "wind_straight", "wind_avoid"]
+    install_config({key: entities[key] for key in [*keys, "dry_mode"]})
+    device, values = device_factory()
+    device.dry_modes = []
+    hass, entry, add = setup_context(device, switches=[*keys, "dry_mode"])
+    await switch.async_setup_entry(hass, entry, add)
+    switches = add.call_args.args[0]
+    assert [item._entity_key for item in switches] == keys
+    await select.async_setup_entry(hass, entry, add)
+    (humidity,) = add.call_args.args[0]
+    assert not humidity.available
+    assert not any(item.available for item in switches)
+    values.update(dict.fromkeys(keys, False))
+    values["mode"] = 6
+    device.dry_modes = ["dry", "dryconstant"]
+    assert all(item.available for item in switches)
+    assert humidity.available
+    assert humidity.current_option == "dryconstant"

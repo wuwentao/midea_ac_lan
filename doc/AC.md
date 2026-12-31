@@ -327,7 +327,7 @@ Compatible BB controls
 | attribute                                                             | value                           |
 | --------------------------------------------------------------------- | ------------------------------- |
 | `cool_hot_sense`, `nobody_energy_save`, `wind_straight`, `wind_avoid` | `true`, `false`                 |
-| `mode`                                                                | `dry`, `dryconstant`, `dryauto` |
+| `dry_mode`                                                            | `dry`, `dryconstant`, `dryauto` |
 
 | Name      | Description                                 |
 | --------- | ------------------------------------------- |

@@ -132,7 +132,10 @@ class MideaSelect(MideaEntity, SelectEntity):
             return False
         # A previous cycle can still report values while the SDK waits for
         # program confirmation and withholds dependent laundry options.
-        if self._options_method == "get_parameter_options" and not self.options:
+        if (
+            self._options_method == "get_parameter_options"
+            or self._config.get("require_options")
+        ) and not self.options:
             return False
         power_attribute = self._config.get("available_power_attribute")
         return not power_attribute or bool(self._device.get_attribute(power_attribute))
