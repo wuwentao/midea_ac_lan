@@ -218,6 +218,8 @@ Known settings:
 | fan.{DEVICEID}\_fresh_air_exhaust              | fan           | Fresh Air Exhaust                         |
 | select.{DEVICEID}\_auxiliary_fan_mode          | select        | Auxiliary Fan Speed                       |
 | switch.{DEVICEID}\_humidify                    | switch        | Humidify                                  |
+| switch.{DEVICEID}\_fresh_air_link              | switch        | Fresh Air Link                            |
+| switch.{DEVICEID}\_fresh_air_remove_odor       | switch        | Fresh Air Sterilization                   |
 | switch.{DEVICEID}\_purify                      | switch        | Purify                                    |
 | select.{DEVICEID}\_fresh_air_mode              | select        | Fresh Air Speed                           |
 | select.{DEVICEID}\_fresh_air_ventilation_mode  | select        | Fresh Air Mode                            |
@@ -342,6 +344,8 @@ The integration maps `humidify_switch` to the device attribute `humidify`.
 | `wind_straight`              | `true`, `false`                                                                                                                                                                                                               |
 | `wind_avoid`                 | `true`, `false`                                                                                                                                                                                                               |
 | `dry_mode`                   | `dry`, `dryconstant` (constant temp/humidity), `dryauto` (Auto Dry)                                                                                                                                                           |
+| `fresh_air_link`             | `true`, `false` (requires fresh air on, both actions select Auto)                                                                                                                                                             |
+| `fresh_air_remove_odor`      | `true`, `false` (requires fresh air on and sterilization support)                                                                                                                                                             |
 
 Example
 

@@ -4988,6 +4988,12 @@
       "anion": {
         "name": "Anion"
       },
+      "fresh_air_link": {
+        "name": "Powiązanie wentylacji"
+      },
+      "fresh_air_remove_odor": {
+        "name": "Sterylizacja świeżego powietrza"
+      },
       "purify": {
         "name": "Oczyszczanie"
       },

@@ -4988,6 +4988,12 @@
       "anion": {
         "name": "負離子"
       },
+      "fresh_air_link": {
+        "name": "新風聯動"
+      },
+      "fresh_air_remove_odor": {
+        "name": "新風除菌"
+      },
       "purify": {
         "name": "淨化"
       },

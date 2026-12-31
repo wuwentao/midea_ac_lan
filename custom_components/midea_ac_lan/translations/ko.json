@@ -4988,6 +4988,12 @@
       "anion": {
         "name": "음이온"
       },
+      "fresh_air_link": {
+        "name": "환기 연동"
+      },
+      "fresh_air_remove_odor": {
+        "name": "외기 살균"
+      },
       "purify": {
         "name": "공기 청정"
       },

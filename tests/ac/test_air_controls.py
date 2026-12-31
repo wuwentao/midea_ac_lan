@@ -90,11 +90,42 @@ async def test_air_controls(
     device.set_attribute.assert_called_with(SPEED, "full")
 
 
+@pytest.mark.parametrize("key", ["fresh_air_link", "fresh_air_remove_odor"])
+async def test_optional_fresh_air_switches(
+    device_factory: DeviceFactory,
+    key: str,
+) -> None:
+    """Only registered controls can be selected and both require fresh air on."""
+    device, values = device_factory(
+        device_type=0xAC,
+        attributes={key: False, ACAttributes.fresh_air_power: False},
+    )
+    hass, entry, add = setup_context(
+        device,
+        switches=["fresh_air_link", "fresh_air_remove_odor"],
+    )
+    await switch.async_setup_entry(hass, entry, add)
+    (control,) = add.call_args.args[0]
+    assert control._entity_key == key
+    assert not control.available
+    values[ACAttributes.fresh_air_power] = True
+    assert control.available
+    assert control.is_on is False
+    control.turn_on()
+    device.set_attribute.assert_called_once_with(attr=key, value=True)
+    values[key] = True
+    assert control.is_on
+    control.turn_off()
+    device.set_attribute.assert_called_with(attr=key, value=False)
+    values[key] = None
+    assert not control.available
+
+
 def test_air_translations() -> None:
     """Every locale names the switches and all selectable fan speeds."""
     for path in (INTEGRATION_ROOT / "translations").glob("*.json"):
         entities = json.loads(path.read_text(encoding="utf-8"))["entity"]
-        for attr in SWITCHES.values():
+        for attr in (*SWITCHES.values(), "fresh_air_link", "fresh_air_remove_odor"):
             assert entities["switch"][attr]["name"].strip(), path
         presets = entities["select"]["fresh_air_mode"]["state"]
         assert presets["silent"].strip(), path

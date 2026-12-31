@@ -4954,6 +4954,12 @@
       "anion": {
         "name": "Anion"
       },
+      "fresh_air_link": {
+        "name": "Szellőztetés összekapcsolása"
+      },
+      "fresh_air_remove_odor": {
+        "name": "Friss levegő sterilizálása"
+      },
       "purify": {
         "name": "Légtisztítás"
       },

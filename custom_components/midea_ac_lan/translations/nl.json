@@ -4988,6 +4988,12 @@
       "anion": {
         "name": "Anionen"
       },
+      "fresh_air_link": {
+        "name": "Ventilatiekoppeling"
+      },
+      "fresh_air_remove_odor": {
+        "name": "Sterilisatie van verse lucht"
+      },
       "purify": {
         "name": "Luchtzuivering"
       },
