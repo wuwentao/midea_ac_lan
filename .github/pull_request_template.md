@@ -4,7 +4,8 @@ editing an issue or PR. Preserve the full template, including its instructions,
 formatting, field order and checklists. For inapplicable items, keep the original
 text and explain why in a separate N/A note. Leave those boxes unchecked.
 
-Use type(scope): summary for the PR title. Individual commit scopes are optional.
+PR titles must include a scope using type(scope): summary.
+We recommend including a scope in commit messages.
 For breaking changes use type(scope)!: summary. Use the lowercase device package
 for one appliance type, e.g. feat(ac): expose indoor CO₂. For shared work use the
 component, e.g. fix(cloud): handle login timeouts. List affected device types and

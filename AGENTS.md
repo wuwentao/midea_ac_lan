@@ -106,8 +106,8 @@ Keep `uv.lock` on the canonical PyPI index (`files.pythonhosted.org`). If a pack
   `docs(contributing): clarify PR titles`) and list affected types in the PR body.
   Use the scoped PR title as the squash subject so git-cliff can show the scope
   in the changelog and release notes.
-- **Commits** must follow Conventional Commits. The scope is optional on
-  individual commits. Do not rewrite commit history just to add a scope.
+- **Commits** must follow Conventional Commits. We recommend including
+  a scope in commit messages.
 - **Do not commit directly to `main`** — blocked by a pre-commit hook; branch and open a PR.
 - **Releasing** bumps `version` in `manifest.json`, which must be valid semver **without a `v` prefix** (HACS 2.0+ rejects `v`-prefixed); enforced by `.github/workflows/release.yml`.
 - **Adding a new device type**: add a `0xXX` entry to `MIDEA_DEVICES` in `midea_devices.py`, add a `doc/<TYPE>.md` (+ `_hans` Chinese variant) and a row in `README.md`'s supported-appliances table. Add UI strings keyed by `translation_key` to every locale in `custom_components/midea_ac_lan/translations/`. For paired unreleased library work, follow the dependency handoff policy below so the feature and CI can be verified without waiting for a `midea-lan` release. The full step-by-step walkthrough is in [`doc/adding-a-new-device.md`](doc/adding-a-new-device.md) (and its `.zh-Hans.md` translation), which uses `0xD9` ([PR #1086](https://github.com/wuwentao/midea_ac_lan/pull/1086)) as its running example and `0x9B` ([PR #1096](https://github.com/wuwentao/midea_ac_lan/pull/1096)) as a second, larger example (61 entities) covering the duplicate-translation-key hazard (`check-json` fails on a duplicate key within a platform section — reuse a shared key or namespace yours, e.g. `x9b_fire_power`), distinct `translation_key`s for a coexisting read sensor + write control, and the bool-not-string requirement for switch/binary_sensor/lock states.
