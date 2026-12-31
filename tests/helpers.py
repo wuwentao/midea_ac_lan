@@ -9,6 +9,7 @@ from unittest.mock import Mock
 
 import pytest
 from homeassistant.const import CONF_DEVICE_ID
+from midealan.device import MideaDevice
 
 from custom_components.midea_ac_lan.const import DEVICES, DOMAIN
 from custom_components.midea_ac_lan.midea_devices import MIDEA_DEVICES
@@ -102,7 +103,7 @@ def install_config(monkeypatch: pytest.MonkeyPatch) -> InstallConfig:
 
 
 def setup_context(
-    device: Mock,
+    device: Mock | MideaDevice,
     *,
     sensors: list[str] | None = None,
     switches: list[str] | None = None,
