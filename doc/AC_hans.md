@@ -287,10 +287,11 @@
 
 新增空气调节功能的服务参数如下。集成会将 `humidify_switch` 映射到设备属性 `humidify`。
 
-| `attribute`                 | `value`                                                   |
-| --------------------------- | --------------------------------------------------------- |
-| `humidify_switch`、`purify` | `true` 或 `false`                                         |
-| `auxiliary_fan_mode`        | `low`、`medium`、`high` 或 `full`（需先开启至少一个功能） |
+| `attribute`                 | `value`                                                                                                                                                                                                           |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `humidify_switch`、`purify` | `true` 或 `false`                                                                                                                                                                                                 |
+| `auxiliary_fan_mode`        | `low`、`medium`、`high` 或 `full`（需先开启至少一个功能）                                                                                                                                                         |
+| `ventilation_mode`          | `heat_exchange`（热交换）、`gentle_intake`（舒缓进风）、`rapid_intake`（快速进风）、`gentle_exhaust`（舒缓排风）、`rapid_exhaust`（快速排风）、`auto`（自动）或 `recirculation`（内循环，仅支持该功能的设备可选） |
 
 示例
 

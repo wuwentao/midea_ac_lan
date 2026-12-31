@@ -227,6 +227,25 @@ async def test_fresh_air_uses_existing_fan(device_factory: DeviceFactory) -> Non
     "mock_device_selector",
     "switch_platform",
 )
+async def test_ventilation_mode_before_known_value(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    mock_device: Mock,
+) -> None:
+    """An unmapped X11 code must not hide a supported ventilation select."""
+    mock_device.attributes["ventilation_mode"] = None
+    await setup_integration(hass, config_entry)
+    flow = hass.config_entries.options
+    schema = (await flow.async_init(config_entry.entry_id))["data_schema"]
+    selection = {CONF_SWITCHES: ["ventilation_mode"]}
+    assert schema(selection)[CONF_SWITCHES] == ["ventilation_mode"]
+
+
+@pytest.mark.usefixtures(
+    "enable_integration",
+    "mock_device_selector",
+    "switch_platform",
+)
 async def test_humidify_is_optional(
     hass: HomeAssistant,
     config_entry: MockConfigEntry,

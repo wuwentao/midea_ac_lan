@@ -4170,6 +4170,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
             VENTILATION_MODE: {
                 "type": Platform.SELECT,
                 "required_attribute": VENTILATION_MODE,
+                "offer_before_value": True,
                 "translation_key": VENTILATION_MODE,
                 "name": "Fresh Air Mode",
                 "icon": "mdi:air-filter",
