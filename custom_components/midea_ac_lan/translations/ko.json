@@ -2,26 +2,70 @@
   "config": {
     "error": {
       "preset_account": "사전 설정된 계정으로 로그인하지 못했습니다. 이 문제를 신고해 주세요",
+      "cloud_login_failed": "클라우드 로그인 실패 [cloud_login_failed]",
+      "cloud_unavailable": "Cloud · 서비스 사용 불가 [cloud_unavailable]",
+      "cloud_timeout": "Cloud · 시간 초과 [cloud_timeout]",
+      "cloud_api_error": "클라우드 API 오류 [cloud_api_error]",
+      "device_not_bound": "이 계정에 연결되지 않은 기기입니다 [device_not_bound]",
+      "token_unavailable": "일치하는 LAN 토큰 또는 키가 없습니다 [token_unavailable]",
+      "token_invalid": "Cloud Token/Key · 잘못되거나 불완전한 응답 [token_invalid]",
+      "token_auth_failed": "기기가 LAN 토큰 또는 키를 거부했습니다 [token_auth_failed]",
+      "legacy_login_invalid_response": "V1 LAN · 잘못되거나 불완전한 응답 [legacy_login_invalid_response]",
+      "token_auth_invalid_response": "Token/Key · 잘못되거나 불완전한 응답 [token_auth_invalid_response]",
+      "token_auth_verification_failed": "Token/Key · 검증 실패 [token_auth_verification_failed]",
+      "token_auth_timeout": "Token/Key · 시간 초과 [token_auth_timeout]",
+      "lan_timeout": "LAN TCP · 시간 초과 [lan_timeout]",
+      "lan_unreachable": "LAN · 접근 불가 [lan_unreachable]",
+      "lan_connection_refused": "LAN · 연결 거부 [lan_connection_refused]",
+      "lan_connection_reset": "LAN · 연결 재설정 [lan_connection_reset]",
+      "lan_connection_closed": "LAN · 연결 종료 [lan_connection_closed]",
+      "lan_protocol_unsupported": "LAN · 지원되는 상태 응답 없음 [lan_protocol_unsupported]",
+      "lan_unknown_error": "LAN · 알 수 없는 연결 오류 [lan_unknown_error]",
+      "lan_query_timeout": "LAN Status · 시간 초과 [lan_query_timeout]",
+      "cloud_query_failed": "Cloud · 조회 실패 [cloud_query_failed]",
+      "cloud_query_timeout": "Cloud Status · 시간 초과 [cloud_query_timeout]",
+      "cloud_invalid_response": "Cloud · 잘못되거나 불완전한 응답 [cloud_invalid_response]",
+      "tls_cert_failed": "TLS · 인증서 요청 실패 [tls_cert_failed]",
+      "tls_handshake_failed": "TLS · 핸드셰이크 실패 [tls_handshake_failed]",
+      "tls_handshake_timeout": "TLS · 시간 초과 [tls_handshake_timeout]",
       "login_failed": "로그인하지 못했습니다. 계정 또는 비밀번호가 올바르지 않습니다",
       "no_devices": "네트워크에서 새로 사용할 수 있는 기기를 찾지 못했습니다",
       "device_exist": "이미 구성된 기기입니다",
       "config_incorrect": "구성이 올바르지 않습니다",
       "connect_error": "기기에 연결할 수 없습니다",
-      "invalid_token": "Token 또는 Key 형식이 올바르지 않습니다"
+      "invalid_token": "Token 또는 Key 형식이 올바르지 않습니다",
+      "cannot_connect": "클라우드에 연결할 수 없습니다."
     },
     "step": {
       "user": {
         "data": {
-          "way": "기기 추가 중"
+          "action": "작업"
         },
-        "description": "기기를 추가할 방법을 선택하세요",
-        "title": "새 기기 추가"
+        "title": "Midea AC LAN"
+      },
+      "cloud_account": {
+        "data": {
+          "server": "서버",
+          "account": "계정",
+          "password": "비밀번호"
+        },
+        "description": "모든 기기가 이 계정을 공유합니다. 로그인에 성공한 후에만 새 인증 정보를 저장합니다.",
+        "title": "클라우드 계정 설정"
+      },
+      "remove_account": {
+        "description": "Home Assistant에서 로그인 정보를 삭제할까요? 클라우드 제어와 보고서가 중지됩니다. 기기와 로컬 키는 유지됩니다.",
+        "title": "저장된 클라우드 계정 삭제"
+      },
+      "region": {
+        "data": {
+          "country_code": "계정 지역 (자동 또는 국가)"
+        },
+        "title": "계정 지역 (자동 또는 국가)"
       },
       "login": {
         "data": {
           "account": "계정",
-          "password": "비밀번호",
-          "country_code": "계정 지역 (자동 또는 국가)"
+          "password": "비밀번호"
         },
         "description": "로그인하여 기기 Token을 가져옵니다.\n\n\n현재 개인 SmartHome 및 Meiju 계정만 기기 Token을 가져올 수 있습니다. 자세한 내용은 README 문서를 참고하세요.",
         "title": "로그인"
@@ -39,6 +83,7 @@
       },
       "auto": {
         "data": {
+          "cloud_control": "이 기기를 Midea 클라우드를 통해 제어 (LAN 제어가 없는 기기용, 모든 트래픽이 Midea 서버를 거칩니다)",
           "device": "기기"
         },
         "description": "추가할 기기를 선택하세요",
@@ -60,6 +105,12 @@
         "description": "기기 구성",
         "title": "새 기기"
       }
+    },
+    "abort": {
+      "account_saved": "클라우드 계정을 확인하고 저장했습니다.",
+      "account_removed": "저장된 클라우드 계정을 삭제했습니다.",
+      "account_storage_error": "계정 파일을 변경할 수 없습니다. 권한을 확인하세요.",
+      "account_reload_failed": "계정이 변경되었지만 일부 기기를 다시 불러오지 못했습니다. Home Assistant에서 해당 항목을 다시 불러오세요."
     }
   },
   "entity": {
@@ -936,9 +987,21 @@
       },
       "aux_load": {
         "name": "보조 부하"
+      },
+      "half_heat": {
+        "name": "반 탱크 가열"
+      },
+      "fast_hot_power": {
+        "name": "급속 가열"
+      },
+      "water_flow": {
+        "name": "물 흐름"
       }
     },
     "button": {
+      "filter_reset": {
+        "name": "필터 알림 초기화"
+      },
       "start_delayed": {
         "name": "예약 시작"
       },
@@ -1250,6 +1313,12 @@
       },
       "target_temperature": {
         "name": "목표 온도"
+      },
+      "main_light_brightness": {
+        "name": "Main Light Brightness"
+      },
+      "night_light_brightness": {
+        "name": "Night Light Brightness"
       }
     },
     "select": {
@@ -1266,6 +1335,15 @@
         "state": {
           "positive": "정방향",
           "reverse": "역방향"
+        }
+      },
+      "breeze_mode": {
+        "name": "바람 모드",
+        "state": {
+          "off": "꺼짐",
+          "breeze_away": "간접풍",
+          "breeze_mild": "약한 바람",
+          "breezeless": "무풍"
         }
       },
       "aux_heat_mode": {
@@ -1370,10 +1448,34 @@
           "full": "최대"
         }
       },
+      "auxiliary_fan_mode": {
+        "name": "보조 팬 속도",
+        "state": {
+          "low": "약",
+          "medium": "중",
+          "high": "강",
+          "full": "최대"
+        }
+      },
+      "fresh_air_ventilation_mode": {
+        "name": "환기 모드",
+        "state": {
+          "heat_exchange": "열교환",
+          "gentle_intake": "약한 급기",
+          "rapid_intake": "빠른 급기",
+          "gentle_exhaust": "약한 배기",
+          "rapid_exhaust": "빠른 배기",
+          "recirculation": "내부 순환",
+          "boost": "강력",
+          "holiday": "휴가",
+          "auto": "자동"
+        }
+      },
       "fresh_air_mode": {
         "name": "신선 공기 속도",
         "state": {
           "off": "끄기",
+          "silent": "저소음",
           "low": "약",
           "medium": "중",
           "high": "강",
@@ -1492,6 +1594,14 @@
       },
       "water_level_set": {
         "name": "수위 설정"
+      },
+      "dry_mode": {
+        "name": "제습 모드",
+        "state": {
+          "dry": "제습",
+          "dryconstant": "항온 항습",
+          "dryauto": "자동 제습"
+        }
       },
       "wind_lr_angle": {
         "name": "좌우 풍향",
@@ -1671,7 +1781,31 @@
           "stain_wash": "얼룩 세탁",
           "sport_clothes": "스포츠웨어",
           "yoga": "요가복",
-          "quick_drying_clothes": "빠른 건조 의류"
+          "quick_drying_clothes": "빠른 건조 의류",
+          "single_drying": "건조만",
+          "wash_drying_60": "세탁 및 건조 60분",
+          "blue_oxygen": "블루 산소 색상 보호",
+          "whites": "흰옷",
+          "color_protect": "이염 방지",
+          "water_outdoor": "아웃도어 의류",
+          "air_down": "에어워시 · 다운 의류",
+          "air_deodorize": "에어워시 · 탈취",
+          "air_suit": "에어워시 · 정장",
+          "air_wool_coat": "에어워시 · 울 코트",
+          "air_mink": "에어워시 · 밍크",
+          "air_towels": "에어워시 · 목욕 수건",
+          "air_chiffon": "에어워시 · 시폰",
+          "air_fur": "에어워시 · 모피",
+          "air_bedding": "에어워시 · 침구",
+          "air_silk_quilt": "에어워시 · 실크 이불",
+          "air_pajamas": "에어워시 · 잠옷",
+          "air_baby": "에어워시 · 아기 옷",
+          "air_jacket": "에어워시 · 등산 재킷",
+          "air_toys": "에어워시 · 봉제 인형",
+          "air_cotton": "에어워시 · 면과 리넨",
+          "air_shirt": "에어워시 · 셔츠",
+          "air_silk": "에어워시 · 실크",
+          "air_wool": "에어워시 · 모직물"
         }
       },
       "washer_temperature_control": {
@@ -1727,6 +1861,69 @@
           "l4": "L4"
         }
       },
+      "softener_control": {
+        "name": "섬유유연제",
+        "state": {
+          "smart": "스마트",
+          "off": "끄기",
+          "l1": "L1",
+          "l2": "L2",
+          "l3": "L3",
+          "l4": "L4"
+        }
+      },
+      "drying_control": {
+        "name": "건조 설정",
+        "state": {
+          "off": "끄기",
+          "auto_low": "자동 저온",
+          "auto_high": "자동 고온",
+          "30": "30분",
+          "60": "60분",
+          "90": "90분",
+          "120": "120분",
+          "180": "180분"
+        }
+      },
+      "stain_control": {
+        "name": "얼룩 종류",
+        "state": {
+          "off": "끄기",
+          "sauce": "소스",
+          "makeup": "화장품",
+          "fruit": "과일",
+          "milk": "우유",
+          "tea": "차",
+          "wine": "와인",
+          "grass": "풀",
+          "mud": "진흙",
+          "blood": "혈액",
+          "coffee": "커피",
+          "sweat": "땀",
+          "oil": "기름",
+          "ketchup": "케첩",
+          "marker": "수성펜",
+          "dragon_fruit": "용과",
+          "bean_paste": "된장",
+          "pastel": "오일 파스텔",
+          "egg": "달걀",
+          "curry": "카레",
+          "strawberry": "딸기",
+          "hot_pot": "훠궈",
+          "chili": "칠리소스",
+          "watermelon": "수박 주스",
+          "carrot": "당근 퓌레",
+          "iodine": "요오드",
+          "cola": "콜라",
+          "vinegar": "식초",
+          "milk_tea": "밀크티",
+          "urine": "소변",
+          "baby_food": "이유식"
+        }
+      },
+      "fresh_air_time": {
+        "name": "잊음 방지 케어 (h)"
+      },
       "washer_wash_time_control": {
         "name": "세탁 시간 (분)"
       },
@@ -1746,6 +1943,42 @@
         "state": {
           "hot_drink": "뜨거운 음료",
           "warm_drink": "따뜻한 음료"
+        }
+      },
+      "top_compartment_program": {
+        "name": "Top Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "bottom_compartment_program": {
+        "name": "Bottom Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "top_compartment_power": {
+        "name": "Top Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
+        }
+      },
+      "bottom_compartment_power": {
+        "name": "Bottom Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
         }
       }
     },
@@ -2263,6 +2496,15 @@
       "in_tds": {
         "name": "입수 TDS"
       },
+      "indoor_co2": {
+        "name": "CO₂"
+      },
+      "indoor_pm25": {
+        "name": "PM2.5"
+      },
+      "indoor_tvoc": {
+        "name": "TVOC"
+      },
       "indoor_humidity": {
         "name": "실내 습도"
       },
@@ -2716,6 +2958,9 @@
           "active": "활성",
           "ending": "종료 중"
         }
+      },
+      "outdoor_fan_actual_speed": {
+        "name": "실외기 팬 실제 회전 속도"
       },
       "outdoor_fan_target_speed": {
         "name": "실외기 팬 목표 회전 속도"
@@ -4713,9 +4958,30 @@
       },
       "ambient_sensor_raw": {
         "name": "주변 센서 (원시값)"
+      },
+      "heat_water_level": {
+        "name": "온수량"
+      },
+      "in_temperature": {
+        "name": "급수 온도"
+      },
+      "day_water_consumption": {
+        "name": "일일 물 사용량"
+      },
+      "volume": {
+        "name": "탱크 용량"
+      },
+      "rate": {
+        "name": "정격 전력"
       }
     },
     "switch": {
+      "storage_mode": {
+        "name": "급속 냉장"
+      },
+      "freezing_mode": {
+        "name": "급속 냉동"
+      },
       "db_power": {
         "name": "세탁기 전력"
       },
@@ -4727,6 +4993,15 @@
       },
       "anion": {
         "name": "음이온"
+      },
+      "fresh_air_link": {
+        "name": "환기 연동"
+      },
+      "fresh_air_remove_odor": {
+        "name": "외기 살균"
+      },
+      "purify": {
+        "name": "공기 청정"
       },
       "humidify": {
         "name": "가습"
@@ -4751,6 +5026,18 @@
       },
       "boost_mode": {
         "name": "부스트 모드"
+      },
+      "cool_hot_sense": {
+        "name": "온열 감지"
+      },
+      "nobody_energy_save": {
+        "name": "부재 시 절전"
+      },
+      "wind_straight": {
+        "name": "사람에게 송풍"
+      },
+      "wind_avoid": {
+        "name": "사람 피하기"
       },
       "breezeless": {
         "name": "무풍"
@@ -4866,6 +5153,9 @@
       "water_way": {
         "name": "급수 방식"
       },
+      "water_output": {
+        "name": "물 출수"
+      },
       "screen_display": {
         "name": "화면 표시"
       },
@@ -4928,6 +5218,9 @@
       },
       "ieco": {
         "name": "iECO"
+      },
+      "cool_power_saving": {
+        "name": "절전 냉방"
       },
       "sound": {
         "name": "사운드"
@@ -5066,6 +5359,15 @@
       },
       "b7_lock": {
         "name": "패널 잠금"
+      },
+      "eplus": {
+        "name": "용량 추가"
+      },
+      "efficient": {
+        "name": "스마트 절전"
+      },
+      "follow_me": {
+        "name": "팔로우미"
       }
     },
     "water_heater": {
@@ -5081,6 +5383,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "로그인하지 못했습니다. 계정 또는 비밀번호가 올바르지 않습니다",
+      "cannot_connect": "클라우드에 연결할 수 없습니다.",
+      "config_incorrect": "구성이 올바르지 않습니다",
+      "account_storage_error": "계정 파일을 변경할 수 없습니다. 권한을 확인하세요."
+    },
     "step": {
       "init": {
         "data": {
@@ -5099,6 +5407,11 @@
     },
     "abort": {
       "account_option": "이 계정은 이 작업을 지원하지 않습니다.\n\"기기 추가\"를 클릭하여 새 기기를 추가하세요."
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "기기를 사용할 수 없습니다."
     }
   },
   "services": {
@@ -5136,6 +5449,18 @@
           "name": "명령 본문",
           "description": "명령 본문 (MSmart 프로토콜 헤더와 끝의 체크섬 제외)"
         }
+      }
+    }
+  },
+  "selector": {
+    "action": {
+      "options": {
+        "discovery": "자동 검색",
+        "manually": "수동 설정",
+        "list": "기기 목록 보기",
+        "cache": "로그인 캐시만 지우기",
+        "cloud_account": "클라우드 계정 설정",
+        "remove_account": "저장된 클라우드 계정 삭제"
       }
     }
   }

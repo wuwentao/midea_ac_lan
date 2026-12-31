@@ -104,8 +104,8 @@ def test_current_unit_capacity_replaces_duplicate_heat_output() -> None:
     assert config["entity_category"] == EntityCategory.DIAGNOSTIC
 
 
-def test_curated_telemetry_fits_both_control_entities() -> None:
-    """Prevent the generated-attribute expansion from exceeding recorder's limit."""
+def test_control_entities_omit_churning_energy_telemetry() -> None:
+    """Keep energy telemetry on dedicated sensors, off the control recorder row."""
     attributes: dict[str, Any] = dict.fromkeys(ENERGY_CONFIGS, TEST_POWER)
     attributes.update(zone1_power=True, dhw_power=False, zone_target_temp=[33.0, 25.0])
     device = controller(attributes)
@@ -114,6 +114,9 @@ def test_curated_telemetry_fits_both_control_entities() -> None:
         MideaC3WaterHeater(device, "water_heater"),
     ):
         attrs = entity.extra_state_attributes
+        # The control entity must not echo per-attribute energy telemetry: each
+        # value is already a dedicated opt-in sensor, and dumping it here rewrote
+        # the control entity's recorder row on every power refresh.
+        assert all(key not in attrs for key in ENERGY_CONFIGS)
+        # Whatever curated state remains stays well under recorder's per-row limit.
         assert len(json.dumps(attrs).encode()) < RECORDER_ATTRIBUTE_LIMIT
-        assert attrs["heating_power_consumption"] == pytest.approx(TEST_POWER)
-        # translation_key prefix removed; energy keys appear without c3_ prefix

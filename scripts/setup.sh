@@ -17,8 +17,8 @@ uv sync
 uv run --no-sync python scripts/install_midea_lan.py
 
 # Install the git hooks (pre-commit + commit-msg for Conventional Commits).
-uv run --no-sync pre-commit install
-uv run --no-sync pre-commit install --hook-type commit-msg
+uv run --no-sync prek install --overwrite
+uv run --no-sync prek install --hook-type commit-msg --overwrite
 
 echo
 echo "Setup complete. Run Home Assistant with: ./scripts/run.sh"

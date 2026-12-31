@@ -2,26 +2,70 @@
   "config": {
     "error": {
       "preset_account": "プリセットアカウントでのログインに失敗しました。この問題を報告してください",
+      "cloud_login_failed": "クラウドへのログインに失敗しました [cloud_login_failed]",
+      "cloud_unavailable": "Cloud · サービスを利用できません [cloud_unavailable]",
+      "cloud_timeout": "Cloud · タイムアウトしました [cloud_timeout]",
+      "cloud_api_error": "クラウド API エラー [cloud_api_error]",
+      "device_not_bound": "このアカウントに機器が登録されていません [device_not_bound]",
+      "token_unavailable": "該当する LAN トークンまたはキーがありません [token_unavailable]",
+      "token_invalid": "Cloud Token/Key · 応答が不正または不完全です [token_invalid]",
+      "token_auth_failed": "機器が LAN トークンまたはキーを拒否しました [token_auth_failed]",
+      "legacy_login_invalid_response": "V1 LAN · 応答が不正または不完全です [legacy_login_invalid_response]",
+      "token_auth_invalid_response": "Token/Key · 応答が不正または不完全です [token_auth_invalid_response]",
+      "token_auth_verification_failed": "Token/Key · 検証に失敗しました [token_auth_verification_failed]",
+      "token_auth_timeout": "Token/Key · タイムアウトしました [token_auth_timeout]",
+      "lan_timeout": "LAN TCP · タイムアウトしました [lan_timeout]",
+      "lan_unreachable": "LAN · 到達できません [lan_unreachable]",
+      "lan_connection_refused": "LAN · 接続が拒否されました [lan_connection_refused]",
+      "lan_connection_reset": "LAN · 接続がリセットされました [lan_connection_reset]",
+      "lan_connection_closed": "LAN · 接続が閉じられました [lan_connection_closed]",
+      "lan_protocol_unsupported": "LAN · 対応する状態応答がありません [lan_protocol_unsupported]",
+      "lan_unknown_error": "LAN · 原因不明の接続エラー [lan_unknown_error]",
+      "lan_query_timeout": "LAN Status · タイムアウトしました [lan_query_timeout]",
+      "cloud_query_failed": "Cloud · 照会に失敗しました [cloud_query_failed]",
+      "cloud_query_timeout": "Cloud Status · タイムアウトしました [cloud_query_timeout]",
+      "cloud_invalid_response": "Cloud · 応答が不正または不完全です [cloud_invalid_response]",
+      "tls_cert_failed": "TLS · 証明書の取得に失敗しました [tls_cert_failed]",
+      "tls_handshake_failed": "TLS · ハンドシェイクに失敗しました [tls_handshake_failed]",
+      "tls_handshake_timeout": "TLS · タイムアウトしました [tls_handshake_timeout]",
       "login_failed": "ログインに失敗しました。アカウントまたはパスワードが正しくありません",
       "no_devices": "ネットワーク上に追加可能な新しい機器が見つかりませんでした",
       "device_exist": "この機器はすでに設定されています",
       "config_incorrect": "設定が正しくありません",
       "connect_error": "機器に接続できません",
-      "invalid_token": "Token または Key の形式が正しくありません"
+      "invalid_token": "Token または Key の形式が正しくありません",
+      "cannot_connect": "クラウドに接続できません。"
     },
     "step": {
       "user": {
         "data": {
-          "way": "機器を追加"
+          "action": "操作"
         },
-        "description": "機器の追加方法を選択してください",
-        "title": "新しい機器を追加"
+        "title": "Midea AC LAN"
+      },
+      "cloud_account": {
+        "data": {
+          "server": "サーバー",
+          "account": "アカウント",
+          "password": "パスワード"
+        },
+        "description": "すべての機器でこのアカウントを共有します。ログインに成功した場合のみ、新しい認証情報を保存します。",
+        "title": "クラウドアカウントを設定"
+      },
+      "remove_account": {
+        "description": "Home Assistant から認証情報を削除しますか？クラウド制御とレポートが停止します。機器とローカルキーは保持されます。",
+        "title": "保存済みのクラウドアカウントを削除"
+      },
+      "region": {
+        "data": {
+          "country_code": "アカウント地域（自動または国）"
+        },
+        "title": "アカウント地域（自動または国）"
       },
       "login": {
         "data": {
           "account": "アカウント",
-          "password": "パスワード",
-          "country_code": "アカウント地域（自動または国）"
+          "password": "パスワード"
         },
         "description": "ログインして機器の Token を取得します。\n\n\n現在、Token を取得できるのは個人の SmartHome アカウントと Meiju アカウントのみです。詳しくは README を参照してください。",
         "title": "ログイン"
@@ -39,6 +83,7 @@
       },
       "auto": {
         "data": {
+          "cloud_control": "この機器を Midea クラウド経由で制御する（LAN 制御のない機器向け。すべての通信が Midea のサーバーを経由します）",
           "device": "機器"
         },
         "description": "追加する機器を選択してください",
@@ -60,6 +105,12 @@
         "description": "機器の設定",
         "title": "新しい機器"
       }
+    },
+    "abort": {
+      "account_saved": "クラウドアカウントを確認して保存しました。",
+      "account_removed": "保存済みのクラウドアカウントを削除しました。",
+      "account_storage_error": "アカウントファイルを変更できません。アクセス権を確認してください。",
+      "account_reload_failed": "アカウントを変更しました。一部の機器の再読み込みに失敗しました。Home Assistant で該当の設定を再読み込みしてください。"
     }
   },
   "entity": {
@@ -936,9 +987,21 @@
       },
       "aux_load": {
         "name": "補助負荷"
+      },
+      "half_heat": {
+        "name": "半タンク加熱"
+      },
+      "fast_hot_power": {
+        "name": "急速加熱"
+      },
+      "water_flow": {
+        "name": "水流"
       }
     },
     "button": {
+      "filter_reset": {
+        "name": "フィルター通知をリセット"
+      },
       "start_delayed": {
         "name": "予約開始"
       },
@@ -1250,6 +1313,12 @@
       },
       "target_temperature": {
         "name": "目標温度"
+      },
+      "main_light_brightness": {
+        "name": "Main Light Brightness"
+      },
+      "night_light_brightness": {
+        "name": "Night Light Brightness"
       }
     },
     "select": {
@@ -1266,6 +1335,15 @@
         "state": {
           "positive": "正方向",
           "reverse": "逆方向"
+        }
+      },
+      "breeze_mode": {
+        "name": "気流モード",
+        "state": {
+          "off": "オフ",
+          "breeze_away": "風よけ",
+          "breeze_mild": "そよ風",
+          "breezeless": "無風感"
         }
       },
       "aux_heat_mode": {
@@ -1370,10 +1448,34 @@
           "full": "満タン"
         }
       },
+      "auxiliary_fan_mode": {
+        "name": "補助ファンの風量",
+        "state": {
+          "low": "弱",
+          "medium": "中",
+          "high": "強",
+          "full": "最大"
+        }
+      },
+      "fresh_air_ventilation_mode": {
+        "name": "換気モード",
+        "state": {
+          "heat_exchange": "熱交換",
+          "gentle_intake": "弱給気",
+          "rapid_intake": "急速給気",
+          "gentle_exhaust": "弱排気",
+          "rapid_exhaust": "急速排気",
+          "recirculation": "室内循環",
+          "boost": "強力",
+          "holiday": "休暇",
+          "auto": "自動"
+        }
+      },
       "fresh_air_mode": {
         "name": "換気風量",
         "state": {
           "off": "オフ",
+          "silent": "静音",
           "low": "弱",
           "medium": "中",
           "high": "強",
@@ -1492,6 +1594,14 @@
       },
       "water_level_set": {
         "name": "水位設定"
+      },
+      "dry_mode": {
+        "name": "除湿モード",
+        "state": {
+          "dry": "除湿",
+          "dryconstant": "恒温恒湿",
+          "dryauto": "自動除湿"
+        }
       },
       "wind_lr_angle": {
         "name": "左右風向",
@@ -1671,7 +1781,31 @@
           "stain_wash": "シミ洗い",
           "sport_clothes": "スポーツウェア",
           "yoga": "ヨガウェア",
-          "quick_drying_clothes": "速乾衣類"
+          "quick_drying_clothes": "速乾衣類",
+          "single_drying": "乾燥のみ",
+          "wash_drying_60": "洗濯乾燥60分",
+          "blue_oxygen": "ブルー酸素で色を保護",
+          "whites": "白物",
+          "color_protect": "色移り防止",
+          "water_outdoor": "アウトドアウェア",
+          "air_down": "エアウォッシュ · ダウン",
+          "air_deodorize": "エアウォッシュ · 消臭",
+          "air_suit": "エアウォッシュ · スーツ",
+          "air_wool_coat": "エアウォッシュ · ウールコート",
+          "air_mink": "エアウォッシュ · ミンク",
+          "air_towels": "エアウォッシュ · バスタオル",
+          "air_chiffon": "エアウォッシュ · シフォン",
+          "air_fur": "エアウォッシュ · 毛皮",
+          "air_bedding": "エアウォッシュ · 寝具",
+          "air_silk_quilt": "エアウォッシュ · 真綿布団",
+          "air_pajamas": "エアウォッシュ · パジャマ",
+          "air_baby": "エアウォッシュ · ベビー服",
+          "air_jacket": "エアウォッシュ · 防風ジャケット",
+          "air_toys": "エアウォッシュ · ぬいぐるみ",
+          "air_cotton": "エアウォッシュ · 綿・麻",
+          "air_shirt": "エアウォッシュ · シャツ",
+          "air_silk": "エアウォッシュ · シルク",
+          "air_wool": "エアウォッシュ · ウール生地"
         }
       },
       "washer_temperature_control": {
@@ -1727,6 +1861,69 @@
           "l4": "L4"
         }
       },
+      "softener_control": {
+        "name": "柔軟剤",
+        "state": {
+          "smart": "スマート",
+          "off": "オフ",
+          "l1": "L1",
+          "l2": "L2",
+          "l3": "L3",
+          "l4": "L4"
+        }
+      },
+      "drying_control": {
+        "name": "乾燥設定",
+        "state": {
+          "off": "オフ",
+          "auto_low": "自動低温",
+          "auto_high": "自動高温",
+          "30": "30分",
+          "60": "60分",
+          "90": "90分",
+          "120": "120分",
+          "180": "180分"
+        }
+      },
+      "stain_control": {
+        "name": "汚れの種類",
+        "state": {
+          "off": "オフ",
+          "sauce": "ソース",
+          "makeup": "化粧品",
+          "fruit": "果物",
+          "milk": "牛乳",
+          "tea": "お茶",
+          "wine": "ワイン",
+          "grass": "草",
+          "mud": "泥",
+          "blood": "血液",
+          "coffee": "コーヒー",
+          "sweat": "汗",
+          "oil": "油",
+          "ketchup": "ケチャップ",
+          "marker": "水彩ペン",
+          "dragon_fruit": "ドラゴンフルーツ",
+          "bean_paste": "豆みそ",
+          "pastel": "オイルパステル",
+          "egg": "卵",
+          "curry": "カレー",
+          "strawberry": "いちご",
+          "hot_pot": "火鍋",
+          "chili": "チリソース",
+          "watermelon": "スイカ果汁",
+          "carrot": "にんじんペースト",
+          "iodine": "ヨウ素",
+          "cola": "コーラ",
+          "vinegar": "酢",
+          "milk_tea": "ミルクティー",
+          "urine": "尿",
+          "baby_food": "離乳食"
+        }
+      },
+      "fresh_air_time": {
+        "name": "忘れずケア (h)"
+      },
       "washer_wash_time_control": {
         "name": "洗い時間（分）"
       },
@@ -1746,6 +1943,42 @@
         "state": {
           "hot_drink": "ホットドリンク",
           "warm_drink": "温かい飲み物"
+        }
+      },
+      "top_compartment_program": {
+        "name": "Top Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "bottom_compartment_program": {
+        "name": "Bottom Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "top_compartment_power": {
+        "name": "Top Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
+        }
+      },
+      "bottom_compartment_power": {
+        "name": "Bottom Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
         }
       }
     },
@@ -2263,6 +2496,15 @@
       "in_tds": {
         "name": "入口 TDS"
       },
+      "indoor_co2": {
+        "name": "CO₂"
+      },
+      "indoor_pm25": {
+        "name": "PM2.5"
+      },
+      "indoor_tvoc": {
+        "name": "TVOC"
+      },
       "indoor_humidity": {
         "name": "室内湿度"
       },
@@ -2716,6 +2958,9 @@
           "active": "アクティブ",
           "ending": "終了中"
         }
+      },
+      "outdoor_fan_actual_speed": {
+        "name": "室外ファンの実回転数"
       },
       "outdoor_fan_target_speed": {
         "name": "室外機ファンの目標回転数"
@@ -4713,9 +4958,30 @@
       },
       "ambient_sensor_raw": {
         "name": "周囲センサー（生値）"
+      },
+      "heat_water_level": {
+        "name": "温水量"
+      },
+      "in_temperature": {
+        "name": "給水温度"
+      },
+      "day_water_consumption": {
+        "name": "1日の水使用量"
+      },
+      "volume": {
+        "name": "タンク容量"
+      },
+      "rate": {
+        "name": "定格出力"
       }
     },
     "switch": {
+      "storage_mode": {
+        "name": "急速冷却"
+      },
+      "freezing_mode": {
+        "name": "急速冷凍"
+      },
       "db_power": {
         "name": "洗濯機の消費電力"
       },
@@ -4727,6 +4993,15 @@
       },
       "anion": {
         "name": "アニオン"
+      },
+      "fresh_air_link": {
+        "name": "換気連動"
+      },
+      "fresh_air_remove_odor": {
+        "name": "外気の除菌"
+      },
+      "purify": {
+        "name": "空気清浄"
       },
       "humidify": {
         "name": "加湿"
@@ -4751,6 +5026,18 @@
       },
       "boost_mode": {
         "name": "ブーストモード"
+      },
+      "cool_hot_sense": {
+        "name": "温冷感知"
+      },
+      "nobody_energy_save": {
+        "name": "不在時省エネ"
+      },
+      "wind_straight": {
+        "name": "人に送風"
+      },
+      "wind_avoid": {
+        "name": "人を避ける"
       },
       "breezeless": {
         "name": "無風感"
@@ -4866,6 +5153,9 @@
       "water_way": {
         "name": "給水経路"
       },
+      "water_output": {
+        "name": "出水制御"
+      },
       "screen_display": {
         "name": "画面表示"
       },
@@ -4928,6 +5218,9 @@
       },
       "ieco": {
         "name": "iECO"
+      },
+      "cool_power_saving": {
+        "name": "省エネ冷房"
       },
       "sound": {
         "name": "サウンド"
@@ -5066,6 +5359,15 @@
       },
       "b7_lock": {
         "name": "パネルロック"
+      },
+      "eplus": {
+        "name": "容量アップ"
+      },
+      "efficient": {
+        "name": "スマート節電"
+      },
+      "follow_me": {
+        "name": "フォローミー"
       }
     },
     "water_heater": {
@@ -5081,6 +5383,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "ログインに失敗しました。アカウントまたはパスワードが正しくありません",
+      "cannot_connect": "クラウドに接続できません。",
+      "config_incorrect": "設定が正しくありません",
+      "account_storage_error": "アカウントファイルを変更できません。アクセス権を確認してください。"
+    },
     "step": {
       "init": {
         "data": {
@@ -5099,6 +5407,11 @@
     },
     "abort": {
       "account_option": "このアカウントではこの操作に対応していません。\n「機器を追加」をクリックして新しい機器を追加してください。"
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "機器が利用できません。"
     }
   },
   "services": {
@@ -5136,6 +5449,18 @@
           "name": "コマンド本体",
           "description": "コマンドの本体（先頭の MSmart プロトコルヘッダーと末尾のチェックサムは含めない）"
         }
+      }
+    }
+  },
+  "selector": {
+    "action": {
+      "options": {
+        "discovery": "自動検出",
+        "manually": "手動で設定",
+        "list": "機器の一覧を表示",
+        "cache": "ログインキャッシュのみを消去",
+        "cloud_account": "クラウドアカウントを設定",
+        "remove_account": "保存済みのクラウドアカウントを削除"
       }
     }
   }

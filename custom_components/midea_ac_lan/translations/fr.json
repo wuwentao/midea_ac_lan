@@ -2,26 +2,70 @@
   "config": {
     "error": {
       "preset_account": "Failed to login with preset account, please report this issue",
+      "cloud_login_failed": "Échec de connexion au cloud [cloud_login_failed]",
+      "cloud_unavailable": "Cloud · Service indisponible [cloud_unavailable]",
+      "cloud_timeout": "Cloud · Délai dépassé [cloud_timeout]",
+      "cloud_api_error": "Erreur de l’API cloud [cloud_api_error]",
+      "device_not_bound": "Appareil non associé à ce compte [device_not_bound]",
+      "token_unavailable": "Aucun jeton ou clé LAN correspondant [token_unavailable]",
+      "token_invalid": "Cloud Token/Key · Réponse invalide ou incomplète [token_invalid]",
+      "token_auth_failed": "Jeton ou clé LAN refusé par l’appareil [token_auth_failed]",
+      "legacy_login_invalid_response": "V1 LAN · Réponse invalide ou incomplète [legacy_login_invalid_response]",
+      "token_auth_invalid_response": "Token/Key · Réponse invalide ou incomplète [token_auth_invalid_response]",
+      "token_auth_verification_failed": "Token/Key · Échec de la vérification [token_auth_verification_failed]",
+      "token_auth_timeout": "Token/Key · Délai dépassé [token_auth_timeout]",
+      "lan_timeout": "LAN TCP · Délai dépassé [lan_timeout]",
+      "lan_unreachable": "LAN · Injoignable [lan_unreachable]",
+      "lan_connection_refused": "LAN · Connexion refusée [lan_connection_refused]",
+      "lan_connection_reset": "LAN · Connexion réinitialisée [lan_connection_reset]",
+      "lan_connection_closed": "LAN · Connexion fermée [lan_connection_closed]",
+      "lan_protocol_unsupported": "LAN · Aucune réponse d’état compatible [lan_protocol_unsupported]",
+      "lan_unknown_error": "LAN · Erreur de connexion inconnue [lan_unknown_error]",
+      "lan_query_timeout": "LAN Status · Délai dépassé [lan_query_timeout]",
+      "cloud_query_failed": "Cloud · Échec de la requête [cloud_query_failed]",
+      "cloud_query_timeout": "Cloud Status · Délai dépassé [cloud_query_timeout]",
+      "cloud_invalid_response": "Cloud · Réponse invalide ou incomplète [cloud_invalid_response]",
+      "tls_cert_failed": "TLS · Échec de la demande de certificat [tls_cert_failed]",
+      "tls_handshake_failed": "TLS · Échec de la négociation [tls_handshake_failed]",
+      "tls_handshake_timeout": "TLS · Délai dépassé [tls_handshake_timeout]",
       "login_failed": "Failed to login, account or password was wrong",
       "no_devices": "Aucun nouvel apparel trouvé sur le réseau",
       "device_exist": "L'appareil est déjà configurée",
       "config_incorrect": "La configuration est incorrecte",
       "connect_error": "Impossible de se connecter à l'appareil",
-      "invalid_token": "Token ou Key dans un format incorrect"
+      "invalid_token": "Token ou Key dans un format incorrect",
+      "cannot_connect": "Connexion au cloud impossible."
     },
     "step": {
       "user": {
         "data": {
-          "way": "Ajout d'appareil"
+          "action": "Action"
         },
-        "description": "Choisissez comment ajouter des appareils",
-        "title": "Ajouter un nouvel apparel"
+        "title": "Midea AC LAN"
+      },
+      "cloud_account": {
+        "data": {
+          "server": "Serveur",
+          "account": "Compte",
+          "password": "Mot de passe"
+        },
+        "description": "Tous les appareils partagent ce compte. Les identifiants seront enregistrés après une connexion réussie.",
+        "title": "Configurer le compte cloud"
+      },
+      "remove_account": {
+        "description": "Retirer les identifiants de Home Assistant ? Les commandes cloud et les rapports seront désactivés. Les appareils et les clés locales seront conservés.",
+        "title": "Retirer le compte cloud enregistré"
+      },
+      "region": {
+        "data": {
+          "country_code": "Région du compte (Automatique ou pays)"
+        },
+        "title": "Région du compte (Automatique ou pays)"
       },
       "login": {
         "data": {
           "account": "Account",
-          "password": "Password",
-          "country_code": "Région du compte (Automatique ou pays)"
+          "password": "Password"
         },
         "description": "Connectez-vous et récupérez le token de l'appareil.\n\n\nActuellement, seuls les comptes personnels SmartHome et Meiju peuvent récupérer les Tokens des appareils. Consultez la documentation README pour plus de détails.",
         "title": "Login"
@@ -39,6 +83,7 @@
       },
       "auto": {
         "data": {
+          "cloud_control": "Contrôler cet appareil via le cloud Midea (pour les appareils sans contrôle LAN ; tout le trafic transite par les serveurs de Midea)",
           "device": "Apparel"
         },
         "description": "Choisissez un apparel à ajouter",
@@ -60,6 +105,12 @@
         "description": "Configuration de l'appareil",
         "title": "Nouvel apparel"
       }
+    },
+    "abort": {
+      "account_saved": "Compte cloud vérifié et enregistré.",
+      "account_removed": "Compte cloud enregistré retiré.",
+      "account_storage_error": "Impossible de modifier le fichier du compte. Vérifiez ses permissions.",
+      "account_reload_failed": "Compte modifié. Le rechargement de certains appareils a échoué. Rechargez leurs entrées dans Home Assistant."
     }
   },
   "entity": {
@@ -936,9 +987,21 @@
       },
       "aux_load": {
         "name": "Charge auxiliaire"
+      },
+      "half_heat": {
+        "name": "Chauffage demi-cuve"
+      },
+      "fast_hot_power": {
+        "name": "Chauffage rapide"
+      },
+      "water_flow": {
+        "name": "Débit d'eau"
       }
     },
     "button": {
+      "filter_reset": {
+        "name": "Réinitialiser le rappel du filtre"
+      },
       "start_delayed": {
         "name": "Départ différé"
       },
@@ -1234,6 +1297,12 @@
       },
       "target_temperature": {
         "name": "Température cible"
+      },
+      "main_light_brightness": {
+        "name": "Main Light Brightness"
+      },
+      "night_light_brightness": {
+        "name": "Night Light Brightness"
       }
     },
     "select": {
@@ -1250,6 +1319,15 @@
         "state": {
           "positive": "Positif",
           "reverse": "Inverse"
+        }
+      },
+      "breeze_mode": {
+        "name": "Mode brise",
+        "state": {
+          "off": "Arrêt",
+          "breeze_away": "Brise indirecte",
+          "breeze_mild": "Brise douce",
+          "breezeless": "Breezeless"
         }
       },
       "aux_heat_mode": {
@@ -1354,10 +1432,34 @@
           "full": "Maximum"
         }
       },
+      "auxiliary_fan_mode": {
+        "name": "Vitesse du ventilateur auxiliaire",
+        "state": {
+          "low": "Faible",
+          "medium": "Moyenne",
+          "high": "Élevée",
+          "full": "Maximale"
+        }
+      },
+      "fresh_air_ventilation_mode": {
+        "name": "Mode de ventilation",
+        "state": {
+          "heat_exchange": "Échange thermique",
+          "gentle_intake": "Insufflation douce",
+          "rapid_intake": "Insufflation rapide",
+          "gentle_exhaust": "Extraction douce",
+          "rapid_exhaust": "Extraction rapide",
+          "recirculation": "Recyclage de l’air",
+          "boost": "Intensif",
+          "holiday": "Vacances",
+          "auto": "Automatique"
+        }
+      },
       "fresh_air_mode": {
         "name": "Vitesse d'air frais",
         "state": {
           "off": "Arrêt",
+          "silent": "Silencieux",
           "low": "Faible",
           "medium": "Moyenne",
           "high": "Élevée",
@@ -1476,6 +1578,14 @@
       },
       "water_level_set": {
         "name": "Water Level Setting"
+      },
+      "dry_mode": {
+        "name": "Mode de déshumidification",
+        "state": {
+          "dry": "Déshumidification",
+          "dryconstant": "Température et humidité constantes",
+          "dryauto": "Déshumidification automatique"
+        }
       },
       "wind_lr_angle": {
         "name": "Flux d'air horizontal",
@@ -1655,7 +1765,31 @@
           "stain_wash": "Lavage anti-taches",
           "sport_clothes": "Vêtements de sport",
           "yoga": "Tenues de yoga",
-          "quick_drying_clothes": "Vêtements à séchage rapide"
+          "quick_drying_clothes": "Vêtements à séchage rapide",
+          "single_drying": "Séchage seul",
+          "wash_drying_60": "Lavage et séchage 60 min",
+          "blue_oxygen": "Soin des couleurs à l’oxygène bleu",
+          "whites": "Linge blanc",
+          "color_protect": "Protection contre la décoloration",
+          "water_outdoor": "Vêtements de plein air",
+          "air_down": "Lavage à l’air · Duvet",
+          "air_deodorize": "Lavage à l’air · Désodorisation",
+          "air_suit": "Lavage à l’air · Costume",
+          "air_wool_coat": "Lavage à l’air · Manteau en laine",
+          "air_mink": "Lavage à l’air · Vison",
+          "air_towels": "Lavage à l’air · Serviettes de bain",
+          "air_chiffon": "Lavage à l’air · Mousseline",
+          "air_fur": "Lavage à l’air · Fourrure",
+          "air_bedding": "Lavage à l’air · Linge de lit",
+          "air_silk_quilt": "Lavage à l’air · Couette en soie",
+          "air_pajamas": "Lavage à l’air · Pyjamas",
+          "air_baby": "Lavage à l’air · Vêtements de bébé",
+          "air_jacket": "Lavage à l’air · Veste de plein air",
+          "air_toys": "Lavage à l’air · Peluches",
+          "air_cotton": "Lavage à l’air · Coton et lin",
+          "air_shirt": "Lavage à l’air · Chemise",
+          "air_silk": "Lavage à l’air · Soie",
+          "air_wool": "Lavage à l’air · Lainage"
         }
       },
       "washer_temperature_control": {
@@ -1711,6 +1845,69 @@
           "l4": "L4"
         }
       },
+      "softener_control": {
+        "name": "Adoucissant",
+        "state": {
+          "smart": "Intelligent",
+          "off": "Désactivé",
+          "l1": "L1",
+          "l2": "L2",
+          "l3": "L3",
+          "l4": "L4"
+        }
+      },
+      "drying_control": {
+        "name": "Séchage",
+        "state": {
+          "off": "Désactivé",
+          "auto_low": "Auto · Basse",
+          "auto_high": "Auto · Haute",
+          "30": "30 min",
+          "60": "60 min",
+          "90": "90 min",
+          "120": "120 min",
+          "180": "180 min"
+        }
+      },
+      "stain_control": {
+        "name": "Type de tache",
+        "state": {
+          "off": "Désactivé",
+          "sauce": "Sauce",
+          "makeup": "Maquillage",
+          "fruit": "Fruits",
+          "milk": "Lait",
+          "tea": "Thé",
+          "wine": "Vin",
+          "grass": "Herbe",
+          "mud": "Boue",
+          "blood": "Sang",
+          "coffee": "Café",
+          "sweat": "Transpiration",
+          "oil": "Huile",
+          "ketchup": "Ketchup",
+          "marker": "Feutre aquarelle",
+          "dragon_fruit": "Fruit du dragon",
+          "bean_paste": "Pâte de haricots",
+          "pastel": "Pastel à l’huile",
+          "egg": "Œuf",
+          "curry": "Curry",
+          "strawberry": "Fraise",
+          "hot_pot": "Fondue chinoise",
+          "chili": "Sauce pimentée",
+          "watermelon": "Jus de pastèque",
+          "carrot": "Purée de carottes",
+          "iodine": "Iode",
+          "cola": "Cola",
+          "vinegar": "Vinaigre",
+          "milk_tea": "Thé au lait",
+          "urine": "Urine",
+          "baby_food": "Aliments pour bébé"
+        }
+      },
+      "fresh_air_time": {
+        "name": "Entretien sans souci (h)"
+      },
       "washer_wash_time_control": {
         "name": "Durée de lavage (min)"
       },
@@ -1730,6 +1927,42 @@
         "state": {
           "hot_drink": "Boisson chaude",
           "warm_drink": "Boisson tiède"
+        }
+      },
+      "top_compartment_program": {
+        "name": "Top Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "bottom_compartment_program": {
+        "name": "Bottom Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "top_compartment_power": {
+        "name": "Top Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
+        }
+      },
+      "bottom_compartment_power": {
+        "name": "Bottom Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
         }
       }
     },
@@ -2204,6 +2437,15 @@
       },
       "in_tds": {
         "name": "In TDS"
+      },
+      "indoor_co2": {
+        "name": "CO₂"
+      },
+      "indoor_pm25": {
+        "name": "PM2.5"
+      },
+      "indoor_tvoc": {
+        "name": "TVOC"
       },
       "indoor_humidity": {
         "name": "Indoor Humidity"
@@ -2696,6 +2938,9 @@
           "active": "Active",
           "ending": "Fin"
         }
+      },
+      "outdoor_fan_actual_speed": {
+        "name": "Vitesse réelle du ventilateur extérieur"
       },
       "outdoor_fan_target_speed": {
         "name": "Vitesse cible du ventilateur extérieur"
@@ -4679,9 +4924,30 @@
       },
       "ambient_sensor_raw": {
         "name": "Capteur ambiant (brut)"
+      },
+      "heat_water_level": {
+        "name": "Niveau d'eau chaude"
+      },
+      "in_temperature": {
+        "name": "Température d'entrée"
+      },
+      "day_water_consumption": {
+        "name": "Consommation d'eau quotidienne"
+      },
+      "volume": {
+        "name": "Volume de la cuve"
+      },
+      "rate": {
+        "name": "Puissance nominale"
       }
     },
     "switch": {
+      "storage_mode": {
+        "name": "Refroidissement rapide"
+      },
+      "freezing_mode": {
+        "name": "Congélation rapide"
+      },
       "db_power": {
         "name": "Alimentation du lave-linge"
       },
@@ -4693,6 +4959,15 @@
       },
       "anion": {
         "name": "Anion"
+      },
+      "fresh_air_link": {
+        "name": "Couplage de la ventilation"
+      },
+      "fresh_air_remove_odor": {
+        "name": "Stérilisation de l’air neuf"
+      },
+      "purify": {
+        "name": "Purification"
       },
       "humidify": {
         "name": "Humidifier"
@@ -4717,6 +4992,18 @@
       },
       "boost_mode": {
         "name": "Boost Mode"
+      },
+      "cool_hot_sense": {
+        "name": "Détection thermique"
+      },
+      "nobody_energy_save": {
+        "name": "Économie en cas d’absence"
+      },
+      "wind_straight": {
+        "name": "Souffler vers les personnes"
+      },
+      "wind_avoid": {
+        "name": "Éviter les personnes"
       },
       "breezeless": {
         "name": "Breezeless"
@@ -4829,6 +5116,9 @@
       "water_way": {
         "name": "Voie d'eau"
       },
+      "water_output": {
+        "name": "Sortie d'eau"
+      },
       "screen_display": {
         "name": "Screen Display"
       },
@@ -4891,6 +5181,9 @@
       },
       "ieco": {
         "name": "iECO"
+      },
+      "cool_power_saving": {
+        "name": "Climatisation économique"
       },
       "sound": {
         "name": "Son"
@@ -5029,6 +5322,15 @@
       },
       "b7_lock": {
         "name": "Verrouillage du panneau"
+      },
+      "eplus": {
+        "name": "Capacité Plus"
+      },
+      "efficient": {
+        "name": "Économie d'énergie intelligente"
+      },
+      "follow_me": {
+        "name": "Suivez-moi"
       }
     },
     "water_heater": {
@@ -5044,6 +5346,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "Failed to login, account or password was wrong",
+      "cannot_connect": "Connexion au cloud impossible.",
+      "config_incorrect": "La configuration est incorrecte",
+      "account_storage_error": "Impossible de modifier le fichier du compte. Vérifiez ses permissions."
+    },
     "step": {
       "init": {
         "data": {
@@ -5062,6 +5370,11 @@
     },
     "abort": {
       "account_option": "The account does not supports this operation.\nClick \"ADD DEVICE\" to  add a new device."
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "L’appareil est indisponible."
     }
   },
   "services": {
@@ -5099,6 +5412,18 @@
           "name": "command body",
           "description": "The body of command, (not include MSmart protocol head and checksum at the end)"
         }
+      }
+    }
+  },
+  "selector": {
+    "action": {
+      "options": {
+        "discovery": "Détecter automatiquement",
+        "manually": "Configurer manuellement",
+        "list": "Lister les appareils",
+        "cache": "Vider uniquement le cache de connexion",
+        "cloud_account": "Configurer le compte cloud",
+        "remove_account": "Retirer le compte cloud enregistré"
       }
     }
   }

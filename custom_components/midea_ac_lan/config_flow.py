@@ -21,13 +21,22 @@ job process:
 """
 
 import logging
+from collections.abc import AsyncIterator
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
 import homeassistant.helpers.config_validation as cv
 import voluptuous as vol
-from aiohttp import ClientPayloadError
-from homeassistant.config_entries import ConfigEntry, ConfigFlow, OptionsFlow
+from aiohttp import ClientError, ClientPayloadError
+from homeassistant.config_entries import (
+    SIGNAL_CONFIG_ENTRY_CHANGED,
+    ConfigEntry,
+    ConfigEntryChange,
+    ConfigEntryState,
+    ConfigFlow,
+    OptionsFlow,
+)
 from homeassistant.const import (
     CONF_CUSTOMIZE,
     CONF_DEVICE,
@@ -42,8 +51,13 @@ from homeassistant.const import (
     CONF_TOKEN,
     CONF_TYPE,
 )
-from homeassistant.core import callback
-from homeassistant.helpers.aiohttp_client import async_create_clientsession
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers.aiohttp_client import (
+    async_create_clientsession,
+    async_get_clientsession,
+)
+from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.json import save_json
 from homeassistant.helpers.selector import (
     SelectSelector,
@@ -61,7 +75,18 @@ from midealan.cloud import (
     get_midea_cloud,
 )
 from midealan.device import DeviceType, MideaDevice, ProtocolVersion
+from midealan.devices import device_selector
 from midealan.discover import discover
+from midealan.exceptions import CloudError, MideaLanError
+from midealan.setup_diagnostics import (
+    CloudErrorCode,
+    SetupFailure,
+    SetupStage,
+    capture_connection_errors,
+    probe_failure,
+    record_connection_error,
+    summarize_connection_errors,
+)
 
 if TYPE_CHECKING:
     from aiohttp import ClientSession
@@ -69,8 +94,21 @@ if TYPE_CHECKING:
 
 from homeassistant.config_entries import ConfigFlowResult  # pylint: disable=E0611
 
-from .cloud import load_account_credentials, save_account_credentials
+from .cloud import (
+    _CloudSender,
+    _supports_transparent_send,
+    account_cloud_sender,
+    account_country,
+    account_lock,
+    finish_account_write,
+    load_account_credentials,
+    remove_account_credentials,
+    save_account_credentials,
+)
 from .const import (
+    CLOUD_CLIENTS,
+    CLOUD_CONSUMERS,
+    CLOUD_CREDENTIALS,
     CONF_ACCOUNT,
     CONF_CLOUD_CONTROL,
     CONF_CLOUD_NAME,
@@ -91,7 +129,12 @@ from .const import (
     DOMAIN,
     EXTRA_CONTROL,
     EXTRA_SENSOR,
+    PENDING_CLOUD_RELOADS,
+    REGIONAL_CLOUDS,
+    SETUP_COMPLETE,
     STORAGE_PATH,
+    normalize_entity_options,
+    normalize_manufacturer_code,
     supports_device,
 )
 from .midea_devices import MIDEA_DEVICES
@@ -103,6 +146,25 @@ _LOGGER = logging.getLogger(__name__)
 # the debug log, so a reporter can still recognize which account a login line
 # refers to without the full email / phone / username reaching a shared log.
 _ACCOUNT_VISIBLE_CHARS = 3
+
+# SmartHome and Meiju issue LAN credentials only for appliances owned by the
+# authenticated account. A preset account cannot provide a user's appliance
+# token, even when the preset login itself succeeds.
+_ACCOUNT_BOUND_CLOUDS = ("SmartHome", "美的美居")
+
+
+def _has_cloud_status(device_type: int, decoded: dict[str, Any]) -> bool:
+    """Check that the cloud reply provided appliance data.
+
+    Returns
+    -------
+    Whether the reply contains decoded status fields.
+
+    """
+    # C1 derives status even on short frames. A full status includes power, even off.
+    if device_type == DeviceType.C1:
+        return "power" in decoded
+    return bool(decoded)
 
 
 def _mask_account(account: str | None) -> str:
@@ -140,12 +202,149 @@ def _mask_account(account: str | None) -> str:
     return masked
 
 
-ADD_WAY = {
-    "discovery": "Discover automatically",
-    "manually": "Configure manually",
-    "list": "List all appliances only",
-    "cache": "Remove login cache",
-}
+def _is_account_bound_cloud(cloud_name: str | None) -> bool:
+    """Return whether the cloud requires account ownership.
+
+    Returns
+    -------
+    True when the cloud requires account ownership for appliance credentials.
+
+    """
+    return bool(
+        cloud_name
+        and any(
+            cloud_name == name or cloud_name.startswith(f"{name}-")
+            for name in _ACCOUNT_BOUND_CLOUDS
+        ),
+    )
+
+
+def _uses_cloud_account(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Check for clients that must be rebuilt after an account change.
+
+    Returns
+    -------
+    True for active entries that use cloud control or usage reports.
+
+    """
+    if entry.disabled_by is not None or entry.state not in {
+        ConfigEntryState.LOADED,
+        ConfigEntryState.SETUP_IN_PROGRESS,
+        ConfigEntryState.SETUP_RETRY,
+    }:
+        return False
+    if (
+        entry.data.get(CONF_CLOUD_CONTROL)
+        or entry.entry_id in hass.data[DOMAIN].get(CLOUD_CONSUMERS, ())
+        or (entry.data.get(CONF_TLS) and entry.options.get(CONF_CLOUD_CONTROL))
+    ):
+        return True
+    device = MIDEA_DEVICES.get(entry.data.get(CONF_TYPE), {})
+    entities = cast("dict", device.get("entities", {}))
+    return any(
+        entities.get(key, {}).get("cloud_report")
+        for key in entry.options.get(CONF_SENSORS, ())
+    )
+
+
+async def _commit_account(
+    hass: HomeAssistant,
+    credentials: dict[str, str] | None,
+) -> None:
+    """Persist and publish under the caller's account lock."""
+    if credentials is None:
+        await hass.async_add_executor_job(remove_account_credentials, hass)
+    else:
+        await hass.async_add_executor_job(
+            save_account_credentials,
+            hass,
+            credentials[CONF_ACCOUNT],
+            credentials[CONF_PASSWORD],
+            credentials[CONF_SERVER],
+            credentials.get(CONF_COUNTRY_CODE),
+        )
+    data = hass.data[DOMAIN]
+    data.pop(CLOUD_CLIENTS, None)
+    data.pop("login_data", None)
+    data.pop("login_mode", None)
+    data[CLOUD_CREDENTIALS] = credentials or {}
+    data["account_revision"] = object()
+
+
+async def _reload_cloud_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Reload a cloud consumer and report failures even after the flow ends.
+
+    Returns
+    -------
+    True on successful reload.
+
+    """
+    try:
+        reloaded = await hass.config_entries.async_reload(entry.entry_id)
+    except HomeAssistantError:
+        reloaded = False
+    if reloaded:
+        return True
+    _LOGGER.error(
+        "Cloud account changed but entry %s could not reload. Reload it in "
+        "Home Assistant to retire the previous cloud client",
+        entry.entry_id,
+    )
+    return False
+
+
+@callback
+def _reload_after_setup(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Defer reload until HA allows unloading the entry with the old client."""
+    pending = hass.data[DOMAIN].setdefault(PENDING_CLOUD_RELOADS, set())
+    if entry.entry_id in pending:
+        return
+    pending.add(entry.entry_id)
+
+    async def reload_when_ready() -> None:
+        await hass.data[DOMAIN][SETUP_COMPLETE].wait()
+        pending.remove(entry.entry_id)
+        # Options may have changed since setup captured the old sender.
+        if entry.disabled_by is None and entry.state in {
+            ConfigEntryState.LOADED,
+            ConfigEntryState.SETUP_RETRY,
+        }:
+            await _reload_cloud_entry(hass, entry)
+
+    @callback
+    def entry_changed(_change: ConfigEntryChange, changed: ConfigEntry) -> None:
+        if changed is not entry or entry.state is ConfigEntryState.SETUP_IN_PROGRESS:
+            return
+        unsubscribe()
+        hass.async_create_task(reload_when_ready())
+
+    unsubscribe = async_dispatcher_connect(
+        hass,
+        SIGNAL_CONFIG_ENTRY_CHANGED,
+        entry_changed,
+    )
+
+
+async def _reload_cloud_entries(hass: HomeAssistant) -> bool:
+    """Rebuild live senders and report coordinators outside the account lock.
+
+    Returns
+    -------
+    False if any immediate reload failed.
+
+    """
+    success = True
+    for entry in hass.config_entries.async_entries(DOMAIN):
+        if not _uses_cloud_account(hass, entry):
+            continue
+        if entry.state is ConfigEntryState.SETUP_IN_PROGRESS:
+            _reload_after_setup(hass, entry)
+        elif not await _reload_cloud_entry(hass, entry):
+            success = False
+    return success
+
+
+ADD_WAY = ["discovery", "manually", "list", "cache", "cloud_account", "remove_account"]
 
 
 SKIP_LOGIN = "Skip Login (input any user/password)"
@@ -163,6 +362,7 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
 
     def __init__(self) -> None:
         """MideaLanConfigFlow class."""
+        self._lan_failures: dict[int, dict[str, Any]] = {}
         self.available_device: dict = {}
         self.devices: dict = {}
         self.found_device: dict[str, Any] = {}
@@ -173,6 +373,7 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
         self.unsorted: dict[int, Any] = {}
         self.account: dict = {}
         self.cloud: MideaCloud | None = None
+        self._login_data: dict[str, str] | None = None
         self.session: ClientSession | None = None
         for device_type, device_info in MIDEA_DEVICES.items():
             self.unsorted[device_type] = device_info["name"]
@@ -293,16 +494,189 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
             # remove cached login data and input new one
             if user_input["action"] == "cache":
                 return await self.async_step_cache()
+            if user_input["action"] == "cloud_account":
+                return await self.async_step_cloud_account()
+            if user_input["action"] == "remove_account":
+                return await self.async_step_remove_account()
             # only list all devices
             return await self.async_step_list()
         # user not input, show device discovery select form in UI
         return self.async_show_form(
             step_id="user",
             data_schema=vol.Schema(
-                {vol.Required("action", default="discovery"): vol.In(ADD_WAY)},
+                {
+                    vol.Required("action", default="discovery"): SelectSelector(
+                        SelectSelectorConfig(options=ADD_WAY, translation_key="action"),
+                    ),
+                },
             ),
             errors={"base": error} if error else None,
         )
+
+    async def async_step_region(
+        self,
+        user_input: dict[str, Any] | None = None,
+    ) -> ConfigFlowResult:
+        """Ask for the account region only after a supported server is selected.
+
+        Returns
+        -------
+        The region form or the next step of the original login flow.
+
+        """
+        if user_input is None:
+            return self.async_show_form(
+                step_id="region",
+                data_schema=vol.Schema(
+                    {
+                        vol.Required(CONF_COUNTRY_CODE, default="auto"): SelectSelector(
+                            SelectSelectorConfig(
+                                options=COUNTRY_CODE_OPTIONS,
+                                mode=SelectSelectorMode.DROPDOWN,
+                            ),
+                        ),
+                    },
+                ),
+            )
+        resume, login, revision = self._pending_region
+        del self._pending_region
+        # A concurrent removal must also win while the region form is open.
+        if revision is not self.hass.data.get(DOMAIN, {}).get("account_revision"):
+            return await resume()
+        return await resume({**login, CONF_COUNTRY_CODE: user_input[CONF_COUNTRY_CODE]})
+
+    async def async_step_cloud_account(
+        self,
+        user_input: dict[str, Any] | None = None,
+    ) -> ConfigFlowResult:
+        """Verify a personal login independently of appliance discovery.
+
+        Returns
+        -------
+        The account form or the result of saving a verified login.
+
+        """
+        errors = {}
+        if user_input is not None:
+            revision = self.hass.data.get(DOMAIN, {}).get("account_revision")
+            account = user_input[CONF_ACCOUNT].strip()
+            password = user_input[CONF_PASSWORD]
+            server = user_input[CONF_SERVER]
+            if (
+                account
+                and password
+                and server in REGIONAL_CLOUDS
+                and CONF_COUNTRY_CODE not in user_input
+            ):
+                self._pending_region = (
+                    self.async_step_cloud_account,
+                    user_input,
+                    revision,
+                )
+                return await self.async_step_region()
+            country = account_country(server, user_input.get(CONF_COUNTRY_CODE))
+            try:
+                valid = (
+                    account
+                    and password
+                    and await self._check_cloud_login(
+                        server,
+                        account,
+                        password,
+                        force_login=True,
+                        country_code=country,
+                    )
+                )
+            except (ClientError, MideaLanError, TimeoutError):
+                errors["base"] = "cannot_connect"
+            else:
+                if valid:
+                    return await finish_account_write(
+                        self._async_apply_account(
+                            {
+                                CONF_ACCOUNT: account,
+                                CONF_PASSWORD: password,
+                                CONF_SERVER: server,
+                                **({CONF_COUNTRY_CODE: country} if country else {}),
+                            },
+                            revision=revision,
+                        ),
+                    )
+                errors["base"] = "login_failed"
+
+        stored = user_input or await self.hass.async_add_executor_job(
+            load_account_credentials,
+            self.hass,
+        )
+        server = stored.get(CONF_SERVER)
+        return self.async_show_form(
+            step_id="cloud_account",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(
+                        CONF_SERVER,
+                        default=server if server in SUPPORTED_CLOUDS else DEFAULT_CLOUD,
+                    ): vol.In(list(SUPPORTED_CLOUDS)),
+                    vol.Required(
+                        CONF_ACCOUNT,
+                        default=stored.get(CONF_ACCOUNT) or "",
+                    ): str,
+                    vol.Required(CONF_PASSWORD): TextSelector(
+                        TextSelectorConfig(type=TextSelectorType.PASSWORD),
+                    ),
+                },
+            ),
+            errors=errors,
+        )
+
+    async def async_step_remove_account(
+        self,
+        user_input: dict[str, Any] | None = None,
+    ) -> ConfigFlowResult:
+        """Request confirmation before deleting the shared credentials.
+
+        Returns
+        -------
+        The confirmation form or the result of removing the account.
+
+        """
+        if user_input is not None:
+            return await finish_account_write(self._async_apply_account(None))
+        return self.async_show_form(
+            step_id="remove_account",
+            data_schema=vol.Schema({}),
+        )
+
+    async def _async_apply_account(
+        self,
+        credentials: dict[str, str] | None,
+        *,
+        revision: object | None = None,
+    ) -> ConfigFlowResult:
+        """Commit the change before retiring any cached login or cloud client.
+
+        Returns
+        -------
+        A terminal message without creating an appliance entry.
+
+        """
+        # Keep the file and cache in commit order. Release before reloading:
+        # setup takes the same lock to read and publish the stored credentials.
+        async with account_lock(self.hass):
+            if credentials is not None and revision is not self.hass.data[DOMAIN].get(
+                "account_revision",
+            ):
+                self.cloud = None
+                return await self.async_step_cloud_account()
+            try:
+                await _commit_account(self.hass, credentials)
+            except (OSError, HomeAssistantError):
+                return self.async_abort(reason="account_storage_error")
+
+        reason = "account_removed" if credentials is None else "account_saved"
+        if not await _reload_cloud_entries(self.hass):
+            reason = "account_reload_failed"
+        return self.async_abort(reason=reason)
 
     async def async_step_cache(
         self,
@@ -319,7 +693,7 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
         # user input data exist
         if user_input is not None:
             # key is not None
-            if self.hass.data.get(DOMAIN):
+            async with account_lock(self.hass):
                 self.hass.data[DOMAIN].pop("login_data", None)
                 self.hass.data[DOMAIN].pop("login_mode", None)
             return await self.async_step_user()
@@ -348,6 +722,7 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
         Config flow result
 
         """
+        revision = self.hass.data.get(DOMAIN, {}).get("account_revision")
         # get cloud servers configs
         cloud_servers = await MideaCloud.get_cloud_servers()
         default_keys = await MideaCloud.get_default_keys()
@@ -355,8 +730,7 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
         cloud_servers[next(iter(default_keys))] = SKIP_LOGIN
         # user input data exist
         if user_input is not None:
-            if not self.hass.data.get(DOMAIN):
-                self.hass.data[DOMAIN] = {}
+            country = None
             # check skip login option
             if user_input[CONF_SERVER] == next(iter(default_keys)):
                 # use preset account and DEFAULT_CLOUD cloud
@@ -364,65 +738,57 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                 cloud_server = DEFAULT_CLOUD
                 account = self.preset_account
                 password = self.preset_password
-                # set a login_mode flag
-                self.hass.data[DOMAIN]["login_mode"] = "preset"
+                login_mode = "preset"
             # use input data
             else:
                 _LOGGER.debug("user input login matched")
                 cloud_server = cloud_servers[user_input[CONF_SERVER]]
                 account = user_input[CONF_ACCOUNT]
                 password = user_input[CONF_PASSWORD]
-                # set a login_mode flag
-                self.hass.data[DOMAIN]["login_mode"] = "input"
+                login_mode = "input"
+                if (
+                    cloud_server in REGIONAL_CLOUDS
+                    and CONF_COUNTRY_CODE not in user_input
+                ):
+                    self._pending_region = (self.async_step_login, user_input, revision)
+                    return await self.async_step_region()
+                country = account_country(
+                    cloud_server,
+                    user_input.get(CONF_COUNTRY_CODE),
+                )
 
-            # cloud login MUST pass with user input or perset account
-            if await self._check_cloud_login(
+            if not await self._check_cloud_login(
                 cloud_name=cloud_server,
                 account=account,
                 password=password,
-                country_code=user_input.get(CONF_COUNTRY_CODE),
+                country_code=country,
                 force_login=True,
             ):
-                # save passed account to cache, available before HA reboot
-                self.hass.data[DOMAIN]["login_data"] = {
-                    CONF_ACCOUNT: account,
-                    CONF_PASSWORD: password,
-                    CONF_SERVER: cloud_server,
-                    CONF_COUNTRY_CODE: user_input.get(CONF_COUNTRY_CODE, ""),
-                }
-                # Persist a real user login to the shared credential store so
-                # the cloud features (E1/E3 reports and TLS cloud control)
-                # reuse it at every restart without re-entering it per device.
-                # The preset "skip login" account is a shared throwaway used
-                # only for discovery, so it is never written to disk.
-                if self.hass.data[DOMAIN].get("login_mode") == "input":
-                    country_code = user_input.get(CONF_COUNTRY_CODE)
-                    if country_code:
-                        await self.hass.async_add_executor_job(
-                            save_account_credentials,
-                            self.hass,
-                            account,
-                            password,
-                            cloud_server,
-                            country_code,
-                        )
-                    else:
-                        await self.hass.async_add_executor_job(
-                            save_account_credentials,
-                            self.hass,
-                            account,
-                            password,
-                            cloud_server,
-                        )
-                # return to next step after login pass
-                return await self.async_step_auto()
-            # return error with login failed
-            _LOGGER.debug(
-                "ERROR: Failed to login with %s account in %s server",
-                self.hass.data[DOMAIN]["login_mode"],
-                cloud_server,
-            )
-            return await self.async_step_login(error="login_failed")
+                _LOGGER.debug(
+                    "Login failed with %s account in %s",
+                    login_mode,
+                    cloud_server,
+                )
+                error = "cloud_login_failed"
+                if isinstance(self.cloud, MideaCloud):
+                    error = self.cloud.request_failure(
+                        SetupStage.CLOUD_LOGIN,
+                        CloudErrorCode.CLOUD_LOGIN_FAILED,
+                    ).code
+                return await self.async_step_login(error=error)
+            credentials = {
+                CONF_ACCOUNT: account,
+                CONF_PASSWORD: password,
+                CONF_SERVER: cloud_server,
+            }
+            if country:
+                credentials[CONF_COUNTRY_CODE] = country
+            if not await finish_account_write(
+                self._publish_login(credentials, login_mode, revision),
+            ):
+                self.cloud = None
+                return await self.async_step_login()
+            return await self.async_step_auto()
         # user not login, show login form in UI
         return self.async_show_form(
             step_id="login",
@@ -430,17 +796,36 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                 {
                     vol.Required(CONF_ACCOUNT): str,
                     vol.Required(CONF_PASSWORD): str,
-                    vol.Optional(CONF_COUNTRY_CODE, default=""): SelectSelector(
-                        SelectSelectorConfig(
-                            options=COUNTRY_CODE_OPTIONS,
-                            mode=SelectSelectorMode.DROPDOWN,
-                        ),
-                    ),
                     vol.Required(CONF_SERVER, default=1): vol.In(cloud_servers),
                 },
             ),
             errors={"base": error} if error else None,
         )
+
+    async def _publish_login(
+        self,
+        credentials: dict[str, str],
+        login_mode: str,
+        revision: object,
+    ) -> bool:
+        """Publish a discovery login and retire any previous clients.
+
+        Returns
+        -------
+        False if another flow committed while authentication was pending.
+
+        """
+        async with account_lock(self.hass):
+            data = self.hass.data[DOMAIN]
+            if revision is not data.get("account_revision"):
+                return False
+            if login_mode == "input":
+                await _commit_account(self.hass, credentials)
+            data["login_data"] = self._login_data = credentials
+            data["login_mode"] = login_mode
+        if login_mode == "input":
+            await _reload_cloud_entries(self.hass)
+        return True
 
     async def async_step_list(
         self,
@@ -564,8 +949,8 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
         cloud_name: str | None = None,
         account: str | None = None,
         password: str | None = None,
-        country_code: str | None = None,
         force_login: bool = False,
+        country_code: str | None = None,
     ) -> bool:
         """Check cloud login.
 
@@ -624,38 +1009,129 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
         if self.cloud is None:
             return {"error": "cloud_none"}
 
-        # get device token/key from cloud
-        keys = await self.cloud.get_cloud_keys(appliance_id)
-        default_keys = await MideaCloud.get_default_keys()
-        # use token/key to connect device and confirm token result
-        for k, value in keys.items():
-            # skip default_key
-            if not default_key and k == next(iter(default_keys)):
-                continue
-            dm = MideaDevice(
-                name="",
-                device_id=appliance_id,
-                device_type=device.get(CONF_TYPE),
-                ip_address=device.get(CONF_IP_ADDRESS),
-                port=device.get(CONF_PORT),
-                token=value["token"],
-                key=value["key"],
-                device_protocol=ProtocolVersion.V3,
-                model=device.get(CONF_MODEL),
-                subtype=0,
-                attributes={},
+        cloud = self.cloud
+        udp_id = device.get("udp_id")
+
+        async def candidates() -> AsyncIterator[tuple[int, dict[str, Any]]]:
+            """Fetch the next credential only after a failed LAN probe.
+
+            Yields
+            ------
+            Method and token/key pair, with the optional default last.
+
+            """
+            # Older library releases expose only the bulk lookup.
+            stream = getattr(cloud, "iter_cloud_keys", None)
+            if udp_id and callable(stream):
+                async for candidate in stream(appliance_id, udp_id):
+                    yield candidate
+            else:
+                for candidate in (
+                    await cloud.get_cloud_keys(appliance_id, validate=True)
+                ).items():
+                    yield candidate
+            if default_key:
+                for candidate in (await MideaCloud.get_default_keys()).items():
+                    yield candidate
+
+        with capture_connection_errors() as attempts:
+            async for k, value in candidates():
+                dm = MideaDevice(
+                    name="",
+                    device_id=appliance_id,
+                    device_type=device.get(CONF_TYPE),
+                    ip_address=device.get(CONF_IP_ADDRESS),
+                    port=device.get(CONF_PORT),
+                    token=value["token"],
+                    key=value["key"],
+                    device_protocol=ProtocolVersion.V3,
+                    model=device.get(CONF_MODEL),
+                    subtype=0,
+                    attributes={},
+                )
+                if await self._try_connect_device(dm):
+                    return value
+                record_connection_error(probe_failure(dm, k))
+        if not attempts:
+            return {"error": "token_unavailable"}
+        failure = summarize_connection_errors(attempts)
+        return {"error": failure.code, "failure": failure}
+
+    async def _report_lan_failure(
+        self,
+        device_id: int,
+        result: dict[str, Any],
+    ) -> ConfigFlowResult:
+        """Keep the original LAN outcome when the user retries via cloud.
+
+        Returns
+        -------
+        The same device selection form with the specific error.
+
+        """
+        failure = result.get("failure")
+        code = result.get("error")
+        if not isinstance(failure, SetupFailure) and code not in CloudErrorCode:
+            code = "lan_unknown_error"
+        detail: dict[str, Any] = {"code": code, "time": datetime.now(UTC).isoformat()}
+        if isinstance(failure, SetupFailure):
+            detail.update(
+                stage=failure.stage,
+                method=failure.method,
+                cloud_error_code=failure.cloud_error_code,
             )
-            if await self._try_connect_device(dm):
-                return value
-            # return debug log with failed key
-            _LOGGER.debug(
-                "connect device using method %s token/key failed",
-                k,
+        self._lan_failures[device_id] = detail
+        _LOGGER.warning("LAN setup failed: %s", detail)
+        return await self.async_step_auto(error=code)
+
+    async def _get_cloud_device_info(
+        self,
+        device_id: int,
+        *,
+        account_binding_required: bool,
+    ) -> dict[str, Any] | None:
+        """Return cloud device metadata, with strict ownership lookup when needed.
+
+        Returns
+        -------
+        Device metadata, or ``None`` when the device is absent.
+
+        Raises
+        ------
+        CloudError
+            If the account ownership lookup cannot be completed.
+
+        """
+        if self.cloud is None:
+            return None
+        if account_binding_required:
+            # Newer midea-lan versions distinguish a failed ownership lookup
+            # from a successful lookup that confirms the appliance is absent.
+            # Keep compatibility with upstream releases until that API lands.
+            get_account_device_info = getattr(
+                self.cloud,
+                "get_account_device_info",
+                None,
             )
-        _LOGGER.debug(
-            "Unable to connect device with all the token/key",
-        )
-        return {"error": "connect_error"}
+            if callable(get_account_device_info):
+                return cast(
+                    "dict[str, Any] | None",
+                    await get_account_device_info(device_id),
+                )
+            list_home = getattr(self.cloud, "list_home", None)
+            list_appliances = getattr(self.cloud, "list_appliances", None)
+            if callable(list_home) and callable(list_appliances):
+                homes = await list_home()
+                if homes is None:
+                    raise CloudError("Unable to verify appliance ownership")
+                for home_id in homes:
+                    appliances = await list_appliances(str(home_id))
+                    if appliances is None:
+                        raise CloudError("Unable to verify appliance ownership")
+                    if device_info := appliances.get(int(device_id)):
+                        return cast("dict[str, Any]", device_info)
+                return None
+        return await self.cloud.get_device_info(device_id)
 
     @staticmethod
     async def _try_connect_device(dm: MideaDevice) -> bool:
@@ -694,20 +1170,17 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
         """
         if cert_bundle is None:
             if self.cloud is None:
-                return await self.async_step_auto(error="Cloud login is required")
+                return await self.async_step_auto(error="cloud_login_failed")
             try:
                 cert_bundle = await self.cloud.apply_cert()
             except ClientPayloadError:
                 _LOGGER.warning("Certificate provisioning response was interrupted")
                 return await self.async_step_auto(
-                    error="Certificate provisioning failed; please retry",
+                    error="tls_cert_failed",
                 )
         if cert_bundle is None:
             return await self.async_step_auto(
-                error=(
-                    "Can't provision a certificate from the Midea cloud; a "
-                    "personal Midea account is required for TLS devices"
-                ),
+                error="tls_cert_failed",
             )
         dm = MideaDevice(
             name="",
@@ -725,7 +1198,7 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
         dm.apply_cert_bundle(cert_bundle)
         if not await self._try_connect_device(dm):
             return await self.async_step_auto(
-                error=f"Can't connect to TLS device {device_id}",
+                error=probe_failure(dm).code,
             )
         name = (
             self.manual_device_name
@@ -786,7 +1259,19 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                 CONF_IP_ADDRESS: device.get(CONF_IP_ADDRESS),
                 CONF_PORT: device.get(CONF_PORT),
                 CONF_MODEL: device.get(CONF_MODEL),
+                CONF_MANUFACTURER_CODE: normalize_manufacturer_code(
+                    device.get(CONF_MANUFACTURER_CODE),
+                ),
             }
+            if user_input.get(CONF_CLOUD_CONTROL):
+                if not self._classic_v3(device):
+                    return await self.async_step_auto(error="config_incorrect")
+                async with account_lock(self.hass):
+                    return await self._async_provision_device(
+                        device_id,
+                        device,
+                        cloud_only=True,
+                    )
             storage_device = await self.hass.async_add_executor_job(
                 self._load_device_config,
                 device_id,
@@ -829,8 +1314,11 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                     # Re-adding from the local record (no cloud call): carry the
                     # cloud identity saved on the first add so it is not lost.
                     CONF_SN8: storage_device.get(CONF_SN8),
-                    CONF_MANUFACTURER_CODE: storage_device.get(
-                        CONF_MANUFACTURER_CODE,
+                    CONF_MANUFACTURER_CODE: (
+                        normalize_manufacturer_code(
+                            storage_device.get(CONF_MANUFACTURER_CODE),
+                        )
+                        or self.found_device.get(CONF_MANUFACTURER_CODE)
                     ),
                     CONF_CLOUD_NAME: storage_device.get(CONF_CLOUD_NAME),
                 }
@@ -839,121 +1327,248 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                     device_id,
                 )
                 return await self.async_step_manually()
-            # device config not exist in local
-            # check login cache, show login web if no cache
-            if not self.hass.data.get(DOMAIN) or not self.hass.data[DOMAIN].get(
-                "login_data",
-            ):
-                return await self.async_step_login()
-            # login cached exist, cloud is None, reinit and login
-            if self.cloud is None and not await self._check_cloud_login(
-                cloud_name=self.hass.data[DOMAIN]["login_data"][CONF_SERVER],
-                account=self.hass.data[DOMAIN]["login_data"][CONF_ACCOUNT],
-                password=self.hass.data[DOMAIN]["login_data"][CONF_PASSWORD],
-                country_code=self.hass.data[DOMAIN]["login_data"].get(
-                    CONF_COUNTRY_CODE,
-                ),
-            ):
-                # print error in debug log and show login web
-                _LOGGER.debug(
-                    "Login with cached %s account %s failed in %s server",
-                    self.hass.data[DOMAIN].get("login_mode"),
-                    _mask_account(
-                        self.hass.data[DOMAIN]["login_data"][CONF_ACCOUNT],
-                    ),
-                    self.hass.data[DOMAIN]["login_data"][CONF_SERVER],
-                )
-                # remove error cache and relogin
-                self.hass.data[DOMAIN].pop("login_data", None)
-                self.hass.data[DOMAIN].pop("login_mode", None)
-                return await self.async_step_login()
-
-            # get subtype from cloud
-            if self.cloud is not None and (
-                device_info := await self.cloud.get_device_info(device_id)
-            ):
-                # Keep stored fallback values when the cloud response is partial.
-                cloud_metadata = {
-                    CONF_NAME: device_info.get("name"),
-                    CONF_SUBTYPE: device_info.get("model_number"),
-                    CONF_SN8: device_info.get("sn8"),
-                    CONF_MANUFACTURER_CODE: device_info.get("manufacturer_code"),
-                }
-                self.found_device.update(
-                    {
-                        key: value
-                        for key, value in cloud_metadata.items()
-                        if value is not None
-                    },
-                )
-
-            # TLS (udp_version >= 4) devices use a cloud-issued app certificate
-            # instead of a token/key. Provision and persist it during setup, so
-            # these devices skip the V3 token/key path entirely.
-            if device.get("sn_encrypted"):
-                return await self._async_add_tls_device(device_id, device)
-
-            # MUST get a auth passed token/key for v3 device, disable add before pass
-            if device.get(CONF_PROTOCOL) == ProtocolVersion.V3:
-                # phase 1, try with user input login data
-                keys = await self._check_key_from_cloud(device_id)
-
-                # no available key, continue the phase 2
-                if not keys.get("token") or not keys.get("key"):
-                    _LOGGER.debug(
-                        "Can't get valid token with %s account in %s server",
-                        self.hass.data[DOMAIN]["login_mode"],
-                        self.hass.data[DOMAIN]["login_data"][CONF_SERVER],
-                    )
-
-                    # exclude: user selected not login and phase 1 is preset account
-                    if self.hass.data[DOMAIN]["login_mode"] == "preset":
-                        return await self.async_step_auto(
-                            error="can't get valid token from Midea server",
-                        )
-
-                    # get key phase 2: reinit cloud with preset account
-                    if not await self._check_cloud_login(force_login=True):
-                        return await self.async_step_auto(
-                            error="Perset account login failed!",
-                        )
-                    # try to get a passed key, without default_key
-                    keys = await self._check_key_from_cloud(
-                        device_id,
-                        default_key=False,
-                    )
-
-                    # phase 2 got no available token/key, disable device add
-                    if not keys.get("token") or not keys.get("key"):
-                        _LOGGER.debug(
-                            "Can't get available token from Midea server for device %s",
-                            device_id,
-                        )
-                        return await self.async_step_auto(
-                            error=(
-                                f"Can't get available token from Midea server"
-                                f" for device {device_id}"
-                            ),
-                        )
-                # get key pass
-                self.found_device[CONF_TOKEN] = keys["token"]
-                self.found_device[CONF_KEY] = keys["key"]
-                return await self.async_step_manually()
-            # v1/v2 device add without token/key
-            return await self.async_step_manually()
+            # Finish provisioning before a concurrent account change commits.
+            async with account_lock(self.hass):
+                return await self._async_provision_device(device_id, device)
+        # Keep the failed appliance selected, but always require explicit opt-in.
+        selected = self.found_device.get(CONF_DEVICE_ID)
+        if selected not in self.available_device:
+            selected = next(iter(self.available_device))
+        fields: dict[Any, Any] = {
+            vol.Required(CONF_DEVICE, default=selected): vol.In(self.available_device),
+        }
+        login = self.hass.data.get(DOMAIN, {}).get("login_data", {})
+        can_relay = _supports_transparent_send(login.get(CONF_SERVER, DEFAULT_CLOUD))
+        if can_relay and any(
+            self._classic_v3(self.devices.get(key, {})) for key in self.available_device
+        ):
+            fields[vol.Optional(CONF_CLOUD_CONTROL, default=False)] = bool
         # show available device list in UI
         return self.async_show_form(
             step_id="auto",
-            data_schema=vol.Schema(
-                {
-                    vol.Required(
-                        CONF_DEVICE,
-                        default=next(iter(self.available_device.keys())),
-                    ): vol.In(self.available_device),
-                },
-            ),
+            data_schema=vol.Schema(fields),
             errors={"base": error} if error else None,
         )
+
+    @staticmethod
+    def _classic_v3(device: dict) -> bool:
+        """Identify devices normally provisioned with LAN token/key.
+
+        Returns
+        -------
+        Whether this is a classic V3 device.
+
+        """
+        return device.get(CONF_PROTOCOL) == ProtocolVersion.V3 and not device.get(
+            "sn_encrypted",
+        )
+
+    async def _add_cloud_only(self, device: dict, login: dict) -> ConfigFlowResult:
+        """Require one decoded status reply before persisting a cloud-only entry.
+
+        Returns
+        -------
+        A validated entry or the discovery form with an error.
+
+        """
+        data = self.found_device.copy()
+        device_id = data[CONF_DEVICE_ID]
+        if device_id in self._lan_failures:
+            data["last_lan_error"] = self._lan_failures[device_id]
+        name = (
+            data.get(CONF_NAME) or self.supports.get(data[CONF_TYPE]) or str(device_id)
+        )
+        data.update(
+            {
+                CONF_CLOUD_CONTROL: True,
+                CONF_CLOUD_NAME: login[CONF_SERVER],
+                CONF_TOKEN: "",
+                CONF_KEY: "",
+                CONF_NAME: name,
+                CONF_MAC: device.get(CONF_MAC),
+                CONF_SN: device.get(CONF_SN),
+                CONF_SUBTYPE: data.get(CONF_SUBTYPE)
+                or device.get("device_subtype")
+                or device.get(CONF_SUBTYPE)
+                or 0,
+            },
+        )
+        sender = account_cloud_sender(self.hass, device_id, login)
+        if sender is None:
+            return await self.async_step_auto(error="cannot_connect")
+        try:
+            appliance = await self.hass.async_add_executor_job(
+                device_selector,
+                name,
+                device_id,
+                data[CONF_TYPE],
+                data[CONF_IP_ADDRESS],
+                data[CONF_PORT],
+                "",
+                "",
+                ProtocolVersion.V3,
+                data[CONF_MODEL],
+                data[CONF_SUBTYPE],
+                "",
+                data[CONF_MAC],
+                data[CONF_SN],
+                data.get(CONF_SN8),
+                data.get(CONF_MANUFACTURER_CODE),
+                login[CONF_SERVER],
+                None,
+                sender,
+                True,
+            )
+            if appliance is None:
+                return await self.async_step_auto(error="config_incorrect")
+            for query in appliance.build_query():
+                reply = await sender(bytes(query.serialize()))
+                if reply and _has_cloud_status(
+                    data[CONF_TYPE],
+                    appliance.process_message(reply),
+                ):
+                    return self.async_create_entry(title=name, data=data)
+        except TimeoutError:
+            return await self.async_step_auto(error="cloud_query_timeout")
+        except (ValueError, IndexError, ClientPayloadError):
+            return await self.async_step_auto(error="cloud_invalid_response")
+        except (MideaLanError, ClientError, OSError):
+            return await self.async_step_auto(error="cloud_query_failed")
+        error = (
+            sender.query_failure()
+            if isinstance(sender, _CloudSender)
+            else "cloud_query_failed"
+        )
+        return await self.async_step_auto(error=error)
+
+    async def _async_provision_device(
+        self,
+        device_id: int,
+        device: dict,
+        *,
+        cloud_only: bool = False,
+    ) -> ConfigFlowResult:
+        """Provision against one consistent discovery session.
+
+        Returns
+        -------
+        The next device configuration step.
+
+        """
+        data = self.hass.data[DOMAIN]
+        login = data.get("login_data")
+        if not login or (cloud_only and data.get("login_mode") != "input"):
+            self.cloud = None
+            return await self.async_step_login()
+        # A previous step may have used a different cached login.
+        if self._login_data is not None and self._login_data is not login:
+            self.cloud = None
+        if self.cloud is None and not await self._check_cloud_login(
+            cloud_name=login[CONF_SERVER],
+            account=login[CONF_ACCOUNT],
+            password=login[CONF_PASSWORD],
+            country_code=account_country(
+                login[CONF_SERVER],
+                login.get(CONF_COUNTRY_CODE),
+            ),
+        ):
+            _LOGGER.debug(
+                "Login with cached %s account %s failed in %s server",
+                data.get("login_mode"),
+                _mask_account(login[CONF_ACCOUNT]),
+                login[CONF_SERVER],
+            )
+            data.pop("login_data", None)
+            data.pop("login_mode", None)
+            return await self.async_step_login()
+        self._login_data = login
+
+        # Get device information and verify account ownership before asking
+        # SmartHome/Meiju for credentials that are scoped to that account.
+        cloud_name = self._added_with_cloud_name()
+        account_binding_required = _is_account_bound_cloud(cloud_name) and (
+            device.get(CONF_PROTOCOL) == ProtocolVersion.V3
+            or bool(device.get("sn_encrypted"))
+        )
+        try:
+            device_info = await self._get_cloud_device_info(
+                device_id,
+                account_binding_required=account_binding_required,
+            )
+        except CloudError:
+            _LOGGER.exception(
+                "Unable to verify whether the device is present in the "
+                "authenticated %s account",
+                cloud_name,
+            )
+            return await self.async_step_auto(error="cloud_api_error")
+        if account_binding_required and device_info is None:
+            _LOGGER.error(
+                "Device is not present in the authenticated %s account; "
+                "SmartHome and Meiju require the appliance to be added "
+                "to that account before a control token can be retrieved",
+                cloud_name,
+            )
+            return await self.async_step_auto(error="device_not_bound")
+        if device_info:
+            # Keep stored fallback values when the cloud response is partial.
+            cloud_metadata = {
+                CONF_NAME: device_info.get("name"),
+                CONF_SUBTYPE: device_info.get("model_number"),
+                CONF_SN8: device_info.get("sn8"),
+                CONF_MANUFACTURER_CODE: normalize_manufacturer_code(
+                    device_info.get("manufacturer_code"),
+                ),
+            }
+            self.found_device.update(
+                {
+                    key: value
+                    for key, value in cloud_metadata.items()
+                    if value is not None
+                },
+            )
+
+        if cloud_only:
+            if (
+                not device_info
+                or device_info.get("type", device[CONF_TYPE]) != device[CONF_TYPE]
+            ):
+                return await self.async_step_auto(error="config_incorrect")
+            return await self._add_cloud_only(device, login)
+
+        # TLS (udp_version >= 4) devices use a cloud-issued app certificate
+        # instead of a token/key. Provision and persist it during setup, so
+        # these devices skip the V3 token/key path entirely.
+        if device.get("sn_encrypted"):
+            return await self._async_add_tls_device(device_id, device)
+
+        # MUST get a auth passed token/key for v3 device, disable add before pass
+        if device.get(CONF_PROTOCOL) == ProtocolVersion.V3:
+            keys = await self._check_key_from_cloud(device_id)
+            if not keys.get("token") or not keys.get("key"):
+                # A preset login cannot retrieve account-bound credentials.
+                if (
+                    _is_account_bound_cloud(cloud_name)
+                    or cloud_name == "Toshiba Iolife"
+                    or data["login_mode"] == "preset"
+                ):
+                    return await self._report_lan_failure(device_id, keys)
+                primary = keys
+                if not await self._check_cloud_login(force_login=True):
+                    self.cloud = None
+                    return await self._report_lan_failure(device_id, primary)
+                keys = await self._check_key_from_cloud(device_id, default_key=False)
+                if not keys.get("token") or not keys.get("key"):
+                    self.cloud = None
+                    # A second account cannot explain the original account's failure.
+                    return await self._report_lan_failure(device_id, primary)
+            self._lan_failures.pop(device_id, None)
+            # get key pass
+            self.found_device[CONF_TOKEN] = keys["token"]
+            self.found_device[CONF_KEY] = keys["key"]
+            return await self.async_step_manually()
+        # v1/v2 device add without token/key
+        return await self.async_step_manually()
 
     async def async_step_manually(
         self,
@@ -1032,7 +1647,7 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                 result = await self._check_cloud_login()
                 if not result:
                     return await self.async_step_manually(
-                        error="Perset account login failed!",
+                        error="preset_account",
                     )
                 # try to get a passed key
                 keys = await self._check_key_from_cloud(int(user_input[CONF_DEVICE_ID]))
@@ -1044,10 +1659,7 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                         user_input[CONF_DEVICE_ID],
                     )
                     return await self.async_step_manually(
-                        error=(
-                            f"Can't get a valid token from Midea server"
-                            f" for device {user_input[CONF_DEVICE_ID]}"
-                        ),
+                        error=keys.get("error", "token_unavailable"),
                     )
 
                 # set token/key from preset account
@@ -1084,6 +1696,8 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                 model=user_input[CONF_MODEL],
                 subtype=0,
                 attributes={},
+                # The library checks for V1 legacy login when a serial is available.
+                serial_number=device.get(CONF_SN),
             )
             if await self._try_connect_device(dm):
                 data = {
@@ -1119,7 +1733,7 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                     data=data,
                 )
             return await self.async_step_manually(
-                error="Device auth failed with input config",
+                error=probe_failure(dm).code,
             )
         protocol = self.found_device.get(CONF_PROTOCOL)
         return self.async_show_form(
@@ -1230,64 +1844,104 @@ class MideaLanOptionsFlowHandler(OptionsFlow):
         # pruning is needed here; doing it in place mutated the list while
         # iterating (skipping elements) and mutated HA-owned entry state.
 
+    async def _save_verified_account(
+        self,
+        credentials: dict[str, str],
+        revision: object,
+    ) -> str | None:
+        """Commit verified options unless the stored account changed during login.
+
+        Returns
+        -------
+        An options error key on failure, otherwise None.
+
+        """
+        async with account_lock(self.hass):
+            if revision is not self.hass.data[DOMAIN].get("account_revision"):
+                return "config_incorrect"
+            try:
+                await _commit_account(self.hass, credentials)
+            except (OSError, HomeAssistantError):
+                return "account_storage_error"
+        await _reload_cloud_entries(self.hass)
+        return None
+
     async def _save_and_strip_cloud_account(
         self,
         user_input: dict[str, Any],
-    ) -> dict[str, Any]:
+    ) -> dict[str, Any] | str:
         """Persist entered cloud credentials and strip them from the options.
 
         Cloud credentials live only in the shared account.json, never in a
         device's entry options: one Midea account per install serves every
         cloud feature. Persisting them to the shared store and dropping the
-        three keys from the entry keeps a single source of truth (no duplicate,
+        credential keys from the entry keeps a single source of truth (no duplicate,
         drifting per-device copies).
 
         Returns
         -------
-        The user input with the three cloud-credential keys removed.
+        The stripped options or a localized error key.
 
         """
-        account = user_input.get(CONF_ACCOUNT)
+        account = (user_input.get(CONF_ACCOUNT) or "").strip()
         password = user_input.get(CONF_PASSWORD)
-        if account and password:
-            stored = await self.hass.async_add_executor_job(
-                load_account_credentials,
-                self.hass,
+        if password:
+            if not account:
+                return "login_failed"
+            async with account_lock(self.hass):
+                revision = self.hass.data[DOMAIN].get("account_revision")
+                stored = await self.hass.async_add_executor_job(
+                    load_account_credentials,
+                    self.hass,
+                )
+                sent = user_input.get(CONF_SERVER) or DEFAULT_CLOUD
+                kept = stored.get(CONF_SERVER)
+                same = account == stored.get(CONF_ACCOUNT)
+                # Keep the stored report-only server only when THIS device's form
+                # could not offer it: a non-E3 device lists just the alias= clouds,
+                # so a report server an E1/E3 usage sensor uses is hidden and
+                # prefills as DEFAULT_CLOUD. Re-submitting that fallback for the same
+                # account must not overwrite it. When the form did offer the stored
+                # server (an E3 device lists every cloud), a submitted value —
+                # DEFAULT_CLOUD included — is the user's explicit pick, so honor it.
+                hidden = bool(kept) and kept not in self._offered_cloud_servers()
+                server = kept if same and hidden and sent == DEFAULT_CLOUD else sent
+                credentials = {
+                    CONF_ACCOUNT: account,
+                    CONF_PASSWORD: password,
+                    CONF_SERVER: server,
+                }
+                # A password update can retain the region only for the same login.
+                country = (
+                    account_country(server, stored.get(CONF_COUNTRY_CODE))
+                    if same and server == kept
+                    else None
+                )
+                if country:
+                    credentials[CONF_COUNTRY_CODE] = country
+            # Test a fresh client outside the lock. Never reuse a previous
+            # authenticated session to validate the newly supplied password.
+            try:
+                client = get_midea_cloud(
+                    server,
+                    async_get_clientsession(self.hass),
+                    account,
+                    password,
+                    country_code=country,
+                )
+                if not await client.login():
+                    return "login_failed"
+            except (ClientError, MideaLanError, TimeoutError):
+                return "cannot_connect"
+            error = await finish_account_write(
+                self._save_verified_account(credentials, revision),
             )
-            country_code = stored.get(CONF_COUNTRY_CODE)
-            sent = user_input.get(CONF_SERVER) or DEFAULT_CLOUD
-            kept = stored.get(CONF_SERVER)
-            same = account == stored.get(CONF_ACCOUNT)
-            # Keep the stored report-only server only when THIS device's form
-            # could not offer it: a non-E3 device lists just the alias= clouds,
-            # so a report server an E1/E3 usage sensor uses is hidden and
-            # prefills as DEFAULT_CLOUD. Re-submitting that fallback for the same
-            # account must not overwrite it. When the form did offer the stored
-            # server (an E3 device lists every cloud), a submitted value —
-            # DEFAULT_CLOUD included — is the user's explicit pick, so honor it.
-            hidden = bool(kept) and kept not in self._offered_cloud_servers()
-            server = kept if same and hidden and sent == DEFAULT_CLOUD else sent
-            if country_code:
-                await self.hass.async_add_executor_job(
-                    save_account_credentials,
-                    self.hass,
-                    account,
-                    password,
-                    server,
-                    country_code,
-                )
-            else:
-                await self.hass.async_add_executor_job(
-                    save_account_credentials,
-                    self.hass,
-                    account,
-                    password,
-                    server,
-                )
+            if error:
+                return error
         return {
             key: value
             for key, value in user_input.items()
-            if key not in {CONF_ACCOUNT, CONF_PASSWORD, CONF_SERVER}
+            if key not in {CONF_ACCOUNT, CONF_PASSWORD, CONF_SERVER, CONF_COUNTRY_CODE}
         }
 
     async def async_step_init(
@@ -1305,7 +1959,29 @@ class MideaLanOptionsFlowHandler(OptionsFlow):
             return self.async_abort(reason="account_option")
         if user_input is not None:
             options = await self._save_and_strip_cloud_account(user_input)
-            return self.async_create_entry(title="", data=options)
+            if isinstance(options, dict):
+                return self.async_create_entry(title="", data=options)
+            return self.async_show_form(
+                step_id="init",
+                data_schema=self.add_suggested_values_to_schema(
+                    await self._options_schema(),
+                    {k: v for k, v in user_input.items() if k != CONF_PASSWORD},
+                ),
+                errors={"base": options},
+            )
+        return self.async_show_form(
+            step_id="init",
+            data_schema=await self._options_schema(),
+        )
+
+    async def _options_schema(self) -> vol.Schema:
+        """Build the options form without exposing any saved password.
+
+        Returns
+        -------
+        The device-specific options schema.
+
+        """
         sensors = {}
         switches = {}
         device_id = self._config_entry.data.get(CONF_DEVICE_ID)
@@ -1314,9 +1990,15 @@ class MideaLanOptionsFlowHandler(OptionsFlow):
             if device_id is not None
             else None
         )
-        selected_attributes = set(
-            self._config_entry.options.get(CONF_SENSORS, []),
-        ) | set(self._config_entry.options.get(CONF_SWITCHES, []))
+        entity_configs = cast(
+            "dict",
+            MIDEA_DEVICES[cast("int", self._device_type)]["entities"],
+        )
+        selected_attributes = normalize_entity_options(
+            set(self._config_entry.options.get(CONF_SENSORS, []))
+            | set(self._config_entry.options.get(CONF_SWITCHES, [])),
+            entity_configs,
+        )
         for attribute, attribute_config in cast(
             "dict",
             MIDEA_DEVICES[cast("int", self._device_type)]["entities"],
@@ -1325,6 +2007,7 @@ class MideaLanOptionsFlowHandler(OptionsFlow):
                 self._config_entry.data.get(CONF_MODEL),
                 self._config_entry.data.get(CONF_SUBTYPE, 0),
                 attribute_config,
+                self._config_entry.data.get(CONF_MANUFACTURER_CODE),
             ):
                 continue
             attribute_name = (
@@ -1356,8 +2039,7 @@ class MideaLanOptionsFlowHandler(OptionsFlow):
             set(sensors.keys()) & set(self._config_entry.options.get(CONF_SENSORS, [])),
         )
         extra_switches = list(
-            set(switches.keys())
-            & set(self._config_entry.options.get(CONF_SWITCHES, [])),
+            set(switches.keys()) & selected_attributes,
         )
         customize = self._config_entry.options.get(CONF_CUSTOMIZE, "")
         data_schema = vol.Schema(
@@ -1388,7 +2070,7 @@ class MideaLanOptionsFlowHandler(OptionsFlow):
             data_schema,
             sensors,
         )
-        data_schema = data_schema.extend(
+        return data_schema.extend(
             {
                 vol.Optional(
                     CONF_CUSTOMIZE,
@@ -1397,14 +2079,11 @@ class MideaLanOptionsFlowHandler(OptionsFlow):
             },
         )
 
-        return self.async_show_form(step_id="init", data_schema=data_schema)
-
     def _offered_cloud_servers(self) -> list[str]:
         """Return the cloud servers this device's options form offers.
 
-        An E3 usage report accepts any registered cloud; the signed proxy the
-        filter query and TLS transparent control need is only on the alias=
-        clouds, so a non-E3 device is offered just those.
+        E3 reports and cloud control support all registered services.
+        Standalone filter queries still require the signed proxy.
 
         Returns
         -------
@@ -1414,6 +2093,14 @@ class MideaLanOptionsFlowHandler(OptionsFlow):
         """
         if self._device_type == DeviceType.E3:
             return list(SUPPORTED_CLOUDS)
+        if self._config_entry.data.get(CONF_TLS) or self._config_entry.data.get(
+            CONF_CLOUD_CONTROL,
+        ):
+            return [
+                server
+                for server in SUPPORTED_CLOUDS
+                if _supports_transparent_send(server)
+            ]
         return [
             name
             for name, config in SUPPORTED_CLOUDS.items()
@@ -1456,12 +2143,12 @@ class MideaLanOptionsFlowHandler(OptionsFlow):
                     ): bool,
                 },
             )
-        # E3 reports accept any registered cloud; the signed proxy the filter
-        # query and transparent control need is only on the alias= clouds.
+        # Cloud-only V3 entries use the shared account selected at setup.
         if (
             self._device_type == DeviceType.E3
             or "filter_wash_time" in sensors
             or is_tls
+            or self._config_entry.data.get(CONF_CLOUD_CONTROL)
         ):
             cloud_servers = self._offered_cloud_servers()
             # The shared store is the single source of truth, so one account
@@ -1471,7 +2158,6 @@ class MideaLanOptionsFlowHandler(OptionsFlow):
                 self.hass,
             )
             default_account = stored_creds.get(CONF_ACCOUNT) or ""
-            default_password = stored_creds.get(CONF_PASSWORD) or ""
             selected_cloud = stored_creds.get(CONF_SERVER) or DEFAULT_CLOUD
             if selected_cloud not in cloud_servers:
                 selected_cloud = DEFAULT_CLOUD
@@ -1481,10 +2167,9 @@ class MideaLanOptionsFlowHandler(OptionsFlow):
                         CONF_ACCOUNT,
                         default=default_account,
                     ): str,
-                    vol.Optional(
-                        CONF_PASSWORD,
-                        default=default_password,
-                    ): TextSelector(
+                    # Avoid sending the shared password to the frontend or
+                    # restoring stale credentials from an open options form.
+                    vol.Optional(CONF_PASSWORD): TextSelector(
                         TextSelectorConfig(type=TextSelectorType.PASSWORD),
                     ),
                     vol.Optional(

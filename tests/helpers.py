@@ -9,6 +9,7 @@ from unittest.mock import Mock
 
 import pytest
 from homeassistant.const import CONF_DEVICE_ID
+from midealan.device import MideaDevice
 
 from custom_components.midea_ac_lan.const import DEVICES, DOMAIN
 from custom_components.midea_ac_lan.midea_devices import MIDEA_DEVICES
@@ -64,6 +65,7 @@ def device_factory() -> DeviceFactory:
         device.subtype = subtype
         device.available = available
         device.attributes = values
+        device.humidity_step = 1.0
         device.mac = "AABBCCDDEEFF"
         device.serial_number = "00000000000000000000000000000000"
 
@@ -75,6 +77,9 @@ def device_factory() -> DeviceFactory:
             return values.get(attr if attr is not None else attribute)
 
         device.get_attribute.side_effect = get_attribute
+        device.uses_fahrenheit_setpoint = False
+        device.target_temperature_for_display.side_effect = lambda value: value
+        device.target_temperature_from_display.side_effect = lambda value: value
         return device, values
 
     return _factory
@@ -98,7 +103,7 @@ def install_config(monkeypatch: pytest.MonkeyPatch) -> InstallConfig:
 
 
 def setup_context(
-    device: Mock,
+    device: Mock | MideaDevice,
     *,
     sensors: list[str] | None = None,
     switches: list[str] | None = None,

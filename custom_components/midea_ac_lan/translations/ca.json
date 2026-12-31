@@ -2,26 +2,70 @@
   "config": {
     "error": {
       "preset_account": "No s'ha pogut iniciar la sessió amb el compte predefinit; informeu d'aquest problema",
+      "cloud_login_failed": "Error d’inici de sessió al núvol [cloud_login_failed]",
+      "cloud_unavailable": "Cloud · Servei no disponible [cloud_unavailable]",
+      "cloud_timeout": "Cloud · Temps d’espera esgotat [cloud_timeout]",
+      "cloud_api_error": "Error de l’API del núvol [cloud_api_error]",
+      "device_not_bound": "Dispositiu no vinculat a aquest compte [device_not_bound]",
+      "token_unavailable": "No s’ha trobat cap testimoni o clau LAN compatible [token_unavailable]",
+      "token_invalid": "Cloud Token/Key · Resposta no vàlida o incompleta [token_invalid]",
+      "token_auth_failed": "El dispositiu ha rebutjat el testimoni o la clau LAN [token_auth_failed]",
+      "legacy_login_invalid_response": "V1 LAN · Resposta no vàlida o incompleta [legacy_login_invalid_response]",
+      "token_auth_invalid_response": "Token/Key · Resposta no vàlida o incompleta [token_auth_invalid_response]",
+      "token_auth_verification_failed": "Token/Key · Error de verificació [token_auth_verification_failed]",
+      "token_auth_timeout": "Token/Key · Temps d’espera esgotat [token_auth_timeout]",
+      "lan_timeout": "LAN TCP · Temps d’espera esgotat [lan_timeout]",
+      "lan_unreachable": "LAN · Inaccessible [lan_unreachable]",
+      "lan_connection_refused": "LAN · Connexió rebutjada [lan_connection_refused]",
+      "lan_connection_reset": "LAN · Connexió interrompuda [lan_connection_reset]",
+      "lan_connection_closed": "LAN · Connexió tancada [lan_connection_closed]",
+      "lan_protocol_unsupported": "LAN · Sense resposta d’estat compatible [lan_protocol_unsupported]",
+      "lan_unknown_error": "LAN · Error de connexió desconegut [lan_unknown_error]",
+      "lan_query_timeout": "LAN Status · Temps d’espera esgotat [lan_query_timeout]",
+      "cloud_query_failed": "Cloud · Error de consulta [cloud_query_failed]",
+      "cloud_query_timeout": "Cloud Status · Temps d’espera esgotat [cloud_query_timeout]",
+      "cloud_invalid_response": "Cloud · Resposta no vàlida o incompleta [cloud_invalid_response]",
+      "tls_cert_failed": "TLS · Error en sol·licitar el certificat [tls_cert_failed]",
+      "tls_handshake_failed": "TLS · Error de negociació [tls_handshake_failed]",
+      "tls_handshake_timeout": "TLS · Temps d’espera esgotat [tls_handshake_timeout]",
       "login_failed": "No s'ha pogut iniciar la sessió; el compte o la contrasenya són incorrectes",
       "no_devices": "No s'ha trobat cap electrodomèstic nou disponible a la xarxa",
       "device_exist": "L'electrodomèstic ja està configurat",
       "config_incorrect": "La configuració és incorrecta",
       "connect_error": "No es pot connectar a l'electrodomèstic",
-      "invalid_token": "El Token o la Key tenen un format incorrecte"
+      "invalid_token": "El Token o la Key tenen un format incorrecte",
+      "cannot_connect": "No s’ha pogut connectar al núvol."
     },
     "step": {
       "user": {
         "data": {
-          "way": "S'estan afegint electrodomèstics"
+          "action": "Acció"
         },
-        "description": "Trieu la manera d'afegir un electrodomèstic",
-        "title": "Afegeix un electrodomèstic nou"
+        "title": "Midea AC LAN"
+      },
+      "cloud_account": {
+        "data": {
+          "server": "Servidor",
+          "account": "Compte",
+          "password": "Contrasenya"
+        },
+        "description": "Tots els dispositius comparteixen aquest compte. Les dades es desaran després d’iniciar la sessió correctament.",
+        "title": "Configura el compte del núvol"
+      },
+      "remove_account": {
+        "description": "Vols treure les credencials de Home Assistant? Es desactivaran el control al núvol i els informes. Es conservaran els dispositius i les claus locals.",
+        "title": "Elimina el compte del núvol desat"
+      },
+      "region": {
+        "data": {
+          "country_code": "Regió del compte (Automàtic o país)"
+        },
+        "title": "Regió del compte (Automàtic o país)"
       },
       "login": {
         "data": {
           "account": "Compte",
-          "password": "Contrasenya",
-          "country_code": "Regió del compte (Automàtic o país)"
+          "password": "Contrasenya"
         },
         "description": "Inicieu la sessió i obteniu el token de l'electrodomèstic.\n\n\nActualment, només els comptes personals de SmartHome i Meiju poden recuperar els Token dels electrodomèstics. Consulteu el document README per a més detalls.",
         "title": "Inicia la sessió"
@@ -39,6 +83,7 @@
       },
       "auto": {
         "data": {
+          "cloud_control": "Controla aquest dispositiu a través del núvol de Midea (per a dispositius sense control per LAN; envia tot el trànsit a través dels servidors de Midea)",
           "device": "Electrodomèstics"
         },
         "description": "Trieu un electrodomèstic per afegir",
@@ -60,6 +105,12 @@
         "description": "Configuració de l'electrodomèstic",
         "title": "Electrodomèstic nou"
       }
+    },
+    "abort": {
+      "account_saved": "Compte del núvol verificat i desat.",
+      "account_removed": "S’ha tret el compte desat.",
+      "account_storage_error": "No s’ha pogut modificar el fitxer del compte. Comprova els permisos.",
+      "account_reload_failed": "Compte modificat. No s’han pogut tornar a carregar alguns dispositius. Torna a carregar les entrades corresponents a Home Assistant."
     }
   },
   "entity": {
@@ -936,9 +987,21 @@
       },
       "aux_load": {
         "name": "Càrrega auxiliar"
+      },
+      "half_heat": {
+        "name": "Escalfament de mig dipòsit"
+      },
+      "fast_hot_power": {
+        "name": "Escalfament ràpid"
+      },
+      "water_flow": {
+        "name": "Flux d'aigua"
       }
     },
     "button": {
+      "filter_reset": {
+        "name": "Restableix el recordatori del filtre"
+      },
       "start_delayed": {
         "name": "Inici endarrerit"
       },
@@ -1250,6 +1313,12 @@
       },
       "target_temperature": {
         "name": "Temperatura objectiu"
+      },
+      "main_light_brightness": {
+        "name": "Main Light Brightness"
+      },
+      "night_light_brightness": {
+        "name": "Night Light Brightness"
       }
     },
     "select": {
@@ -1266,6 +1335,15 @@
         "state": {
           "positive": "Positiva",
           "reverse": "Inversa"
+        }
+      },
+      "breeze_mode": {
+        "name": "Mode de brisa",
+        "state": {
+          "off": "Apagat",
+          "breeze_away": "Brisa indirecta",
+          "breeze_mild": "Brisa suau",
+          "breezeless": "Sense corrents d'aire"
         }
       },
       "aux_heat_mode": {
@@ -1370,10 +1448,34 @@
           "full": "Màxim"
         }
       },
+      "auxiliary_fan_mode": {
+        "name": "Velocitat del ventilador auxiliar",
+        "state": {
+          "low": "Baixa",
+          "medium": "Mitjana",
+          "high": "Alta",
+          "full": "Màxima"
+        }
+      },
+      "fresh_air_ventilation_mode": {
+        "name": "Mode de ventilació",
+        "state": {
+          "heat_exchange": "Intercanvi de calor",
+          "gentle_intake": "Entrada suau",
+          "rapid_intake": "Entrada ràpida",
+          "gentle_exhaust": "Extracció suau",
+          "rapid_exhaust": "Extracció ràpida",
+          "recirculation": "Recirculació",
+          "boost": "Intensiu",
+          "holiday": "Vacances",
+          "auto": "Automàtic"
+        }
+      },
       "fresh_air_mode": {
         "name": "Velocitat de l'aire fresc",
         "state": {
           "off": "Apagat",
+          "silent": "Silenciós",
           "low": "Baixa",
           "medium": "Mitjana",
           "high": "Alta",
@@ -1492,6 +1594,14 @@
       },
       "water_level_set": {
         "name": "Ajust del nivell d'aigua"
+      },
+      "dry_mode": {
+        "name": "Mode de deshumidificació",
+        "state": {
+          "dry": "Deshumidifica",
+          "dryconstant": "Temperatura i humitat constants",
+          "dryauto": "Deshumidificació automàtica"
+        }
       },
       "wind_lr_angle": {
         "name": "Flux d'aire horitzontal",
@@ -1671,7 +1781,31 @@
           "stain_wash": "Rentat de taques",
           "sport_clothes": "Roba esportiva",
           "yoga": "Roba de ioga",
-          "quick_drying_clothes": "Roba d'assecat ràpid"
+          "quick_drying_clothes": "Roba d'assecat ràpid",
+          "single_drying": "Només assecat",
+          "wash_drying_60": "Rentat i assecat 60 min",
+          "blue_oxygen": "Cura del color amb oxigen blau",
+          "whites": "Roba blanca",
+          "color_protect": "Protecció del color",
+          "water_outdoor": "Roba d’exterior",
+          "air_down": "Rentat amb aire · Plomes",
+          "air_deodorize": "Rentat amb aire · Eliminar olors",
+          "air_suit": "Rentat amb aire · Vestit",
+          "air_wool_coat": "Rentat amb aire · Abric de llana",
+          "air_mink": "Rentat amb aire · Visó",
+          "air_towels": "Rentat amb aire · Tovalloles de bany",
+          "air_chiffon": "Rentat amb aire · Gasa",
+          "air_fur": "Rentat amb aire · Pell",
+          "air_bedding": "Rentat amb aire · Roba de llit",
+          "air_silk_quilt": "Rentat amb aire · Edredó de seda",
+          "air_pajamas": "Rentat amb aire · Pijames",
+          "air_baby": "Rentat amb aire · Roba de nadó",
+          "air_jacket": "Rentat amb aire · Jaqueta de muntanya",
+          "air_toys": "Rentat amb aire · Peluixos",
+          "air_cotton": "Rentat amb aire · Cotó i lli",
+          "air_shirt": "Rentat amb aire · Camisa",
+          "air_silk": "Rentat amb aire · Seda",
+          "air_wool": "Rentat amb aire · Teixit de llana"
         }
       },
       "washer_temperature_control": {
@@ -1727,6 +1861,69 @@
           "l4": "L4"
         }
       },
+      "softener_control": {
+        "name": "Suavitzant",
+        "state": {
+          "smart": "Intel·ligent",
+          "off": "Apagat",
+          "l1": "L1",
+          "l2": "L2",
+          "l3": "L3",
+          "l4": "L4"
+        }
+      },
+      "drying_control": {
+        "name": "Assecat",
+        "state": {
+          "off": "Apagat",
+          "auto_low": "Auto · Baixa",
+          "auto_high": "Auto · Alta",
+          "30": "30 min",
+          "60": "60 min",
+          "90": "90 min",
+          "120": "120 min",
+          "180": "180 min"
+        }
+      },
+      "stain_control": {
+        "name": "Tipus de taca",
+        "state": {
+          "off": "Apagat",
+          "sauce": "Salsa",
+          "makeup": "Maquillatge",
+          "fruit": "Fruita",
+          "milk": "Llet",
+          "tea": "Te",
+          "wine": "Vi",
+          "grass": "Herba",
+          "mud": "Fang",
+          "blood": "Sang",
+          "coffee": "Cafè",
+          "sweat": "Suor",
+          "oil": "Oli",
+          "ketchup": "Quètxup",
+          "marker": "Retolador d’aquarel·la",
+          "dragon_fruit": "Pitaia",
+          "bean_paste": "Pasta de mongetes",
+          "pastel": "Pastel a l’oli",
+          "egg": "Ou",
+          "curry": "Curri",
+          "strawberry": "Maduixa",
+          "hot_pot": "Olla xinesa",
+          "chili": "Salsa picant",
+          "watermelon": "Suc de síndria",
+          "carrot": "Puré de pastanaga",
+          "iodine": "Iode",
+          "cola": "Refresc de cola",
+          "vinegar": "Vinagre",
+          "milk_tea": "Te amb llet",
+          "urine": "Orina",
+          "baby_food": "Menjar per a nadons"
+        }
+      },
+      "fresh_air_time": {
+        "name": "Cura sense oblits (h)"
+      },
       "washer_wash_time_control": {
         "name": "Temps de rentat (min)"
       },
@@ -1746,6 +1943,42 @@
         "state": {
           "hot_drink": "Beguda calenta",
           "warm_drink": "Beguda tèbia"
+        }
+      },
+      "top_compartment_program": {
+        "name": "Top Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "bottom_compartment_program": {
+        "name": "Bottom Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "top_compartment_power": {
+        "name": "Top Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
+        }
+      },
+      "bottom_compartment_power": {
+        "name": "Bottom Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
         }
       }
     },
@@ -2263,6 +2496,15 @@
       "in_tds": {
         "name": "TDS d'entrada"
       },
+      "indoor_co2": {
+        "name": "CO₂"
+      },
+      "indoor_pm25": {
+        "name": "PM2.5"
+      },
+      "indoor_tvoc": {
+        "name": "TVOC"
+      },
       "indoor_humidity": {
         "name": "Humitat interior"
       },
@@ -2716,6 +2958,9 @@
           "active": "Activa",
           "ending": "Finalitzant"
         }
+      },
+      "outdoor_fan_actual_speed": {
+        "name": "Velocitat real del ventilador exterior"
       },
       "outdoor_fan_target_speed": {
         "name": "Velocitat objectiu del ventilador exterior"
@@ -4713,9 +4958,30 @@
       },
       "ambient_sensor_raw": {
         "name": "Sensor ambient (brut)"
+      },
+      "heat_water_level": {
+        "name": "Nivell d'aigua calenta"
+      },
+      "in_temperature": {
+        "name": "Temperatura d'entrada"
+      },
+      "day_water_consumption": {
+        "name": "Consum diari d'aigua"
+      },
+      "volume": {
+        "name": "Volum del dipòsit"
+      },
+      "rate": {
+        "name": "Potència nominal"
       }
     },
     "switch": {
+      "storage_mode": {
+        "name": "Refrigeració ràpida"
+      },
+      "freezing_mode": {
+        "name": "Congelació ràpida"
+      },
       "db_power": {
         "name": "Potència de la rentadora"
       },
@@ -4727,6 +4993,15 @@
       },
       "anion": {
         "name": "Anió"
+      },
+      "fresh_air_link": {
+        "name": "Vinculació de la ventilació"
+      },
+      "fresh_air_remove_odor": {
+        "name": "Esterilització de l’aire fresc"
+      },
+      "purify": {
+        "name": "Purificació"
       },
       "humidify": {
         "name": "Humidificació"
@@ -4751,6 +5026,18 @@
       },
       "boost_mode": {
         "name": "Mode Boost"
+      },
+      "cool_hot_sense": {
+        "name": "Detecció tèrmica"
+      },
+      "nobody_energy_save": {
+        "name": "Estalvi en absència"
+      },
+      "wind_straight": {
+        "name": "Aire cap a les persones"
+      },
+      "wind_avoid": {
+        "name": "Evita les persones"
       },
       "breezeless": {
         "name": "Sense corrents d'aire"
@@ -4866,6 +5153,9 @@
       "water_way": {
         "name": "Via de l'aigua"
       },
+      "water_output": {
+        "name": "Sortida d'aigua"
+      },
       "screen_display": {
         "name": "Visualització de la pantalla"
       },
@@ -4928,6 +5218,9 @@
       },
       "ieco": {
         "name": "iECO"
+      },
+      "cool_power_saving": {
+        "name": "Refrigeració de baix consum"
       },
       "sound": {
         "name": "So"
@@ -5066,6 +5359,15 @@
       },
       "b7_lock": {
         "name": "Bloqueig del tauler"
+      },
+      "eplus": {
+        "name": "Capacitat extra"
+      },
+      "efficient": {
+        "name": "Estalvi d'energia intel·ligent"
+      },
+      "follow_me": {
+        "name": "Segueix-me"
       }
     },
     "water_heater": {
@@ -5081,6 +5383,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "No s'ha pogut iniciar la sessió; el compte o la contrasenya són incorrectes",
+      "cannot_connect": "No s’ha pogut connectar al núvol.",
+      "config_incorrect": "La configuració és incorrecta",
+      "account_storage_error": "No s’ha pogut modificar el fitxer del compte. Comprova els permisos."
+    },
     "step": {
       "init": {
         "data": {
@@ -5099,6 +5407,11 @@
     },
     "abort": {
       "account_option": "El compte no admet aquesta operació.\nFeu clic a \"AFEGEIX UN DISPOSITIU\" per afegir un dispositiu nou."
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "El dispositiu no està disponible."
     }
   },
   "services": {
@@ -5136,6 +5449,18 @@
           "name": "Cos de l'ordre",
           "description": "El cos de l'ordre (sense incloure la capçalera del protocol MSmart ni la suma de verificació al final)"
         }
+      }
+    }
+  },
+  "selector": {
+    "action": {
+      "options": {
+        "discovery": "Detecta automàticament",
+        "manually": "Configura manualment",
+        "list": "Mostra els dispositius",
+        "cache": "Esborra només la memòria cau d’inici de sessió",
+        "cloud_account": "Configura el compte del núvol",
+        "remove_account": "Elimina el compte del núvol desat"
       }
     }
   }

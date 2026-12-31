@@ -118,10 +118,7 @@ def test_base_water_heater_properties_and_commands(
     device.preset_modes = ["eco", "boost"]
     heater = MideaWaterHeater(device, "main")
     assert heater.supported_features is WaterHeaterEntityFeature.TARGET_TEMPERATURE
-    assert heater.extra_state_attributes == {
-        **attributes,
-        "target_temperature_step": 0.5,
-    }
+    assert heater.extra_state_attributes == {"target_temperature_step": 0.5}
     assert heater.precision == pytest.approx(float(PRECISION_WHOLE))
     assert heater.temperature_unit is UnitOfTemperature.CELSIUS
     assert heater.current_operation == "eco"

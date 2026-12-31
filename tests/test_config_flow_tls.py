@@ -97,7 +97,7 @@ async def test_tls_device_no_cloud_returns_to_auto() -> None:
     ) as auto:
         assert await flow._async_add_tls_device(_DEVICE_ID, _tls_device()) == "auto"
     assert auto.await_args is not None
-    assert "Cloud login is required" in auto.await_args.kwargs["error"]
+    assert auto.await_args.kwargs["error"] == "cloud_login_failed"
 
 
 async def test_tls_device_uses_supplied_stored_certificate() -> None:
@@ -139,7 +139,7 @@ async def test_tls_device_apply_cert_none_returns_to_auto() -> None:
     ) as auto:
         assert await flow._async_add_tls_device(_DEVICE_ID, _tls_device()) == "auto"
     assert auto.await_args is not None
-    assert "personal Midea account" in auto.await_args.kwargs["error"]
+    assert auto.await_args.kwargs["error"] == "tls_cert_failed"
 
 
 async def test_tls_device_interrupted_cert_response_returns_to_auto() -> None:
@@ -155,7 +155,7 @@ async def test_tls_device_interrupted_cert_response_returns_to_auto() -> None:
     ) as auto:
         assert await flow._async_add_tls_device(_DEVICE_ID, _tls_device()) == "auto"
     auto.assert_awaited_once_with(
-        error="Certificate provisioning failed; please retry",
+        error="tls_cert_failed",
     )
 
 
@@ -176,7 +176,7 @@ async def test_tls_device_connect_failure_returns_to_auto() -> None:
         assert await flow._async_add_tls_device(_DEVICE_ID, _tls_device()) == "auto"
     assert auto.await_args is not None
     error = auto.await_args.kwargs["error"]
-    assert f"Can't connect to TLS device {_DEVICE_ID}" in error
+    assert error == "lan_unknown_error"
 
 
 async def test_try_connect_device_awaits_and_closes() -> None:
@@ -284,7 +284,7 @@ async def test_auto_step_routes_tls_device() -> None:
     """async_step_auto dispatches a discovered TLS device to the TLS add path."""
     flow = _flow()
     flow.cloud = Mock()
-    flow.cloud.get_device_info = AsyncMock(return_value=None)
+    flow.cloud.get_account_device_info = AsyncMock(return_value={"model_number": 3})
     flow._check_cloud_login = AsyncMock(return_value=True)  # type: ignore[method-assign]
     with (
         patch.object(
@@ -400,7 +400,7 @@ async def test_auto_step_reprovisions_damaged_tls_certificate() -> None:
     """A damaged TLS record never falls back to classic token/key setup."""
     flow = _flow()
     flow.cloud = Mock()
-    flow.cloud.get_device_info = AsyncMock(return_value=None)
+    flow.cloud.get_account_device_info = AsyncMock(return_value={"model_number": 3})
     storage = {
         CONF_NAME: "Stored TLS device",
         CONF_SUBTYPE: 3,
@@ -439,7 +439,7 @@ async def test_auto_step_merges_partial_cloud_tls_metadata() -> None:
     """Fresh cloud values override stored TLS metadata without erasing fallbacks."""
     flow = _flow()
     flow.cloud = Mock()
-    flow.cloud.get_device_info = AsyncMock(
+    flow.cloud.get_account_device_info = AsyncMock(
         return_value={
             "name": "Cloud TLS device",
             "model_number": None,

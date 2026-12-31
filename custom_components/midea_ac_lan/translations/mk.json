@@ -2,26 +2,70 @@
   "config": {
     "error": {
       "preset_account": "Најавата со преддефинираната сметка не успеа, пријавете го овој проблем",
+      "cloud_login_failed": "Неуспешна најава во облакот [cloud_login_failed]",
+      "cloud_unavailable": "Cloud · Услугата е недостапна [cloud_unavailable]",
+      "cloud_timeout": "Cloud · Времето за чекање истече [cloud_timeout]",
+      "cloud_api_error": "Грешка во API на облакот [cloud_api_error]",
+      "device_not_bound": "Уредот не е поврзан со оваа сметка [device_not_bound]",
+      "token_unavailable": "Нема соодветен LAN токен или клуч [token_unavailable]",
+      "token_invalid": "Cloud Token/Key · Невалиден или нецелосен одговор [token_invalid]",
+      "token_auth_failed": "Уредот го одби LAN токенот или клучот [token_auth_failed]",
+      "legacy_login_invalid_response": "V1 LAN · Невалиден или нецелосен одговор [legacy_login_invalid_response]",
+      "token_auth_invalid_response": "Token/Key · Невалиден или нецелосен одговор [token_auth_invalid_response]",
+      "token_auth_verification_failed": "Token/Key · Неуспешна проверка [token_auth_verification_failed]",
+      "token_auth_timeout": "Token/Key · Времето за чекање истече [token_auth_timeout]",
+      "lan_timeout": "LAN TCP · Времето за чекање истече [lan_timeout]",
+      "lan_unreachable": "LAN · Недостапно [lan_unreachable]",
+      "lan_connection_refused": "LAN · Врската е одбиена [lan_connection_refused]",
+      "lan_connection_reset": "LAN · Врската е прекината [lan_connection_reset]",
+      "lan_connection_closed": "LAN · Врската е затворена [lan_connection_closed]",
+      "lan_protocol_unsupported": "LAN · Нема поддржан одговор за состојбата [lan_protocol_unsupported]",
+      "lan_unknown_error": "LAN · Непозната грешка при поврзување [lan_unknown_error]",
+      "lan_query_timeout": "LAN Status · Времето за чекање истече [lan_query_timeout]",
+      "cloud_query_failed": "Cloud · Неуспешно барање [cloud_query_failed]",
+      "cloud_query_timeout": "Cloud Status · Времето за чекање истече [cloud_query_timeout]",
+      "cloud_invalid_response": "Cloud · Невалиден или нецелосен одговор [cloud_invalid_response]",
+      "tls_cert_failed": "TLS · Неуспешно барање за сертификат [tls_cert_failed]",
+      "tls_handshake_failed": "TLS · Неуспешно договарање [tls_handshake_failed]",
+      "tls_handshake_timeout": "TLS · Времето за чекање истече [tls_handshake_timeout]",
       "login_failed": "Најавата не успеа, сметката или лозинката беа погрешни",
       "no_devices": "Не се пронајдени нови достапни уреди на мрежата",
       "device_exist": "Уредот е веќе конфигуриран",
       "config_incorrect": "Конфигурацијата е неточна",
       "connect_error": "Не може да се поврзе со уредот",
-      "invalid_token": "Token или Key е во неточен формат"
+      "invalid_token": "Token или Key е во неточен формат",
+      "cannot_connect": "Неуспешно поврзување со облакот."
     },
     "step": {
       "user": {
         "data": {
-          "way": "Додавање уреди"
+          "action": "Дејство"
         },
-        "description": "Изберете начин за додавање уред",
-        "title": "Додај нов уред"
+        "title": "Midea AC LAN"
+      },
+      "cloud_account": {
+        "data": {
+          "server": "Сервер",
+          "account": "Сметка",
+          "password": "Лозинка"
+        },
+        "description": "Сите уреди ја делат оваа сметка. Новите податоци се зачувуваат само по успешна најава.",
+        "title": "Постави сметка во облакот"
+      },
+      "remove_account": {
+        "description": "Да се отстранат податоците за најава од Home Assistant? Управувањето преку облакот и извештаите ќе запрат. Уредите и локалните клучеви ќе се задржат.",
+        "title": "Отстрани ја зачуваната сметка во облакот"
+      },
+      "region": {
+        "data": {
+          "country_code": "Регион на сметката (Автоматски или земја)"
+        },
+        "title": "Регион на сметката (Автоматски или земја)"
       },
       "login": {
         "data": {
           "account": "Сметка",
-          "password": "Лозинка",
-          "country_code": "Регион на сметката (Автоматски или земја)"
+          "password": "Лозинка"
         },
         "description": "Најавете се и преземете го Token-от на уредот.\n\n\nМоментално, само лични SmartHome и Meiju сметки можат да преземаат Token за уреди. Погледнете го README документот за детали.",
         "title": "Најава"
@@ -39,6 +83,7 @@
       },
       "auto": {
         "data": {
+          "cloud_control": "Управувај со овој уред преку облакот на Midea (за уреди без управување преку LAN; целиот сообраќај оди преку серверите на Midea)",
           "device": "Уреди"
         },
         "description": "Изберете уред за додавање",
@@ -60,6 +105,12 @@
         "description": "Конфигурација на уредот",
         "title": "Нов уред"
       }
+    },
+    "abort": {
+      "account_saved": "Сметката во облакот е проверена и зачувана.",
+      "account_removed": "Зачуваната сметка во облакот е отстранета.",
+      "account_storage_error": "Датотеката на сметката не може да се измени. Проверете ги дозволите.",
+      "account_reload_failed": "Сметката е изменета. Некои уреди не се вчитаа повторно. Повторно вчитајте ги записите во Home Assistant."
     }
   },
   "entity": {
@@ -936,9 +987,21 @@
       },
       "aux_load": {
         "name": "Помошен потрошувач"
+      },
+      "half_heat": {
+        "name": "Греење на половина резервоар"
+      },
+      "fast_hot_power": {
+        "name": "Брзо греење"
+      },
+      "water_flow": {
+        "name": "Проток на вода"
       }
     },
     "button": {
+      "filter_reset": {
+        "name": "Ресетирај потсетник за филтер"
+      },
       "start_delayed": {
         "name": "Одложен старт"
       },
@@ -1250,6 +1313,12 @@
       },
       "target_temperature": {
         "name": "Целна температура"
+      },
+      "main_light_brightness": {
+        "name": "Main Light Brightness"
+      },
+      "night_light_brightness": {
+        "name": "Night Light Brightness"
       }
     },
     "select": {
@@ -1266,6 +1335,15 @@
         "state": {
           "positive": "Позитивна",
           "reverse": "Обратна"
+        }
+      },
+      "breeze_mode": {
+        "name": "Режим на струење на воздухот",
+        "state": {
+          "off": "Исклучено",
+          "breeze_away": "Индиректно струење",
+          "breeze_mild": "Благо струење",
+          "breezeless": "Без провев"
         }
       },
       "aux_heat_mode": {
@@ -1370,10 +1448,34 @@
           "full": "Полно"
         }
       },
+      "auxiliary_fan_mode": {
+        "name": "Брзина на помошниот вентилатор",
+        "state": {
+          "low": "Ниска",
+          "medium": "Средна",
+          "high": "Висока",
+          "full": "Максимална"
+        }
+      },
+      "fresh_air_ventilation_mode": {
+        "name": "Режим на вентилација",
+        "state": {
+          "heat_exchange": "Размена на топлина",
+          "gentle_intake": "Слаб довод",
+          "rapid_intake": "Брз довод",
+          "gentle_exhaust": "Слаб одвод",
+          "rapid_exhaust": "Брз одвод",
+          "recirculation": "Рециркулација",
+          "boost": "Засилено",
+          "holiday": "Одмор",
+          "auto": "Автоматски"
+        }
+      },
       "fresh_air_mode": {
         "name": "Брзина на свеж воздух",
         "state": {
           "off": "Исклучено",
+          "silent": "Тивко",
           "low": "Ниска",
           "medium": "Средна",
           "high": "Висока",
@@ -1492,6 +1594,14 @@
       },
       "water_level_set": {
         "name": "Поставување на ниво на вода"
+      },
+      "dry_mode": {
+        "name": "Режим на одвлажнување",
+        "state": {
+          "dry": "Одвлажнување",
+          "dryconstant": "Постојана температура и влажност",
+          "dryauto": "Автоматско одвлажнување"
+        }
       },
       "wind_lr_angle": {
         "name": "Хоризонтален проток на воздух",
@@ -1671,7 +1781,31 @@
           "stain_wash": "Перење со дамки",
           "sport_clothes": "Спортска облека",
           "yoga": "Облека за јога",
-          "quick_drying_clothes": "Облека што брзо се суши"
+          "quick_drying_clothes": "Облека што брзо се суши",
+          "single_drying": "Само сушење",
+          "wash_drying_60": "Перење и сушење 60 мин",
+          "blue_oxygen": "Нега на боите со син кислород",
+          "whites": "Бели алишта",
+          "color_protect": "Заштита од обојување",
+          "water_outdoor": "Планинарска облека",
+          "air_down": "Освежување со воздух · Облека со пердуви",
+          "air_deodorize": "Освежување со воздух · Отстранување мириси",
+          "air_suit": "Освежување со воздух · Костум",
+          "air_wool_coat": "Освежување со воздух · Волнено палто",
+          "air_mink": "Освежување со воздух · Визон",
+          "air_towels": "Освежување со воздух · Крпи за бањање",
+          "air_chiffon": "Освежување со воздух · Шифон",
+          "air_fur": "Освежување со воздух · Крзно",
+          "air_bedding": "Освежување со воздух · Постелнина",
+          "air_silk_quilt": "Освежување со воздух · Свилен јорган",
+          "air_pajamas": "Освежување со воздух · Пижами",
+          "air_baby": "Освежување со воздух · Бебешка облека",
+          "air_jacket": "Освежување со воздух · Планинарска јакна",
+          "air_toys": "Освежување со воздух · Плишани играчки",
+          "air_cotton": "Освежување со воздух · Памук и лен",
+          "air_shirt": "Освежување со воздух · Кошула",
+          "air_silk": "Освежување со воздух · Свила",
+          "air_wool": "Освежување со воздух · Волнена ткаенина"
         }
       },
       "washer_temperature_control": {
@@ -1727,6 +1861,69 @@
           "l4": "L4"
         }
       },
+      "softener_control": {
+        "name": "Омекнувач",
+        "state": {
+          "smart": "Паметно",
+          "off": "Исклучено",
+          "l1": "L1",
+          "l2": "L2",
+          "l3": "L3",
+          "l4": "L4"
+        }
+      },
+      "drying_control": {
+        "name": "Сушење",
+        "state": {
+          "off": "Исклучено",
+          "auto_low": "Авто · Ниска",
+          "auto_high": "Авто · Висока",
+          "30": "30 мин",
+          "60": "60 мин",
+          "90": "90 мин",
+          "120": "120 мин",
+          "180": "180 мин"
+        }
+      },
+      "stain_control": {
+        "name": "Вид дамка",
+        "state": {
+          "off": "Исклучено",
+          "sauce": "Сос",
+          "makeup": "Шминка",
+          "fruit": "Овошје",
+          "milk": "Млеко",
+          "tea": "Чај",
+          "wine": "Вино",
+          "grass": "Трева",
+          "mud": "Кал",
+          "blood": "Крв",
+          "coffee": "Кафе",
+          "sweat": "Пот",
+          "oil": "Масло",
+          "ketchup": "Кечап",
+          "marker": "Акварелен фломастер",
+          "dragon_fruit": "Змејско овошје",
+          "bean_paste": "Паста од грав",
+          "pastel": "Маслен пастел",
+          "egg": "Јајце",
+          "curry": "Кари",
+          "strawberry": "Јагода",
+          "hot_pot": "Кинеско фонду",
+          "chili": "Чили сос",
+          "watermelon": "Сок од лубеница",
+          "carrot": "Пире од морков",
+          "iodine": "Јод",
+          "cola": "Кола",
+          "vinegar": "Оцет",
+          "milk_tea": "Чај со млеко",
+          "urine": "Урина",
+          "baby_food": "Бебешка храна"
+        }
+      },
+      "fresh_air_time": {
+        "name": "Нега без грижи (h)"
+      },
       "washer_wash_time_control": {
         "name": "Време на перење (мин)"
       },
@@ -1746,6 +1943,42 @@
         "state": {
           "hot_drink": "Жежок пијалак",
           "warm_drink": "Топол пијалак"
+        }
+      },
+      "top_compartment_program": {
+        "name": "Top Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "bottom_compartment_program": {
+        "name": "Bottom Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "top_compartment_power": {
+        "name": "Top Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
+        }
+      },
+      "bottom_compartment_power": {
+        "name": "Bottom Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
         }
       }
     },
@@ -2263,6 +2496,15 @@
       "in_tds": {
         "name": "Влезен TDS"
       },
+      "indoor_co2": {
+        "name": "CO₂"
+      },
+      "indoor_pm25": {
+        "name": "PM2.5"
+      },
+      "indoor_tvoc": {
+        "name": "TVOC"
+      },
       "indoor_humidity": {
         "name": "Внатрешна влажност"
       },
@@ -2716,6 +2958,9 @@
           "active": "Активно",
           "ending": "Завршување"
         }
+      },
+      "outdoor_fan_actual_speed": {
+        "name": "Вистинска брзина на надворешниот вентилатор"
       },
       "outdoor_fan_target_speed": {
         "name": "Целна брзина на надворешниот вентилатор"
@@ -4713,9 +4958,30 @@
       },
       "ambient_sensor_raw": {
         "name": "Амбиентален сензор (суров)"
+      },
+      "heat_water_level": {
+        "name": "Ниво на топла вода"
+      },
+      "in_temperature": {
+        "name": "Влезна температура"
+      },
+      "day_water_consumption": {
+        "name": "Дневна потрошувачка на вода"
+      },
+      "volume": {
+        "name": "Зафатнина на резервоарот"
+      },
+      "rate": {
+        "name": "Номинална моќност"
       }
     },
     "switch": {
+      "storage_mode": {
+        "name": "Брзо ладење"
+      },
+      "freezing_mode": {
+        "name": "Брзо замрзнување"
+      },
       "db_power": {
         "name": "Моќност на машината за перење"
       },
@@ -4727,6 +4993,15 @@
       },
       "anion": {
         "name": "Анјони"
+      },
+      "fresh_air_link": {
+        "name": "Поврзување на вентилацијата"
+      },
+      "fresh_air_remove_odor": {
+        "name": "Стерилизација на свеж воздух"
+      },
+      "purify": {
+        "name": "Прочистување"
       },
       "humidify": {
         "name": "Навлажнување"
@@ -4751,6 +5026,18 @@
       },
       "boost_mode": {
         "name": "Режим на засилување"
+      },
+      "cool_hot_sense": {
+        "name": "Топлинско откривање"
+      },
+      "nobody_energy_save": {
+        "name": "Заштеда при отсуство"
+      },
+      "wind_straight": {
+        "name": "Воздух кон луѓето"
+      },
+      "wind_avoid": {
+        "name": "Избегнување луѓе"
       },
       "breezeless": {
         "name": "Без провев"
@@ -4866,6 +5153,9 @@
       "water_way": {
         "name": "Начин на вода"
       },
+      "water_output": {
+        "name": "Испуштање вода"
+      },
       "screen_display": {
         "name": "Приказ на екранот"
       },
@@ -4928,6 +5218,9 @@
       },
       "ieco": {
         "name": "iECO"
+      },
+      "cool_power_saving": {
+        "name": "Штедливо ладење"
       },
       "sound": {
         "name": "Звук"
@@ -5066,6 +5359,15 @@
       },
       "b7_lock": {
         "name": "Заклучување на панелот"
+      },
+      "eplus": {
+        "name": "Дополнителен капацитет"
+      },
+      "efficient": {
+        "name": "Паметно штедење енергија"
+      },
+      "follow_me": {
+        "name": "Следи ме"
       }
     },
     "water_heater": {
@@ -5081,6 +5383,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "Најавата не успеа, сметката или лозинката беа погрешни",
+      "cannot_connect": "Неуспешно поврзување со облакот.",
+      "config_incorrect": "Конфигурацијата е неточна",
+      "account_storage_error": "Датотеката на сметката не може да се измени. Проверете ги дозволите."
+    },
     "step": {
       "init": {
         "data": {
@@ -5099,6 +5407,11 @@
     },
     "abort": {
       "account_option": "Сметката не ја поддржува оваа операција.\nКликнете на „ДОДАЈ УРЕД“ за да додадете нов уред."
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Уредот не е достапен."
     }
   },
   "services": {
@@ -5136,6 +5449,18 @@
           "name": "Тело на командата",
           "description": "Телото на командата (не вклучува MSmart заглавие на протоколот и контролна сума на крајот)"
         }
+      }
+    }
+  },
+  "selector": {
+    "action": {
+      "options": {
+        "discovery": "Автоматско откривање",
+        "manually": "Рачно поставување",
+        "list": "Прикажи ги уредите",
+        "cache": "Исчисти го само кешот за најава",
+        "cloud_account": "Постави сметка во облакот",
+        "remove_account": "Отстрани ја зачуваната сметка во облакот"
       }
     }
   }

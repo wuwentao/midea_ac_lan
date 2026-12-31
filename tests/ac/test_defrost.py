@@ -27,7 +27,7 @@ pytestmark = pytest.mark.usefixtures(
 )
 
 DEFROST = ACAttributes.defrosting.value
-ENTITY_ID = f"binary_sensor.{TEST_DEVICE_ID}_{DEFROST}"
+ENTITY_ID = f"binary_sensor.test_appliance_{DEFROST}"
 
 
 @pytest.fixture

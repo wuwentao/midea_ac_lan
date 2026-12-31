@@ -2,26 +2,70 @@
   "config": {
     "error": {
       "preset_account": "Prijava s unaprijed postavljenim računom nije uspjela, prijavite ovaj problem",
+      "cloud_login_failed": "Prijava u oblak nije uspjela [cloud_login_failed]",
+      "cloud_unavailable": "Cloud · Usluga nije dostupna [cloud_unavailable]",
+      "cloud_timeout": "Cloud · Vrijeme čekanja je isteklo [cloud_timeout]",
+      "cloud_api_error": "Pogreška API-ja oblaka [cloud_api_error]",
+      "device_not_bound": "Uređaj nije povezan s ovim računom [device_not_bound]",
+      "token_unavailable": "Nema odgovarajućeg LAN tokena ili ključa [token_unavailable]",
+      "token_invalid": "Cloud Token/Key · Neispravan ili nepotpun odgovor [token_invalid]",
+      "token_auth_failed": "Uređaj je odbio LAN token ili ključ [token_auth_failed]",
+      "legacy_login_invalid_response": "V1 LAN · Neispravan ili nepotpun odgovor [legacy_login_invalid_response]",
+      "token_auth_invalid_response": "Token/Key · Neispravan ili nepotpun odgovor [token_auth_invalid_response]",
+      "token_auth_verification_failed": "Token/Key · Provjera nije uspjela [token_auth_verification_failed]",
+      "token_auth_timeout": "Token/Key · Vrijeme čekanja je isteklo [token_auth_timeout]",
+      "lan_timeout": "LAN TCP · Vrijeme čekanja je isteklo [lan_timeout]",
+      "lan_unreachable": "LAN · Nedostupno [lan_unreachable]",
+      "lan_connection_refused": "LAN · Veza odbijena [lan_connection_refused]",
+      "lan_connection_reset": "LAN · Veza prekinuta [lan_connection_reset]",
+      "lan_connection_closed": "LAN · Veza zatvorena [lan_connection_closed]",
+      "lan_protocol_unsupported": "LAN · Nema podržanog odgovora o stanju [lan_protocol_unsupported]",
+      "lan_unknown_error": "LAN · Nepoznata pogreška veze [lan_unknown_error]",
+      "lan_query_timeout": "LAN Status · Vrijeme čekanja je isteklo [lan_query_timeout]",
+      "cloud_query_failed": "Cloud · Upit nije uspio [cloud_query_failed]",
+      "cloud_query_timeout": "Cloud Status · Vrijeme čekanja je isteklo [cloud_query_timeout]",
+      "cloud_invalid_response": "Cloud · Neispravan ili nepotpun odgovor [cloud_invalid_response]",
+      "tls_cert_failed": "TLS · Zahtjev za certifikat nije uspio [tls_cert_failed]",
+      "tls_handshake_failed": "TLS · Rukovanje nije uspjelo [tls_handshake_failed]",
+      "tls_handshake_timeout": "TLS · Vrijeme čekanja je isteklo [tls_handshake_timeout]",
       "login_failed": "Prijava nije uspjela, račun ili lozinka su pogrešni",
       "no_devices": "Na mreži nisu pronađeni novi dostupni uređaji",
       "device_exist": "Uređaj je već konfiguriran",
       "config_incorrect": "Konfiguracija je neispravna",
       "connect_error": "Nije moguće povezati se s uređajem",
-      "invalid_token": "Token ili Key u neispravnom formatu"
+      "invalid_token": "Token ili Key u neispravnom formatu",
+      "cannot_connect": "Povezivanje s oblakom nije uspjelo."
     },
     "step": {
       "user": {
         "data": {
-          "way": "Dodavanje uređaja"
+          "action": "Radnja"
         },
-        "description": "Odaberite način dodavanja uređaja",
-        "title": "Dodaj novi uređaj"
+        "title": "Midea AC LAN"
+      },
+      "cloud_account": {
+        "data": {
+          "server": "Poslužitelj",
+          "account": "Račun",
+          "password": "Lozinka"
+        },
+        "description": "Svi uređaji dijele ovaj račun. Novi podaci spremit će se tek nakon uspješne prijave.",
+        "title": "Postavi račun u oblaku"
+      },
+      "remove_account": {
+        "description": "Ukloniti podatke za prijavu iz Home Assistanta? Upravljanje putem oblaka i izvješća prestat će raditi. Uređaji i lokalni ključevi ostat će spremljeni.",
+        "title": "Ukloni spremljeni račun u oblaku"
+      },
+      "region": {
+        "data": {
+          "country_code": "Regija računa (Automatski ili država)"
+        },
+        "title": "Regija računa (Automatski ili država)"
       },
       "login": {
         "data": {
           "account": "Račun",
-          "password": "Lozinka",
-          "country_code": "Regija računa (Automatski ili država)"
+          "password": "Lozinka"
         },
         "description": "Prijavite se i dohvatite Token uređaja.\n\n\nTrenutačno samo osobni SmartHome i Meiju računi mogu dohvatiti Tokene uređaja. Pojedinosti potražite u README dokumentu.",
         "title": "Prijava"
@@ -39,6 +83,7 @@
       },
       "auto": {
         "data": {
+          "cloud_control": "Upravljaj ovim uređajem putem Midea oblaka (za uređaje bez upravljanja putem LAN-a; sav promet ide preko Mideinih poslužitelja)",
           "device": "Uređaji"
         },
         "description": "Odaberite uređaj za dodavanje",
@@ -60,6 +105,12 @@
         "description": "Konfiguracija uređaja",
         "title": "Novi uređaj"
       }
+    },
+    "abort": {
+      "account_saved": "Račun u oblaku je provjeren i spremljen.",
+      "account_removed": "Spremljeni račun u oblaku je uklonjen.",
+      "account_storage_error": "Datoteka računa ne može se promijeniti. Provjerite dopuštenja.",
+      "account_reload_failed": "Račun je promijenjen. Neki uređaji nisu ponovno učitani. Ponovno učitajte njihove unose u Home Assistantu."
     }
   },
   "entity": {
@@ -936,9 +987,21 @@
       },
       "aux_load": {
         "name": "Pomoćno trošilo"
+      },
+      "half_heat": {
+        "name": "Grijanje pola spremnika"
+      },
+      "fast_hot_power": {
+        "name": "Brzo grijanje"
+      },
+      "water_flow": {
+        "name": "Protok vode"
       }
     },
     "button": {
+      "filter_reset": {
+        "name": "Poništi podsjetnik za filtar"
+      },
       "start_delayed": {
         "name": "Odgođeno pokretanje"
       },
@@ -1250,6 +1313,12 @@
       },
       "target_temperature": {
         "name": "Ciljna temperatura"
+      },
+      "main_light_brightness": {
+        "name": "Main Light Brightness"
+      },
+      "night_light_brightness": {
+        "name": "Night Light Brightness"
       }
     },
     "select": {
@@ -1266,6 +1335,15 @@
         "state": {
           "positive": "Naprijed",
           "reverse": "Obrnuto"
+        }
+      },
+      "breeze_mode": {
+        "name": "Način strujanja zraka",
+        "state": {
+          "off": "Isključeno",
+          "breeze_away": "Neizravno strujanje",
+          "breeze_mild": "Blago strujanje",
+          "breezeless": "Bez propuha"
         }
       },
       "aux_heat_mode": {
@@ -1370,10 +1448,34 @@
           "full": "Puno"
         }
       },
+      "auxiliary_fan_mode": {
+        "name": "Brzina pomoćnog ventilatora",
+        "state": {
+          "low": "Niska",
+          "medium": "Srednja",
+          "high": "Visoka",
+          "full": "Maksimalna"
+        }
+      },
+      "fresh_air_ventilation_mode": {
+        "name": "Način ventilacije",
+        "state": {
+          "heat_exchange": "Izmjena topline",
+          "gentle_intake": "Blagi dovod",
+          "rapid_intake": "Brzi dovod",
+          "gentle_exhaust": "Blagi odvod",
+          "rapid_exhaust": "Brzi odvod",
+          "recirculation": "Recirkulacija",
+          "boost": "Pojačano",
+          "holiday": "Odmor",
+          "auto": "Automatski"
+        }
+      },
       "fresh_air_mode": {
         "name": "Brzina svježeg zraka",
         "state": {
           "off": "Isključeno",
+          "silent": "Tiho",
           "low": "Niska",
           "medium": "Srednja",
           "high": "Visoka",
@@ -1492,6 +1594,14 @@
       },
       "water_level_set": {
         "name": "Postavka razine vode"
+      },
+      "dry_mode": {
+        "name": "Način odvlaživanja",
+        "state": {
+          "dry": "Odvlaživanje",
+          "dryconstant": "Stalna temperatura i vlažnost",
+          "dryauto": "Automatsko odvlaživanje"
+        }
       },
       "wind_lr_angle": {
         "name": "Vodoravni protok zraka",
@@ -1671,7 +1781,31 @@
           "stain_wash": "Pranje mrlja",
           "sport_clothes": "Sportska odjeća",
           "yoga": "Odjeća za jogu",
-          "quick_drying_clothes": "Brzosušeća odjeća"
+          "quick_drying_clothes": "Brzosušeća odjeća",
+          "single_drying": "Samo sušenje",
+          "wash_drying_60": "Pranje i sušenje 60 min",
+          "blue_oxygen": "Njega boja plavim kisikom",
+          "whites": "Bijelo rublje",
+          "color_protect": "Zaštita od prijenosa boje",
+          "water_outdoor": "Odjeća za boravak na otvorenom",
+          "air_down": "Osvježavanje zrakom · Perje",
+          "air_deodorize": "Osvježavanje zrakom · Uklanjanje mirisa",
+          "air_suit": "Osvježavanje zrakom · Odijelo",
+          "air_wool_coat": "Osvježavanje zrakom · Vuneni kaput",
+          "air_mink": "Osvježavanje zrakom · Nerc",
+          "air_towels": "Osvježavanje zrakom · Ručnici za kupanje",
+          "air_chiffon": "Osvježavanje zrakom · Šifon",
+          "air_fur": "Osvježavanje zrakom · Krzno",
+          "air_bedding": "Osvježavanje zrakom · Posteljina",
+          "air_silk_quilt": "Osvježavanje zrakom · Svileni poplun",
+          "air_pajamas": "Osvježavanje zrakom · Pidžame",
+          "air_baby": "Osvježavanje zrakom · Odjeća za bebe",
+          "air_jacket": "Osvježavanje zrakom · Planinarska jakna",
+          "air_toys": "Osvježavanje zrakom · Plišane igračke",
+          "air_cotton": "Osvježavanje zrakom · Pamuk i lan",
+          "air_shirt": "Osvježavanje zrakom · Košulja",
+          "air_silk": "Osvježavanje zrakom · Svila",
+          "air_wool": "Osvježavanje zrakom · Vunena tkanina"
         }
       },
       "washer_temperature_control": {
@@ -1727,6 +1861,69 @@
           "l4": "L4"
         }
       },
+      "softener_control": {
+        "name": "Omekšivač",
+        "state": {
+          "smart": "Pametno",
+          "off": "Isključeno",
+          "l1": "L1",
+          "l2": "L2",
+          "l3": "L3",
+          "l4": "L4"
+        }
+      },
+      "drying_control": {
+        "name": "Sušenje",
+        "state": {
+          "off": "Isključeno",
+          "auto_low": "Auto · Niska",
+          "auto_high": "Auto · Visoka",
+          "30": "30 min",
+          "60": "60 min",
+          "90": "90 min",
+          "120": "120 min",
+          "180": "180 min"
+        }
+      },
+      "stain_control": {
+        "name": "Vrsta mrlje",
+        "state": {
+          "off": "Isključeno",
+          "sauce": "Umak",
+          "makeup": "Šminka",
+          "fruit": "Voće",
+          "milk": "Mlijeko",
+          "tea": "Čaj",
+          "wine": "Vino",
+          "grass": "Trava",
+          "mud": "Blato",
+          "blood": "Krv",
+          "coffee": "Kava",
+          "sweat": "Znoj",
+          "oil": "Ulje",
+          "ketchup": "Kečap",
+          "marker": "Akvarelni flomaster",
+          "dragon_fruit": "Pitaja",
+          "bean_paste": "Pasta od graha",
+          "pastel": "Uljna pastela",
+          "egg": "Jaje",
+          "curry": "Curry",
+          "strawberry": "Jagoda",
+          "hot_pot": "Kineski fondue",
+          "chili": "Umak od čilija",
+          "watermelon": "Sok od lubenice",
+          "carrot": "Kaša od mrkve",
+          "iodine": "Jod",
+          "cola": "Cola",
+          "vinegar": "Ocat",
+          "milk_tea": "Čaj s mlijekom",
+          "urine": "Mokraća",
+          "baby_food": "Hrana za bebe"
+        }
+      },
+      "fresh_air_time": {
+        "name": "Njega bez zaboravljanja (h)"
+      },
       "washer_wash_time_control": {
         "name": "Vrijeme pranja (min)"
       },
@@ -1746,6 +1943,42 @@
         "state": {
           "hot_drink": "Vrući napitak",
           "warm_drink": "Topli napitak"
+        }
+      },
+      "top_compartment_program": {
+        "name": "Top Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "bottom_compartment_program": {
+        "name": "Bottom Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "top_compartment_power": {
+        "name": "Top Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
+        }
+      },
+      "bottom_compartment_power": {
+        "name": "Bottom Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
         }
       }
     },
@@ -2263,6 +2496,15 @@
       "in_tds": {
         "name": "Ulazni TDS"
       },
+      "indoor_co2": {
+        "name": "CO₂"
+      },
+      "indoor_pm25": {
+        "name": "PM2.5"
+      },
+      "indoor_tvoc": {
+        "name": "TVOC"
+      },
       "indoor_humidity": {
         "name": "Unutarnja vlažnost"
       },
@@ -2716,6 +2958,9 @@
           "active": "Aktivno",
           "ending": "Završavanje"
         }
+      },
+      "outdoor_fan_actual_speed": {
+        "name": "Stvarna brzina vanjskog ventilatora"
       },
       "outdoor_fan_target_speed": {
         "name": "Ciljna brzina vanjskog ventilatora"
@@ -4713,9 +4958,30 @@
       },
       "ambient_sensor_raw": {
         "name": "Senzor okoline (sirovo)"
+      },
+      "heat_water_level": {
+        "name": "Razina tople vode"
+      },
+      "in_temperature": {
+        "name": "Ulazna temperatura"
+      },
+      "day_water_consumption": {
+        "name": "Dnevna potrošnja vode"
+      },
+      "volume": {
+        "name": "Zapremina spremnika"
+      },
+      "rate": {
+        "name": "Nazivna snaga"
       }
     },
     "switch": {
+      "storage_mode": {
+        "name": "Brzo hlađenje"
+      },
+      "freezing_mode": {
+        "name": "Brzo zamrzavanje"
+      },
       "db_power": {
         "name": "Snaga perilice"
       },
@@ -4727,6 +4993,15 @@
       },
       "anion": {
         "name": "Anion"
+      },
+      "fresh_air_link": {
+        "name": "Povezivanje ventilacije"
+      },
+      "fresh_air_remove_odor": {
+        "name": "Sterilizacija svježeg zraka"
+      },
+      "purify": {
+        "name": "Pročišćavanje"
       },
       "humidify": {
         "name": "Ovlaživanje"
@@ -4751,6 +5026,18 @@
       },
       "boost_mode": {
         "name": "Pojačani način rada"
+      },
+      "cool_hot_sense": {
+        "name": "Toplinski senzor"
+      },
+      "nobody_energy_save": {
+        "name": "Štednja pri odsutnosti"
+      },
+      "wind_straight": {
+        "name": "Zrak prema ljudima"
+      },
+      "wind_avoid": {
+        "name": "Izbjegavanje ljudi"
       },
       "breezeless": {
         "name": "Bez propuha"
@@ -4866,6 +5153,9 @@
       "water_way": {
         "name": "Put vode"
       },
+      "water_output": {
+        "name": "Ispuštanje vode"
+      },
       "screen_display": {
         "name": "Prikaz zaslona"
       },
@@ -4928,6 +5218,9 @@
       },
       "ieco": {
         "name": "iECO"
+      },
+      "cool_power_saving": {
+        "name": "Štedljivo hlađenje"
       },
       "sound": {
         "name": "Zvuk"
@@ -5066,6 +5359,15 @@
       },
       "b7_lock": {
         "name": "Zaključavanje ploče"
+      },
+      "eplus": {
+        "name": "Dodatni kapacitet"
+      },
+      "efficient": {
+        "name": "Pametna ušteda energije"
+      },
+      "follow_me": {
+        "name": "Prati me"
       }
     },
     "water_heater": {
@@ -5081,6 +5383,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "Prijava nije uspjela, račun ili lozinka su pogrešni",
+      "cannot_connect": "Povezivanje s oblakom nije uspjelo.",
+      "config_incorrect": "Konfiguracija je neispravna",
+      "account_storage_error": "Datoteka računa ne može se promijeniti. Provjerite dopuštenja."
+    },
     "step": {
       "init": {
         "data": {
@@ -5099,6 +5407,11 @@
     },
     "abort": {
       "account_option": "Račun ne podržava ovu radnju.\nKliknite \"ADD DEVICE\" za  dodavanje novog uređaja."
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Uređaj nije dostupan."
     }
   },
   "services": {
@@ -5136,6 +5449,18 @@
           "name": "Tijelo naredbe",
           "description": "Tijelo naredbe (ne uključuje MSmart zaglavlje protokola i kontrolni zbroj na kraju)"
         }
+      }
+    }
+  },
+  "selector": {
+    "action": {
+      "options": {
+        "discovery": "Automatski otkrij",
+        "manually": "Ručno postavi",
+        "list": "Prikaži uređaje",
+        "cache": "Izbriši samo predmemoriju prijave",
+        "cloud_account": "Postavi račun u oblaku",
+        "remove_account": "Ukloni spremljeni račun u oblaku"
       }
     }
   }

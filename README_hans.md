@@ -35,13 +35,18 @@
 - [11. 赞助本项目](#11-赞助本项目)
 - [12. 统计](#12-统计)
 
-通过本地局域网控制你的美的M-Smart设备
+通过局域网或 Midea Cloud 控制你的美的 M-Smart 设备。
 
-- 通过Home Assistant UI完成设备的自动搜索和配置.
-- 生成额外的传感器和开关方便进行设备控制.
-- 与设备保持TCP长连接以便实时同步设备状态.
+- 在 Home Assistant 界面中自动搜索并配置设备。
+- 创建额外的传感器和开关，方便控制设备。
+- 通过 TCP 长连接实时同步局域网设备的状态。
+- 对于仅支持云端控制的设备，可通过 Midea Cloud 查询状态和控制设备，方式与 SmartHome、美的美居等 App 一致。
 
-> `midea_ac_lan` 日常控制设备时只需要局域网连接，不通过云端发送控制命令或同步状态。但是，美的设备内置的 Wi-Fi 模块在接入 Wi-Fi 网络后仍必须能够连接 Midea Cloud。若禁止设备访问互联网，该模块会持续重启并反复检测网络，直至能够连接 Midea Cloud。这是设备 Wi-Fi 硬件/固件自身的设计，并不表示本集成的日常控制依赖云端。
+> **Wi-Fi 模块的联网机制**｜对于支持局域网控制的设备，`midea_ac_lan` 在局域网内发送控制命令和查询设备状态。即使只使用局域网控制，设备内置的 Wi-Fi 模块接入网络后仍会尝试连接 Midea Cloud。若禁止设备访问互联网，Wi-Fi 模块可能每隔约 3 分钟自动重启一次，重新检测能否连接 Midea Cloud，直至连接成功。这是 Wi-Fi 模块自身的硬件和固件设计，与本集成是否启用云端控制无关。
+
+> ✨ **v2026.12.0 新功能｜云端控制（实验性）**
+>
+> `midea_ac_lan` **优先使用局域网（LAN）控制**。部分新款 TLS 设备（`udp_version >= 4`）的固件仅支持云端控制。按常规流程搜索并添加设备后，可在设备配置中启用**云端控制**（默认关闭）。启用后，这些设备的所有状态查询和控制命令都会经过 Midea Cloud。**如果设备固件不支持局域网控制，本集成也无法开启该功能。**
 
 ⭐如果本集成对你有所帮助, 请不吝为它点个星, 这将是对我的极大激励。
 
@@ -264,6 +269,8 @@ wget -O - https://github.com/wuwentao/midea_ac_lan/raw/main/scripts/install.sh |
 配置完成后, 可能会默认生成一个或几个主要实体(比如climate实体)。如果需要其它属性生成为扩展的传感器及开关实体, 在Midea AC LAN集成卡片上点击`配置`, 并选择要生成的传感器及开关(设备必须支持该功能)。
 需要参考各个不同型号的设备文档来添加。
 
+设备不可用时，`midea_ac_lan.set_attribute` 和 `midea_ac_lan.send_command` 会返回错误。自动化应等待设备重新连接后再发送指令。
+
 ### 8.4 自定义
 
 某些类型的设备有它们自己的自定义项, 可以通过自定义项定制设备的功能。如果你的设备无法正常工作,或结果显示异常,也许你需要自定义来修复它。请参阅设备文档以获取具体的配置信息。
@@ -278,25 +285,51 @@ wget -O - https://github.com/wuwentao/midea_ac_lan/raw/main/scripts/install.sh |
 { "refresh_interval": 15, "fan_speed": 100 }
 ```
 
+由于完整的设备遥测属性可能导致每次刷新都产生 recorder 记录，climate 实体默认不再暴露
+完整属性字典。如需为某个设备暂时恢复旧版属性，请在 Customize JSON 中加入下面这个明确的
+布尔选项。这是一个 **BREAKING CHANGE（破坏性变更）** 兼容设置，同时会恢复额外的 recorder
+写入和数据库增长：
+
+```json
+{ "extra_climate_attributes": true }
+```
+
 > 是否支持`Customize`选择根据设备类型，参考对应的设备文档
 
 ![自定义](doc/imgs/customize.png)
 
 ### 8.5 仅云端设备的云端控制
 
+对于普通 V3 设备，请用已绑定该设备的 App 账号登录，局域网发现后选择设备。默认尝试局域网认证。所有凭据均失败时，可勾选**云端控制**并重试，也可在首次添加时直接勾选。请先打开设备电源，只有账号验证通过且能解析云端状态回复时才会添加。
+
+这样添加的设备不保存局域网密钥，所有查询和支持的控制指令均经过所选云服务。要恢复局域网控制，请移除设备后重新添加，并取消勾选云端控制。下述 TLS 设备选项保持不变。
+
 部分较新的设备（在日志中标记为 TLS / `udp_version >= 4`，例如 [issue #1168](https://github.com/wuwentao/midea_ac_lan/issues/1168) 中的 0xE3 燃气热水器）虽然能完成局域网握手，但不会通过局域网响应任何控制或状态报文；即便是官方 App 也要通过 Midea Cloud 控制它们。仅针对这类设备，配置表单（`CONFIGURE`）会提供 **云端控制** 开关。该开关默认关闭，且只对 TLS 设备显示。
 
-启用后，本集成会通过你的美的云端账号发送控制命令并读取状态，行为与官方 App“优先局域网、否则走云端”一致。普通局域网设备不受影响，也绝不会走这条路径。
+云端控制需要主动启用，已有局域网设备继续使用本地控制。
 
 > ❗ 云端控制依赖 Midea Cloud 和你的互联网连接，因此比局域网控制更慢、更不稳定。请仅对无法通过局域网控制的设备启用。
 
-**每个安装仅一个美的账号。** 云端账号（账号、密码和云端/服务器）在每个安装中仅在 `.storage/midea_ac_lan/account.json` 存储一份，并由所有使用云端功能的设备共享——包括云端控制和可选的云端用量传感器（E1 滤网清洗时间、E3 每日报告）。在任意一台设备的选项中填写或更新它，其它设备都会自动预填。这取代了之前保存在每台设备选项中的按设备云端账号。
+**所有设备共用一个美的账号。** 云端控制和可选的用量传感器（E1 滤网清洗时间、E3 每日报告）共用 `.storage/midea_ac_lan/account.json` 中的登录信息。文件内的密码以明文保存，请妥善保护该文件及其备份。
 
-**从旧版本升级。** 大多数用户无需任何操作。升级时，已保存在某台设备选项中的云端账号会自动迁移到共享的 `account.json`，并从该设备的按设备选项中移除。如果不同设备此前使用了不同的云端账号，仅保留第一个被迁移的账号；请在任意设备的选项中重新填写你想使用的账号。
+进入 **设置 → 设备与服务 → Midea AC LAN**，选择添加条目。即使所有设备均已配置，也可以在这里管理云账号。
+
+- **设置云账号**　选择服务器，输入账号和密码。登录成功后才保存，登录失败保留原凭据。如需修改账号本身的密码，请在官方 App 中操作。
+  使用 SmartHome 或 TSmartLife 个人账号登录时，下一步可保留默认的 **Auto**，或选择 App「地区」中对应的国家或地区。只有两次自动查询都找不到服务器时，才会使用此选择。再次选择**设置云账号**可修改地区或恢复 Auto。
+- **删除已保存的云账号**　确认后，从 Home Assistant 删除共享的登录信息并清除缓存。云端控制和用量报告将停用，设备条目、本地密钥和实体 ID 会保留。
+- **仅清除登录缓存**　清除发现设备时使用的临时登录信息，保留已保存的账号。
+
+保存或删除账号时，仅重载正在使用云端控制或报告的条目。仅在局域网工作的设备保持连接。提供云端选项的设备也不再回填密码，留空即可保留已保存的登录信息。输入新密码时，只有通过云端登录验证后才会替换共享账号。
+
+删除账号后，`account.json` 仅保留删除标记，防止后续升级时恢复旧凭据。对于仍在启动的设备，Home Assistant 会在初始化完成后重载。如果日志提示重载失败，请手动重载对应条目。
+
+**从旧版本升级。** Home Assistant 会将设备选项中找到的首个账号迁移到共享文件，并移除各设备单独保存的凭据。如果此前使用过多个账号，请通过 **设置云账号** 选择要使用的账号。
 
 ## 9. Debug调试和测试
 
 获取Debug Log或者修改源码，请参考[Debug调试和测试](doc/debug_hans.md)
+
+如果你的 Home Assistant 数据库增长很快，请参考[Recorder 数据库大小与性能](doc/recorder.zh-Hans.md)，了解如何减少记录并回收空间。
 
 ## 10. Contributing Guide
 
@@ -317,7 +350,7 @@ cd midea_ac_lan
 - [为 midea_ac_lan 集成新增一款设备（中文）](doc/adding-a-new-device.zh-Hans.md)
 - [Adding a New Device to the midea_ac_lan Integration（English）](doc/adding-a-new-device.md)
 
-配套改动尚未发布时，集成 manifest 是 `midea-lan` 唯一运行时依赖来源，CI 和本地初始化都从 `manifest.json` 安装；`pyproject.toml` 和 `uv.lock` 只管理开发/测试依赖。当前 `midea-lan` lib PR 尚未合并时，对应的 `midea_ac_lan` 集成 PR 可以临时把 manifest 中的 `midea-lan` 指向你的库 fork/分支，以便立即验证功能和 CI。lib PR 合并后，将集成 manifest 切换到 `wuwentao/midea-lan@main`（也可以从一开始就指向上游 `main`）。集成 PR 合并前，manifest 必须是上游 `main` 或正式发布版本，不能保留贡献者fork分支。lib PR 合并后不会立即发布库版本，集成 PR 可继续基于上游 `main` 验证。维护者会根据已合并的 PR 定期发布集成版本：生成 changelog，将 manifest 中的 `midea-lan` 更新为包含合并后改动的正式发布版本，并发布 `midea_ac_lan` release。
+配套改动尚未发布时，集成 manifest 是 `midea-lan` 唯一运行时依赖来源，CI 和本地初始化都从 `manifest.json` 安装；`pyproject.toml` 和 `uv.lock` 只管理开发/测试依赖。当前 `midea-lan` lib PR 尚未合并时，对应的 `midea_ac_lan` 集成 PR 可以临时把 manifest 中的 `midea-lan` 指向你的库 fork/分支，以便立即验证功能和 CI。lib PR 合并后，将集成 manifest 切换到 `wuwentao/midea-lan@main`（也可以从一开始就指向上游 `main`）。集成 PR 合并前，manifest 必须是上游 `main` 或正式发布版本，不能保留贡献者fork分支。lib PR 合并后不会立即发布库版本，集成 PR 可继续基于上游 `main` 验证。维护者会根据已合并的 PR 定期发布集成版本：生成 changelog，将 manifest 中的 `midea-lan` 更新为包含合并后改动的正式发布版本，并发布 `midea_ac_lan` release。每个生成的 release 都会在最前面单独列出 `⚠ BREAKING CHANGES`，GitHub Release note 也从同一个 changelog 区块提取。
 
 协议库侧的配套指南位于 `midea-lan` 仓库：[新增设备类型支持指南](https://github.com/wuwentao/midea-lan/blob/main/docs/adding-a-new-device.zh-Hans.md)。
 

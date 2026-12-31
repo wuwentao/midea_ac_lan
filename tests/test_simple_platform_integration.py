@@ -27,7 +27,7 @@ pytestmark = pytest.mark.usefixtures(
     "simple_platforms",
 )
 
-ENTITY_PREFIX = "123456"
+ENTITY_PREFIX = "test_appliance"
 
 
 @pytest.fixture

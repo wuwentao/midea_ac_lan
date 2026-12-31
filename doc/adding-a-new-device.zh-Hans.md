@@ -418,7 +418,7 @@ CI 会运行基于 Home Assistant 的 pytest 测试套件、lint 与 HACS/hassfe
 ```bash
 scripts/setup.sh                      # uv sync + 安装 git 钩子
 
-uv run --no-sync pre-commit run --all-files  # ruff、ruff-format、mypy、pylint、codespell、
+uv run --no-sync prek run --all-files  # ruff、ruff-format、mypy、pylint、codespell、
                                       # commitlint、prettier —— CI 跑的全部
 uv run --no-sync ruff check .
 uv run --no-sync ruff format .
@@ -566,7 +566,7 @@ False`，这样就不会在缺少某功能的型号上给用户显示空白/损�
       states）。
 - [ ] 已编写 `doc/<TYPE>.md` 与 `doc/<TYPE>_hans.md`。
 - [ ] 已把设备行加入 `README.md` 与 `README_hans.md`（十六进制顺序）。
-- [ ] `uv run --no-sync pre-commit run --all-files` 通过；可选地用 `scripts/run.sh` 冒烟
+- [ ] `uv run --no-sync prek run --all-files` 通过；可选地用 `scripts/run.sh` 冒烟
       测试。
 - [ ] 合并前，该集成 PR 的 manifest 指向 `wuwentao/midea-lan@main` 或正式发布版本，不能保留贡献者fork分支；所有必需 CI 均通过。
 - [ ] 集成 `version` 未修改；维护者会根据定期发布流程更新版本并发布 `midea_ac_lan`。

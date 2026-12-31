@@ -2,26 +2,70 @@
   "config": {
     "error": {
       "preset_account": "Inloggen met vooraf ingesteld account is mislukt, meld dit probleem",
+      "cloud_login_failed": "Aanmelden bij de cloud mislukt [cloud_login_failed]",
+      "cloud_unavailable": "Cloud · Dienst niet beschikbaar [cloud_unavailable]",
+      "cloud_timeout": "Cloud · Time-out [cloud_timeout]",
+      "cloud_api_error": "Cloud-API-fout [cloud_api_error]",
+      "device_not_bound": "Apparaat niet gekoppeld aan dit account [device_not_bound]",
+      "token_unavailable": "Geen passend LAN-token of sleutel [token_unavailable]",
+      "token_invalid": "Cloud Token/Key · Ongeldig of onvolledig antwoord [token_invalid]",
+      "token_auth_failed": "Apparaat heeft LAN-token of sleutel geweigerd [token_auth_failed]",
+      "legacy_login_invalid_response": "V1 LAN · Ongeldig of onvolledig antwoord [legacy_login_invalid_response]",
+      "token_auth_invalid_response": "Token/Key · Ongeldig of onvolledig antwoord [token_auth_invalid_response]",
+      "token_auth_verification_failed": "Token/Key · Verificatie mislukt [token_auth_verification_failed]",
+      "token_auth_timeout": "Token/Key · Time-out [token_auth_timeout]",
+      "lan_timeout": "LAN TCP · Time-out [lan_timeout]",
+      "lan_unreachable": "LAN · Onbereikbaar [lan_unreachable]",
+      "lan_connection_refused": "LAN · Verbinding geweigerd [lan_connection_refused]",
+      "lan_connection_reset": "LAN · Verbinding verbroken [lan_connection_reset]",
+      "lan_connection_closed": "LAN · Verbinding gesloten [lan_connection_closed]",
+      "lan_protocol_unsupported": "LAN · Geen ondersteund statusantwoord [lan_protocol_unsupported]",
+      "lan_unknown_error": "LAN · Onbekende verbindingsfout [lan_unknown_error]",
+      "lan_query_timeout": "LAN Status · Time-out [lan_query_timeout]",
+      "cloud_query_failed": "Cloud · Opvragen mislukt [cloud_query_failed]",
+      "cloud_query_timeout": "Cloud Status · Time-out [cloud_query_timeout]",
+      "cloud_invalid_response": "Cloud · Ongeldig of onvolledig antwoord [cloud_invalid_response]",
+      "tls_cert_failed": "TLS · Certificaataanvraag mislukt [tls_cert_failed]",
+      "tls_handshake_failed": "TLS · Handshake mislukt [tls_handshake_failed]",
+      "tls_handshake_timeout": "TLS · Time-out [tls_handshake_timeout]",
       "login_failed": "Inloggen mislukt, account of wachtwoord was onjuist",
       "no_devices": "Geen nieuwe beschikbare apparaten op het netwerk gevonden",
       "device_exist": "Apparaat is al geconfigureerd",
       "config_incorrect": "De configuratie is onjuist",
       "connect_error": "Kan geen verbinding maken met het apparaat",
-      "invalid_token": "Token of Key heeft een onjuist formaat"
+      "invalid_token": "Token of Key heeft een onjuist formaat",
+      "cannot_connect": "Kan geen verbinding maken met de cloud."
     },
     "step": {
       "user": {
         "data": {
-          "way": "Apparaten toevoegen"
+          "action": "Actie"
         },
-        "description": "Kies de manier om een apparaat toe te voegen",
-        "title": "Nieuw apparaat toevoegen"
+        "title": "Midea AC LAN"
+      },
+      "cloud_account": {
+        "data": {
+          "server": "Server",
+          "account": "Account",
+          "password": "Wachtwoord"
+        },
+        "description": "Alle apparaten delen dit account. Nieuwe gegevens worden pas na een geslaagde aanmelding opgeslagen.",
+        "title": "Cloudaccount instellen"
+      },
+      "remove_account": {
+        "description": "Aanmeldgegevens uit Home Assistant verwijderen? Cloudbediening en rapporten worden uitgeschakeld. Apparaten en lokale sleutels blijven behouden.",
+        "title": "Opgeslagen cloudaccount verwijderen"
+      },
+      "region": {
+        "data": {
+          "country_code": "Accountregio (Automatisch of land)"
+        },
+        "title": "Accountregio (Automatisch of land)"
       },
       "login": {
         "data": {
           "account": "Account",
-          "password": "Wachtwoord",
-          "country_code": "Accountregio (Automatisch of land)"
+          "password": "Wachtwoord"
         },
         "description": "Log in en haal de Token van het apparaat op.\n\n\nMomenteel kunnen alleen persoonlijke SmartHome- en Meiju-accounts apparaat-Tokens ophalen. Zie het README-document voor details.",
         "title": "Inloggen"
@@ -39,6 +83,7 @@
       },
       "auto": {
         "data": {
+          "cloud_control": "Dit apparaat via de Midea-cloud bedienen (voor apparaten zonder LAN-bediening; verzendt al het verkeer via de servers van Midea)",
           "device": "Apparaten"
         },
         "description": "Kies een apparaat om toe te voegen",
@@ -60,6 +105,12 @@
         "description": "Configuratie van apparaat",
         "title": "Nieuw apparaat"
       }
+    },
+    "abort": {
+      "account_saved": "Cloudaccount geverifieerd en opgeslagen.",
+      "account_removed": "Opgeslagen cloudaccount verwijderd.",
+      "account_storage_error": "Kan het accountbestand niet wijzigen. Controleer de machtigingen.",
+      "account_reload_failed": "Account gewijzigd. Sommige apparaten zijn niet opnieuw geladen. Laad hun configuraties opnieuw in Home Assistant."
     }
   },
   "entity": {
@@ -936,9 +987,21 @@
       },
       "aux_load": {
         "name": "Hulpbelasting"
+      },
+      "half_heat": {
+        "name": "Halve tank verwarmen"
+      },
+      "fast_hot_power": {
+        "name": "Snel verwarmen"
+      },
+      "water_flow": {
+        "name": "Waterstroom"
       }
     },
     "button": {
+      "filter_reset": {
+        "name": "Filterherinnering resetten"
+      },
       "start_delayed": {
         "name": "Uitgesteld starten"
       },
@@ -1250,6 +1313,12 @@
       },
       "target_temperature": {
         "name": "Doeltemperatuur"
+      },
+      "main_light_brightness": {
+        "name": "Main Light Brightness"
+      },
+      "night_light_brightness": {
+        "name": "Night Light Brightness"
       }
     },
     "select": {
@@ -1266,6 +1335,15 @@
         "state": {
           "positive": "Positief",
           "reverse": "Omgekeerd"
+        }
+      },
+      "breeze_mode": {
+        "name": "Briesmodus",
+        "state": {
+          "off": "Uit",
+          "breeze_away": "Indirecte bries",
+          "breeze_mild": "Zachte bries",
+          "breezeless": "Tochtvrij"
         }
       },
       "aux_heat_mode": {
@@ -1370,10 +1448,34 @@
           "full": "Vol"
         }
       },
+      "auxiliary_fan_mode": {
+        "name": "Snelheid van de hulpventilator",
+        "state": {
+          "low": "Laag",
+          "medium": "Gemiddeld",
+          "high": "Hoog",
+          "full": "Maximaal"
+        }
+      },
+      "fresh_air_ventilation_mode": {
+        "name": "Ventilatiemodus",
+        "state": {
+          "heat_exchange": "Warmtewisseling",
+          "gentle_intake": "Zachte toevoer",
+          "rapid_intake": "Snelle toevoer",
+          "gentle_exhaust": "Zachte afvoer",
+          "rapid_exhaust": "Snelle afvoer",
+          "recirculation": "Recirculatie",
+          "boost": "Intensief",
+          "holiday": "Vakantie",
+          "auto": "Automatisch"
+        }
+      },
       "fresh_air_mode": {
         "name": "Snelheid verse lucht",
         "state": {
           "off": "Uit",
+          "silent": "Stil",
           "low": "Laag",
           "medium": "Gemiddeld",
           "high": "Hoog",
@@ -1492,6 +1594,14 @@
       },
       "water_level_set": {
         "name": "Instelling waterniveau"
+      },
+      "dry_mode": {
+        "name": "Ontvochtigingsmodus",
+        "state": {
+          "dry": "Ontvochtigen",
+          "dryconstant": "Constante temperatuur en vochtigheid",
+          "dryauto": "Automatisch ontvochtigen"
+        }
       },
       "wind_lr_angle": {
         "name": "Luchtstroom horizontaal",
@@ -1671,7 +1781,31 @@
           "stain_wash": "Vlekken wassen",
           "sport_clothes": "Sportkleding",
           "yoga": "Yogakleding",
-          "quick_drying_clothes": "Sneldrogende kleding"
+          "quick_drying_clothes": "Sneldrogende kleding",
+          "single_drying": "Alleen drogen",
+          "wash_drying_60": "Wassen en drogen 60 min",
+          "blue_oxygen": "Kleurverzorging met blauwe zuurstof",
+          "whites": "Witte was",
+          "color_protect": "Kleurbescherming",
+          "water_outdoor": "Outdoorkleding",
+          "air_down": "Luchtwas · Dons",
+          "air_deodorize": "Luchtwas · Geuren verwijderen",
+          "air_suit": "Luchtwas · Pak",
+          "air_wool_coat": "Luchtwas · Wollen mantel",
+          "air_mink": "Luchtwas · Nerts",
+          "air_towels": "Luchtwas · Badhanddoeken",
+          "air_chiffon": "Luchtwas · Chiffon",
+          "air_fur": "Luchtwas · Bont",
+          "air_bedding": "Luchtwas · Beddengoed",
+          "air_silk_quilt": "Luchtwas · Zijden dekbed",
+          "air_pajamas": "Luchtwas · Pyjama’s",
+          "air_baby": "Luchtwas · Babykleding",
+          "air_jacket": "Luchtwas · Outdoorjas",
+          "air_toys": "Luchtwas · Knuffels",
+          "air_cotton": "Luchtwas · Katoen en linnen",
+          "air_shirt": "Luchtwas · Overhemd",
+          "air_silk": "Luchtwas · Zijde",
+          "air_wool": "Luchtwas · Wollen stof"
         }
       },
       "washer_temperature_control": {
@@ -1727,6 +1861,69 @@
           "l4": "L4"
         }
       },
+      "softener_control": {
+        "name": "Wasverzachter",
+        "state": {
+          "smart": "Slim",
+          "off": "Uit",
+          "l1": "L1",
+          "l2": "L2",
+          "l3": "L3",
+          "l4": "L4"
+        }
+      },
+      "drying_control": {
+        "name": "Drogen",
+        "state": {
+          "off": "Uit",
+          "auto_low": "Auto · Laag",
+          "auto_high": "Auto · Hoog",
+          "30": "30 min",
+          "60": "60 min",
+          "90": "90 min",
+          "120": "120 min",
+          "180": "180 min"
+        }
+      },
+      "stain_control": {
+        "name": "Soort vlek",
+        "state": {
+          "off": "Uit",
+          "sauce": "Saus",
+          "makeup": "Make-up",
+          "fruit": "Fruit",
+          "milk": "Melk",
+          "tea": "Thee",
+          "wine": "Wijn",
+          "grass": "Gras",
+          "mud": "Modder",
+          "blood": "Bloed",
+          "coffee": "Koffie",
+          "sweat": "Zweet",
+          "oil": "Olie",
+          "ketchup": "Ketchup",
+          "marker": "Aquarelstift",
+          "dragon_fruit": "Drakenfruit",
+          "bean_paste": "Bonenpasta",
+          "pastel": "Oliepastel",
+          "egg": "Ei",
+          "curry": "Kerrie",
+          "strawberry": "Aardbei",
+          "hot_pot": "Chinese fondue",
+          "chili": "Chilisaus",
+          "watermelon": "Watermeloensap",
+          "carrot": "Wortelpuree",
+          "iodine": "Jodium",
+          "cola": "Cola",
+          "vinegar": "Azijn",
+          "milk_tea": "Thee met melk",
+          "urine": "Urine",
+          "baby_food": "Babyvoeding"
+        }
+      },
+      "fresh_air_time": {
+        "name": "Zorgeloze verzorging (h)"
+      },
       "washer_wash_time_control": {
         "name": "Wastijd (min)"
       },
@@ -1746,6 +1943,42 @@
         "state": {
           "hot_drink": "Hete drank",
           "warm_drink": "Warme drank"
+        }
+      },
+      "top_compartment_program": {
+        "name": "Top Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "bottom_compartment_program": {
+        "name": "Bottom Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "top_compartment_power": {
+        "name": "Top Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
+        }
+      },
+      "bottom_compartment_power": {
+        "name": "Bottom Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
         }
       }
     },
@@ -2263,6 +2496,15 @@
       "in_tds": {
         "name": "Ingaande TDS"
       },
+      "indoor_co2": {
+        "name": "CO₂"
+      },
+      "indoor_pm25": {
+        "name": "PM2.5"
+      },
+      "indoor_tvoc": {
+        "name": "TVOC"
+      },
       "indoor_humidity": {
         "name": "Luchtvochtigheid binnen"
       },
@@ -2716,6 +2958,9 @@
           "active": "Actief",
           "ending": "Beëindigen"
         }
+      },
+      "outdoor_fan_actual_speed": {
+        "name": "Werkelijk toerental van de buitenventilator"
       },
       "outdoor_fan_target_speed": {
         "name": "Doeltoerental van de buitenventilator"
@@ -4713,9 +4958,30 @@
       },
       "ambient_sensor_raw": {
         "name": "Omgevingssensor (ruw)"
+      },
+      "heat_water_level": {
+        "name": "Warmwaterniveau"
+      },
+      "in_temperature": {
+        "name": "Inlaattemperatuur"
+      },
+      "day_water_consumption": {
+        "name": "Dagelijks waterverbruik"
+      },
+      "volume": {
+        "name": "Tankinhoud"
+      },
+      "rate": {
+        "name": "Nominaal vermogen"
       }
     },
     "switch": {
+      "storage_mode": {
+        "name": "Snel koelen"
+      },
+      "freezing_mode": {
+        "name": "Snelvriezen"
+      },
       "db_power": {
         "name": "Wasmachinevermogen"
       },
@@ -4727,6 +4993,15 @@
       },
       "anion": {
         "name": "Anionen"
+      },
+      "fresh_air_link": {
+        "name": "Ventilatiekoppeling"
+      },
+      "fresh_air_remove_odor": {
+        "name": "Sterilisatie van verse lucht"
+      },
+      "purify": {
+        "name": "Luchtzuivering"
       },
       "humidify": {
         "name": "Bevochtigen"
@@ -4751,6 +5026,18 @@
       },
       "boost_mode": {
         "name": "Boostmodus"
+      },
+      "cool_hot_sense": {
+        "name": "Warmtedetectie"
+      },
+      "nobody_energy_save": {
+        "name": "Besparen bij afwezigheid"
+      },
+      "wind_straight": {
+        "name": "Lucht naar personen"
+      },
+      "wind_avoid": {
+        "name": "Personen vermijden"
       },
       "breezeless": {
         "name": "Tochtvrij"
@@ -4866,6 +5153,9 @@
       "water_way": {
         "name": "Waterweg"
       },
+      "water_output": {
+        "name": "Wateruitloop"
+      },
       "screen_display": {
         "name": "Schermweergave"
       },
@@ -4928,6 +5218,9 @@
       },
       "ieco": {
         "name": "iECO"
+      },
+      "cool_power_saving": {
+        "name": "Energiezuinig koelen"
       },
       "sound": {
         "name": "Geluid"
@@ -5066,6 +5359,15 @@
       },
       "b7_lock": {
         "name": "Paneelvergrendeling"
+      },
+      "eplus": {
+        "name": "Extra capaciteit"
+      },
+      "efficient": {
+        "name": "Slimme energiebesparing"
+      },
+      "follow_me": {
+        "name": "Volg mij"
       }
     },
     "water_heater": {
@@ -5081,6 +5383,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "Inloggen mislukt, account of wachtwoord was onjuist",
+      "cannot_connect": "Kan geen verbinding maken met de cloud.",
+      "config_incorrect": "De configuratie is onjuist",
+      "account_storage_error": "Kan het accountbestand niet wijzigen. Controleer de machtigingen."
+    },
     "step": {
       "init": {
         "data": {
@@ -5099,6 +5407,11 @@
     },
     "abort": {
       "account_option": "Het account ondersteunt deze bewerking niet.\nKlik op \"APPARAAT TOEVOEGEN\" om een nieuw apparaat toe te voegen."
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Het apparaat is niet beschikbaar."
     }
   },
   "services": {
@@ -5136,6 +5449,18 @@
           "name": "Opdrachtinhoud",
           "description": "De inhoud van de opdracht (zonder MSmart-protocolheader en checksum aan het einde)"
         }
+      }
+    }
+  },
+  "selector": {
+    "action": {
+      "options": {
+        "discovery": "Automatisch ontdekken",
+        "manually": "Handmatig instellen",
+        "list": "Apparaten weergeven",
+        "cache": "Alleen de aanmeldcache wissen",
+        "cloud_account": "Cloudaccount instellen",
+        "remove_account": "Opgeslagen cloudaccount verwijderen"
       }
     }
   }

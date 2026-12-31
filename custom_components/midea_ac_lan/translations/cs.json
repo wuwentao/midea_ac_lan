@@ -2,26 +2,70 @@
   "config": {
     "error": {
       "preset_account": "Přihlášení pomocí přednastaveného účtu selhalo, nahlaste prosím tento problém",
+      "cloud_login_failed": "Přihlášení ke cloudu selhalo [cloud_login_failed]",
+      "cloud_unavailable": "Cloud · Služba není dostupná [cloud_unavailable]",
+      "cloud_timeout": "Cloud · Vypršel časový limit [cloud_timeout]",
+      "cloud_api_error": "Chyba cloudového API [cloud_api_error]",
+      "device_not_bound": "Zařízení není připojeno k tomuto účtu [device_not_bound]",
+      "token_unavailable": "Nenalezen odpovídající token nebo klíč LAN [token_unavailable]",
+      "token_invalid": "Cloud Token/Key · Neplatná nebo neúplná odpověď [token_invalid]",
+      "token_auth_failed": "Zařízení odmítlo token nebo klíč LAN [token_auth_failed]",
+      "legacy_login_invalid_response": "V1 LAN · Neplatná nebo neúplná odpověď [legacy_login_invalid_response]",
+      "token_auth_invalid_response": "Token/Key · Neplatná nebo neúplná odpověď [token_auth_invalid_response]",
+      "token_auth_verification_failed": "Token/Key · Ověření selhalo [token_auth_verification_failed]",
+      "token_auth_timeout": "Token/Key · Vypršel časový limit [token_auth_timeout]",
+      "lan_timeout": "LAN TCP · Vypršel časový limit [lan_timeout]",
+      "lan_unreachable": "LAN · Nedostupné [lan_unreachable]",
+      "lan_connection_refused": "LAN · Připojení odmítnuto [lan_connection_refused]",
+      "lan_connection_reset": "LAN · Spojení přerušeno [lan_connection_reset]",
+      "lan_connection_closed": "LAN · Spojení ukončeno [lan_connection_closed]",
+      "lan_protocol_unsupported": "LAN · Chybí podporovaná odpověď o stavu [lan_protocol_unsupported]",
+      "lan_unknown_error": "LAN · Neznámá chyba připojení [lan_unknown_error]",
+      "lan_query_timeout": "LAN Status · Vypršel časový limit [lan_query_timeout]",
+      "cloud_query_failed": "Cloud · Dotaz selhal [cloud_query_failed]",
+      "cloud_query_timeout": "Cloud Status · Vypršel časový limit [cloud_query_timeout]",
+      "cloud_invalid_response": "Cloud · Neplatná nebo neúplná odpověď [cloud_invalid_response]",
+      "tls_cert_failed": "TLS · Žádost o certifikát selhala [tls_cert_failed]",
+      "tls_handshake_failed": "TLS · Vyjednávání selhalo [tls_handshake_failed]",
+      "tls_handshake_timeout": "TLS · Vypršel časový limit [tls_handshake_timeout]",
       "login_failed": "Přihlášení selhalo, nesprávný účet nebo heslo",
       "no_devices": "V síti nebyly nalezeny žádné nové dostupné spotřebiče",
       "device_exist": "Spotřebič je již nakonfigurován",
       "config_incorrect": "Konfigurace je nesprávná",
       "connect_error": "Nelze se připojit ke spotřebiči",
-      "invalid_token": "Token nebo Key má nesprávný formát"
+      "invalid_token": "Token nebo Key má nesprávný formát",
+      "cannot_connect": "Připojení ke cloudu se nezdařilo."
     },
     "step": {
       "user": {
         "data": {
-          "way": "Přidávání spotřebičů"
+          "action": "Akce"
         },
-        "description": "Vyberte způsob přidání spotřebiče",
-        "title": "Přidat nový spotřebič"
+        "title": "Midea AC LAN"
+      },
+      "cloud_account": {
+        "data": {
+          "server": "Server",
+          "account": "Účet",
+          "password": "Heslo"
+        },
+        "description": "Všechna zařízení sdílejí tento účet. Nové údaje se uloží až po úspěšném přihlášení.",
+        "title": "Nastavit cloudový účet"
+      },
+      "remove_account": {
+        "description": "Odebrat přihlašovací údaje z Home Assistant? Ovládání přes cloud a přehledy přestanou fungovat. Zařízení a místní klíče zůstanou zachovány.",
+        "title": "Odebrat uložený cloudový účet"
+      },
+      "region": {
+        "data": {
+          "country_code": "Oblast účtu (Automaticky nebo země)"
+        },
+        "title": "Oblast účtu (Automaticky nebo země)"
       },
       "login": {
         "data": {
           "account": "Účet",
-          "password": "Heslo",
-          "country_code": "Oblast účtu (Automaticky nebo země)"
+          "password": "Heslo"
         },
         "description": "Přihlaste se a získejte Token spotřebiče.\n\n\nMomentálně mohou Token spotřebiče získat pouze osobní účty SmartHome a Meiju. Podrobnosti najdete v dokumentaci README.",
         "title": "Přihlásit se"
@@ -39,6 +83,7 @@
       },
       "auto": {
         "data": {
+          "cloud_control": "Ovládat toto zařízení přes cloud Midea (pro zařízení bez ovládání po síti LAN; veškerý provoz prochází přes servery Midea)",
           "device": "Spotřebiče"
         },
         "description": "Vyberte spotřebič k přidání",
@@ -60,6 +105,12 @@
         "description": "Konfigurace spotřebiče",
         "title": "Nový spotřebič"
       }
+    },
+    "abort": {
+      "account_saved": "Cloudový účet byl ověřen a uložen.",
+      "account_removed": "Uložený cloudový účet byl odebrán.",
+      "account_storage_error": "Soubor účtu nelze změnit. Zkontrolujte oprávnění.",
+      "account_reload_failed": "Účet byl změněn. Některá zařízení se nepodařilo znovu načíst. V Home Assistant znovu načtěte jejich položky."
     }
   },
   "entity": {
@@ -936,9 +987,21 @@
       },
       "aux_load": {
         "name": "Pomocná zátěž"
+      },
+      "half_heat": {
+        "name": "Ohřev poloviny nádrže"
+      },
+      "fast_hot_power": {
+        "name": "Rychlý ohřev"
+      },
+      "water_flow": {
+        "name": "Průtok vody"
       }
     },
     "button": {
+      "filter_reset": {
+        "name": "Resetovat připomínku filtru"
+      },
       "start_delayed": {
         "name": "Zpožděný start"
       },
@@ -1250,6 +1313,12 @@
       },
       "target_temperature": {
         "name": "Cílová teplota"
+      },
+      "main_light_brightness": {
+        "name": "Main Light Brightness"
+      },
+      "night_light_brightness": {
+        "name": "Night Light Brightness"
       }
     },
     "select": {
@@ -1266,6 +1335,15 @@
         "state": {
           "positive": "Dopředný",
           "reverse": "Opačný"
+        }
+      },
+      "breeze_mode": {
+        "name": "Režim proudění vzduchu",
+        "state": {
+          "off": "Vypnuto",
+          "breeze_away": "Nepřímé proudění",
+          "breeze_mild": "Jemné proudění",
+          "breezeless": "Bez průvanu"
         }
       },
       "aux_heat_mode": {
@@ -1370,10 +1448,34 @@
           "full": "Plný"
         }
       },
+      "auxiliary_fan_mode": {
+        "name": "Rychlost pomocného ventilátoru",
+        "state": {
+          "low": "Nízká",
+          "medium": "Střední",
+          "high": "Vysoká",
+          "full": "Maximální"
+        }
+      },
+      "fresh_air_ventilation_mode": {
+        "name": "Režim větrání",
+        "state": {
+          "heat_exchange": "Výměna tepla",
+          "gentle_intake": "Mírný přívod",
+          "rapid_intake": "Rychlý přívod",
+          "gentle_exhaust": "Mírný odtah",
+          "rapid_exhaust": "Rychlý odtah",
+          "recirculation": "Recirkulace",
+          "boost": "Intenzivní",
+          "holiday": "Dovolená",
+          "auto": "Automaticky"
+        }
+      },
       "fresh_air_mode": {
         "name": "Rychlost čerstvého vzduchu",
         "state": {
           "off": "Vypnuto",
+          "silent": "Tichý",
           "low": "Nízká",
           "medium": "Střední",
           "high": "Vysoká",
@@ -1492,6 +1594,14 @@
       },
       "water_level_set": {
         "name": "Nastavení hladiny vody"
+      },
+      "dry_mode": {
+        "name": "Režim odvlhčování",
+        "state": {
+          "dry": "Odvlhčování",
+          "dryconstant": "Stálá teplota a vlhkost",
+          "dryauto": "Automatické odvlhčování"
+        }
       },
       "wind_lr_angle": {
         "name": "Vodorovné proudění vzduchu",
@@ -1671,7 +1781,31 @@
           "stain_wash": "Praní skvrn",
           "sport_clothes": "Sportovní oblečení",
           "yoga": "Oblečení na jógu",
-          "quick_drying_clothes": "Rychleschnoucí oblečení"
+          "quick_drying_clothes": "Rychleschnoucí oblečení",
+          "single_drying": "Pouze sušení",
+          "wash_drying_60": "Praní a sušení 60 min",
+          "blue_oxygen": "Ochrana barev modrým kyslíkem",
+          "whites": "Bílé prádlo",
+          "color_protect": "Ochrana proti obarvení",
+          "water_outdoor": "Outdoorové oblečení",
+          "air_down": "Osvěžení vzduchem · Péřové oblečení",
+          "air_deodorize": "Osvěžení vzduchem · Odstranění zápachu",
+          "air_suit": "Osvěžení vzduchem · Oblek",
+          "air_wool_coat": "Osvěžení vzduchem · Vlněný kabát",
+          "air_mink": "Osvěžení vzduchem · Norek",
+          "air_towels": "Osvěžení vzduchem · Osušky",
+          "air_chiffon": "Osvěžení vzduchem · Šifon",
+          "air_fur": "Osvěžení vzduchem · Kožešina",
+          "air_bedding": "Osvěžení vzduchem · Ložní prádlo",
+          "air_silk_quilt": "Osvěžení vzduchem · Hedvábná přikrývka",
+          "air_pajamas": "Osvěžení vzduchem · Pyžama",
+          "air_baby": "Osvěžení vzduchem · Kojenecké oblečení",
+          "air_jacket": "Osvěžení vzduchem · Outdoorová bunda",
+          "air_toys": "Osvěžení vzduchem · Plyšové hračky",
+          "air_cotton": "Osvěžení vzduchem · Bavlna a len",
+          "air_shirt": "Osvěžení vzduchem · Košile",
+          "air_silk": "Osvěžení vzduchem · Hedvábí",
+          "air_wool": "Osvěžení vzduchem · Vlněná látka"
         }
       },
       "washer_temperature_control": {
@@ -1727,6 +1861,69 @@
           "l4": "L4"
         }
       },
+      "softener_control": {
+        "name": "Aviváž",
+        "state": {
+          "smart": "Chytré",
+          "off": "Vypnuto",
+          "l1": "L1",
+          "l2": "L2",
+          "l3": "L3",
+          "l4": "L4"
+        }
+      },
+      "drying_control": {
+        "name": "Sušení",
+        "state": {
+          "off": "Vypnuto",
+          "auto_low": "Auto · Nízká",
+          "auto_high": "Auto · Vysoká",
+          "30": "30 min",
+          "60": "60 min",
+          "90": "90 min",
+          "120": "120 min",
+          "180": "180 min"
+        }
+      },
+      "stain_control": {
+        "name": "Typ skvrny",
+        "state": {
+          "off": "Vypnuto",
+          "sauce": "Omáčka",
+          "makeup": "Líčidla",
+          "fruit": "Ovoce",
+          "milk": "Mléko",
+          "tea": "Čaj",
+          "wine": "Víno",
+          "grass": "Tráva",
+          "mud": "Bláto",
+          "blood": "Krev",
+          "coffee": "Káva",
+          "sweat": "Pot",
+          "oil": "Olej",
+          "ketchup": "Kečup",
+          "marker": "Akvarelový fix",
+          "dragon_fruit": "Dračí ovoce",
+          "bean_paste": "Fazolová pasta",
+          "pastel": "Olejový pastel",
+          "egg": "Vejce",
+          "curry": "Kari",
+          "strawberry": "Jahoda",
+          "hot_pot": "Čínské fondue",
+          "chili": "Chilli omáčka",
+          "watermelon": "Melounová šťáva",
+          "carrot": "Mrkvové pyré",
+          "iodine": "Jód",
+          "cola": "Cola",
+          "vinegar": "Ocet",
+          "milk_tea": "Čaj s mlékem",
+          "urine": "Moč",
+          "baby_food": "Dětská výživa"
+        }
+      },
+      "fresh_air_time": {
+        "name": "Bezstarostná péče (h)"
+      },
       "washer_wash_time_control": {
         "name": "Doba praní (min)"
       },
@@ -1746,6 +1943,42 @@
         "state": {
           "hot_drink": "Horký nápoj",
           "warm_drink": "Teplý nápoj"
+        }
+      },
+      "top_compartment_program": {
+        "name": "Top Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "bottom_compartment_program": {
+        "name": "Bottom Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "top_compartment_power": {
+        "name": "Top Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
+        }
+      },
+      "bottom_compartment_power": {
+        "name": "Bottom Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
         }
       }
     },
@@ -2263,6 +2496,15 @@
       "in_tds": {
         "name": "TDS na vstupu"
       },
+      "indoor_co2": {
+        "name": "CO₂"
+      },
+      "indoor_pm25": {
+        "name": "PM2.5"
+      },
+      "indoor_tvoc": {
+        "name": "TVOC"
+      },
       "indoor_humidity": {
         "name": "Vnitřní vlhkost"
       },
@@ -2716,6 +2958,9 @@
           "active": "Aktivní",
           "ending": "Ukončování"
         }
+      },
+      "outdoor_fan_actual_speed": {
+        "name": "Skutečné otáčky venkovního ventilátoru"
       },
       "outdoor_fan_target_speed": {
         "name": "Cílové otáčky venkovního ventilátoru"
@@ -4713,9 +4958,30 @@
       },
       "ambient_sensor_raw": {
         "name": "Okolní čidlo (surové)"
+      },
+      "heat_water_level": {
+        "name": "Hladina teplé vody"
+      },
+      "in_temperature": {
+        "name": "Teplota přívodní vody"
+      },
+      "day_water_consumption": {
+        "name": "Denní spotřeba vody"
+      },
+      "volume": {
+        "name": "Objem nádrže"
+      },
+      "rate": {
+        "name": "Jmenovitý výkon"
       }
     },
     "switch": {
+      "storage_mode": {
+        "name": "Rychlé chlazení"
+      },
+      "freezing_mode": {
+        "name": "Rychlé mrazení"
+      },
       "db_power": {
         "name": "Příkon pračky"
       },
@@ -4727,6 +4993,15 @@
       },
       "anion": {
         "name": "Anion"
+      },
+      "fresh_air_link": {
+        "name": "Propojení větrání"
+      },
+      "fresh_air_remove_odor": {
+        "name": "Sterilizace čerstvého vzduchu"
+      },
+      "purify": {
+        "name": "Čištění vzduchu"
       },
       "humidify": {
         "name": "Zvlhčování"
@@ -4751,6 +5026,18 @@
       },
       "boost_mode": {
         "name": "Režim Boost"
+      },
+      "cool_hot_sense": {
+        "name": "Detekce tepla"
+      },
+      "nobody_energy_save": {
+        "name": "Úspora při nepřítomnosti"
+      },
+      "wind_straight": {
+        "name": "Proudění na osoby"
+      },
+      "wind_avoid": {
+        "name": "Vyhnout se osobám"
       },
       "breezeless": {
         "name": "Bez průvanu"
@@ -4866,6 +5153,9 @@
       "water_way": {
         "name": "Cesta vody"
       },
+      "water_output": {
+        "name": "Výdej vody"
+      },
       "screen_display": {
         "name": "Displej"
       },
@@ -4928,6 +5218,9 @@
       },
       "ieco": {
         "name": "iECO"
+      },
+      "cool_power_saving": {
+        "name": "Úsporné chlazení"
       },
       "sound": {
         "name": "Zvuk"
@@ -5066,6 +5359,15 @@
       },
       "b7_lock": {
         "name": "Zámek panelu"
+      },
+      "eplus": {
+        "name": "Zvýšení kapacity"
+      },
+      "efficient": {
+        "name": "Chytrá úspora energie"
+      },
+      "follow_me": {
+        "name": "Následuj mě"
       }
     },
     "water_heater": {
@@ -5081,6 +5383,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "Přihlášení selhalo, nesprávný účet nebo heslo",
+      "cannot_connect": "Připojení ke cloudu se nezdařilo.",
+      "config_incorrect": "Konfigurace je nesprávná",
+      "account_storage_error": "Soubor účtu nelze změnit. Zkontrolujte oprávnění."
+    },
     "step": {
       "init": {
         "data": {
@@ -5099,6 +5407,11 @@
     },
     "abort": {
       "account_option": "Účet tuto operaci nepodporuje.\nKliknutím na \"PŘIDAT ZAŘÍZENÍ\" přidáte nové zařízení."
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Zařízení není dostupné."
     }
   },
   "services": {
@@ -5136,6 +5449,18 @@
           "name": "Tělo příkazu",
           "description": "Tělo příkazu (bez hlavičky protokolu MSmart a kontrolního součtu na konci)"
         }
+      }
+    }
+  },
+  "selector": {
+    "action": {
+      "options": {
+        "discovery": "Automaticky vyhledat",
+        "manually": "Nastavit ručně",
+        "list": "Zobrazit zařízení",
+        "cache": "Vymazat pouze mezipaměť přihlášení",
+        "cloud_account": "Nastavit cloudový účet",
+        "remove_account": "Odebrat uložený cloudový účet"
       }
     }
   }

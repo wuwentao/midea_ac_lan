@@ -33,6 +33,8 @@ No default entity.
 | select.{DEVICEID}\_fan_speed      | select | Fan Speed          |
 | select.{DEVICEID}\_screen_display | select | Screen Display     |
 
+> **Note:** The appliance does not report the Prompt Tone (buzzer) setting; the integration keeps it locally and sends it with each command. Its last on/off state is restored after a Home Assistant restart or an integration reload only while the optional Prompt Tone switch is enabled. If the saved entity state is unavailable or otherwise not on/off, a saved boolean `is_on` preference in the restore data is used as a fallback; other saved data is not restored.
+
 ## Service
 
 ### midea_ac_lan.set_attribute

@@ -46,12 +46,14 @@ else:
     )
 from midealan.devices.a1 import DeviceAttributes as A1Attributes
 from midealan.devices.ac import DeviceAttributes as ACAttributes
+from midealan.devices.ac.message import BB_DRY_MODES, BREEZE_MODE_CODES
 from midealan.devices.ad import DeviceAttributes as ADAttributes
 from midealan.devices.b0 import DeviceAttributes as B0Attributes
 from midealan.devices.b1 import DeviceAttributes as B1Attributes
 from midealan.devices.b2 import DeviceAttributes as B2Attributes
 from midealan.devices.b2 import message as b2_message
 from midealan.devices.b3 import DeviceAttributes as B3Attributes
+from midealan.devices.b3 import message as b3_message
 from midealan.devices.b4 import DeviceAttributes as B4Attributes
 from midealan.devices.b6 import DeviceAttributes as B6Attributes
 from midealan.devices.b7 import DeviceAttributes as B7Attributes
@@ -157,11 +159,14 @@ X9CAttributes: Any = _X9CAttributes
 
 FRESH_AIR_EXHAUST = "fresh_air_exhaust"
 FRESH_AIR_EXHAUST_MODE = "fresh_air_exhaust_mode"
+FRESH_AIR_VENTILATION_MODE = "fresh_air_ventilation_mode"
 FRESH_AIR_EXHAUST_POWER = "fresh_air_exhaust_power"
 FRESH_AIR_EXHAUST_SPEED = "fresh_air_exhaust_speed"
 ED_TEA_BAR_SUBTYPES = [395]
 ED_TEA_BAR_MODELS = ["63000622"]
 ED_TEA_BAR_DEVICES = [(ED_TEA_BAR_MODELS[0], ED_TEA_BAR_SUBTYPES[0])]
+ED_WATER_OUTPUT_SUBTYPES = [0]
+ED_WATER_OUTPUT_MODELS = ["632009GC"]
 ED_SOFT_WATER_SUBTYPES = [703]
 BF_WORK_MODES = list(BF_WORK_MODE_MAP)
 BF_FIRE_POWERS = list(BFFirePower.__members__)
@@ -231,7 +236,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "icon": "mdi:fan",
                 "default": True,
                 # The library exposes fan registers only for this layout.
-                "models": ["M0200008"],
+                "models": ["M0200008", "79010863"],
                 "subtypes": [0],
             },
         },
@@ -363,11 +368,31 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "name": "Main Light",
                 "icon": "mdi:lightbulb",
             },
+            X26Attributes.main_light_brightness: {
+                "type": Platform.NUMBER,
+                "translation_key": "main_light_brightness",
+                "name": "Main Light Brightness",
+                "icon": "mdi:brightness-6",
+                "min": 0,
+                "max": 100,
+                "step": 1,
+                "unit": PERCENTAGE,
+            },
             X26Attributes.night_light: {
                 "type": Platform.SWITCH,
                 "translation_key": "night_light",
                 "name": "Night Light",
                 "icon": "mdi:lightbulb",
+            },
+            X26Attributes.night_light_brightness: {
+                "type": Platform.NUMBER,
+                "translation_key": "night_light_brightness",
+                "name": "Night Light Brightness",
+                "icon": "mdi:brightness-5",
+                "min": 0,
+                "max": 100,
+                "step": 1,
+                "unit": PERCENTAGE,
             },
             X26Attributes.mode: {
                 "type": Platform.SELECT,
@@ -4028,6 +4053,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
             },
             A1Attributes.prompt_tone: {
                 "type": Platform.SWITCH,
+                "restore_last_value": True,
                 "translation_key": "prompt_tone",
                 "name": "Prompt Tone",
                 "icon": "mdi:bell",
@@ -4109,6 +4135,15 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "icon": "mdi:alert-circle",
                 "device_class": BinarySensorDeviceClass.PROBLEM,
             },
+            # Write-only one-shot command (Lua "filter_value", byte 9 bit 7).
+            # The reminder state itself is read by filter_cleaning_reminder.
+            A1Attributes.filter_reset: {
+                "type": Platform.BUTTON,
+                "translation_key": "filter_reset",
+                "name": "Reset Filter Reminder",
+                "icon": "mdi:air-filter",
+                "press_value": True,
+            },
             A1Attributes.compressor: {
                 "type": Platform.BINARY_SENSOR,
                 "required_attribute": A1Attributes.compressor,
@@ -4127,11 +4162,38 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "icon": "mdi:air-conditioner",
                 "default": True,
             },
+            "fresh_air_link": {
+                "type": Platform.SWITCH,
+                "translation_key": "fresh_air_link",
+                "name": "Fresh Air Link",
+                "icon": "mdi:link-variant",
+                "required_attribute": "fresh_air_link",
+                "available_attribute": ACAttributes.fresh_air_power,
+                "available_value_attribute": "fresh_air_link",
+            },
+            "fresh_air_remove_odor": {
+                "type": Platform.SWITCH,
+                "translation_key": "fresh_air_remove_odor",
+                "name": "Fresh Air Sterilization",
+                "icon": "mdi:air-purifier",
+                "required_attribute": "fresh_air_remove_odor",
+                "available_attribute": ACAttributes.fresh_air_power,
+                "available_value_attribute": "fresh_air_remove_odor",
+            },
             "fresh_air": {
                 "type": Platform.FAN,
                 "translation_key": "fresh_air",
                 "name": "Fresh Air",
                 "icon": "mdi:fan",
+            },
+            FRESH_AIR_VENTILATION_MODE: {
+                "type": Platform.SELECT,
+                "required_attribute": FRESH_AIR_VENTILATION_MODE,
+                "offer_before_value": True,
+                "translation_key": FRESH_AIR_VENTILATION_MODE,
+                "name": "Fresh Air Mode",
+                "icon": "mdi:air-filter",
+                "options": "fresh_air_ventilation_modes",
             },
             ACAttributes.fresh_air_mode: {
                 "type": Platform.SELECT,
@@ -4156,6 +4218,31 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "options": "fresh_air_exhaust_fan_speeds",
                 "required_attribute": FRESH_AIR_EXHAUST_POWER,
             },
+            # Only a validated humidify record permits writes. Purify and
+            # fresh air can report the shared speed on their own.
+            # Keep the BB humidify binary sensor's existing registry key.
+            "humidify_switch": {
+                "attribute": ACAttributes.humidify,
+                "type": Platform.SWITCH,
+                "translation_key": "humidify",
+                "name": "Humidify",
+                "icon": "mdi:water-percent",
+            },
+            ACAttributes.purify: {
+                "type": Platform.SWITCH,
+                "translation_key": "purify",
+                "name": "Purify",
+                "icon": "mdi:air-purifier",
+                "required_attribute": ACAttributes.purify,
+            },
+            ACAttributes.auxiliary_fan_mode: {
+                "type": Platform.SELECT,
+                "translation_key": "auxiliary_fan_mode",
+                "name": "Auxiliary Fan Speed",
+                "icon": "mdi:fan-chevron-up",
+                "options": "auxiliary_fan_modes",
+                "required_attribute": ACAttributes.auxiliary_fan_mode,
+            },
             ACAttributes.aux_heating: {
                 "type": Platform.SWITCH,
                 "translation_key": "aux_heating",
@@ -4174,6 +4261,43 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "translation_key": "boost_mode",
                 "name": "Boost Mode",
                 "icon": "mdi:turbine",
+            },
+            ACAttributes.cool_hot_sense: {
+                "type": Platform.SWITCH,
+                "translation_key": "cool_hot_sense",
+                "name": "Thermal Sensing",
+                "icon": "mdi:thermometer",
+                "available_value_attribute": ACAttributes.cool_hot_sense,
+            },
+            ACAttributes.nobody_energy_save: {
+                "type": Platform.SWITCH,
+                "translation_key": "nobody_energy_save",
+                "name": "Unoccupied Energy Saving",
+                "icon": "mdi:home-export-outline",
+                "available_value_attribute": ACAttributes.nobody_energy_save,
+            },
+            ACAttributes.wind_straight: {
+                "type": Platform.SWITCH,
+                "translation_key": "wind_straight",
+                "name": "Follow Occupant",
+                "icon": "mdi:account-arrow-left",
+                "available_value_attribute": ACAttributes.wind_straight,
+            },
+            ACAttributes.wind_avoid: {
+                "type": Platform.SWITCH,
+                "translation_key": "wind_avoid",
+                "name": "Avoid Occupant",
+                "icon": "mdi:account-arrow-right",
+                "available_value_attribute": ACAttributes.wind_avoid,
+            },
+            ACAttributes.breeze_mode: {
+                "type": Platform.SELECT,
+                "translation_key": "breeze_mode",
+                "name": "Breeze Mode",
+                "icon": "mdi:tailwind",
+                "options": list(BREEZE_MODE_CODES),
+                "required_attribute": ACAttributes.breeze_mode,
+                "available_value_attribute": ACAttributes.breeze_mode,
             },
             ACAttributes.breezeless: {
                 "type": Platform.SWITCH,
@@ -4204,6 +4328,12 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "translation_key": "frost_protect",
                 "name": "Frost Protect",
                 "icon": "mdi:snowflake-alert",
+            },
+            ACAttributes.follow_me: {
+                "type": Platform.SWITCH,
+                "translation_key": "follow_me",
+                "name": "Follow Me",
+                "icon": "mdi:thermometer-auto",
             },
             ACAttributes.indirect_wind: {
                 "type": Platform.SWITCH,
@@ -4302,6 +4432,12 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "name": "iECO",
                 "icon": "mdi:leaf",
             },
+            ACAttributes.cool_power_saving: {
+                "type": Platform.SWITCH,
+                "translation_key": "cool_power_saving",
+                "name": "Cool Power Saving",
+                "icon": "mdi:leaf-circle-outline",
+            },
             ACAttributes.full_dust: {
                 "type": Platform.BINARY_SENSOR,
                 "translation_key": "full_dust",
@@ -4336,6 +4472,32 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "models": ["22396933", "22396945", "22396937"],
                 "subtypes": [0, 1],
                 "default": True,
+            },
+            ACAttributes.indoor_co2: {
+                "type": Platform.SENSOR,
+                "translation_key": "indoor_co2",
+                "name": "CO₂",
+                "device_class": SensorDeviceClass.CO2,
+                "unit": CONCENTRATION_PARTS_PER_MILLION,
+                "state_class": SensorStateClass.MEASUREMENT,
+                "available_value_attribute": ACAttributes.indoor_co2,
+            },
+            ACAttributes.indoor_pm25: {
+                "type": Platform.SENSOR,
+                "translation_key": "indoor_pm25",
+                "name": "PM2.5",
+                "device_class": SensorDeviceClass.PM25,
+                "unit": CONCENTRATION_MICROGRAMS_PER_CUBIC_METER,
+                "state_class": SensorStateClass.MEASUREMENT,
+                "available_value_attribute": ACAttributes.indoor_pm25,
+            },
+            ACAttributes.indoor_tvoc: {
+                "type": Platform.SENSOR,
+                "translation_key": "indoor_tvoc",
+                "name": "TVOC",
+                "icon": "mdi:molecule",
+                "state_class": SensorStateClass.MEASUREMENT,
+                "available_value_attribute": ACAttributes.indoor_tvoc,
             },
             ACAttributes.indoor_humidity: {
                 "type": Platform.SENSOR,
@@ -4544,6 +4706,15 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "name": "Defrost Phase",
                 "entity_category": EntityCategory.DIAGNOSTIC,
             },
+            "outdoor_fan_actual_speed": {
+                "type": Platform.SENSOR,
+                "required_attribute": "outdoor_fan_actual_speed",
+                "translation_key": "outdoor_fan_actual_speed",
+                "name": "Outdoor Fan Actual Speed",
+                "unit": REVOLUTIONS_PER_MINUTE,
+                "state_class": SensorStateClass.MEASUREMENT,
+                "entity_category": EntityCategory.DIAGNOSTIC,
+            },
             "outdoor_fan_target_speed": {
                 "type": Platform.SENSOR,
                 "required_attribute": "outdoor_fan_target_speed",
@@ -4575,8 +4746,19 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "unit": UnitOfPower.WATT,
                 "state_class": SensorStateClass.MEASUREMENT,
             },
+            "dry_mode": {
+                "type": Platform.SELECT,
+                "translation_key": "dry_mode",
+                "name": "Dry Mode",
+                "options": "dry_modes",
+                "attribute": ACAttributes.mode,
+                "state_map": BB_DRY_MODES,
+                "require_options": True,
+            },
+            # Fixed-airflow selects are opt-in controls, filtered by direction support.
             ACAttributes.wind_lr_angle: {
                 "type": Platform.SELECT,
+                "required_swing_mode": "horizontal",
                 "translation_key": "wind_lr_angle",
                 "name": "Airflow Horizontal",
                 "options": "wind_lr_angles",
@@ -4584,6 +4766,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
             },
             ACAttributes.wind_ud_angle: {
                 "type": Platform.SELECT,
+                "required_swing_mode": "vertical",
                 "translation_key": "wind_ud_angle",
                 "name": "Airflow Vertical",
                 "options": "wind_ud_angles",
@@ -5105,6 +5288,71 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "name": "Bottom Compartment Remaining",
                 "unit": UnitOfTime.SECONDS,
                 "state_class": SensorStateClass.MEASUREMENT,
+            },
+            # Controls (calibrated from model 0090Q15S / Lua 0xB3 protocol).
+            "top_compartment_program": {
+                "type": Platform.SELECT,
+                "attribute": B3Attributes.top_compartment_mode,
+                "models": ["0090Q15S"],
+                "subtypes": [3],
+                "translation_key": "top_compartment_program",
+                "name": "Top Compartment Program",
+                "icon": "mdi:select",
+                "options": b3_message.MODE_NAMES,
+            },
+            "bottom_compartment_program": {
+                "type": Platform.SELECT,
+                "attribute": B3Attributes.bottom_compartment_mode,
+                "models": ["0090Q15S"],
+                "subtypes": [3],
+                "translation_key": "bottom_compartment_program",
+                "name": "Bottom Compartment Program",
+                "icon": "mdi:select",
+                "options": b3_message.MODE_NAMES,
+            },
+            "top_compartment_power": {
+                "type": Platform.SELECT,
+                "attribute": B3Attributes.top_compartment_status,
+                "models": ["0090Q15S"],
+                "subtypes": [3],
+                "translation_key": "top_compartment_power",
+                "name": "Top Compartment Power",
+                "icon": "mdi:power",
+                # Active operating states stay distinct from standby; delay and
+                # finished are transient active states mapped to "working".
+                "state_map": {
+                    "off": "off",
+                    "standby": "standby",
+                    "working": "working",
+                    "delay": "working",
+                    "finished": "working",
+                },
+                "options": {
+                    "off": "off",
+                    "standby": "standby",
+                    "working": "working",
+                },
+            },
+            "bottom_compartment_power": {
+                "type": Platform.SELECT,
+                "attribute": B3Attributes.bottom_compartment_status,
+                "models": ["0090Q15S"],
+                "subtypes": [3],
+                "translation_key": "bottom_compartment_power",
+                "name": "Bottom Compartment Power",
+                "icon": "mdi:power",
+                "state_map": {
+                    "off": "off",
+                    "standby": "standby",
+                    "working": "working",
+                    "delay": "working",
+                    "finished": "working",
+                },
+                "options": {
+                    "off": "off",
+                    "standby": "standby",
+                    "working": "working",
+                },
             },
         },
     },
@@ -8035,6 +8283,36 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                     "zero": "zero",
                 },
             },
+            "storage_mode": {
+                "type": Platform.SWITCH,
+                "attribute": "storage_mode",
+                "translation_key": "storage_mode",
+                "name": "Refrigeração Rápida",
+                "icon": "mdi:snowflake",
+                "excluded_manufacturer_codes": ["0008"],
+                "default": False,
+                "option_aliases": ["refrigeracao_rapida"],
+            },
+            "freezing_mode": {
+                "type": Platform.SWITCH,
+                "attribute": "freezing_mode",
+                "translation_key": "freezing_mode",
+                "name": "Congelamento Rápido",
+                "icon": "mdi:snowflake-alert",
+                "excluded_manufacturer_codes": ["0008"],
+                "default": False,
+                "option_aliases": ["congelamento_rapido"],
+            },
+            "holiday_mode": {
+                "type": Platform.SWITCH,
+                "attribute": "holiday_mode",
+                "translation_key": "holiday_on",
+                "name": "Modo Férias",
+                "icon": "mdi:palm-tree",
+                "excluded_manufacturer_codes": ["0008"],
+                "default": False,
+                "option_aliases": ["modo_ferias"],
+            },
         },
     },
     0xCC: {
@@ -9092,6 +9370,42 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "icon": "mdi:bottle-tonic",
                 "available_value_attribute": "detergent_control",
             },
+            "fresh_air_time": {
+                **LAUNDRY_SELECT_CONFIG,
+                "translation_key": "fresh_air_time",
+                "name": "Forget-free duration (h)",
+                "icon": "mdi:timer-outline",
+                "required_attribute": "fresh_air_time",
+                "offer_before_value": True,
+                "available_value_attribute": "fresh_air_time",
+            },
+            "softener_control": {
+                **LAUNDRY_SELECT_CONFIG,
+                "translation_key": "softener_control",
+                "name": "Fabric softener",
+                "icon": "mdi:bottle-tonic-outline",
+                "required_attribute": "softener_control",
+                "offer_before_value": True,
+                "available_value_attribute": "softener_control",
+            },
+            "drying_control": {
+                **LAUNDRY_SELECT_CONFIG,
+                "translation_key": "drying_control",
+                "name": "Drying setting",
+                "icon": "mdi:tumble-dryer",
+                "required_attribute": "drying_control",
+                "offer_before_value": True,
+                "available_value_attribute": "drying_control",
+            },
+            "stain_control": {
+                **LAUNDRY_SELECT_CONFIG,
+                "translation_key": "stain_control",
+                "name": "Stain type",
+                "icon": "mdi:tshirt-crew-outline",
+                "required_attribute": "stain_control",
+                "offer_before_value": True,
+                "available_value_attribute": "stain_control",
+            },
             "wash_time_control": {
                 **LAUNDRY_SELECT_CONFIG,
                 "translation_key": "washer_wash_time_control",
@@ -9260,13 +9574,12 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "name": "Error code",
                 "icon": "mdi:alert-circle-outline",
             },
-            # The 0405 counters only arrive at cycle end, while the options flow
-            # lists an entity once its required_attribute holds a value. Guard
-            # them with a field of every v41 status frame so they can be enabled
-            # before the first report; they stay unknown until it arrives.
+            # Counters arrive only at cycle end. The TD100 also has a dryer
+            # attribute, so gate on each actual SDK capability before its first value.
             DBAttributes.water_consumption: {
                 "type": Platform.SENSOR,
-                "required_attribute": DBAttributes.dryer,
+                "required_attribute": DBAttributes.water_consumption,
+                "offer_before_value": True,
                 "restore_last_value": True,
                 "translation_key": "db_last_cycle_water_consumption",
                 "name": "Last cycle water consumption",
@@ -9274,7 +9587,8 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
             },
             DBAttributes.power_consumption: {
                 "type": Platform.SENSOR,
-                "required_attribute": DBAttributes.dryer,
+                "required_attribute": DBAttributes.power_consumption,
+                "offer_before_value": True,
                 "restore_last_value": True,
                 "translation_key": "power_consumption",
                 "name": "Last cycle power consumption",
@@ -9282,7 +9596,8 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
             },
             DBAttributes.wash_count: {
                 "type": Platform.SENSOR,
-                "required_attribute": DBAttributes.dryer,
+                "required_attribute": DBAttributes.wash_count,
+                "offer_before_value": True,
                 "restore_last_value": True,
                 "translation_key": "wash_count",
                 "name": "Wash count",
@@ -9948,6 +10263,40 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "icon": "mdi:shield-check",
                 "device_class": BinarySensorDeviceClass.RUNNING,
             },
+            E2Attributes.half_heat: {
+                "type": Platform.BINARY_SENSOR,
+                "translation_key": "half_heat",
+                "name": "Half Tank Heating",
+                "icon": "mdi:circle-half-full",
+            },
+            E2Attributes.bottom_heat: {
+                "type": Platform.BINARY_SENSOR,
+                "translation_key": "bottom_elec_heat",
+                "name": "Bottom Tank Heating",
+                "icon": "mdi:heat-wave",
+                "device_class": BinarySensorDeviceClass.RUNNING,
+            },
+            E2Attributes.top_heat: {
+                "type": Platform.BINARY_SENSOR,
+                "translation_key": "top_elec_heat",
+                "name": "Top Tank Heating",
+                "icon": "mdi:heat-wave",
+                "device_class": BinarySensorDeviceClass.RUNNING,
+            },
+            E2Attributes.fast_hot_power: {
+                "type": Platform.BINARY_SENSOR,
+                "translation_key": "fast_hot_power",
+                "name": "Fast Heating",
+                "icon": "mdi:water-boiler",
+                "device_class": BinarySensorDeviceClass.RUNNING,
+            },
+            E2Attributes.water_flow: {
+                "type": Platform.BINARY_SENSOR,
+                "translation_key": "water_flow",
+                "name": "Water Flow",
+                "icon": "mdi:water-pump",
+                "device_class": BinarySensorDeviceClass.RUNNING,
+            },
             E2Attributes.current_temperature: {
                 "type": Platform.SENSOR,
                 "name": "Current Temperature",
@@ -9984,8 +10333,50 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "translation_key": "water_consumption",
                 "name": "Water Consumption",
                 "icon": "mdi:water",
+                "device_class": SensorDeviceClass.WATER,
                 "unit": UnitOfVolume.LITERS,
                 "state_class": SensorStateClass.TOTAL_INCREASING,
+            },
+            E2Attributes.heat_water_level: {
+                "type": Platform.SENSOR,
+                "translation_key": "heat_water_level",
+                "name": "Heated Water Level",
+                "icon": "mdi:water-percent",
+                "unit": PERCENTAGE,
+                "state_class": SensorStateClass.MEASUREMENT,
+            },
+            E2Attributes.in_temperature: {
+                "type": Platform.SENSOR,
+                "translation_key": "in_temperature",
+                "name": "Inlet Temperature",
+                "device_class": SensorDeviceClass.TEMPERATURE,
+                "unit": UnitOfTemperature.CELSIUS,
+                "state_class": SensorStateClass.MEASUREMENT,
+            },
+            E2Attributes.day_water_consumption: {
+                "type": Platform.SENSOR,
+                "translation_key": "day_water_consumption",
+                "name": "Daily Water Consumption",
+                "icon": "mdi:water",
+                "device_class": SensorDeviceClass.WATER,
+                "unit": UnitOfVolume.LITERS,
+                "state_class": SensorStateClass.TOTAL_INCREASING,
+            },
+            E2Attributes.volume: {
+                "type": Platform.SENSOR,
+                "translation_key": "volume",
+                "name": "Tank Volume",
+                "icon": "mdi:storage-tank",
+                "unit": UnitOfVolume.LITERS,
+                "entity_category": EntityCategory.DIAGNOSTIC,
+            },
+            E2Attributes.rate: {
+                "type": Platform.SENSOR,
+                "translation_key": "rate",
+                "name": "Rated Power",
+                "device_class": SensorDeviceClass.POWER,
+                "unit": UnitOfPower.WATT,
+                "entity_category": EntityCategory.DIAGNOSTIC,
             },
             E2Attributes.power: {
                 "type": Platform.SWITCH,
@@ -10011,11 +10402,26 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "name": "Sterilization",
                 "icon": "mdi:bacteria",
             },
+            E2Attributes.eplus: {
+                "type": Platform.SWITCH,
+                "translation_key": "eplus",
+                "name": "Capacity Plus",
+                "icon": "mdi:water-plus",
+                "off_only_when_active": True,
+            },
+            E2Attributes.efficient: {
+                "type": Platform.SWITCH,
+                "translation_key": "efficient",
+                "name": "Smart Power Saving",
+                "icon": "mdi:leaf",
+                "off_only_when_active": True,
+            },
             E2Attributes.memory: {
                 "type": Platform.SWITCH,
                 "translation_key": "memory",
                 "name": "Memo U",
                 "icon": "mdi:brain",
+                "off_only_when_active": True,
             },
         },
     },
@@ -11445,6 +11851,16 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "icon": "mdi:water-pump",
                 "device_class": BinarySensorDeviceClass.RUNNING,
             },
+            EDAttributes.water_output: {
+                "type": Platform.SWITCH,
+                "translation_key": "water_output",
+                "name": "Water Output",
+                "icon": "mdi:water-pump",
+                "default": True,
+                "required_attribute": EDAttributes.water_output,
+                "models": ED_WATER_OUTPUT_MODELS,
+                "subtypes": ED_WATER_OUTPUT_SUBTYPES,
+            },
             EDAttributes.out_hot_water: {
                 "type": Platform.BINARY_SENSOR,
                 "translation_key": "out_hot_water",
@@ -12039,6 +12455,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
             },
             FCAttributes.prompt_tone: {
                 "type": Platform.SWITCH,
+                "restore_last_value": True,
                 "translation_key": "prompt_tone",
                 "name": "Prompt Tone",
                 "icon": "mdi:bell",

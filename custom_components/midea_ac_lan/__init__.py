@@ -11,7 +11,7 @@ integration load process:
 
 import asyncio
 import logging
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
@@ -19,6 +19,7 @@ import homeassistant.helpers.config_validation as cv
 import homeassistant.helpers.device_registry as dr
 import homeassistant.helpers.entity_registry as er
 import voluptuous as vol
+from homeassistant import exceptions as ha_exceptions
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
     CONF_CUSTOMIZE,
@@ -31,27 +32,38 @@ from homeassistant.const import (
     CONF_SWITCHES,
     CONF_TOKEN,
     CONF_TYPE,
+    EVENT_COMPONENT_LOADED,
     EVENT_HOMEASSISTANT_STOP,
     Platform,
 )
-from homeassistant.core import Event, HomeAssistant
+from homeassistant.core import Event, HomeAssistant, callback
+from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers.typing import ConfigType
+from homeassistant.setup import ATTR_COMPONENT
 from homeassistant.util.json import load_json
 from midealan.device import DeviceType, MideaDevice, ProtocolVersion
 from midealan.devices import device_selector
+from midealan.devices.ac import DeviceAttributes as ACAttributes
+from midealan.devices.ac.message import BB_DRY_MODES, BREEZE_MODE_CODES
 from midealan.discover import discover
 
 from .cloud import (
     CloudSendFactory,
+    account_lock,
     build_cloud_sender,
+    finish_account_write,
     lift_account_credentials,
     load_account_credentials,
+    track_cloud_consumer,
 )
 from .const import (
     ALL_PLATFORM,
+    CLOUD_CONSUMERS,
     CLOUD_CREDENTIALS,
     CONF_ACCOUNT,
+    CONF_CLOUD_CONTROL,
     CONF_CLOUD_NAME,
+    CONF_COUNTRY_CODE,
     CONF_KEY,
     CONF_MAC,
     CONF_MANUFACTURER_CODE,
@@ -65,7 +77,17 @@ from .const import (
     DEVICES,
     DOMAIN,
     EXTRA_SWITCH,
+    PENDING_MODE_LOCK,
+    SETUP_COMPLETE,
     STORAGE_PATH,
+    clear_pending_mode_command,
+    confirms_pending_mode_report,
+    normalize_manufacturer_code,
+    normalize_mode_value,
+    pending_mode_baseline,
+    pending_mode_command,
+    pending_mode_generation,
+    set_guarded_mode_attribute,
     supports_device,
 )
 from .midea_devices import MIDEA_DEVICES
@@ -104,6 +126,65 @@ def _device_store(hass: HomeAssistant) -> dict[int, MideaDevice]:
     )
 
 
+def _subscribe_pending_mode_updates(device: MideaDevice) -> Callable[[], None] | None:
+    """Track mode reports independently of the optional switch entities.
+
+    Returns
+    -------
+    An unsubscribe callback, or None if the device has no guarded modes.
+
+    """
+    entities = cast("dict", MIDEA_DEVICES[device.device_type]["entities"])
+    mode_attributes = {
+        config.get("state_attribute", key)
+        for key, config in entities.items()
+        if config.get("off_only_when_active")
+    }
+    if not mode_attributes:
+        return None
+
+    def clear_on_update(status: dict[str, Any]) -> None:
+        """Clear only when a report confirms the latest requested mode."""
+        with PENDING_MODE_LOCK:
+            pending = pending_mode_command(device)
+            if pending is None:
+                return
+            generation = pending_mode_generation(device)
+            attribute, _expected = pending
+            if attribute not in mode_attributes:
+                return
+            if (
+                attribute in status
+                and normalize_mode_value(status[attribute])
+                == pending_mode_baseline(device)
+                and any(
+                    mode != attribute
+                    and mode in status
+                    and normalize_mode_value(status[mode]) is True
+                    for mode in mode_attributes
+                )
+            ):
+                clear_pending_mode_command(device)
+                return
+            if attribute not in status:
+                return
+            reported = normalize_mode_value(status[attribute])
+            if confirms_pending_mode_report(device, attribute, reported) and (
+                pending_mode_command(device) == pending
+                and pending_mode_generation(device) == generation
+            ):
+                clear_pending_mode_command(device)
+
+    def unsubscribe() -> None:
+        """Detach the report callback and discard unconfirmed state."""
+        device.unregister_update(clear_on_update)
+        with PENDING_MODE_LOCK:
+            clear_pending_mode_command(device)
+
+    device.register_update(clear_on_update)
+    return unsubscribe
+
+
 def _remove_unsupported_entities(
     hass: HomeAssistant,
     device: MideaDevice,
@@ -115,7 +196,12 @@ def _remove_unsupported_entities(
         MIDEA_DEVICES[device.device_type]["entities"],
     )
     for entity_key, config in entities.items():
-        if supports_device(device.model, device.subtype, config):
+        if supports_device(
+            device.model,
+            device.subtype,
+            config,
+            device.manufacturer_code,
+        ):
             continue
         unique_id = f"{DOMAIN}.{device.device_id}_{entity_key}"
         entity_domain = cast("str", config["type"].value)
@@ -149,7 +235,26 @@ async def update_listener(hass: HomeAssistant, config_entry: ConfigEntry) -> Non
     await hass.config_entries.async_reload(config_entry.entry_id)
 
 
-async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:  # ruff:ignore[unused-function-argument]
+def _require_available(device: MideaDevice) -> None:
+    """Apply the entity availability gate to direct service calls.
+
+    Raises
+    ------
+    HomeAssistantError
+        If the current transport is unavailable.
+
+    """
+    if not device.available:
+        raise ha_exceptions.HomeAssistantError(
+            translation_domain=DOMAIN,
+            translation_key="device_unavailable",
+        )
+
+
+async def async_setup(  # ruff: ignore[complex-structure, too-many-statements]
+    hass: HomeAssistant,
+    _config: ConfigType,
+) -> bool:
     """Set up midea_lan component when load this integration.
 
     Returns
@@ -157,8 +262,27 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:  # ruff:
     True if entry is configured.
 
     """
-    hass.data.setdefault(DOMAIN, {})
+    # An entry can already report LOADED while HA still checks the result
+    # of the initial setup. Defer account-driven reloads until both finish.
+    ready = asyncio.Event()
+    hass.data.setdefault(DOMAIN, {})[SETUP_COMPLETE] = ready
+
+    @callback
+    def component_loaded(event: Event) -> None:
+        if event.data[ATTR_COMPONENT] != DOMAIN:
+            return
+        unsubscribe()
+        ready.set()
+
+    unsubscribe = hass.bus.async_listen(EVENT_COMPONENT_LOADED, component_loaded)
     attributes = []
+    # Keep laundry option keys like "off", "0" and "1" out of cv.boolean.
+    string_attributes = {
+        "top_compartment_program",
+        "bottom_compartment_program",
+        "top_compartment_power",
+        "bottom_compartment_power",
+    }
     for device_entities in MIDEA_DEVICES.values():
         for attribute_name, attribute in cast(
             "dict",
@@ -169,6 +293,8 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:  # ruff:
                 if isinstance(attribute_name, str)
                 else attribute_name.value
             )
+            if attribute.get("options_method") == "get_parameter_options":
+                string_attributes.add(attribute_key)
             if (
                 attribute.get("type") in EXTRA_SWITCH
                 and attribute_key not in attributes
@@ -179,13 +305,57 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:  # ruff:
             if legacy_attribute not in attributes:
                 attributes.append(legacy_attribute)
 
-    def service_set_attribute(service: Any) -> None:  # ruff:ignore[any-type]
-        """Set service attribute func."""
+    set_attribute_base_schema = vol.Schema(
+        {
+            vol.Required("device_id"): vol.Coerce(int),
+            vol.Required("attribute"): vol.In(attributes),
+            vol.Required("value"): object,
+        },
+    )
+
+    def validate_set_attribute_data(data: dict[str, Any]) -> dict[str, Any]:
+        validated = set_attribute_base_schema(data)
+        raw_value = validated["value"]
+        if validated["attribute"] == ACAttributes.breeze_mode:
+            # Preserve the literal "off" option before cv.boolean runs.
+            validated["value"] = vol.In(BREEZE_MODE_CODES)(raw_value)
+        elif validated["attribute"] in {
+            ACAttributes.cool_hot_sense,
+            ACAttributes.nobody_energy_save,
+            ACAttributes.wind_straight,
+            ACAttributes.wind_avoid,
+        }:
+            # BB switch writes require a real bool, including for service 0/1.
+            validated["value"] = vol.Any(
+                vol.All(vol.In((0, 1)), vol.Coerce(bool)),
+                vol.All(str, cv.boolean),
+            )(raw_value)
+        elif validated["attribute"] == "dry_mode":
+            # Numeric values would select unrelated HVAC modes via mode.
+            validated["value"] = vol.In(tuple(BB_DRY_MODES.values()))(raw_value)
+        elif validated["attribute"] in string_attributes:
+            if isinstance(raw_value, bool):
+                raise vol.Invalid("Select values must be strings or integers")
+            validated["value"] = vol.Any(str, int)(raw_value)
+        else:
+            validated["value"] = vol.Any(int, cv.boolean, str)(raw_value)
+        return cast("dict[str, Any]", validated)
+
+    async def service_set_attribute(service: Any) -> None:  # ruff:ignore[any-type]
+        """Set an attribute after the device reports support.
+
+        Raises
+        ------
+        ServiceValidationError
+            If the air conditioner has not reported the requested mode.
+
+        """
         device_id: int = service.data["device_id"]
         requested_attr = service.data["attribute"]
         value = service.data["value"]
         dev: MideaDevice = hass.data[DOMAIN][DEVICES].get(device_id)
         if dev:
+            _require_available(dev)
             attr = _ATTRIBUTE_ALIASES.get(dev.device_type, {}).get(
                 requested_attr,
                 requested_attr,
@@ -195,8 +365,48 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:  # ruff:
             item = None
             if dev_ := MIDEA_DEVICES.get(dev.device_type):
                 item = cast("dict", dev_["entities"]).get(attr)
+            if (
+                item is not None
+                and not item.get("removed")
+                and not supports_device(
+                    dev.model,
+                    dev.subtype,
+                    item,
+                    dev.manufacturer_code,
+                )
+            ):
+                _LOGGER.error(
+                    "Appliance [%s] does not support attribute %s",
+                    device_id,
+                    requested_attr,
+                )
+                return
             if item is not None and item.get("type") in EXTRA_SWITCH:
-                dev.set_attribute(attr=item.get("attribute", attr), value=value)
+                if (
+                    attr == ACAttributes.breeze_mode
+                    and dev.get_attribute(ACAttributes.breeze_mode) is None
+                ):
+                    msg = "This air conditioner has not reported a Breeze Mode"
+                    raise ha_exceptions.ServiceValidationError(msg)
+                if attr == "dry_mode" and value not in getattr(dev, "dry_modes", ()):
+                    msg = "This air conditioner has not reported the requested Dry Mode"
+                    raise ha_exceptions.ServiceValidationError(msg)
+                if item.get("off_only_when_active"):
+                    await hass.async_add_executor_job(
+                        set_guarded_mode_attribute,
+                        dev,
+                        item.get("attribute", attr),
+                        item.get("state_attribute", attr),
+                        value,
+                        item,
+                    )
+                elif dev.device_type == DeviceType.CA:
+                    await dev.async_set_attribute(
+                        attr=item.get("attribute", attr),
+                        value=value,
+                    )
+                else:
+                    dev.set_attribute(attr=item.get("attribute", attr), value=value)
             elif (
                 dev.device_type == DeviceType.AC
                 and attr == "fan_speed"
@@ -225,6 +435,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:  # ruff:
             return
         dev = hass.data[DOMAIN][DEVICES].get(device_id)
         if dev:
+            _require_available(dev)
             dev.send_command(cmd_type, cmd_body)
 
     # register service func calls:
@@ -233,13 +444,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:  # ruff:
         DOMAIN,
         "set_attribute",
         service_set_attribute,
-        schema=vol.Schema(
-            {
-                vol.Required("device_id"): vol.Coerce(int),
-                vol.Required("attribute"): vol.In(attributes),
-                vol.Required("value"): vol.Any(int, cv.boolean, str),
-            },
-        ),
+        schema=vol.Schema(validate_set_attribute_data),
     )
 
     # register service func calls:
@@ -292,28 +497,26 @@ async def _prepare_cloud_control(
     Returns
     -------
     tuple[CloudSendFactory | None, bool]
-        The transparent-send factory and the cloud-only flag. A dead-LAN TLS
-        device with cloud control enabled gets a factory and runs entirely over
+        The transparent-send factory and the cloud-only flag. A cloud-only
+        device gets a factory and runs entirely over
         the cloud; every other device gets ``(None, False)`` and stays on its
         normal LAN path.
 
     """
-    credentials = await hass.async_add_executor_job(
-        load_account_credentials,
-        hass,
-    )
-    domain_data = hass.data.setdefault(DOMAIN, {})
-    cached = domain_data.get(CLOUD_CREDENTIALS)
-    # Entries are set up concurrently: don't let one that read account.json
-    # before another entry seeded it overwrite an already-populated cache with
-    # its stale empty snapshot (build_cloud_sender and the report coordinators
-    # read this cache through resolve_cloud_credentials).
-    if credentials.get(CONF_ACCOUNT) or not (
-        isinstance(cached, Mapping) and cached.get(CONF_ACCOUNT)
-    ):
-        domain_data[CLOUD_CREDENTIALS] = credentials
-    factory = build_cloud_sender(hass, config_entry, device_id)
+    # A pending read must not restore an account that was replaced or removed.
+    async with account_lock(hass):
+        credentials = await hass.async_add_executor_job(load_account_credentials, hass)
+        domain_data = hass.data[DOMAIN]
+        cached = domain_data.get(CLOUD_CREDENTIALS)
+        # Preserve a populated cache on an empty read. Explicit removal clears it.
+        if credentials.get(CONF_ACCOUNT) or not (
+            isinstance(cached, Mapping) and cached.get(CONF_ACCOUNT)
+        ):
+            domain_data[CLOUD_CREDENTIALS] = credentials
+        factory = build_cloud_sender(hass, config_entry, device_id)
+    domain_data.setdefault(CLOUD_CONSUMERS, set()).discard(config_entry.entry_id)
     if factory is not None:
+        track_cloud_consumer(hass, config_entry)
         # Mark in the HA log that this device is driven entirely over the Midea
         # cloud (not the LAN). The library emits a matching "[cloud] cloud-only
         # run mode started" line once its supervisor runs; together they make
@@ -327,7 +530,7 @@ async def _prepare_cloud_control(
     return factory, factory is not None
 
 
-async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> bool:  # ruff: ignore[too-many-locals]
+async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> bool:  # ruff: ignore[too-many-locals, too-many-statements]
     """Set up platform for current integration.
 
     Returns
@@ -336,6 +539,8 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> b
 
     Raises
     ------
+    ConfigEntryNotReady
+        If cloud-only credentials are unavailable.
     CancelledError
         If setup is cancelled (e.g. Home Assistant stops), after closing the device.
 
@@ -343,6 +548,8 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> b
     device_type = config_entry.data.get(CONF_TYPE)
     if device_type == CONF_ACCOUNT:
         return True
+    if device_type == DeviceType.CA and not config_entry.data.get(CONF_CLOUD_CONTROL):
+        await _async_prepare_manufacturer_code(hass, config_entry)
     name = config_entry.data.get(CONF_NAME)
     device_id: int = config_entry.data[CONF_DEVICE_ID]
     if name is None:
@@ -382,10 +589,14 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> b
                 device_id,
             )
             return False
-    elif protocol == ProtocolVersion.V3 and (key == "" or token == ""):
+    elif (
+        protocol == ProtocolVersion.V3
+        and not config_entry.data.get(CONF_CLOUD_CONTROL)
+        and (key == "" or token == "")
+    ):
         _LOGGER.error("For V3 devices, the key and the token is required")
         return False
-    # A dead-LAN TLS device with cloud control enabled is driven entirely over
+    # An explicitly cloud-controlled device runs entirely over
     # the cloud transparent channel; otherwise this returns (None, False) and
     # the device stays on its normal LAN path.
     cloud_send_factory, cloud_only = await _prepare_cloud_control(
@@ -393,6 +604,10 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> b
         config_entry,
         device_id,
     )
+    if config_entry.data.get(CONF_CLOUD_CONTROL) and not cloud_only:
+        raise ConfigEntryNotReady(
+            "Restore the original cloud account for cloud-only control",
+        )
     # device_selector in `midealan/devices/__init__.py`
     device = await hass.async_add_import_executor_job(
         device_selector,
@@ -421,6 +636,7 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> b
             device.set_refresh_interval(refresh_interval)
         await device.open()
         _device_store(hass)[device_id] = device
+        remove_mode_listener = _subscribe_pending_mode_updates(device)
 
         async def _async_close_on_stop(_event: Event) -> None:
             """Stop the device service task so it can't delay HA's exit."""
@@ -448,11 +664,15 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> b
             # bypasses `async_on_unload`, so detach the listener explicitly to
             # avoid leaking it (and the closed device) on the EventBus.
             remove_stop_listener()
+            if remove_mode_listener is not None:
+                remove_mode_listener()
             _device_store(hass).pop(device_id, None)
             await _close_device(device)
             raise
         # Keep the stop listener until the entry is unloaded or reloaded.
         config_entry.async_on_unload(remove_stop_listener)
+        if remove_mode_listener is not None:
+            config_entry.async_on_unload(remove_mode_listener)
         # Listener `update_listener` is
         # attached when the entry is loaded
         # and detached when it's unloaded
@@ -633,7 +853,7 @@ async def _migrate_cloud_credentials(
     from the first entry that carries both an account and a password -- the
     loader keeps the first non-empty record, so this is idempotent and
     collision-safe across the per-entry migrations Home Assistant runs at
-    startup -- then drop the three credential keys from the entry options so the
+    startup -- then drop the credential keys from the entry options so the
     account lives in exactly one place.
 
     ``advance_version`` bumps the entry to minor version 4. The 2.1 -> 2.2
@@ -644,15 +864,18 @@ async def _migrate_cloud_credentials(
     """
     options = config_entry.options
     if options.get(CONF_ACCOUNT) and options.get(CONF_PASSWORD):
-        await hass.async_add_executor_job(
-            lift_account_credentials,
-            hass,
-            config_entry,
-        )
+        async with account_lock(hass):
+            await finish_account_write(
+                hass.async_add_executor_job(
+                    lift_account_credentials,
+                    hass,
+                    config_entry,
+                ),
+            )
     pruned = {
         key: value
         for key, value in options.items()
-        if key not in {CONF_ACCOUNT, CONF_PASSWORD, CONF_SERVER}
+        if key not in {CONF_ACCOUNT, CONF_PASSWORD, CONF_SERVER, CONF_COUNTRY_CODE}
     }
     update: dict[str, Any] = {}
     if advance_version:
@@ -714,6 +937,70 @@ async def _async_backfill_mac_and_sn(
             CONF_SN: device.get(CONF_SN),
         },
     )
+    return True
+
+
+async def _async_backfill_manufacturer_code(
+    hass: HomeAssistant,
+    config_entry: ConfigEntry,
+) -> bool:
+    """Best-effort LAN identity backfill for existing and local-only entries.
+
+    Returns
+    -------
+    True when discovery supplied a manufacturer code and it was persisted.
+
+    """
+    ip_address = config_entry.options.get(CONF_IP_ADDRESS)
+    if ip_address is None:
+        ip_address = config_entry.data.get(CONF_IP_ADDRESS)
+    device_id = config_entry.data.get(CONF_DEVICE_ID)
+    if ip_address is None or device_id is None:
+        return False
+    try:
+        found_devices = await hass.async_add_executor_job(
+            lambda: discover(ip_address=ip_address),
+        )
+    except Exception:
+        _LOGGER.debug(
+            "Discovery for device %s failed; manufacturer identity remains unknown",
+            device_id,
+            exc_info=True,
+        )
+        return False
+    device = found_devices.get(int(device_id))
+    code = normalize_manufacturer_code(
+        device.get(CONF_MANUFACTURER_CODE) if device is not None else None,
+    )
+    if code is None:
+        return False
+    hass.config_entries.async_update_entry(
+        config_entry,
+        data={**config_entry.data, CONF_MANUFACTURER_CODE: code},
+    )
+    return True
+
+
+async def _async_prepare_manufacturer_code(
+    hass: HomeAssistant,
+    config_entry: ConfigEntry,
+) -> bool:
+    """Normalize a stored identity or backfill it through LAN discovery.
+
+    Returns
+    -------
+    True when the entry has a canonical manufacturer code after this call.
+
+    """
+    raw_code = config_entry.data.get(CONF_MANUFACTURER_CODE)
+    code = normalize_manufacturer_code(raw_code)
+    if code is None:
+        return await _async_backfill_manufacturer_code(hass, config_entry)
+    if code != raw_code:
+        hass.config_entries.async_update_entry(
+            config_entry,
+            data={**config_entry.data, CONF_MANUFACTURER_CODE: code},
+        )
     return True
 
 

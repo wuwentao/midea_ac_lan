@@ -2,26 +2,70 @@
   "config": {
     "error": {
       "preset_account": "Failed to login with preset account, please report this issue",
+      "cloud_login_failed": "Sikertelen felhőbejelentkezés [cloud_login_failed]",
+      "cloud_unavailable": "Cloud · A szolgáltatás nem érhető el [cloud_unavailable]",
+      "cloud_timeout": "Cloud · Időtúllépés [cloud_timeout]",
+      "cloud_api_error": "Felhő API-hiba [cloud_api_error]",
+      "device_not_bound": "Az eszköz nincs ehhez a fiókhoz kapcsolva [device_not_bound]",
+      "token_unavailable": "Nincs megfelelő LAN-token vagy kulcs [token_unavailable]",
+      "token_invalid": "Cloud Token/Key · Érvénytelen vagy hiányos válasz [token_invalid]",
+      "token_auth_failed": "Az eszköz elutasította a LAN-tokent vagy a kulcsot [token_auth_failed]",
+      "legacy_login_invalid_response": "V1 LAN · Érvénytelen vagy hiányos válasz [legacy_login_invalid_response]",
+      "token_auth_invalid_response": "Token/Key · Érvénytelen vagy hiányos válasz [token_auth_invalid_response]",
+      "token_auth_verification_failed": "Token/Key · Sikertelen ellenőrzés [token_auth_verification_failed]",
+      "token_auth_timeout": "Token/Key · Időtúllépés [token_auth_timeout]",
+      "lan_timeout": "LAN TCP · Időtúllépés [lan_timeout]",
+      "lan_unreachable": "LAN · Nem érhető el [lan_unreachable]",
+      "lan_connection_refused": "LAN · Kapcsolat elutasítva [lan_connection_refused]",
+      "lan_connection_reset": "LAN · Kapcsolat megszakadt [lan_connection_reset]",
+      "lan_connection_closed": "LAN · Kapcsolat lezárva [lan_connection_closed]",
+      "lan_protocol_unsupported": "LAN · Nincs támogatott állapotválasz [lan_protocol_unsupported]",
+      "lan_unknown_error": "LAN · Ismeretlen kapcsolódási hiba [lan_unknown_error]",
+      "lan_query_timeout": "LAN Status · Időtúllépés [lan_query_timeout]",
+      "cloud_query_failed": "Cloud · Sikertelen lekérdezés [cloud_query_failed]",
+      "cloud_query_timeout": "Cloud Status · Időtúllépés [cloud_query_timeout]",
+      "cloud_invalid_response": "Cloud · Érvénytelen vagy hiányos válasz [cloud_invalid_response]",
+      "tls_cert_failed": "TLS · Sikertelen tanúsítványkérelem [tls_cert_failed]",
+      "tls_handshake_failed": "TLS · Sikertelen kézfogás [tls_handshake_failed]",
+      "tls_handshake_timeout": "TLS · Időtúllépés [tls_handshake_timeout]",
       "login_failed": "Bejelentkezés sikertelen, a fiók vagy a jelszó helytelen",
       "no_devices": "Nem találhatóak új eszközök a hálózaton",
       "device_exist": "Az eszköz már be van állítva",
       "config_incorrect": "A beállítások helytelenek",
       "connect_error": "Nem sikerült csatlakozni az eszközhöz",
-      "invalid_token": "A Token vagy a Key formátuma helytelen"
+      "invalid_token": "A Token vagy a Key formátuma helytelen",
+      "cannot_connect": "Nem sikerült kapcsolódni a felhőhöz."
     },
     "step": {
       "user": {
         "data": {
-          "way": "Eszközök hozzáadása"
+          "action": "Művelet"
         },
-        "description": "Válassza ki az eszközök hozzáadásának módját",
-        "title": "Új eszköz hozzáadása"
+        "title": "Midea AC LAN"
+      },
+      "cloud_account": {
+        "data": {
+          "server": "Kiszolgáló",
+          "account": "Fiók",
+          "password": "Jelszó"
+        },
+        "description": "Minden eszköz ezt a fiókot használja. Az új adatok mentésére csak sikeres bejelentkezés után kerül sor.",
+        "title": "Felhőfiók beállítása"
+      },
+      "remove_account": {
+        "description": "Eltávolítja a bejelentkezési adatokat a Home Assistantból? A felhőalapú vezérlés és a jelentések leállnak. Az eszközök és a helyi kulcsok megmaradnak.",
+        "title": "Mentett felhőfiók eltávolítása"
+      },
+      "region": {
+        "data": {
+          "country_code": "Fiók régiója (Automatikus vagy ország)"
+        },
+        "title": "Fiók régiója (Automatikus vagy ország)"
       },
       "login": {
         "data": {
           "account": "Fiók",
-          "password": "Jelszó",
-          "country_code": "Fiók régiója (Automatikus vagy ország)"
+          "password": "Jelszó"
         },
         "description": "Jelentkezzen be, és kérje le a készülék tokenjét.\n\n\nJelenleg csak személyes SmartHome- és Meiju-fiókokkal lehet lekérni a készülékek Tokenjeit. Részletekért lásd a README dokumentációt.",
         "title": "Bejelentkezés"
@@ -39,6 +83,7 @@
       },
       "auto": {
         "data": {
+          "cloud_control": "Az eszköz vezérlése a Midea-felhőn keresztül (LAN-vezérlés nélküli eszközökhöz; minden forgalmat a Midea szerverein keresztül küld)",
           "device": "Eszközök"
         },
         "description": "Válassza ki a hozzáadandó eszközt",
@@ -60,6 +105,12 @@
         "description": "Eszköz konfigurációja",
         "title": "Új eszköz"
       }
+    },
+    "abort": {
+      "account_saved": "A felhőfiók ellenőrzése és mentése sikerült.",
+      "account_removed": "A mentett felhőfiók eltávolítva.",
+      "account_storage_error": "A fiókfájl nem módosítható. Ellenőrizze a jogosultságokat.",
+      "account_reload_failed": "A fiók módosult. Néhány eszköz újratöltése nem sikerült. Töltse újra a bejegyzéseiket a Home Assistantban."
     }
   },
   "entity": {
@@ -936,9 +987,21 @@
       },
       "aux_load": {
         "name": "Segédterhelés"
+      },
+      "half_heat": {
+        "name": "Féltartályos fűtés"
+      },
+      "fast_hot_power": {
+        "name": "Gyorsfűtés"
+      },
+      "water_flow": {
+        "name": "Vízáramlás"
       }
     },
     "button": {
+      "filter_reset": {
+        "name": "Szűrőemlékeztető visszaállítása"
+      },
       "start_delayed": {
         "name": "Késleltetett indítás"
       },
@@ -1234,6 +1297,12 @@
       },
       "target_temperature": {
         "name": "Célhőmérséklet"
+      },
+      "main_light_brightness": {
+        "name": "Main Light Brightness"
+      },
+      "night_light_brightness": {
+        "name": "Night Light Brightness"
       }
     },
     "select": {
@@ -1250,6 +1319,15 @@
         "state": {
           "positive": "Pozitív",
           "reverse": "Fordított"
+        }
+      },
+      "breeze_mode": {
+        "name": "Légáramlási mód",
+        "state": {
+          "off": "Ki",
+          "breeze_away": "Közvetett légáram",
+          "breeze_mild": "Enyhe légáram",
+          "breezeless": "Breezeless"
         }
       },
       "aux_heat_mode": {
@@ -1354,10 +1432,34 @@
           "full": "Teljes"
         }
       },
+      "auxiliary_fan_mode": {
+        "name": "Kiegészítő ventilátor sebessége",
+        "state": {
+          "low": "Alacsony",
+          "medium": "Közepes",
+          "high": "Magas",
+          "full": "Maximális"
+        }
+      },
+      "fresh_air_ventilation_mode": {
+        "name": "Szellőztetési mód",
+        "state": {
+          "heat_exchange": "Hőcsere",
+          "gentle_intake": "Enyhe befúvás",
+          "rapid_intake": "Gyors befúvás",
+          "gentle_exhaust": "Enyhe elszívás",
+          "rapid_exhaust": "Gyors elszívás",
+          "recirculation": "Belső keringetés",
+          "boost": "Intenzív",
+          "holiday": "Nyaralás",
+          "auto": "Automatikus"
+        }
+      },
       "fresh_air_mode": {
         "name": "Frisslevegő sebessége",
         "state": {
           "off": "Ki",
+          "silent": "Csendes",
           "low": "Alacsony",
           "medium": "Közepes",
           "high": "Magas",
@@ -1476,6 +1578,14 @@
       },
       "water_level_set": {
         "name": "Water Level Setting"
+      },
+      "dry_mode": {
+        "name": "Párátlanítási mód",
+        "state": {
+          "dry": "Párátlanítás",
+          "dryconstant": "Állandó hőmérséklet és páratartalom",
+          "dryauto": "Automatikus párátlanítás"
+        }
       },
       "wind_lr_angle": {
         "name": "Légáramlás vízszintes",
@@ -1655,7 +1765,31 @@
           "stain_wash": "Folttisztító mosás",
           "sport_clothes": "Sportruházat",
           "yoga": "Jógaruhák",
-          "quick_drying_clothes": "Gyorsan száradó ruhák"
+          "quick_drying_clothes": "Gyorsan száradó ruhák",
+          "single_drying": "Csak szárítás",
+          "wash_drying_60": "Mosás és szárítás 60 perc",
+          "blue_oxygen": "Színvédelem kék oxigénnel",
+          "whites": "Fehér ruhák",
+          "color_protect": "Elszíneződés elleni védelem",
+          "water_outdoor": "Túraruházat",
+          "air_down": "Levegős frissítés · Pehelyruházat",
+          "air_deodorize": "Levegős frissítés · Szagtalanítás",
+          "air_suit": "Levegős frissítés · Öltöny",
+          "air_wool_coat": "Levegős frissítés · Gyapjúkabát",
+          "air_mink": "Levegős frissítés · Nerc",
+          "air_towels": "Levegős frissítés · Fürdőlepedők",
+          "air_chiffon": "Levegős frissítés · Sifon",
+          "air_fur": "Levegős frissítés · Szőrme",
+          "air_bedding": "Levegős frissítés · Ágynemű",
+          "air_silk_quilt": "Levegős frissítés · Selyempaplan",
+          "air_pajamas": "Levegős frissítés · Pizsamák",
+          "air_baby": "Levegős frissítés · Babaruhák",
+          "air_jacket": "Levegős frissítés · Túrakabát",
+          "air_toys": "Levegős frissítés · Plüssjátékok",
+          "air_cotton": "Levegős frissítés · Pamut és len",
+          "air_shirt": "Levegős frissítés · Ing",
+          "air_silk": "Levegős frissítés · Selyem",
+          "air_wool": "Levegős frissítés · Gyapjúszövet"
         }
       },
       "washer_temperature_control": {
@@ -1711,6 +1845,69 @@
           "l4": "L4"
         }
       },
+      "softener_control": {
+        "name": "Öblítő",
+        "state": {
+          "smart": "Okos",
+          "off": "Ki",
+          "l1": "L1",
+          "l2": "L2",
+          "l3": "L3",
+          "l4": "L4"
+        }
+      },
+      "drying_control": {
+        "name": "Szárítás",
+        "state": {
+          "off": "Ki",
+          "auto_low": "Automatikus · Alacsony",
+          "auto_high": "Automatikus · Magas",
+          "30": "30 perc",
+          "60": "60 perc",
+          "90": "90 perc",
+          "120": "120 perc",
+          "180": "180 perc"
+        }
+      },
+      "stain_control": {
+        "name": "Folt típusa",
+        "state": {
+          "off": "Ki",
+          "sauce": "Szósz",
+          "makeup": "Smink",
+          "fruit": "Gyümölcs",
+          "milk": "Tej",
+          "tea": "Tea",
+          "wine": "Bor",
+          "grass": "Fű",
+          "mud": "Sár",
+          "blood": "Vér",
+          "coffee": "Kávé",
+          "sweat": "Izzadság",
+          "oil": "Olaj",
+          "ketchup": "Ketchup",
+          "marker": "Akvarellfilc",
+          "dragon_fruit": "Sárkánygyümölcs",
+          "bean_paste": "Babpaszta",
+          "pastel": "Olajpasztell",
+          "egg": "Tojás",
+          "curry": "Curry",
+          "strawberry": "Eper",
+          "hot_pot": "Kínai fondü",
+          "chili": "Csiliszósz",
+          "watermelon": "Görögdinnyelé",
+          "carrot": "Sárgarépapüré",
+          "iodine": "Jód",
+          "cola": "Kóla",
+          "vinegar": "Ecet",
+          "milk_tea": "Tejes tea",
+          "urine": "Vizelet",
+          "baby_food": "Bébiétel"
+        }
+      },
+      "fresh_air_time": {
+        "name": "Gondtalan ápolás (h)"
+      },
       "washer_wash_time_control": {
         "name": "Mosási idő (perc)"
       },
@@ -1730,6 +1927,42 @@
         "state": {
           "hot_drink": "Forró ital",
           "warm_drink": "Meleg ital"
+        }
+      },
+      "top_compartment_program": {
+        "name": "Top Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "bottom_compartment_program": {
+        "name": "Bottom Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "top_compartment_power": {
+        "name": "Top Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
+        }
+      },
+      "bottom_compartment_power": {
+        "name": "Bottom Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
         }
       }
     },
@@ -2204,6 +2437,15 @@
       },
       "in_tds": {
         "name": "In TDS"
+      },
+      "indoor_co2": {
+        "name": "CO₂"
+      },
+      "indoor_pm25": {
+        "name": "PM2.5"
+      },
+      "indoor_tvoc": {
+        "name": "TVOC"
       },
       "indoor_humidity": {
         "name": "Indoor Humidity"
@@ -2696,6 +2938,9 @@
           "active": "Aktív",
           "ending": "Befejezés"
         }
+      },
+      "outdoor_fan_actual_speed": {
+        "name": "Kültéri ventilátor tényleges fordulatszáma"
       },
       "outdoor_fan_target_speed": {
         "name": "A kültéri ventilátor célfordulatszáma"
@@ -4679,9 +4924,30 @@
       },
       "ambient_sensor_raw": {
         "name": "Környezeti érzékelő (nyers)"
+      },
+      "heat_water_level": {
+        "name": "Melegvízszint"
+      },
+      "in_temperature": {
+        "name": "Belépő víz hőmérséklete"
+      },
+      "day_water_consumption": {
+        "name": "Napi vízfogyasztás"
+      },
+      "volume": {
+        "name": "Tartály térfogata"
+      },
+      "rate": {
+        "name": "Névleges teljesítmény"
       }
     },
     "switch": {
+      "storage_mode": {
+        "name": "Gyors hűtés"
+      },
+      "freezing_mode": {
+        "name": "Gyorsfagyasztás"
+      },
       "db_power": {
         "name": "Mosógép bekapcsolás"
       },
@@ -4693,6 +4959,15 @@
       },
       "anion": {
         "name": "Anion"
+      },
+      "fresh_air_link": {
+        "name": "Szellőztetés összekapcsolása"
+      },
+      "fresh_air_remove_odor": {
+        "name": "Friss levegő sterilizálása"
+      },
+      "purify": {
+        "name": "Légtisztítás"
       },
       "humidify": {
         "name": "Párásítás"
@@ -4717,6 +4992,18 @@
       },
       "boost_mode": {
         "name": "Boost Mode"
+      },
+      "cool_hot_sense": {
+        "name": "Hőérzékelés"
+      },
+      "nobody_energy_save": {
+        "name": "Energiatakarékosság távollétkor"
+      },
+      "wind_straight": {
+        "name": "Légáram az emberekre"
+      },
+      "wind_avoid": {
+        "name": "Emberek elkerülése"
       },
       "breezeless": {
         "name": "Breezeless"
@@ -4829,6 +5116,9 @@
       "water_way": {
         "name": "Vízi út"
       },
+      "water_output": {
+        "name": "Vízadagolás"
+      },
       "screen_display": {
         "name": "Screen Display"
       },
@@ -4891,6 +5181,9 @@
       },
       "ieco": {
         "name": "iECO"
+      },
+      "cool_power_saving": {
+        "name": "Energiatakarékos hűtés"
       },
       "sound": {
         "name": "Sound"
@@ -5029,6 +5322,15 @@
       },
       "b7_lock": {
         "name": "Panelzár"
+      },
+      "eplus": {
+        "name": "Kapacitás Plusz"
+      },
+      "efficient": {
+        "name": "Intelligens energiatakarékosság"
+      },
+      "follow_me": {
+        "name": "Kövess engem"
       }
     },
     "water_heater": {
@@ -5044,6 +5346,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "Bejelentkezés sikertelen, a fiók vagy a jelszó helytelen",
+      "cannot_connect": "Nem sikerült kapcsolódni a felhőhöz.",
+      "config_incorrect": "A beállítások helytelenek",
+      "account_storage_error": "A fiókfájl nem módosítható. Ellenőrizze a jogosultságokat."
+    },
     "step": {
       "init": {
         "data": {
@@ -5062,6 +5370,11 @@
     },
     "abort": {
       "account_option": "A fiók nem támogatja ezt a műveletet.\nKattintson az \"ESZKÖZ HOZZÁADÁSA\" gombra egy új eszköz hozzáadásához."
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Az eszköz nem érhető el."
     }
   },
   "services": {
@@ -5099,6 +5412,18 @@
           "name": "Parancs törzse",
           "description": "A parancs törzse (nem tartalmazza az MSmart protokoll fejlécét és a végén lévő ellenőrző összeget)"
         }
+      }
+    }
+  },
+  "selector": {
+    "action": {
+      "options": {
+        "discovery": "Automatikus keresés",
+        "manually": "Kézi beállítás",
+        "list": "Eszközök listázása",
+        "cache": "Csak a bejelentkezési gyorsítótár törlése",
+        "cloud_account": "Felhőfiók beállítása",
+        "remove_account": "Mentett felhőfiók eltávolítása"
       }
     }
   }
