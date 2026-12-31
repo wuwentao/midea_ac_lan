@@ -1460,6 +1460,8 @@
           "gentle_exhaust": "Łagodny wywiew",
           "rapid_exhaust": "Szybki wywiew",
           "recirculation": "Recyrkulacja",
+          "boost": "Intensywny",
+          "holiday": "Wakacje",
           "auto": "Automatyczny"
         }
       },

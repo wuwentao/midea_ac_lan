@@ -1444,6 +1444,8 @@
           "gentle_exhaust": "Mierny odťah",
           "rapid_exhaust": "Rýchly odťah",
           "recirculation": "Recirkulácia",
+          "boost": "Intenzívny",
+          "holiday": "Dovolenka",
           "auto": "Automaticky"
         }
       },

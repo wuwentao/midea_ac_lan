@@ -294,6 +294,8 @@
 | attribute | fan_speed             |
 | value     | 范围为1-100, 或者auto |
 
+上报特殊机型标志的设备使用单独的「新风模式」菜单。此时服务参数 `fresh_air_ventilation_mode` 仅接受 `heat_exchange`（热交换）、`boost`（强劲）、`holiday`（度假）和 `auto`（自动）。下表中的新风模式适用于普通菜单。
+
 新增空气调节功能的服务参数如下。集成会将 `humidify_switch` 映射到设备属性 `humidify`。
 
 | `attribute`                  | `value`                                                                                                                                                                                                           |

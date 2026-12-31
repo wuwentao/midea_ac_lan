@@ -1460,6 +1460,8 @@
           "gentle_exhaust": "Слаб одвод",
           "rapid_exhaust": "Брз одвод",
           "recirculation": "Рециркулација",
+          "boost": "Засилено",
+          "holiday": "Одмор",
           "auto": "Автоматски"
         }
       },

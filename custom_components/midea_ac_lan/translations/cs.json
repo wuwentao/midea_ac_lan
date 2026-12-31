@@ -1460,6 +1460,8 @@
           "gentle_exhaust": "Mírný odtah",
           "rapid_exhaust": "Rychlý odtah",
           "recirculation": "Recirkulace",
+          "boost": "Intenzivní",
+          "holiday": "Dovolená",
           "auto": "Automaticky"
         }
       },

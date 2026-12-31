@@ -1444,6 +1444,8 @@
           "gentle_exhaust": "Sanfte Abluft",
           "rapid_exhaust": "Schnelle Abluft",
           "recirculation": "Umluft",
+          "boost": "Intensiv",
+          "holiday": "Urlaub",
           "auto": "Automatisch"
         }
       },

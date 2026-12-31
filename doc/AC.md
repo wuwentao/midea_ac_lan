@@ -329,6 +329,8 @@ Set the attribute of appliance. Service data:
 | attribute | fan_speed                                   |
 | value     | Range 1 to 100 or "auto"                    |
 
+Devices reporting the special ventilation menu accept only `heat_exchange`, `boost`, `holiday` and `auto` for `fresh_air_ventilation_mode`. The table below lists the standard menu.
+
 For the new air controls, use the following service keys and values.
 The integration maps `humidify_switch` to the device attribute `humidify`.
 

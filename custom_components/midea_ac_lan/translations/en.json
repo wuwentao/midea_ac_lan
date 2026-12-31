@@ -1460,6 +1460,8 @@
           "gentle_exhaust": "Gentle exhaust",
           "rapid_exhaust": "Rapid exhaust",
           "recirculation": "Recirculation",
+          "boost": "Boost",
+          "holiday": "Holiday",
           "auto": "Auto"
         }
       },

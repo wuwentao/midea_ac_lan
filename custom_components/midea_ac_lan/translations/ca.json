@@ -1460,6 +1460,8 @@
           "gentle_exhaust": "Extracció suau",
           "rapid_exhaust": "Extracció ràpida",
           "recirculation": "Recirculació",
+          "boost": "Intensiu",
+          "holiday": "Vacances",
           "auto": "Automàtic"
         }
       },
