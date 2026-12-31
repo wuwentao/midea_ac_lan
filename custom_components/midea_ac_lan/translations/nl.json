@@ -7,15 +7,28 @@
       "device_exist": "Apparaat is al geconfigureerd",
       "config_incorrect": "De configuratie is onjuist",
       "connect_error": "Kan geen verbinding maken met het apparaat",
-      "invalid_token": "Token of Key heeft een onjuist formaat"
+      "invalid_token": "Token of Key heeft een onjuist formaat",
+      "cannot_connect": "Kan geen verbinding maken met de cloud."
     },
     "step": {
       "user": {
         "data": {
-          "way": "Apparaten toevoegen"
+          "action": "Actie"
         },
-        "description": "Kies de manier om een apparaat toe te voegen",
-        "title": "Nieuw apparaat toevoegen"
+        "title": "Midea AC LAN"
+      },
+      "cloud_account": {
+        "data": {
+          "server": "Server",
+          "account": "Account",
+          "password": "Wachtwoord"
+        },
+        "description": "Alle apparaten delen dit account. Nieuwe gegevens worden pas na een geslaagde aanmelding opgeslagen.",
+        "title": "Cloudaccount instellen"
+      },
+      "remove_account": {
+        "description": "Aanmeldgegevens uit Home Assistant verwijderen? Cloudbediening en rapporten worden uitgeschakeld. Apparaten en lokale sleutels blijven behouden.",
+        "title": "Opgeslagen cloudaccount verwijderen"
       },
       "login": {
         "data": {
@@ -59,6 +72,12 @@
         "description": "Configuratie van apparaat",
         "title": "Nieuw apparaat"
       }
+    },
+    "abort": {
+      "account_saved": "Cloudaccount geverifieerd en opgeslagen.",
+      "account_removed": "Opgeslagen cloudaccount verwijderd.",
+      "account_storage_error": "Kan het accountbestand niet wijzigen. Controleer de machtigingen.",
+      "account_reload_failed": "Account gewijzigd. Sommige apparaten zijn niet opnieuw geladen. Laad hun configuraties opnieuw in Home Assistant."
     }
   },
   "entity": {
@@ -1261,6 +1280,12 @@
       },
       "target_temperature": {
         "name": "Doeltemperatuur"
+      },
+      "main_light_brightness": {
+        "name": "Main Light Brightness"
+      },
+      "night_light_brightness": {
+        "name": "Night Light Brightness"
       }
     },
     "select": {
@@ -1388,6 +1413,15 @@
           "silent": "Laag",
           "high": "Hoog",
           "full": "Vol"
+        }
+      },
+      "auxiliary_fan_mode": {
+        "name": "Snelheid van de hulpventilator",
+        "state": {
+          "low": "Laag",
+          "medium": "Gemiddeld",
+          "high": "Hoog",
+          "full": "Maximaal"
         }
       },
       "fresh_air_mode": {
@@ -1691,7 +1725,31 @@
           "stain_wash": "Vlekken wassen",
           "sport_clothes": "Sportkleding",
           "yoga": "Yogakleding",
-          "quick_drying_clothes": "Sneldrogende kleding"
+          "quick_drying_clothes": "Sneldrogende kleding",
+          "single_drying": "Alleen drogen",
+          "wash_drying_60": "Wassen en drogen 60 min",
+          "blue_oxygen": "Kleurverzorging met blauwe zuurstof",
+          "whites": "Witte was",
+          "color_protect": "Kleurbescherming",
+          "water_outdoor": "Outdoorkleding",
+          "air_down": "Luchtwas · Dons",
+          "air_deodorize": "Luchtwas · Geuren verwijderen",
+          "air_suit": "Luchtwas · Pak",
+          "air_wool_coat": "Luchtwas · Wollen mantel",
+          "air_mink": "Luchtwas · Nerts",
+          "air_towels": "Luchtwas · Badhanddoeken",
+          "air_chiffon": "Luchtwas · Chiffon",
+          "air_fur": "Luchtwas · Bont",
+          "air_bedding": "Luchtwas · Beddengoed",
+          "air_silk_quilt": "Luchtwas · Zijden dekbed",
+          "air_pajamas": "Luchtwas · Pyjama’s",
+          "air_baby": "Luchtwas · Babykleding",
+          "air_jacket": "Luchtwas · Outdoorjas",
+          "air_toys": "Luchtwas · Knuffels",
+          "air_cotton": "Luchtwas · Katoen en linnen",
+          "air_shirt": "Luchtwas · Overhemd",
+          "air_silk": "Luchtwas · Zijde",
+          "air_wool": "Luchtwas · Wollen stof"
         }
       },
       "washer_temperature_control": {
@@ -1747,6 +1805,69 @@
           "l4": "L4"
         }
       },
+      "softener_control": {
+        "name": "Wasverzachter",
+        "state": {
+          "smart": "Slim",
+          "off": "Uit",
+          "l1": "L1",
+          "l2": "L2",
+          "l3": "L3",
+          "l4": "L4"
+        }
+      },
+      "drying_control": {
+        "name": "Drogen",
+        "state": {
+          "off": "Uit",
+          "auto_low": "Auto · Laag",
+          "auto_high": "Auto · Hoog",
+          "30": "30 min",
+          "60": "60 min",
+          "90": "90 min",
+          "120": "120 min",
+          "180": "180 min"
+        }
+      },
+      "stain_control": {
+        "name": "Soort vlek",
+        "state": {
+          "off": "Uit",
+          "sauce": "Saus",
+          "makeup": "Make-up",
+          "fruit": "Fruit",
+          "milk": "Melk",
+          "tea": "Thee",
+          "wine": "Wijn",
+          "grass": "Gras",
+          "mud": "Modder",
+          "blood": "Bloed",
+          "coffee": "Koffie",
+          "sweat": "Zweet",
+          "oil": "Olie",
+          "ketchup": "Ketchup",
+          "marker": "Aquarelstift",
+          "dragon_fruit": "Drakenfruit",
+          "bean_paste": "Bonenpasta",
+          "pastel": "Oliepastel",
+          "egg": "Ei",
+          "curry": "Kerrie",
+          "strawberry": "Aardbei",
+          "hot_pot": "Chinese fondue",
+          "chili": "Chilisaus",
+          "watermelon": "Watermeloensap",
+          "carrot": "Wortelpuree",
+          "iodine": "Jodium",
+          "cola": "Cola",
+          "vinegar": "Azijn",
+          "milk_tea": "Thee met melk",
+          "urine": "Urine",
+          "baby_food": "Babyvoeding"
+        }
+      },
+      "fresh_air_time": {
+        "name": "Zorgeloze verzorging (h)"
+      },
       "washer_wash_time_control": {
         "name": "Wastijd (min)"
       },
@@ -1766,6 +1887,42 @@
         "state": {
           "hot_drink": "Hete drank",
           "warm_drink": "Warme drank"
+        }
+      },
+      "top_compartment_program": {
+        "name": "Top Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "bottom_compartment_program": {
+        "name": "Bottom Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "top_compartment_power": {
+        "name": "Top Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
+        }
+      },
+      "bottom_compartment_power": {
+        "name": "Bottom Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
         }
       }
     },
@@ -4769,11 +4926,11 @@
       "door_auto_open_setting": {
         "name": "Deur automatisch openen"
       },
-      "ac_anion": {
-        "name": "Air Magic / Anionen"
-      },
       "anion": {
         "name": "Anionen"
+      },
+      "purify": {
+        "name": "Luchtzuivering"
       },
       "humidify": {
         "name": "Bevochtigen"
@@ -4913,6 +5070,9 @@
       "water_way": {
         "name": "Waterweg"
       },
+      "water_output": {
+        "name": "Wateruitloop"
+      },
       "screen_display": {
         "name": "Schermweergave"
       },
@@ -4975,6 +5135,9 @@
       },
       "ieco": {
         "name": "iECO"
+      },
+      "cool_power_saving": {
+        "name": "Energiezuinig koelen"
       },
       "sound": {
         "name": "Geluid"
@@ -5137,6 +5300,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "Inloggen mislukt, account of wachtwoord was onjuist",
+      "cannot_connect": "Kan geen verbinding maken met de cloud.",
+      "config_incorrect": "De configuratie is onjuist",
+      "account_storage_error": "Kan het accountbestand niet wijzigen. Controleer de machtigingen."
+    },
     "step": {
       "init": {
         "data": {
@@ -5155,6 +5324,11 @@
     },
     "abort": {
       "account_option": "Het account ondersteunt deze bewerking niet.\nKlik op \"APPARAAT TOEVOEGEN\" om een nieuw apparaat toe te voegen."
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Het apparaat is niet beschikbaar."
     }
   },
   "services": {
@@ -5192,6 +5366,18 @@
           "name": "Opdrachtinhoud",
           "description": "De inhoud van de opdracht (zonder MSmart-protocolheader en checksum aan het einde)"
         }
+      }
+    }
+  },
+  "selector": {
+    "action": {
+      "options": {
+        "discovery": "Automatisch ontdekken",
+        "manually": "Handmatig instellen",
+        "list": "Apparaten weergeven",
+        "cache": "Alleen de aanmeldcache wissen",
+        "cloud_account": "Cloudaccount instellen",
+        "remove_account": "Opgeslagen cloudaccount verwijderen"
       }
     }
   }

@@ -179,14 +179,6 @@ Known settings:
 
 ### Extra entities
 
-In the device options, enable **Breeze Mode** once the AC reports support for
-the combined Breeze control and its current mode. The select offers Off, Breeze
-Away, Breeze Mild, and Breezeless. An existing Breezeless switch reflects the
-selected mode.
-
-On ACs with the ionizer, enable **Air Magic / Anion** to control the function
-called Air Magic in SmartHome. This uses the existing Anion switch.
-
 | EntityID                                       | Class         | Description                               |
 | ---------------------------------------------- | ------------- | ----------------------------------------- |
 | sensor.{DEVICEID}\_full_dust                   | binary_sensor | Full of Dust                              |
@@ -221,19 +213,23 @@ called Air Magic in SmartHome. This uses the existing Anion switch.
 | sensor.{DEVICEID}\_compressor_current_runtime  | sensor        | Current Compressor Runtime (Device Value) |
 | fan.{DEVICEID}\_fresh_air                      | fan           | Fresh Air Fan                             |
 | fan.{DEVICEID}\_fresh_air_exhaust              | fan           | Fresh Air Exhaust                         |
+| select.{DEVICEID}\_auxiliary_fan_mode          | select        | Auxiliary Fan Speed                       |
+| switch.{DEVICEID}\_humidify                    | switch        | Humidify                                  |
+| switch.{DEVICEID}\_purify                      | switch        | Purify                                    |
 | select.{DEVICEID}\_fresh_air_mode              | select        | Fresh Air Speed                           |
 | select.{DEVICEID}\_fresh_air_exhaust_mode      | select        | Fresh Air Exhaust Speed                   |
 | select.{DEVICEID}\_aux_heat_mode               | select        | Aux Heat Mode                             |
-| select.{DEVICEID}\_breeze_mode                 | select        | Breeze Mode                               |
-| switch.{DEVICEID}\_anion                       | switch        | Air Magic / Anion                         |
+| switch.{DEVICEID}\_anion                       | switch        | Anion (Ionizer, Air Magic)                |
 | switch.{DEVICEID}\_aux_heating                 | switch        | Aux Heating                               |
 | switch.{DEVICEID}\_boost_mode                  | switch        | Boost Mode                                |
+| select.{DEVICEID}\_breeze_mode                 | select        | Breeze Mode                               |
 | switch.{DEVICEID}\_breezeless                  | switch        | Breezeless                                |
 | switch.{DEVICEID}\_comfort_mode                | switch        | Comfort Mode                              |
 | switch.{DEVICEID}\_degerming                   | switch        | Degerming                                 |
 | switch.{DEVICEID}\_dry                         | switch        | Dry                                       |
 | switch.{DEVICEID}\_eco_mode                    | switch        | ECO Mode                                  |
 | switch.{DEVICEID}\_ieco                        | switch        | iECO                                      |
+| switch.{DEVICEID}\_cool_power_saving           | switch        | Cool Power Saving (supported models only) |
 | switch.{DEVICEID}\_follow_me                   | switch        | Follow Me                                 |
 | switch.{DEVICEID}\_indirect_wind               | switch        | Indirect Wind                             |
 | switch.{DEVICEID}\_natural_wind                | switch        | Natural Wind                              |
@@ -262,6 +258,22 @@ Once enabled, the sensor is unavailable when the device is offline or no
 defrost value is known. While the device remains online, the last reported value
 can persist if subsequent Group 5 reports are missing or incomplete. The sensor
 does not expire that value automatically.
+
+### Optional air controls
+
+The new Humidify and Purify switches and the Auxiliary Fan Speed select are
+disabled by default. Enable the controls you want in the integration options.
+Test each one on your AC and disable any that your model does not support.
+Use the existing Fresh Air fan entity to control fresh air.
+
+The Humidify binary sensor and the optional switch both read `humidify`.
+Some models report the state but cannot change it over the LAN. On those
+models, keep the sensor and leave the switch disabled.
+
+On units with a shared fan, turn on Humidify, Purify or Fresh Air before
+selecting Low, Medium, High or Full. Auxiliary Fan Speed applies to all active
+functions. When all three are off, the speed shows as unknown and changing it
+does not start the fan.
 
 ### Optional C1 group 5 diagnostics
 
@@ -296,17 +308,25 @@ Some Midea appliance be named "Fresh Air Appliance", the protocol that actually 
 
 Set the attribute of appliance. Service data:
 
-| Name      | Description                                                                                                                                                                                                                                                                                                                                |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| device_id | The Appliance code (Device ID) of appliance                                                                                                                                                                                                                                                                                                |
-| attribute | "anion"<br/>"aux_heating"<br/>"aux_heat_mode"<br/>"breeze_mode"<br/>"breezeless"<br/>"comfort_mode"<br/>"dry"<br/>"eco_mode"<br/>"follow_me"<br/>"indirect_wind"<br/>"natural_wind"<br/>"prompt_tone"<br/>"power"<br/>"screen_display"<br/>"screen_display_2"<br/>"smart_eye"<br/>"swing_horizontal"<br/>"swing_vertical"<br/>"turbo_mode" |
-| value     | true or false for switches. For "aux_heat_mode", use "off", "aux_heat", or "aux_only". For "breeze_mode", use "off", "breeze_away", "breeze_mild", or "breezeless" after the AC reports its current Breeze mode.                                                                                                                           |
+| Name      | Description                                                                                                                                                                                                                                                                                                                                                        |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| device_id | The Appliance code (Device ID) of appliance                                                                                                                                                                                                                                                                                                                        |
+| attribute | "anion"<br/>"aux_heating"<br/>"aux_heat_mode"<br/>"breeze_mode"<br/>"breezeless"<br/>"comfort_mode"<br/>"cool_power_saving"<br/>"dry"<br/>"eco_mode"<br/>"follow_me"<br/>"indirect_wind"<br/>"natural_wind"<br/>"prompt_tone"<br/>"power"<br/>"screen_display"<br/>"screen_display_2"<br/>"smart_eye"<br/>"swing_horizontal"<br/>"swing_vertical"<br/>"turbo_mode" |
+| value     | true or false for switches including "cool_power_saving". For "aux_heat_mode" one of "off" / "aux_heat" / "aux_only"<br/>"breeze_mode" — "off" / "breeze_away" / "breeze_mild" / "breezeless"                                                                                                                                                                      |
 
 | Name      | Description                                 |
 | --------- | ------------------------------------------- |
 | device_id | The Appliance code (Device ID) of appliance |
 | attribute | fan_speed                                   |
 | value     | Range 1 to 100 or "auto"                    |
+
+For the new air controls, use the following service keys and values.
+The integration maps `humidify_switch` to the device attribute `humidify`.
+
+| `attribute`                 | `value`                                                                 |
+| --------------------------- | ----------------------------------------------------------------------- |
+| `humidify_switch`, `purify` | `true` or `false`                                                       |
+| `auxiliary_fan_mode`        | `low`, `medium`, `high` or `full` (turn on at least one function first) |
 
 Example
 

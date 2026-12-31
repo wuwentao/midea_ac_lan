@@ -7,15 +7,28 @@
       "device_exist": "Уредът вече е конфигуриран",
       "config_incorrect": "Конфигурацията е неправилна",
       "connect_error": "Не може да се установи връзка с уреда",
-      "invalid_token": "Token или Key в неправилен формат"
+      "invalid_token": "Token или Key в неправилен формат",
+      "cannot_connect": "Неуспешна връзка с облака."
     },
     "step": {
       "user": {
         "data": {
-          "way": "Добавяне на уреди"
+          "action": "Действие"
         },
-        "description": "Изберете начина за добавяне на уред",
-        "title": "Добавяне на нов уред"
+        "title": "Midea AC LAN"
+      },
+      "cloud_account": {
+        "data": {
+          "server": "Сървър",
+          "account": "Акаунт",
+          "password": "Парола"
+        },
+        "description": "Всички уреди споделят този акаунт. Новите данни се запазват след успешен вход.",
+        "title": "Настройка на облачен акаунт"
+      },
+      "remove_account": {
+        "description": "Да се премахнат ли данните за вход от Home Assistant? Облачното управление и отчетите ще спрат. Уредите и локалните ключове ще се запазят.",
+        "title": "Премахване на запазения облачен акаунт"
       },
       "login": {
         "data": {
@@ -59,6 +72,12 @@
         "description": "Конфигурация на уреда",
         "title": "Нов уред"
       }
+    },
+    "abort": {
+      "account_saved": "Облачният акаунт е проверен и запазен.",
+      "account_removed": "Запазеният облачен акаунт е премахнат.",
+      "account_storage_error": "Файлът на акаунта не може да се промени. Проверете правата.",
+      "account_reload_failed": "Акаунтът е променен. Някои уреди не се презаредиха. Презаредете записите им в Home Assistant."
     }
   },
   "entity": {
@@ -1261,6 +1280,12 @@
       },
       "target_temperature": {
         "name": "Целева температура"
+      },
+      "main_light_brightness": {
+        "name": "Main Light Brightness"
+      },
+      "night_light_brightness": {
+        "name": "Night Light Brightness"
       }
     },
     "select": {
@@ -1388,6 +1413,15 @@
           "silent": "Ниска",
           "high": "Висока",
           "full": "Пълен"
+        }
+      },
+      "auxiliary_fan_mode": {
+        "name": "Скорост на спомагателния вентилатор",
+        "state": {
+          "low": "Ниска",
+          "medium": "Средна",
+          "high": "Висока",
+          "full": "Максимална"
         }
       },
       "fresh_air_mode": {
@@ -1691,7 +1725,31 @@
           "stain_wash": "Пране на петна",
           "sport_clothes": "Спортно облекло",
           "yoga": "Дрехи за йога",
-          "quick_drying_clothes": "Бързосъхнещи дрехи"
+          "quick_drying_clothes": "Бързосъхнещи дрехи",
+          "single_drying": "Само сушене",
+          "wash_drying_60": "Пране и сушене 60 мин",
+          "blue_oxygen": "Грижа за цветовете със син кислород",
+          "whites": "Бяло пране",
+          "color_protect": "Защита от оцветяване",
+          "water_outdoor": "Туристически дрехи",
+          "air_down": "Освежаване с въздух · Пухени дрехи",
+          "air_deodorize": "Освежаване с въздух · Отстраняване на миризми",
+          "air_suit": "Освежаване с въздух · Костюм",
+          "air_wool_coat": "Освежаване с въздух · Вълнено палто",
+          "air_mink": "Освежаване с въздух · Норка",
+          "air_towels": "Освежаване с въздух · Хавлии за баня",
+          "air_chiffon": "Освежаване с въздух · Шифон",
+          "air_fur": "Освежаване с въздух · Кожух",
+          "air_bedding": "Освежаване с въздух · Спално бельо",
+          "air_silk_quilt": "Освежаване с въздух · Копринена завивка",
+          "air_pajamas": "Освежаване с въздух · Пижами",
+          "air_baby": "Освежаване с въздух · Бебешки дрехи",
+          "air_jacket": "Освежаване с въздух · Туристическо яке",
+          "air_toys": "Освежаване с въздух · Плюшени играчки",
+          "air_cotton": "Освежаване с въздух · Памук и лен",
+          "air_shirt": "Освежаване с въздух · Риза",
+          "air_silk": "Освежаване с въздух · Коприна",
+          "air_wool": "Освежаване с въздух · Вълнен плат"
         }
       },
       "washer_temperature_control": {
@@ -1747,6 +1805,69 @@
           "l4": "L4"
         }
       },
+      "softener_control": {
+        "name": "Омекотител",
+        "state": {
+          "smart": "Умно",
+          "off": "Изкл.",
+          "l1": "L1",
+          "l2": "L2",
+          "l3": "L3",
+          "l4": "L4"
+        }
+      },
+      "drying_control": {
+        "name": "Сушене",
+        "state": {
+          "off": "Изкл.",
+          "auto_low": "Авто · Ниска",
+          "auto_high": "Авто · Висока",
+          "30": "30 мин",
+          "60": "60 мин",
+          "90": "90 мин",
+          "120": "120 мин",
+          "180": "180 мин"
+        }
+      },
+      "stain_control": {
+        "name": "Вид петно",
+        "state": {
+          "off": "Изкл.",
+          "sauce": "Сос",
+          "makeup": "Грим",
+          "fruit": "Плодове",
+          "milk": "Мляко",
+          "tea": "Чай",
+          "wine": "Вино",
+          "grass": "Трева",
+          "mud": "Кал",
+          "blood": "Кръв",
+          "coffee": "Кафе",
+          "sweat": "Пот",
+          "oil": "Олио",
+          "ketchup": "Кетчуп",
+          "marker": "Акварелен маркер",
+          "dragon_fruit": "Драконов плод",
+          "bean_paste": "Бобена паста",
+          "pastel": "Маслен пастел",
+          "egg": "Яйце",
+          "curry": "Къри",
+          "strawberry": "Ягода",
+          "hot_pot": "Китайско фондю",
+          "chili": "Чили сос",
+          "watermelon": "Сок от диня",
+          "carrot": "Пюре от моркови",
+          "iodine": "Йод",
+          "cola": "Кола",
+          "vinegar": "Оцет",
+          "milk_tea": "Чай с мляко",
+          "urine": "Урина",
+          "baby_food": "Бебешка храна"
+        }
+      },
+      "fresh_air_time": {
+        "name": "Безгрижна грижа (h)"
+      },
       "washer_wash_time_control": {
         "name": "Време за пране (мин)"
       },
@@ -1766,6 +1887,42 @@
         "state": {
           "hot_drink": "Гореща напитка",
           "warm_drink": "Топла напитка"
+        }
+      },
+      "top_compartment_program": {
+        "name": "Top Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "bottom_compartment_program": {
+        "name": "Bottom Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "top_compartment_power": {
+        "name": "Top Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
+        }
+      },
+      "bottom_compartment_power": {
+        "name": "Bottom Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
         }
       }
     },
@@ -4769,11 +4926,11 @@
       "door_auto_open_setting": {
         "name": "Автоматично отваряне на вратата"
       },
-      "ac_anion": {
-        "name": "Air Magic / Анион"
-      },
       "anion": {
         "name": "Анион"
+      },
+      "purify": {
+        "name": "Пречистване"
       },
       "humidify": {
         "name": "Овлажняване"
@@ -4913,6 +5070,9 @@
       "water_way": {
         "name": "Начин на подаване на вода"
       },
+      "water_output": {
+        "name": "Изход за вода"
+      },
       "screen_display": {
         "name": "Показване на екрана"
       },
@@ -4975,6 +5135,9 @@
       },
       "ieco": {
         "name": "iECO"
+      },
+      "cool_power_saving": {
+        "name": "Енергоспестяващо охлаждане"
       },
       "sound": {
         "name": "Звук"
@@ -5137,6 +5300,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "Неуспешно влизане, грешен акаунт или парола",
+      "cannot_connect": "Неуспешна връзка с облака.",
+      "config_incorrect": "Конфигурацията е неправилна",
+      "account_storage_error": "Файлът на акаунта не може да се промени. Проверете правата."
+    },
     "step": {
       "init": {
         "data": {
@@ -5155,6 +5324,11 @@
     },
     "abort": {
       "account_option": "Акаунтът не поддържа тази операция.\nНатиснете „ДОБАВИ УСТРОЙСТВО“, за да добавите ново устройство."
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Устройството не е достъпно."
     }
   },
   "services": {
@@ -5192,6 +5366,18 @@
           "name": "Тяло на командата",
           "description": "Тялото на командата (без MSmart протоколната глава и контролната сума в края)"
         }
+      }
+    }
+  },
+  "selector": {
+    "action": {
+      "options": {
+        "discovery": "Автоматично откриване",
+        "manually": "Ръчна настройка",
+        "list": "Списък на уредите",
+        "cache": "Изчистване само на кеша за вход",
+        "cloud_account": "Настройка на облачен акаунт",
+        "remove_account": "Премахване на запазения облачен акаунт"
       }
     }
   }

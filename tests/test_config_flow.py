@@ -4,12 +4,14 @@
 
 import asyncio
 from pathlib import Path
+from threading import Event
 from types import SimpleNamespace
+from typing import TYPE_CHECKING
 from unittest.mock import AsyncMock, Mock, call, patch
 
 import pytest
 import voluptuous as vol
-from homeassistant.config_entries import SOURCE_USER
+from homeassistant.config_entries import SOURCE_USER, ConfigEntryState
 from homeassistant.const import (
     CONF_CUSTOMIZE,
     CONF_DEVICE,
@@ -27,15 +29,19 @@ from homeassistant.const import (
 )
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.exceptions import HomeAssistantError
 from midealan.device import DeviceType, ProtocolVersion
 from midealan.exceptions import CloudError
 
-from custom_components.midea_ac_lan import config_flow
+from custom_components import midea_ac_lan
+from custom_components.midea_ac_lan import cloud, config_flow
 from custom_components.midea_ac_lan.config_flow import (
     MideaLanConfigFlow,
     MideaLanOptionsFlowHandler,
 )
 from custom_components.midea_ac_lan.const import (
+    CLOUD_CLIENTS,
+    CLOUD_CREDENTIALS,
     CONF_ACCOUNT,
     CONF_CLOUD_CONTROL,
     CONF_CLOUD_NAME,
@@ -53,6 +59,11 @@ from custom_components.midea_ac_lan.const import (
     DEVICES,
     DOMAIN,
 )
+
+from .ha import MockConfigEntry
+
+if TYPE_CHECKING:
+    from collections.abc import AsyncIterator, Awaitable
 
 DEVICE_ID = 123456
 
@@ -107,6 +118,7 @@ def make_flow() -> MideaLanConfigFlow:
     flow = MideaLanConfigFlow()
     flow.hass = Mock()
     flow.hass.data = {}
+    flow.hass.config_entries.async_entries.return_value = []
     flow.hass.async_add_executor_job = AsyncMock()
     return flow
 
@@ -273,9 +285,420 @@ async def test_user_and_cache_forms() -> None:
     }
     flow.async_step_user = AsyncMock(return_value="user")
     assert await flow.async_step_cache({"action": "remove"}) == "user"
-    assert flow.hass.data[DOMAIN] == {}
+    assert not {"login_data", "login_mode"} & flow.hass.data[DOMAIN].keys()
     flow.hass.data = {}
     assert await flow.async_step_cache({"action": "remove"}) == "user"
+
+
+@pytest.mark.usefixtures("enable_integration")
+async def test_manage_shared_account(
+    hass: HomeAssistant,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Edit and forget a shared login through HA without creating a device."""
+    monkeypatch.setattr(hass.config, "config_dir", str(tmp_path))
+    path = Path(cloud.account_store_path(hass))
+    await hass.async_add_executor_job(
+        config_flow.save_account_credentials,
+        hass,
+        "old@example.invalid",
+        "old",
+        "SmartHome",
+    )
+    device = path.with_name("123456.json")
+    await hass.async_add_executor_job(device.write_bytes, b"{}")
+    original = await hass.async_add_executor_job(path.read_bytes)
+    data = hass.data.setdefault(DOMAIN, {})
+    cached = {"login_mode": "input", "login_data": {}, CLOUD_CLIENTS: {"old": Mock()}}
+    data.update(cached)
+    manager = hass.config_entries.flow
+    start = await manager.async_init(DOMAIN, context={"source": SOURCE_USER})
+    flow_id = start["flow_id"]
+    form = await manager.async_configure(flow_id, {"action": "cloud_account"})
+    assert form["step_id"] == "cloud_account"
+    schema = form["data_schema"]
+    with pytest.raises(vol.Invalid):
+        schema({})
+    with pytest.raises(vol.Invalid):
+        schema({CONF_SERVER: "skip", CONF_PASSWORD: "unused"})
+    assert schema({CONF_PASSWORD: "replacement"})[CONF_ACCOUNT] == "old@example.invalid"
+    submitted = {
+        CONF_ACCOUNT: "new@example.invalid",
+        CONF_PASSWORD: "replacement",
+        CONF_SERVER: "美的美居",
+    }
+    login = AsyncMock(side_effect=[False, TimeoutError, True])
+    monkeypatch.setattr(MideaLanConfigFlow, "_check_cloud_login", login)
+    for error in ("login_failed", "cannot_connect"):
+        retry = await manager.async_configure(flow_id, submitted)
+        assert retry["errors"] == {"base": error}
+        assert await hass.async_add_executor_job(path.read_bytes) == original
+        assert all(data[key] is value for key, value in cached.items())
+        with pytest.raises(vol.Invalid):
+            retry["data_schema"]({})
+    result = await manager.async_configure(flow_id, submitted)
+    assert result["reason"] == "account_saved"
+    login.assert_awaited_with(
+        "美的美居",
+        "new@example.invalid",
+        "replacement",
+        force_login=True,
+    )
+    assert data[CLOUD_CREDENTIALS] == submitted
+    assert not cached.keys() & data.keys()
+    assert (
+        await hass.async_add_executor_job(config_flow.load_account_credentials, hass)
+        == submitted
+    )
+
+    start = await manager.async_init(DOMAIN, context={"source": SOURCE_USER})
+    flow_id = start["flow_id"]
+    confirm = await manager.async_configure(flow_id, {"action": "remove_account"})
+    assert confirm["step_id"] == "remove_account"
+    assert await hass.async_add_executor_job(path.exists)
+    data.update(cached)
+    result = await manager.async_configure(flow_id, {})
+    assert result["reason"] == "account_removed"
+    assert await hass.async_add_executor_job(cloud.load_account_credentials, hass) == {
+        "removed": True,
+    }
+    assert await hass.async_add_executor_job(device.read_bytes) == b"{}"
+    assert not data[CLOUD_CREDENTIALS]
+    assert not cached.keys() & data.keys()
+    assert not hass.config_entries.async_entries(DOMAIN)
+
+
+async def test_shared_account_blank_and_storage_errors() -> None:
+    """Reject empty credentials and leave the cache intact when storage fails."""
+    flow = make_flow()
+    flow._check_cloud_login = AsyncMock(return_value=True)
+    flow.hass.async_add_executor_job.return_value = {CONF_SERVER: "unsupported"}
+    form = await flow.async_step_cloud_account()
+    assert form["data_schema"]({CONF_PASSWORD: "unused"})[CONF_SERVER] == DEFAULT_CLOUD
+    submitted = {
+        CONF_ACCOUNT: "  ",
+        CONF_PASSWORD: "example",
+        CONF_SERVER: DEFAULT_CLOUD,
+    }
+    result = await flow.async_step_cloud_account(submitted)
+    assert result["errors"] == {"base": "login_failed"}
+    flow._check_cloud_login.assert_not_awaited()
+    flow.hass.data[DOMAIN] = {"login_mode": "input"}
+    lock = config_flow.account_lock(flow.hass)
+    original = flow.hass.data[DOMAIN].copy()
+    flow.hass.config.path.return_value = "unused"
+    flow.hass.async_add_executor_job.side_effect = [HomeAssistantError, PermissionError]
+    result = await flow.async_step_cloud_account({**submitted, CONF_ACCOUNT: "tester"})
+    assert result["reason"] == "account_storage_error"
+    removed = await flow.async_step_remove_account({})
+    assert removed["reason"] == "account_storage_error"
+    assert flow.hass.data[DOMAIN] == original
+    assert not lock.locked()
+
+
+async def test_cancelled_removal_reloads_after_unlock() -> None:
+    """Cancellation during the write must not leave the old sender active."""
+    flow = make_flow()
+    started = asyncio.Event()
+    resume = asyncio.Event()
+
+    async def delayed_write(*_args: object) -> None:
+        started.set()
+        await resume.wait()
+
+    async def reload_entries(hass: HomeAssistant) -> bool:
+        assert not cloud.account_lock(hass).locked()
+        return True
+
+    flow.hass.async_add_executor_job.side_effect = delayed_write
+    with patch.object(
+        config_flow,
+        "_reload_cloud_entries",
+        side_effect=reload_entries,
+    ) as reload_mock:
+        removal = asyncio.create_task(flow.async_step_remove_account({}))
+        await asyncio.wait_for(started.wait(), timeout=5)
+        removal.cancel()
+        resume.set()
+        with pytest.raises(asyncio.CancelledError):
+            await removal
+        reload_mock.assert_awaited_once_with(flow.hass)
+
+
+async def test_account_validation_superseded_by_removal() -> None:
+    """A pending login must not restore an account removed by another flow."""
+    flow = make_flow()
+    flow.hass.async_add_executor_job.return_value = {}
+
+    async def delayed_login(*_args: object, **_kwargs: object) -> bool:
+        await flow.async_step_remove_account({})
+        return True
+
+    flow._check_cloud_login = AsyncMock(side_effect=delayed_login)
+    form = await flow.async_step_cloud_account(
+        {
+            CONF_ACCOUNT: "old@example.invalid",
+            CONF_PASSWORD: "example",
+            CONF_SERVER: DEFAULT_CLOUD,
+        },
+    )
+    assert form["step_id"] == "cloud_account"
+    assert flow.cloud is None
+    assert not flow.hass.data[DOMAIN][CLOUD_CREDENTIALS]
+    assert flow.hass.async_add_executor_job.await_args_list == [
+        call(cloud.remove_account_credentials, flow.hass),
+        call(cloud.load_account_credentials, flow.hass),
+    ]
+
+
+async def test_cancelled_migration_cannot_restore_removed_account(
+    hass: HomeAssistant,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Hold the migration worker just before writing, then cancel its caller."""
+    monkeypatch.setattr(hass.config, "config_dir", str(tmp_path))
+    started = asyncio.Event()
+    resume = Event()
+    save = cloud.save_account_credentials
+
+    def delayed_save(
+        instance: HomeAssistant,
+        account: str,
+        password: str,
+        server: str,
+    ) -> None:
+        hass.loop.call_soon_threadsafe(started.set)
+        assert resume.wait(timeout=10)
+        save(instance, account, password, server)
+
+    monkeypatch.setattr(cloud, "save_account_credentials", delayed_save)
+    entry = Mock(
+        options={CONF_ACCOUNT: "old@example.invalid", CONF_PASSWORD: "example"},
+    )
+    flow = MideaLanConfigFlow()
+    flow.hass = hass
+    migration = hass.async_create_task(
+        midea_ac_lan._migrate_cloud_credentials(hass, entry, advance_version=True),
+    )
+    await asyncio.wait_for(started.wait(), timeout=5)
+    migration.cancel()
+    removal = hass.async_create_task(flow.async_step_remove_account({}))
+    try:
+        await asyncio.sleep(0)
+        assert cloud.account_lock(hass).locked()
+        assert not migration.done()
+    finally:
+        resume.set()
+    with pytest.raises(asyncio.CancelledError):
+        await migration
+    assert (await removal)["reason"] == "account_removed"
+    assert await hass.async_add_executor_job(cloud.load_account_credentials, hass) == {
+        "removed": True,
+    }
+
+
+@pytest.fixture
+def options_login(monkeypatch: pytest.MonkeyPatch) -> AsyncMock:
+    """Verify options with an isolated, offline login client."""
+    login = AsyncMock(return_value=True)
+    monkeypatch.setattr(config_flow, "async_get_clientsession", Mock())
+    monkeypatch.setattr(
+        config_flow,
+        "get_midea_cloud",
+        Mock(return_value=Mock(login=login)),
+    )
+    return login
+
+
+@pytest.mark.usefixtures("options_login")
+@pytest.mark.parametrize("operation", ["save", "setup", "options"])
+async def test_shared_account_remove_during_io(operation: str) -> None:
+    """A delayed save or setup read must not republish a removed account."""
+    flow = make_flow()
+    flow.hass.config.path.return_value = "unused"
+    flow._check_cloud_login = AsyncMock(return_value=True)
+    removal = MideaLanConfigFlow()
+    removal.hass = flow.hass
+    credentials = {
+        CONF_ACCOUNT: "old@example.invalid",
+        CONF_PASSWORD: "example",
+        CONF_SERVER: DEFAULT_CLOUD,
+    }
+    stored = credentials.copy() if operation == "setup" else {}
+
+    async def execute(job: object, *_args: object) -> dict[str, str] | None:
+        """Yield after the first disk operation but before returning its result."""
+        if job is config_flow.save_account_credentials:
+            stored.update(credentials)
+        elif job is not config_flow.load_account_credentials:
+            stored.clear()
+            return None
+        snapshot = stored.copy()
+        await asyncio.sleep(0)
+        return snapshot
+
+    flow.hass.async_add_executor_job.side_effect = execute
+    first: Awaitable[object]
+    if operation == "options":
+        handler = MideaLanOptionsFlowHandler(Mock(data={CONF_TYPE: DeviceType.AC}))
+        handler.hass = flow.hass
+        first = handler._save_and_strip_cloud_account(credentials)
+    elif operation == "save":
+        first = flow.async_step_cloud_account(credentials)
+    else:
+        first = midea_ac_lan._prepare_cloud_control(flow.hass, Mock(data={}), DEVICE_ID)
+    _, result = await asyncio.gather(first, removal.async_step_remove_account({}))
+    assert result["reason"] == "account_removed"
+    assert not stored
+    assert flow.hass.data[DOMAIN][CLOUD_CREDENTIALS] == stored
+
+
+@pytest.mark.usefixtures("enable_integration", "switch_platform")
+@pytest.mark.parametrize("keep_control", [True, False])
+async def test_shared_account_changes_during_setup(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    mock_device_selector: Mock,
+    mock_device: Mock,
+    keep_control: bool,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Retire an already captured TLS sender once setup finishes."""
+    monkeypatch.setattr(hass.config, "config_dir", str(tmp_path))
+    hass.config_entries.async_update_entry(
+        config_entry,
+        data={**config_entry.data, CONF_TLS: True},
+        options={CONF_CLOUD_CONTROL: True},
+    )
+    await hass.async_add_executor_job(
+        config_flow.save_account_credentials,
+        hass,
+        "old@example.invalid",
+        "example",
+        DEFAULT_CLOUD,
+    )
+    flow = MideaLanConfigFlow()
+    flow.hass = hass
+
+    async def remove_during_open() -> None:
+        """Change the account between sender creation and platform forwarding."""
+        if mock_device.open.await_count == 1:
+            assert config_entry.state is ConfigEntryState.SETUP_IN_PROGRESS
+            hass.config_entries.async_update_entry(
+                config_entry,
+                options={CONF_CLOUD_CONTROL: keep_control},
+            )
+            # Both changes affect the same pending sender. Rebuild it only once.
+            saved = await flow._async_apply_account(
+                {
+                    CONF_ACCOUNT: "new@example.invalid",
+                    CONF_PASSWORD: "replacement",
+                    CONF_SERVER: DEFAULT_CLOUD,
+                },
+            )
+            assert saved["reason"] == "account_saved"
+            result = await flow.async_step_remove_account({})
+            assert result["reason"] == "account_removed"
+            hass.config_entries.async_update_entry(config_entry, title="Updated")
+
+    mock_device.open.side_effect = remove_during_open
+    with (
+        patch.object(midea_ac_lan, "_load_tls_cert"),
+        patch("custom_components.midea_ac_lan.cloud.async_get_clientsession"),
+        patch("custom_components.midea_ac_lan.cloud.get_midea_cloud"),
+    ):
+        assert await hass.config_entries.async_setup(config_entry.entry_id)
+        await hass.async_block_till_done()
+    assert config_entry.state is ConfigEntryState.LOADED
+    assert await hass.config_entries.async_unload(config_entry.entry_id)
+    cloud_modes = [item.args[-1] for item in mock_device_selector.call_args_list]
+    assert cloud_modes == [True, False]
+    assert not hass.data[DOMAIN][config_flow.CLOUD_CONSUMERS]
+
+
+@pytest.mark.parametrize("active", [True, False])
+async def test_deferred_reload_outcome(
+    hass: HomeAssistant,
+    caplog: pytest.LogCaptureFixture,
+    active: bool,
+) -> None:
+    """Skip unloaded entries and surface delayed reload failures to operators."""
+    ready = asyncio.Event()
+    ready.set()
+    hass.data[DOMAIN] = {config_flow.SETUP_COMPLETE: ready}
+    entry = Mock(
+        entry_id="example",
+        disabled_by=None,
+        state=ConfigEntryState.LOADED if active else ConfigEntryState.NOT_LOADED,
+    )
+    with (
+        patch.object(config_flow, "async_dispatcher_connect") as connect,
+        patch.object(
+            hass.config_entries,
+            "async_reload",
+            return_value=False,
+        ) as reload_entry,
+    ):
+        config_flow._reload_after_setup(hass, entry)
+        connect.call_args.args[-1](None, entry)
+        await hass.async_block_till_done()
+    assert reload_entry.await_count == int(active)
+    assert ("could not reload" in caplog.text) is active
+
+
+async def test_shared_account_reloads_only_cloud_users() -> None:
+    """Refresh cloud consumers, including after an earlier entry failed to reload."""
+    flow = make_flow()
+    flow.hass.config.path.return_value = "unused"
+    entries = [
+        SimpleNamespace(
+            entry_id=name,
+            state=state,
+            disabled_by="user" if name == "disabled" else None,
+            data={CONF_TYPE: kind, CONF_TLS: tls},
+            options={CONF_CLOUD_CONTROL: tls, CONF_SENSORS: sensors},
+        )
+        for name, state, kind, tls, sensors in [
+            ("local", ConfigEntryState.LOADED, DeviceType.DB, False, ["detergent"]),
+            (
+                "starting_local",
+                ConfigEntryState.SETUP_IN_PROGRESS,
+                DeviceType.DB,
+                False,
+                [],
+            ),
+            ("disabled", ConfigEntryState.SETUP_RETRY, DeviceType.AC, True, []),
+            ("inactive", ConfigEntryState.NOT_LOADED, DeviceType.AC, True, []),
+            ("control", ConfigEntryState.LOADED, DeviceType.AC, True, []),
+            (
+                "filter",
+                ConfigEntryState.LOADED,
+                DeviceType.E1,
+                False,
+                ["filter_wash_time"],
+            ),
+            (
+                "usage",
+                ConfigEntryState.SETUP_RETRY,
+                DeviceType.E3,
+                False,
+                ["water_usage_daily"],
+            ),
+        ]
+    ]
+    flow.hass.config_entries.async_entries.return_value = entries
+    reload_entry = AsyncMock(side_effect=[False, HomeAssistantError, True])
+    flow.hass.config_entries.async_reload = reload_entry
+    result = await flow.async_step_remove_account({})
+    assert result["reason"] == "account_reload_failed"
+    assert reload_entry.await_args_list == [
+        call("control"),
+        call("filter"),
+        call("usage"),
+    ]
 
 
 async def test_login_form_and_input_paths() -> None:
@@ -335,6 +758,40 @@ async def test_login_form_and_input_paths() -> None:
         )
         assert result["step_id"] == "login"
         assert result["errors"] == {"base": "login_failed"}
+
+
+async def test_discovery_login_superseded_by_removal() -> None:
+    """An old login response cannot undo removal or restore the discovery cache."""
+    flow = make_flow()
+
+    async def delayed_login(**_kwargs: object) -> bool:
+        await flow.async_step_remove_account({})
+        return True
+
+    flow._check_cloud_login = AsyncMock(side_effect=delayed_login)
+    with (
+        patch.object(
+            config_flow.MideaCloud,
+            "get_cloud_servers",
+            AsyncMock(return_value={1: DEFAULT_CLOUD}),
+        ),
+        patch.object(
+            config_flow.MideaCloud,
+            "get_default_keys",
+            AsyncMock(return_value={99: {}}),
+        ),
+    ):
+        result = await flow.async_step_login(
+            {CONF_SERVER: 1, CONF_ACCOUNT: "example", CONF_PASSWORD: "example"},
+        )
+    assert result["step_id"] == "login"
+    assert flow.cloud is None
+    assert "login_data" not in flow.hass.data[DOMAIN]
+    assert not flow.hass.data[DOMAIN][CLOUD_CREDENTIALS]
+    flow.hass.async_add_executor_job.assert_awaited_once_with(
+        cloud.remove_account_credentials,
+        flow.hass,
+    )
 
 
 async def test_list_devices() -> None:
@@ -563,6 +1020,56 @@ async def test_cloud_key_helper() -> None:
         ) == {"error": "connect_error"}
 
 
+async def test_discovered_udp_key_order() -> None:
+    """Stop cloud requests on success and preserve compatibility and defaults."""
+    flow = make_flow()
+    udp_id = "ab" * 16
+    flow.devices = {
+        DEVICE_ID: {**discovered_device(protocol=ProtocolVersion.V3), "udp_id": udp_id},
+    }
+    cloud = Mock()
+    flow.cloud = cloud
+    first = {"token": "00", "key": "11"}
+    second = {"token": "22", "key": "33"}
+    fallback = {"token": "44", "key": "55"}
+    requested: list[int] = []
+
+    async def stream(
+        device_id: int,
+        advertised: str,
+    ) -> "AsyncIterator[tuple[int, dict[str, str]]]":
+        assert (device_id, advertised) == (DEVICE_ID, udp_id)
+        requested.append(2)
+        yield 2, first
+        requested.append(1)
+        yield 1, second
+
+    cloud.iter_cloud_keys = stream
+    cloud.get_cloud_keys = AsyncMock(return_value={1: second})
+    with patch.object(
+        config_flow.MideaCloud,
+        "get_default_keys",
+        return_value={99: fallback},
+    ) as defaults:
+        flow._try_connect_device = AsyncMock(return_value=True)
+        assert await flow._check_key_from_cloud(DEVICE_ID) == first
+        assert requested == [2]
+        defaults.assert_not_awaited()
+        cloud.get_cloud_keys.assert_not_awaited()
+        flow._try_connect_device = AsyncMock(side_effect=[False, True])
+        assert await flow._check_key_from_cloud(DEVICE_ID) == second
+        assert requested == [2, 2, 1]
+        flow._try_connect_device = AsyncMock(side_effect=[False, False, True])
+        assert await flow._check_key_from_cloud(DEVICE_ID) == fallback
+        defaults.assert_awaited_once()
+        flow._try_connect_device = AsyncMock(return_value=False)
+        assert await flow._check_key_from_cloud(DEVICE_ID) == {"error": "connect_error"}
+        del cloud.iter_cloud_keys
+        flow._try_connect_device = AsyncMock(return_value=True)
+        assert await flow._check_key_from_cloud(DEVICE_ID) == second
+        cloud.get_cloud_keys.assert_awaited_once_with(DEVICE_ID)
+
+
 async def test_try_connect_device() -> None:
     """Always close the socket after successful and failed connection attempts."""
     device = Mock()
@@ -625,7 +1132,7 @@ async def test_auto_login_and_v2_paths() -> None:
     }
     flow._check_cloud_login = AsyncMock(return_value=False)
     assert await flow.async_step_auto({CONF_DEVICE: DEVICE_ID}) == "login"
-    assert flow.hass.data[DOMAIN] == {}
+    assert not {"login_data", "login_mode"} & flow.hass.data[DOMAIN].keys()
 
     cloud = Mock()
     cloud.get_device_info = AsyncMock(
@@ -657,6 +1164,9 @@ async def test_auto_login_and_v2_paths() -> None:
     assert flow.found_device[CONF_MANUFACTURER_CODE] == "0008"
     cloud.get_device_info.return_value = None
     assert await flow.async_step_auto({CONF_DEVICE: DEVICE_ID}) == "manual"
+    flow.hass.data[DOMAIN]["login_data"] = flow.hass.data[DOMAIN]["login_data"].copy()
+    assert await flow.async_step_auto({CONF_DEVICE: DEVICE_ID}) == "login"
+    assert flow.cloud is None
 
 
 @pytest.mark.parametrize(
@@ -1134,6 +1644,9 @@ async def test_manual_connection_success_and_failure() -> None:
     assert result["data"][CONF_TOKEN] == "00"
     assert result["data"][CONF_CLOUD_NAME] == "SmartHome"
     assert result["data"][CONF_SN8] == "12345678"
+    flow._try_connect_device.assert_awaited_once()
+    tested_device = flow._try_connect_device.await_args_list[0].args[0]
+    assert tested_device.serial_number == result["data"][CONF_SN]
     flow.hass.async_add_executor_job.assert_any_await(
         flow._save_device_config,
         result["data"],
@@ -1144,6 +1657,35 @@ async def test_manual_connection_success_and_failure() -> None:
     flow._try_connect_device = AsyncMock(return_value=False)
     result = await flow.async_step_manually(manual_input())
     assert result["errors"] == {"base": "Device auth failed with input config"}
+
+
+@pytest.mark.parametrize(
+    ("protocol", "serial_number"),
+    [
+        (ProtocolVersion.V1, "K00DLFF2BV01500000000000"),
+        (ProtocolVersion.V1, None),
+        (ProtocolVersion.V2, "00000000000000000000000000000000"),
+    ],
+)
+async def test_manual_connection_optional_serial(
+    protocol: ProtocolVersion,
+    serial_number: str | None,
+) -> None:
+    """Use the same optional serial for the connection test and the saved entry."""
+    flow = make_flow()
+    device = discovered_device(protocol=protocol)
+    if serial_number is None:
+        del device[CONF_SN]
+    else:
+        device[CONF_SN] = serial_number
+    flow.devices = {DEVICE_ID: device}
+    flow._try_connect_device = AsyncMock(return_value=True)
+    result = await flow.async_step_manually(manual_input(protocol=protocol))
+    assert result["type"].value == "create_entry"
+    flow._try_connect_device.assert_awaited_once()
+    tested_device = flow._try_connect_device.await_args_list[0].args[0]
+    assert tested_device.serial_number == serial_number
+    assert result["data"][CONF_SN] == serial_number
 
 
 async def test_manual_cloud_name_fallback() -> None:
@@ -1346,12 +1888,97 @@ async def test_options_flow_without_optional_groups(
     assert result["step_id"] == "init"
 
 
+@pytest.mark.parametrize(
+    ("scenario", "error"),
+    [
+        ("empty", "login_failed"),
+        ("wrong", "login_failed"),
+        ("offline", "cannot_connect"),
+        ("storage", "account_storage_error"),
+        ("superseded", "config_incorrect"),
+    ],
+)
+async def test_options_reject_failed_account_change(
+    options_login: AsyncMock,
+    scenario: str,
+    error: str,
+) -> None:
+    """Keep live clients intact on rejected, failed or superseded logins."""
+    handler = MideaLanOptionsFlowHandler(
+        SimpleNamespace(
+            data={CONF_TYPE: DeviceType.E3, CONF_IP_ADDRESS: "192.0.2.1"},
+            options={},
+        ),
+    )
+    handler.hass = make_flow().hass
+    data = {
+        CLOUD_CREDENTIALS: {CONF_ACCOUNT: "original"},
+        CLOUD_CLIENTS: {"active": Mock()},
+    }
+    handler.hass.data[DOMAIN] = data
+    handler.hass.async_add_executor_job.return_value = {}
+    if scenario == "offline":
+        options_login.side_effect = TimeoutError
+    elif scenario == "wrong":
+        options_login.return_value = False
+    elif scenario == "storage":
+        handler.hass.async_add_executor_job.side_effect = [{}, PermissionError, {}]
+    elif scenario == "superseded":
+        options_login.side_effect = lambda: (
+            data.update(account_revision=object()) or True
+        )
+    result = await handler.async_step_init(
+        {
+            CONF_ACCOUNT: " " if scenario == "empty" else "new@example.invalid",
+            CONF_PASSWORD: "example",
+            CONF_SERVER: DEFAULT_CLOUD,
+            CONF_REFRESH_INTERVAL: 45,
+        },
+    )
+    assert result["errors"] == {"base": error}
+    assert data[CLOUD_CREDENTIALS] == {CONF_ACCOUNT: "original"}
+    assert "active" in handler.hass.data[DOMAIN][CLOUD_CLIENTS]
+    assert CONF_PASSWORD not in result["data_schema"]({})
+    handler.hass.config_entries.async_entries.assert_not_called()
+
+
+def test_captured_report_survives_sensor_deselection() -> None:
+    """A report-only entry remains a cloud consumer until it unloads."""
+    hass = make_flow().hass
+    hass.data[DOMAIN] = {}
+    entry = Mock(
+        entry_id="report",
+        disabled_by=None,
+        state=ConfigEntryState.SETUP_IN_PROGRESS,
+        data={CONF_TYPE: DeviceType.E3},
+        options={CONF_SENSORS: ["water_usage_daily"]},
+    )
+    with patch.dict(
+        cloud._REPORT_FACTORIES,
+        {"water_usage_daily": Mock(return_value=Mock())},
+    ):
+        cloud.create_cloud_report_coordinator(
+            hass,
+            entry,
+            DEVICE_ID,
+            "Device",
+            "water_usage_daily",
+        )
+    entry.options = {}
+    assert config_flow._uses_cloud_account(hass, entry)
+    entry.async_on_unload.call_args.args[0]()
+    assert not config_flow._uses_cloud_account(hass, entry)
+
+
+@pytest.mark.usefixtures("options_login")
 async def test_options_flow_submit_saves_account() -> None:
     """Persist a cloud account entered in the device options to the store."""
     handler = MideaLanOptionsFlowHandler(
         SimpleNamespace(data={CONF_TYPE: 0xAC}, options={}),
     )
     handler.hass = SimpleNamespace(
+        data={},
+        config_entries=Mock(async_entries=Mock(return_value=[])),
         async_add_executor_job=AsyncMock(return_value={}),
     )
     result = await handler.async_step_init(
@@ -1380,12 +2007,15 @@ async def test_options_flow_submit_saves_account() -> None:
     ]
 
 
+@pytest.mark.usefixtures("options_login")
 async def test_options_flow_keeps_stored_report_server_on_default_resubmit() -> None:
     """Keep a stored report-only server when the prefilled default is re-submitted."""
     handler = MideaLanOptionsFlowHandler(
         SimpleNamespace(data={CONF_TYPE: 0xAC}, options={}),
     )
     handler.hass = SimpleNamespace(
+        data={},
+        config_entries=Mock(async_entries=Mock(return_value=[])),
         async_add_executor_job=AsyncMock(
             return_value={
                 CONF_ACCOUNT: "user@example.com",
@@ -1418,12 +2048,15 @@ async def test_options_flow_keeps_stored_report_server_on_default_resubmit() -> 
     ]
 
 
+@pytest.mark.usefixtures("options_login")
 async def test_options_flow_honors_explicit_e3_server_change() -> None:
     """Save an E3 user's explicit DEFAULT_CLOUD pick over a stored report server."""
     handler = MideaLanOptionsFlowHandler(
         SimpleNamespace(data={CONF_TYPE: DeviceType.E3}, options={}),
     )
     handler.hass = SimpleNamespace(
+        data={},
+        config_entries=Mock(async_entries=Mock(return_value=[])),
         async_add_executor_job=AsyncMock(
             return_value={
                 CONF_ACCOUNT: "user@example.com",
@@ -1493,6 +2126,7 @@ async def test_options_flow_tls_offers_cloud_control(
     defaults = schema({CONF_IP_ADDRESS: "192.0.2.1", CONF_REFRESH_INTERVAL: 30})
     assert defaults[CONF_CLOUD_CONTROL] is False
     assert defaults[CONF_ACCOUNT] == "stored@example.com"
+    assert CONF_PASSWORD not in defaults
     assert defaults[CONF_SERVER] == DEFAULT_CLOUD
     # And the user can switch it on.
     enabled = schema(

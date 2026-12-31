@@ -7,15 +7,28 @@
       "device_exist": "Устройство уже настроено",
       "config_incorrect": "Некорректная конфигурация",
       "connect_error": "Не удается подключиться к устройству",
-      "invalid_token": "Некорректный формат Token или Key"
+      "invalid_token": "Некорректный формат Token или Key",
+      "cannot_connect": "Не удалось подключиться к облаку."
     },
     "step": {
       "user": {
         "data": {
-          "way": "Добавление устройства"
+          "action": "Действие"
         },
-        "description": "Выберите способ добавления устройств",
-        "title": "Добавить новое устройство"
+        "title": "Midea AC LAN"
+      },
+      "cloud_account": {
+        "data": {
+          "server": "Сервер",
+          "account": "Аккаунт",
+          "password": "Пароль"
+        },
+        "description": "Все устройства используют одну учётную запись. Новые данные сохранятся только после успешного входа.",
+        "title": "Настроить облачную учётную запись"
+      },
+      "remove_account": {
+        "description": "Удалить данные для входа из Home Assistant? Облачное управление и отчёты перестанут работать. Устройства и локальные ключи сохранятся.",
+        "title": "Удалить сохранённую облачную учётную запись"
       },
       "login": {
         "data": {
@@ -59,6 +72,12 @@
         "description": "Настройка устройства",
         "title": "Новое устройство"
       }
+    },
+    "abort": {
+      "account_saved": "Облачная учётная запись проверена и сохранена.",
+      "account_removed": "Сохранённая облачная учётная запись удалена.",
+      "account_storage_error": "Не удалось изменить файл учётной записи. Проверьте права доступа.",
+      "account_reload_failed": "Учётная запись изменена. Не удалось перезагрузить некоторые устройства. Перезагрузите их записи в Home Assistant."
     }
   },
   "entity": {
@@ -1245,6 +1264,12 @@
       },
       "target_temperature": {
         "name": "Целевая температура"
+      },
+      "main_light_brightness": {
+        "name": "Main Light Brightness"
+      },
+      "night_light_brightness": {
+        "name": "Night Light Brightness"
       }
     },
     "select": {
@@ -1370,6 +1395,15 @@
         "state": {
           "off": "Выкл",
           "silent": "Низкая",
+          "high": "Высокая",
+          "full": "Максимальная"
+        }
+      },
+      "auxiliary_fan_mode": {
+        "name": "Скорость вспомогательного вентилятора",
+        "state": {
+          "low": "Низкая",
+          "medium": "Средняя",
           "high": "Высокая",
           "full": "Максимальная"
         }
@@ -1675,7 +1709,31 @@
           "stain_wash": "Стирка от пятен",
           "sport_clothes": "Спортивная одежда",
           "yoga": "Одежда для йоги",
-          "quick_drying_clothes": "Быстросохнущая одежда"
+          "quick_drying_clothes": "Быстросохнущая одежда",
+          "single_drying": "Только сушка",
+          "wash_drying_60": "Стирка и сушка 60 мин",
+          "blue_oxygen": "Защита цвета синим кислородом",
+          "whites": "Белые вещи",
+          "color_protect": "Защита от окрашивания",
+          "water_outdoor": "Одежда для активного отдыха",
+          "air_down": "Освежение воздухом · Пуховики",
+          "air_deodorize": "Освежение воздухом · Удаление запахов",
+          "air_suit": "Освежение воздухом · Костюм",
+          "air_wool_coat": "Освежение воздухом · Шерстяное пальто",
+          "air_mink": "Освежение воздухом · Норка",
+          "air_towels": "Освежение воздухом · Банные полотенца",
+          "air_chiffon": "Освежение воздухом · Шифон",
+          "air_fur": "Освежение воздухом · Мех",
+          "air_bedding": "Освежение воздухом · Постельное бельё",
+          "air_silk_quilt": "Освежение воздухом · Шёлковое одеяло",
+          "air_pajamas": "Освежение воздухом · Пижамы",
+          "air_baby": "Освежение воздухом · Детская одежда",
+          "air_jacket": "Освежение воздухом · Туристическая куртка",
+          "air_toys": "Освежение воздухом · Мягкие игрушки",
+          "air_cotton": "Освежение воздухом · Хлопок и лён",
+          "air_shirt": "Освежение воздухом · Рубашка",
+          "air_silk": "Освежение воздухом · Шёлк",
+          "air_wool": "Освежение воздухом · Шерстяная ткань"
         }
       },
       "washer_temperature_control": {
@@ -1731,6 +1789,69 @@
           "l4": "L4"
         }
       },
+      "softener_control": {
+        "name": "Умягчитель",
+        "state": {
+          "smart": "Умная",
+          "off": "Выкл",
+          "l1": "L1",
+          "l2": "L2",
+          "l3": "L3",
+          "l4": "L4"
+        }
+      },
+      "drying_control": {
+        "name": "Сушка",
+        "state": {
+          "off": "Выкл",
+          "auto_low": "Авто · Низкая",
+          "auto_high": "Авто · Высокая",
+          "30": "30 мин",
+          "60": "60 мин",
+          "90": "90 мин",
+          "120": "120 мин",
+          "180": "180 мин"
+        }
+      },
+      "stain_control": {
+        "name": "Тип пятна",
+        "state": {
+          "off": "Выкл",
+          "sauce": "Соус",
+          "makeup": "Косметика",
+          "fruit": "Фрукты",
+          "milk": "Молоко",
+          "tea": "Чай",
+          "wine": "Вино",
+          "grass": "Трава",
+          "mud": "Грязь",
+          "blood": "Кровь",
+          "coffee": "Кофе",
+          "sweat": "Пот",
+          "oil": "Масло",
+          "ketchup": "Кетчуп",
+          "marker": "Акварельный маркер",
+          "dragon_fruit": "Питахайя",
+          "bean_paste": "Бобовая паста",
+          "pastel": "Масляная пастель",
+          "egg": "Яйцо",
+          "curry": "Карри",
+          "strawberry": "Клубника",
+          "hot_pot": "Хого",
+          "chili": "Соус чили",
+          "watermelon": "Арбузный сок",
+          "carrot": "Морковное пюре",
+          "iodine": "Йод",
+          "cola": "Кола",
+          "vinegar": "Уксус",
+          "milk_tea": "Чай с молоком",
+          "urine": "Моча",
+          "baby_food": "Детское питание"
+        }
+      },
+      "fresh_air_time": {
+        "name": "Уход без контроля (h)"
+      },
       "washer_wash_time_control": {
         "name": "Время стирки (мин)"
       },
@@ -1750,6 +1871,42 @@
         "state": {
           "hot_drink": "Горячий напиток",
           "warm_drink": "Тёплый напиток"
+        }
+      },
+      "top_compartment_program": {
+        "name": "Top Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "bottom_compartment_program": {
+        "name": "Bottom Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "top_compartment_power": {
+        "name": "Top Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
+        }
+      },
+      "bottom_compartment_power": {
+        "name": "Bottom Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
         }
       }
     },
@@ -4735,11 +4892,11 @@
       "door_auto_open_setting": {
         "name": "Автооткрывание двери"
       },
-      "ac_anion": {
-        "name": "Air Magic / Anion"
-      },
       "anion": {
         "name": "Anion"
+      },
+      "purify": {
+        "name": "Очистка воздуха"
       },
       "humidify": {
         "name": "Увлажнение"
@@ -4876,6 +5033,9 @@
       "water_way": {
         "name": "Водный путь"
       },
+      "water_output": {
+        "name": "Подача воды"
+      },
       "screen_display": {
         "name": "Screen Display"
       },
@@ -4938,6 +5098,9 @@
       },
       "ieco": {
         "name": "iECO"
+      },
+      "cool_power_saving": {
+        "name": "Энергосберегающее охлаждение"
       },
       "sound": {
         "name": "Sound"
@@ -5100,6 +5263,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "Не удалось авторизоваться, неверное имя аккаунта или пароль",
+      "cannot_connect": "Не удалось подключиться к облаку.",
+      "config_incorrect": "Некорректная конфигурация",
+      "account_storage_error": "Не удалось изменить файл учётной записи. Проверьте права доступа."
+    },
     "step": {
       "init": {
         "data": {
@@ -5118,6 +5287,11 @@
     },
     "abort": {
       "account_option": "The account does not supports this operation.\nClick \"ADD DEVICE\" to  add a new device."
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Устройство недоступно."
     }
   },
   "services": {
@@ -5155,6 +5329,18 @@
           "name": "Тело команды",
           "description": "Тело команды (без заголовков протокола MSmart и контрольной суммы в конце)"
         }
+      }
+    }
+  },
+  "selector": {
+    "action": {
+      "options": {
+        "discovery": "Найти автоматически",
+        "manually": "Настроить вручную",
+        "list": "Показать устройства",
+        "cache": "Очистить только кеш входа",
+        "cloud_account": "Настроить облачную учётную запись",
+        "remove_account": "Удалить сохранённую облачную учётную запись"
       }
     }
   }

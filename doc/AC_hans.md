@@ -160,10 +160,6 @@
 
 ### 额外生成实体
 
-空调回报组合风感控制能力和当前模式后，可在设备选项中启用**风感模式**。下拉框包含关闭、防直吹、柔风感和无风感，已有的无风感开关会同步显示状态。
-
-支持负离子的空调可以启用 **Air Magic / 负离子**，控制 SmartHome 中称为 Air Magic 的功能。此选项沿用已有的负离子开关。
-
 | EntityID                                       | 类型          | 名称                                      | 描述                         |
 | ---------------------------------------------- | ------------- | ----------------------------------------- | ---------------------------- |
 | sensor.{DEVICEID}\_full_dust                   | binary_sensor | Full of Dust                              | 尘满                         |
@@ -198,19 +194,23 @@
 | sensor.{DEVICEID}\_compressor_current_runtime  | sensor        | Current Compressor Runtime (Device Value) | 压缩机当前运行时间（设备值） |
 | fan.{DEVICEID}\_fresh_air                      | fan           | Fresh Air                                 | 新风                         |
 | fan.{DEVICEID}\_fresh_air_exhaust              | fan           | Fresh Air Exhaust                         | 排风                         |
+| select.{DEVICEID}\_auxiliary_fan_mode          | select        | Auxiliary Fan Speed                       | 辅助风机风速                 |
+| switch.{DEVICEID}\_humidify                    | switch        | Humidify                                  | 加湿                         |
+| switch.{DEVICEID}\_purify                      | switch        | Purify                                    | 净化                         |
 | select.{DEVICEID}\_fresh_air_mode              | select        | Fresh Air Speed                           | 新风风速                     |
 | select.{DEVICEID}\_fresh_air_exhaust_mode      | select        | Fresh Air Exhaust Speed                   | 排风风速                     |
 | select.{DEVICEID}\_aux_heat_mode               | select        | Aux Heat Mode                             | 电辅热模式                   |
-| select.{DEVICEID}\_breeze_mode                 | select        | Breeze Mode                               | 风感模式                     |
-| switch.{DEVICEID}\_anion                       | switch        | Air Magic / Anion                         | Air Magic / 负离子           |
+| switch.{DEVICEID}\_anion                       | switch        | Anion (Ionizer, Air Magic)                | 负离子（Air Magic）          |
 | switch.{DEVICEID}\_aux_heating                 | switch        | Aux Heating                               | 电辅热                       |
 | switch.{DEVICEID}\_boost_mode                  | switch        | Boost Mode                                | 强劲模式                     |
+| select.{DEVICEID}\_breeze_mode                 | select        | Breeze Mode                               | 风感模式                     |
 | switch.{DEVICEID}\_breezeless                  | switch        | Breezeless                                | 无风感                       |
 | switch.{DEVICEID}\_comfort_mode                | switch        | Comfort Mode                              | 舒省模式                     |
 | switch.{DEVICEID}\_degerming                   | switch        | Degerming                                 | 除菌                         |
 | switch.{DEVICEID}\_dry                         | switch        | Dry                                       | 干燥                         |
 | switch.{DEVICEID}\_eco_mode                    | switch        | ECO Mode                                  | ECO模式                      |
 | switch.{DEVICEID}\_ieco                        | switch        | iECO                                      | iECO 节能                    |
+| switch.{DEVICEID}\_cool_power_saving           | switch        | Cool Power Saving (supported models only) | 酷省电（仅支持该功能的机型） |
 | switch.{DEVICEID}\_follow_me                   | switch        | Follow Me                                 | 随身感                       |
 | switch.{DEVICEID}\_indirect_wind               | switch        | Indirect Wind                             | 防直吹                       |
 | switch.{DEVICEID}\_natural_wind                | switch        | Natural Wind                              | 自然风                       |
@@ -236,6 +236,14 @@
 包括设备报告未在除霜时。启用后，如果设备离线或尚未获得除霜状态，传感器将显示为不可用。
 设备在线时，如果后续第 5 组数据缺失或不完整，传感器可能保留上一次报告的状态，
 该状态不会自动过期。
+
+### 可选空气调节功能
+
+加湿开关、净化开关和辅助风机风速选择器默认均不启用。请在集成选项中按需启用并测试，设备不支持的功能请禁用。新风仍通过已有的新风风扇实体控制。
+
+加湿二进制传感器和可选的加湿开关都读取 `humidify` 属性。部分机型只能上报加湿状态，无法通过局域网控制加湿。此时可保留传感器，禁用开关。
+
+在共用风机的设备上，请先开启加湿、净化或新风，再选择低速、中速、高速或强劲。辅助风机风速对所有已开启的功能生效。全部关闭时，风速显示为未知，更改风速不会启动风机。
 
 ### 可选 C1 第 5 组诊断传感器
 
@@ -265,17 +273,24 @@
 
 设置设备属性, 服务数据:
 
-| 名称      | 描述                                                                                                                                                                                                                                                                                                                                       |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| device_id | 设备的编号(Device ID)                                                                                                                                                                                                                                                                                                                      |
-| attribute | "anion"<br/>"aux_heating"<br/>"aux_heat_mode"<br/>"breeze_mode"<br/>"breezeless"<br/>"comfort_mode"<br/>"dry"<br/>"eco_mode"<br/>"follow_me"<br/>"indirect_wind"<br/>"natural_wind"<br/>"prompt_tone"<br/>"power"<br/>"screen_display"<br/>"screen_display_2"<br/>"smart_eye"<br/>"swing_horizontal"<br/>"swing_vertical"<br/>"turbo_mode" |
-| value     | 开关类为 true 或 false。"aux_heat_mode" 取值为 "off"、"aux_heat" 或 "aux_only"。空调回报当前风感模式后，"breeze_mode" 取值为 "off"、"breeze_away"、"breeze_mild" 或 "breezeless"。                                                                                                                                                         |
+| 名称      | 描述                                                                                                                                                                                                                                                                                                                                                               |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| device_id | 设备的编号(Device ID)                                                                                                                                                                                                                                                                                                                                              |
+| attribute | "anion"<br/>"aux_heating"<br/>"aux_heat_mode"<br/>"breeze_mode"<br/>"breezeless"<br/>"comfort_mode"<br/>"cool_power_saving"<br/>"dry"<br/>"eco_mode"<br/>"follow_me"<br/>"indirect_wind"<br/>"natural_wind"<br/>"prompt_tone"<br/>"power"<br/>"screen_display"<br/>"screen_display_2"<br/>"smart_eye"<br/>"swing_horizontal"<br/>"swing_vertical"<br/>"turbo_mode" |
+| value     | 开关类（含 "cool_power_saving"）为 true 或 false；"aux_heat_mode" 取值为 "off" / "aux_heat" / "aux_only"<br/>"breeze_mode" — "off" / "breeze_away" / "breeze_mild" / "breezeless"                                                                                                                                                                                  |
 
 | 名称      | 描述                  |
 | --------- | --------------------- |
 | device_id | 设备的编号(Device ID) |
 | attribute | fan_speed             |
 | value     | 范围为1-100, 或者auto |
+
+新增空气调节功能的服务参数如下。集成会将 `humidify_switch` 映射到设备属性 `humidify`。
+
+| `attribute`                 | `value`                                                   |
+| --------------------------- | --------------------------------------------------------- |
+| `humidify_switch`、`purify` | `true` 或 `false`                                         |
+| `auxiliary_fan_mode`        | `low`、`medium`、`high` 或 `full`（需先开启至少一个功能） |
 
 示例
 

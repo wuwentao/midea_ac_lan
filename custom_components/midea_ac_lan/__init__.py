@@ -19,6 +19,7 @@ import homeassistant.helpers.config_validation as cv
 import homeassistant.helpers.device_registry as dr
 import homeassistant.helpers.entity_registry as er
 import voluptuous as vol
+from homeassistant import exceptions as ha_exceptions
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
     CONF_CUSTOMIZE,
@@ -31,12 +32,13 @@ from homeassistant.const import (
     CONF_SWITCHES,
     CONF_TOKEN,
     CONF_TYPE,
+    EVENT_COMPONENT_LOADED,
     EVENT_HOMEASSISTANT_STOP,
     Platform,
 )
-from homeassistant.core import Event, HomeAssistant
-from homeassistant.exceptions import ServiceValidationError
+from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers.typing import ConfigType
+from homeassistant.setup import ATTR_COMPONENT
 from homeassistant.util.json import load_json
 from midealan.device import DeviceType, MideaDevice, ProtocolVersion
 from midealan.devices import device_selector
@@ -46,12 +48,16 @@ from midealan.discover import discover
 
 from .cloud import (
     CloudSendFactory,
+    account_lock,
     build_cloud_sender,
+    finish_account_write,
     lift_account_credentials,
     load_account_credentials,
+    track_cloud_consumer,
 )
 from .const import (
     ALL_PLATFORM,
+    CLOUD_CONSUMERS,
     CLOUD_CREDENTIALS,
     CONF_ACCOUNT,
     CONF_CLOUD_NAME,
@@ -69,6 +75,7 @@ from .const import (
     DOMAIN,
     EXTRA_SWITCH,
     PENDING_MODE_LOCK,
+    SETUP_COMPLETE,
     STORAGE_PATH,
     clear_pending_mode_command,
     confirms_pending_mode_report,
@@ -225,39 +232,23 @@ async def update_listener(hass: HomeAssistant, config_entry: ConfigEntry) -> Non
     await hass.config_entries.async_reload(config_entry.entry_id)
 
 
-def _generic_service_attribute_names() -> list[str]:
-    """Collect attributes that use the service's generic value conversion.
+def _require_available(device: MideaDevice) -> None:
+    """Apply the entity availability gate to direct service calls.
 
-    Returns
-    -------
-    list[str]
-        The configured control attributes and their legacy aliases.
+    Raises
+    ------
+    HomeAssistantError
+        If the current transport is unavailable.
 
     """
-    attributes = []
-    for device_entities in MIDEA_DEVICES.values():
-        for attribute_name, attribute in cast(
-            "dict",
-            device_entities["entities"],
-        ).items():
-            attribute_key = (
-                attribute_name
-                if isinstance(attribute_name, str)
-                else attribute_name.value
-            )
-            if (
-                attribute.get("type") in EXTRA_SWITCH
-                and attribute_key not in attributes
-            ):
-                attributes.append(attribute_key)
-    for aliases in _ATTRIBUTE_ALIASES.values():
-        for legacy_attribute in aliases:
-            if legacy_attribute not in attributes:
-                attributes.append(legacy_attribute)
-    return [attr for attr in attributes if attr != ACAttributes.breeze_mode]
+    if not device.available:
+        raise ha_exceptions.HomeAssistantError(
+            translation_domain=DOMAIN,
+            translation_key="device_unavailable",
+        )
 
 
-async def async_setup(
+async def async_setup(  # ruff: ignore[complex-structure, too-many-statements]
     hass: HomeAssistant,
     _config: ConfigType,
 ) -> bool:
@@ -268,10 +259,73 @@ async def async_setup(
     True if entry is configured.
 
     """
-    hass.data.setdefault(DOMAIN, {})
+    # An entry can already report LOADED while HA still checks the result
+    # of the initial setup. Defer account-driven reloads until both finish.
+    ready = asyncio.Event()
+    hass.data.setdefault(DOMAIN, {})[SETUP_COMPLETE] = ready
+
+    @callback
+    def component_loaded(event: Event) -> None:
+        if event.data[ATTR_COMPONENT] != DOMAIN:
+            return
+        unsubscribe()
+        ready.set()
+
+    unsubscribe = hass.bus.async_listen(EVENT_COMPONENT_LOADED, component_loaded)
+    attributes = []
+    # Keep laundry option keys like "off", "0" and "1" out of cv.boolean.
+    string_attributes = {
+        "top_compartment_program",
+        "bottom_compartment_program",
+        "top_compartment_power",
+        "bottom_compartment_power",
+    }
+    for device_entities in MIDEA_DEVICES.values():
+        for attribute_name, attribute in cast(
+            "dict",
+            device_entities["entities"],
+        ).items():
+            attribute_key = (
+                attribute_name
+                if isinstance(attribute_name, str)
+                else attribute_name.value
+            )
+            if attribute.get("options_method") == "get_parameter_options":
+                string_attributes.add(attribute_key)
+            if (
+                attribute.get("type") in EXTRA_SWITCH
+                and attribute_key not in attributes
+            ):
+                attributes.append(attribute_key)
+    for aliases in _ATTRIBUTE_ALIASES.values():
+        for legacy_attribute in aliases:
+            if legacy_attribute not in attributes:
+                attributes.append(legacy_attribute)
+
+    set_attribute_base_schema = vol.Schema(
+        {
+            vol.Required("device_id"): vol.Coerce(int),
+            vol.Required("attribute"): vol.In(attributes),
+            vol.Required("value"): object,
+        },
+    )
+
+    def validate_set_attribute_data(data: dict[str, Any]) -> dict[str, Any]:
+        validated = set_attribute_base_schema(data)
+        raw_value = validated["value"]
+        if validated["attribute"] == ACAttributes.breeze_mode:
+            # Preserve the literal "off" option before cv.boolean runs.
+            validated["value"] = vol.In(BREEZE_MODE_CODES)(raw_value)
+        elif validated["attribute"] in string_attributes:
+            if isinstance(raw_value, bool):
+                raise vol.Invalid("Select values must be strings or integers")
+            validated["value"] = vol.Any(str, int)(raw_value)
+        else:
+            validated["value"] = vol.Any(int, cv.boolean, str)(raw_value)
+        return cast("dict[str, Any]", validated)
 
     async def service_set_attribute(service: Any) -> None:  # ruff:ignore[any-type]
-        """Set a device attribute.
+        """Set an attribute after the device reports support.
 
         Raises
         ------
@@ -284,6 +338,7 @@ async def async_setup(
         value = service.data["value"]
         dev: MideaDevice = hass.data[DOMAIN][DEVICES].get(device_id)
         if dev:
+            _require_available(dev)
             attr = _ATTRIBUTE_ALIASES.get(dev.device_type, {}).get(
                 requested_attr,
                 requested_attr,
@@ -293,13 +348,29 @@ async def async_setup(
             item = None
             if dev_ := MIDEA_DEVICES.get(dev.device_type):
                 item = cast("dict", dev_["entities"]).get(attr)
+            if (
+                item is not None
+                and not item.get("removed")
+                and not supports_device(
+                    dev.model,
+                    dev.subtype,
+                    item,
+                    dev.manufacturer_code,
+                )
+            ):
+                _LOGGER.error(
+                    "Appliance [%s] does not support attribute %s",
+                    device_id,
+                    requested_attr,
+                )
+                return
             if item is not None and item.get("type") in EXTRA_SWITCH:
                 if (
                     attr == ACAttributes.breeze_mode
                     and dev.get_attribute(ACAttributes.breeze_mode) is None
                 ):
                     msg = "This air conditioner has not reported a Breeze Mode"
-                    raise ServiceValidationError(msg)
+                    raise ha_exceptions.ServiceValidationError(msg)
                 if item.get("off_only_when_active"):
                     await hass.async_add_executor_job(
                         set_guarded_mode_attribute,
@@ -344,28 +415,16 @@ async def async_setup(
             return
         dev = hass.data[DOMAIN][DEVICES].get(device_id)
         if dev:
+            _require_available(dev)
             dev.send_command(cmd_type, cmd_body)
 
     # register service func calls:
     # `service_set_attribute`, service.yaml key: `set_attribute`
-    device_id_field = {vol.Required("device_id"): vol.Coerce(int)}
     hass.services.async_register(
         DOMAIN,
         "set_attribute",
         service_set_attribute,
-        schema=vol.Any(
-            # Preserve the Breeze option "off" instead of coercing it to False.
-            {
-                **device_id_field,
-                vol.Required("attribute"): ACAttributes.breeze_mode.value,
-                vol.Required("value"): vol.In(BREEZE_MODE_CODES),
-            },
-            {
-                **device_id_field,
-                vol.Required("attribute"): vol.In(_generic_service_attribute_names()),
-                vol.Required("value"): vol.Any(int, cv.boolean, str),
-            },
-        ),
+        schema=vol.Schema(validate_set_attribute_data),
     )
 
     # register service func calls:
@@ -424,22 +483,20 @@ async def _prepare_cloud_control(
         normal LAN path.
 
     """
-    credentials = await hass.async_add_executor_job(
-        load_account_credentials,
-        hass,
-    )
-    domain_data = hass.data.setdefault(DOMAIN, {})
-    cached = domain_data.get(CLOUD_CREDENTIALS)
-    # Entries are set up concurrently: don't let one that read account.json
-    # before another entry seeded it overwrite an already-populated cache with
-    # its stale empty snapshot (build_cloud_sender and the report coordinators
-    # read this cache through resolve_cloud_credentials).
-    if credentials.get(CONF_ACCOUNT) or not (
-        isinstance(cached, Mapping) and cached.get(CONF_ACCOUNT)
-    ):
-        domain_data[CLOUD_CREDENTIALS] = credentials
-    factory = build_cloud_sender(hass, config_entry, device_id)
+    # A pending read must not restore an account that was replaced or removed.
+    async with account_lock(hass):
+        credentials = await hass.async_add_executor_job(load_account_credentials, hass)
+        domain_data = hass.data[DOMAIN]
+        cached = domain_data.get(CLOUD_CREDENTIALS)
+        # Preserve a populated cache on an empty read. Explicit removal clears it.
+        if credentials.get(CONF_ACCOUNT) or not (
+            isinstance(cached, Mapping) and cached.get(CONF_ACCOUNT)
+        ):
+            domain_data[CLOUD_CREDENTIALS] = credentials
+        factory = build_cloud_sender(hass, config_entry, device_id)
+    domain_data.setdefault(CLOUD_CONSUMERS, set()).discard(config_entry.entry_id)
     if factory is not None:
+        track_cloud_consumer(hass, config_entry)
         # Mark in the HA log that this device is driven entirely over the Midea
         # cloud (not the LAN). The library emits a matching "[cloud] cloud-only
         # run mode started" line once its supervisor runs; together they make
@@ -777,11 +834,14 @@ async def _migrate_cloud_credentials(
     """
     options = config_entry.options
     if options.get(CONF_ACCOUNT) and options.get(CONF_PASSWORD):
-        await hass.async_add_executor_job(
-            lift_account_credentials,
-            hass,
-            config_entry,
-        )
+        async with account_lock(hass):
+            await finish_account_write(
+                hass.async_add_executor_job(
+                    lift_account_credentials,
+                    hass,
+                    config_entry,
+                ),
+            )
     pruned = {
         key: value
         for key, value in options.items()

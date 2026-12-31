@@ -7,15 +7,28 @@
       "device_exist": "Apparatet er allerede konfigurert",
       "config_incorrect": "Konfigurasjonen er feil",
       "connect_error": "Kan ikke koble til apparatet",
-      "invalid_token": "Token eller Key har feil format"
+      "invalid_token": "Token eller Key har feil format",
+      "cannot_connect": "Kunne ikke koble til skyen."
     },
     "step": {
       "user": {
         "data": {
-          "way": "Legger til apparater"
+          "action": "Handling"
         },
-        "description": "Velg måten å legge til et apparat på",
-        "title": "Legg til nytt apparat"
+        "title": "Midea AC LAN"
+      },
+      "cloud_account": {
+        "data": {
+          "server": "Server",
+          "account": "Konto",
+          "password": "Passord"
+        },
+        "description": "Alle enhetene deler denne kontoen. Nye opplysninger lagres først etter vellykket pålogging.",
+        "title": "Konfigurer skykonto"
+      },
+      "remove_account": {
+        "description": "Vil du fjerne påloggingsinformasjonen fra Home Assistant? Skystyring og rapporter slutter å virke. Enheter og lokale nøkler beholdes.",
+        "title": "Fjern lagret skykonto"
       },
       "login": {
         "data": {
@@ -59,6 +72,12 @@
         "description": "Konfigurasjon av apparat",
         "title": "Nytt apparat"
       }
+    },
+    "abort": {
+      "account_saved": "Skykontoen er bekreftet og lagret.",
+      "account_removed": "Den lagrede skykontoen er fjernet.",
+      "account_storage_error": "Kunne ikke endre kontofilen. Sjekk tillatelsene.",
+      "account_reload_failed": "Kontoen er endret. Enkelte enheter kunne ikke lastes inn på nytt. Last inn oppføringene på nytt i Home Assistant."
     }
   },
   "entity": {
@@ -1261,6 +1280,12 @@
       },
       "target_temperature": {
         "name": "Måltemperatur"
+      },
+      "main_light_brightness": {
+        "name": "Main Light Brightness"
+      },
+      "night_light_brightness": {
+        "name": "Night Light Brightness"
       }
     },
     "select": {
@@ -1388,6 +1413,15 @@
           "silent": "Lav",
           "high": "Høy",
           "full": "Full"
+        }
+      },
+      "auxiliary_fan_mode": {
+        "name": "Hastighet på hjelpevifte",
+        "state": {
+          "low": "Lav",
+          "medium": "Middels",
+          "high": "Høy",
+          "full": "Maksimal"
         }
       },
       "fresh_air_mode": {
@@ -1691,7 +1725,31 @@
           "stain_wash": "Flekkvask",
           "sport_clothes": "Sportsklær",
           "yoga": "Yogaklær",
-          "quick_drying_clothes": "Hurtigtørkende klær"
+          "quick_drying_clothes": "Hurtigtørkende klær",
+          "single_drying": "Kun tørking",
+          "wash_drying_60": "Vask og tørk 60 min",
+          "blue_oxygen": "Fargepleie med blått oksygen",
+          "whites": "Hvitt tøy",
+          "color_protect": "Fargebeskyttelse",
+          "water_outdoor": "Turklær",
+          "air_down": "Luftvask · Dun",
+          "air_deodorize": "Luftvask · Fjern lukt",
+          "air_suit": "Luftvask · Dress",
+          "air_wool_coat": "Luftvask · Ullkåpe",
+          "air_mink": "Luftvask · Mink",
+          "air_towels": "Luftvask · Badehåndklær",
+          "air_chiffon": "Luftvask · Chiffon",
+          "air_fur": "Luftvask · Pels",
+          "air_bedding": "Luftvask · Sengetøy",
+          "air_silk_quilt": "Luftvask · Silkedyne",
+          "air_pajamas": "Luftvask · Pysjamas",
+          "air_baby": "Luftvask · Babytøy",
+          "air_jacket": "Luftvask · Turjakke",
+          "air_toys": "Luftvask · Kosedyr",
+          "air_cotton": "Luftvask · Bomull og lin",
+          "air_shirt": "Luftvask · Skjorte",
+          "air_silk": "Luftvask · Silke",
+          "air_wool": "Luftvask · Ullstoff"
         }
       },
       "washer_temperature_control": {
@@ -1747,6 +1805,69 @@
           "l4": "L4"
         }
       },
+      "softener_control": {
+        "name": "Tøymykner",
+        "state": {
+          "smart": "Smart",
+          "off": "Av",
+          "l1": "L1",
+          "l2": "L2",
+          "l3": "L3",
+          "l4": "L4"
+        }
+      },
+      "drying_control": {
+        "name": "Tørking",
+        "state": {
+          "off": "Av",
+          "auto_low": "Auto · Lav",
+          "auto_high": "Auto · Høy",
+          "30": "30 min",
+          "60": "60 min",
+          "90": "90 min",
+          "120": "120 min",
+          "180": "180 min"
+        }
+      },
+      "stain_control": {
+        "name": "Flekktype",
+        "state": {
+          "off": "Av",
+          "sauce": "Saus",
+          "makeup": "Sminke",
+          "fruit": "Frukt",
+          "milk": "Melk",
+          "tea": "Te",
+          "wine": "Vin",
+          "grass": "Gress",
+          "mud": "Gjørme",
+          "blood": "Blod",
+          "coffee": "Kaffe",
+          "sweat": "Svette",
+          "oil": "Olje",
+          "ketchup": "Ketchup",
+          "marker": "Akvarellpenn",
+          "dragon_fruit": "Dragefrukt",
+          "bean_paste": "Bønnepasta",
+          "pastel": "Oljepastell",
+          "egg": "Egg",
+          "curry": "Karri",
+          "strawberry": "Jordbær",
+          "hot_pot": "Kinesisk fondue",
+          "chili": "Chilisaus",
+          "watermelon": "Vannmelonjuice",
+          "carrot": "Gulrotpuré",
+          "iodine": "Jod",
+          "cola": "Cola",
+          "vinegar": "Eddik",
+          "milk_tea": "Te med melk",
+          "urine": "Urin",
+          "baby_food": "Babymat"
+        }
+      },
+      "fresh_air_time": {
+        "name": "Glem-fri pleie (h)"
+      },
       "washer_wash_time_control": {
         "name": "Vasketid (min)"
       },
@@ -1766,6 +1887,42 @@
         "state": {
           "hot_drink": "Het drikk",
           "warm_drink": "Varm drikk"
+        }
+      },
+      "top_compartment_program": {
+        "name": "Top Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "bottom_compartment_program": {
+        "name": "Bottom Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "top_compartment_power": {
+        "name": "Top Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
+        }
+      },
+      "bottom_compartment_power": {
+        "name": "Bottom Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
         }
       }
     },
@@ -4769,11 +4926,11 @@
       "door_auto_open_setting": {
         "name": "Automatisk døråpning"
       },
-      "ac_anion": {
-        "name": "Air Magic / Anion"
-      },
       "anion": {
         "name": "Anion"
+      },
+      "purify": {
+        "name": "Luftrensing"
       },
       "humidify": {
         "name": "Fukting"
@@ -4913,6 +5070,9 @@
       "water_way": {
         "name": "Vannvei"
       },
+      "water_output": {
+        "name": "Vannutløp"
+      },
       "screen_display": {
         "name": "Skjermvisning"
       },
@@ -4975,6 +5135,9 @@
       },
       "ieco": {
         "name": "iECO"
+      },
+      "cool_power_saving": {
+        "name": "Energisparende kjøling"
       },
       "sound": {
         "name": "Lyd"
@@ -5137,6 +5300,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "Kunne ikke logge inn, konto eller passord var feil",
+      "cannot_connect": "Kunne ikke koble til skyen.",
+      "config_incorrect": "Konfigurasjonen er feil",
+      "account_storage_error": "Kunne ikke endre kontofilen. Sjekk tillatelsene."
+    },
     "step": {
       "init": {
         "data": {
@@ -5155,6 +5324,11 @@
     },
     "abort": {
       "account_option": "Kontoen støtter ikke denne operasjonen.\nKlikk \"LEGG TIL ENHET\" for å  legge til en ny enhet."
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Enheten er utilgjengelig."
     }
   },
   "services": {
@@ -5192,6 +5366,18 @@
           "name": "Kommandokropp",
           "description": "Kroppen til kommandoen, (inkluderer ikke MSmart-protokollhode og sjekksum på slutten)"
         }
+      }
+    }
+  },
+  "selector": {
+    "action": {
+      "options": {
+        "discovery": "Finn automatisk",
+        "manually": "Konfigurer manuelt",
+        "list": "Vis alle enheter",
+        "cache": "Tøm bare påloggingsbufferen",
+        "cloud_account": "Konfigurer skykonto",
+        "remove_account": "Fjern lagret skykonto"
       }
     }
   }

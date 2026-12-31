@@ -7,15 +7,28 @@
       "device_exist": "Прилад уже налаштовано",
       "config_incorrect": "Неправильна конфігурація",
       "connect_error": "Не вдається підключитися до приладу",
-      "invalid_token": "Неправильний формат Token або Key"
+      "invalid_token": "Неправильний формат Token або Key",
+      "cannot_connect": "Не вдалося підключитися до хмари."
     },
     "step": {
       "user": {
         "data": {
-          "way": "Додавання приладів"
+          "action": "Дія"
         },
-        "description": "Виберіть спосіб додавання приладу",
-        "title": "Додати новий прилад"
+        "title": "Midea AC LAN"
+      },
+      "cloud_account": {
+        "data": {
+          "server": "Сервер",
+          "account": "Обліковий запис",
+          "password": "Пароль"
+        },
+        "description": "Усі пристрої використовують цей обліковий запис. Нові дані збережуться лише після успішного входу.",
+        "title": "Налаштувати хмарний обліковий запис"
+      },
+      "remove_account": {
+        "description": "Видалити дані для входу з Home Assistant? Хмарне керування та звіти припинять роботу. Пристрої й локальні ключі збережуться.",
+        "title": "Видалити збережений хмарний обліковий запис"
       },
       "login": {
         "data": {
@@ -59,6 +72,12 @@
         "description": "Конфігурація приладу",
         "title": "Новий прилад"
       }
+    },
+    "abort": {
+      "account_saved": "Хмарний обліковий запис перевірено та збережено.",
+      "account_removed": "Збережений хмарний обліковий запис видалено.",
+      "account_storage_error": "Не вдалося змінити файл облікового запису. Перевірте дозволи.",
+      "account_reload_failed": "Обліковий запис змінено. Деякі пристрої не перезавантажилися. Перезавантажте їхні записи в Home Assistant."
     }
   },
   "entity": {
@@ -1261,6 +1280,12 @@
       },
       "target_temperature": {
         "name": "Цільова температура"
+      },
+      "main_light_brightness": {
+        "name": "Main Light Brightness"
+      },
+      "night_light_brightness": {
+        "name": "Night Light Brightness"
       }
     },
     "select": {
@@ -1388,6 +1413,15 @@
           "silent": "Низька",
           "high": "Висока",
           "full": "Повний"
+        }
+      },
+      "auxiliary_fan_mode": {
+        "name": "Швидкість допоміжного вентилятора",
+        "state": {
+          "low": "Низька",
+          "medium": "Середня",
+          "high": "Висока",
+          "full": "Максимальна"
         }
       },
       "fresh_air_mode": {
@@ -1691,7 +1725,31 @@
           "stain_wash": "Прання від плям",
           "sport_clothes": "Спортивний одяг",
           "yoga": "Одяг для йоги",
-          "quick_drying_clothes": "Швидковисихаючий одяг"
+          "quick_drying_clothes": "Швидковисихаючий одяг",
+          "single_drying": "Лише сушіння",
+          "wash_drying_60": "Прання й сушіння 60 хв",
+          "blue_oxygen": "Захист кольору синім киснем",
+          "whites": "Білі речі",
+          "color_protect": "Захист від линяння",
+          "water_outdoor": "Одяг для активного відпочинку",
+          "air_down": "Освіження повітрям · Пуховики",
+          "air_deodorize": "Освіження повітрям · Видалення запахів",
+          "air_suit": "Освіження повітрям · Костюм",
+          "air_wool_coat": "Освіження повітрям · Вовняне пальто",
+          "air_mink": "Освіження повітрям · Норка",
+          "air_towels": "Освіження повітрям · Банні рушники",
+          "air_chiffon": "Освіження повітрям · Шифон",
+          "air_fur": "Освіження повітрям · Хутро",
+          "air_bedding": "Освіження повітрям · Постільна білизна",
+          "air_silk_quilt": "Освіження повітрям · Шовкова ковдра",
+          "air_pajamas": "Освіження повітрям · Піжами",
+          "air_baby": "Освіження повітрям · Дитячий одяг",
+          "air_jacket": "Освіження повітрям · Туристична куртка",
+          "air_toys": "Освіження повітрям · М’які іграшки",
+          "air_cotton": "Освіження повітрям · Бавовна й льон",
+          "air_shirt": "Освіження повітрям · Сорочка",
+          "air_silk": "Освіження повітрям · Шовк",
+          "air_wool": "Освіження повітрям · Вовняна тканина"
         }
       },
       "washer_temperature_control": {
@@ -1747,6 +1805,69 @@
           "l4": "L4"
         }
       },
+      "softener_control": {
+        "name": "Пом'якшувач",
+        "state": {
+          "smart": "Розумне",
+          "off": "Вимкнено",
+          "l1": "L1",
+          "l2": "L2",
+          "l3": "L3",
+          "l4": "L4"
+        }
+      },
+      "drying_control": {
+        "name": "Сушіння",
+        "state": {
+          "off": "Вимкнено",
+          "auto_low": "Авто · Низька",
+          "auto_high": "Авто · Висока",
+          "30": "30 хв",
+          "60": "60 хв",
+          "90": "90 хв",
+          "120": "120 хв",
+          "180": "180 хв"
+        }
+      },
+      "stain_control": {
+        "name": "Тип плями",
+        "state": {
+          "off": "Вимкнено",
+          "sauce": "Соус",
+          "makeup": "Косметика",
+          "fruit": "Фрукти",
+          "milk": "Молоко",
+          "tea": "Чай",
+          "wine": "Вино",
+          "grass": "Трава",
+          "mud": "Бруд",
+          "blood": "Кров",
+          "coffee": "Кава",
+          "sweat": "Піт",
+          "oil": "Олія",
+          "ketchup": "Кетчуп",
+          "marker": "Акварельний маркер",
+          "dragon_fruit": "Пітахая",
+          "bean_paste": "Бобова паста",
+          "pastel": "Олійна пастель",
+          "egg": "Яйце",
+          "curry": "Карі",
+          "strawberry": "Полуниця",
+          "hot_pot": "Китайське фондю",
+          "chili": "Соус чилі",
+          "watermelon": "Кавуновий сік",
+          "carrot": "Морквяне пюре",
+          "iodine": "Йод",
+          "cola": "Кола",
+          "vinegar": "Оцет",
+          "milk_tea": "Чай з молоком",
+          "urine": "Сеча",
+          "baby_food": "Дитяче харчування"
+        }
+      },
+      "fresh_air_time": {
+        "name": "Догляд без турбот (h)"
+      },
       "washer_wash_time_control": {
         "name": "Час прання (хв)"
       },
@@ -1766,6 +1887,42 @@
         "state": {
           "hot_drink": "Гарячий напій",
           "warm_drink": "Теплий напій"
+        }
+      },
+      "top_compartment_program": {
+        "name": "Top Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "bottom_compartment_program": {
+        "name": "Bottom Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "top_compartment_power": {
+        "name": "Top Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
+        }
+      },
+      "bottom_compartment_power": {
+        "name": "Bottom Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
         }
       }
     },
@@ -4769,11 +4926,11 @@
       "door_auto_open_setting": {
         "name": "Автовідкривання дверцят"
       },
-      "ac_anion": {
-        "name": "Air Magic / Аніони"
-      },
       "anion": {
         "name": "Аніони"
+      },
+      "purify": {
+        "name": "Очищення повітря"
       },
       "humidify": {
         "name": "Зволоження"
@@ -4913,6 +5070,9 @@
       "water_way": {
         "name": "Шлях води"
       },
+      "water_output": {
+        "name": "Подача води"
+      },
       "screen_display": {
         "name": "Відображення на екрані"
       },
@@ -4975,6 +5135,9 @@
       },
       "ieco": {
         "name": "iECO"
+      },
+      "cool_power_saving": {
+        "name": "Енергоощадне охолодження"
       },
       "sound": {
         "name": "Звук"
@@ -5137,6 +5300,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "Не вдалося увійти, неправильний обліковий запис або пароль",
+      "cannot_connect": "Не вдалося підключитися до хмари.",
+      "config_incorrect": "Неправильна конфігурація",
+      "account_storage_error": "Не вдалося змінити файл облікового запису. Перевірте дозволи."
+    },
     "step": {
       "init": {
         "data": {
@@ -5155,6 +5324,11 @@
     },
     "abort": {
       "account_option": "Обліковий запис не підтримує цю операцію.\nНатисніть \"ДОДАТИ ПРИСТРІЙ\", щоб  додати новий пристрій."
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Пристрій недоступний."
     }
   },
   "services": {
@@ -5192,6 +5366,18 @@
           "name": "Тіло команди",
           "description": "Тіло команди (без заголовка протоколу MSmart та контрольної суми в кінці)"
         }
+      }
+    }
+  },
+  "selector": {
+    "action": {
+      "options": {
+        "discovery": "Знайти автоматично",
+        "manually": "Налаштувати вручну",
+        "list": "Показати пристрої",
+        "cache": "Очистити лише кеш входу",
+        "cloud_account": "Налаштувати хмарний обліковий запис",
+        "remove_account": "Видалити збережений хмарний обліковий запис"
       }
     }
   }

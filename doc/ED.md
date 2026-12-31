@@ -98,7 +98,8 @@ subtype 703. They are not offered to tea bar appliance subtype 395.
 
 The entities below are reported by water purifiers that answer with the FF
 status body. They are extra (opt-in) entities and are only populated on models
-that report the matching records.
+that report the matching records, except for the default-enabled `water_output`
+switch, which is created automatically for model 632009GC/subtype 0.
 
 ##### Sensors
 
@@ -136,11 +137,12 @@ This is a display priority, not a guarantee that device flags are exclusive.
 
 ##### Switches
 
-| EntityID                      | Class  | Description                                      |
-| ----------------------------- | ------ | ------------------------------------------------ |
-| switch.{DEVICEID}\_wash       | switch | Start a filter wash cycle (fixed 60 s duration). |
-| switch.{DEVICEID}\_antifreeze | switch | Toggle antifreeze protection.                    |
-| switch.{DEVICEID}\_heat       | switch | Turn the heating on or off.                      |
+| EntityID                        | Class  | Description                                                                       |
+| ------------------------------- | ------ | --------------------------------------------------------------------------------- |
+| switch.{DEVICEID}\_wash         | switch | Start a filter wash cycle (fixed 60 s duration).                                  |
+| switch.{DEVICEID}\_antifreeze   | switch | Toggle antifreeze protection.                                                     |
+| switch.{DEVICEID}\_heat         | switch | Turn the heating on or off.                                                       |
+| switch.{DEVICEID}\_water_output | switch | Automatically created for model 632009GC/subtype 0; starts or stops water output. |
 
 ##### Select
 

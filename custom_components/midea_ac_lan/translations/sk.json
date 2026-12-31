@@ -7,15 +7,28 @@
       "device_exist": "Spotrebič je už nakonfigurovaný",
       "config_incorrect": "Konfigurácia je nesprávna",
       "connect_error": "Nedá sa pripojiť k spotrebiču",
-      "invalid_token": "Token alebo Key v nesprávnom formáte"
+      "invalid_token": "Token alebo Key v nesprávnom formáte",
+      "cannot_connect": "Pripojenie ku cloudu zlyhalo."
     },
     "step": {
       "user": {
         "data": {
-          "way": "Pridávanie spotrebičov"
+          "action": "Akcia"
         },
-        "description": "Vyberte spôsob pridávania zariadení",
-        "title": "Pridať nový spotrebič"
+        "title": "Midea AC LAN"
+      },
+      "cloud_account": {
+        "data": {
+          "server": "Server",
+          "account": "Účet",
+          "password": "Heslo"
+        },
+        "description": "Všetky zariadenia zdieľajú tento účet. Nové údaje sa uložia až po úspešnom prihlásení.",
+        "title": "Nastaviť cloudový účet"
+      },
+      "remove_account": {
+        "description": "Odstrániť prihlasovacie údaje z Home Assistant? Ovládanie cez cloud a prehľady prestanú fungovať. Zariadenia a miestne kľúče zostanú zachované.",
+        "title": "Odstrániť uložený cloudový účet"
       },
       "login": {
         "data": {
@@ -59,6 +72,12 @@
         "description": "Konfigurácia spotrebiča",
         "title": "Nový spotrebič"
       }
+    },
+    "abort": {
+      "account_saved": "Cloudový účet bol overený a uložený.",
+      "account_removed": "Uložený cloudový účet bol odstránený.",
+      "account_storage_error": "Súbor účtu sa nepodarilo zmeniť. Skontrolujte oprávnenia.",
+      "account_reload_failed": "Účet bol zmenený. Niektoré zariadenia sa nepodarilo znova načítať. Znova načítajte ich položky v Home Assistant."
     }
   },
   "entity": {
@@ -1245,6 +1264,12 @@
       },
       "target_temperature": {
         "name": "Cieľová teplota"
+      },
+      "main_light_brightness": {
+        "name": "Main Light Brightness"
+      },
+      "night_light_brightness": {
+        "name": "Night Light Brightness"
       }
     },
     "select": {
@@ -1372,6 +1397,15 @@
           "silent": "Nízka",
           "high": "Vysoká",
           "full": "Plná"
+        }
+      },
+      "auxiliary_fan_mode": {
+        "name": "Rýchlosť pomocného ventilátora",
+        "state": {
+          "low": "Nízka",
+          "medium": "Stredná",
+          "high": "Vysoká",
+          "full": "Maximálna"
         }
       },
       "fresh_air_mode": {
@@ -1675,7 +1709,31 @@
           "stain_wash": "Pranie škvŕn",
           "sport_clothes": "Športové oblečenie",
           "yoga": "Oblečenie na jogu",
-          "quick_drying_clothes": "Rýchloschnúce oblečenie"
+          "quick_drying_clothes": "Rýchloschnúce oblečenie",
+          "single_drying": "Iba sušenie",
+          "wash_drying_60": "Pranie a sušenie 60 min",
+          "blue_oxygen": "Ochrana farieb modrým kyslíkom",
+          "whites": "Biela bielizeň",
+          "color_protect": "Ochrana pred zafarbením",
+          "water_outdoor": "Outdoorové oblečenie",
+          "air_down": "Osvieženie vzduchom · Páperové oblečenie",
+          "air_deodorize": "Osvieženie vzduchom · Odstránenie zápachu",
+          "air_suit": "Osvieženie vzduchom · Oblek",
+          "air_wool_coat": "Osvieženie vzduchom · Vlnený kabát",
+          "air_mink": "Osvieženie vzduchom · Norok",
+          "air_towels": "Osvieženie vzduchom · Osušky",
+          "air_chiffon": "Osvieženie vzduchom · Šifón",
+          "air_fur": "Osvieženie vzduchom · Kožušina",
+          "air_bedding": "Osvieženie vzduchom · Posteľná bielizeň",
+          "air_silk_quilt": "Osvieženie vzduchom · Hodvábna prikrývka",
+          "air_pajamas": "Osvieženie vzduchom · Pyžamá",
+          "air_baby": "Osvieženie vzduchom · Dojčenské oblečenie",
+          "air_jacket": "Osvieženie vzduchom · Outdoorová bunda",
+          "air_toys": "Osvieženie vzduchom · Plyšové hračky",
+          "air_cotton": "Osvieženie vzduchom · Bavlna a ľan",
+          "air_shirt": "Osvieženie vzduchom · Košeľa",
+          "air_silk": "Osvieženie vzduchom · Hodváb",
+          "air_wool": "Osvieženie vzduchom · Vlnená látka"
         }
       },
       "washer_temperature_control": {
@@ -1731,6 +1789,69 @@
           "l4": "L4"
         }
       },
+      "softener_control": {
+        "name": "Aviváž",
+        "state": {
+          "smart": "Inteligentné",
+          "off": "Vypnuté",
+          "l1": "L1",
+          "l2": "L2",
+          "l3": "L3",
+          "l4": "L4"
+        }
+      },
+      "drying_control": {
+        "name": "Sušenie",
+        "state": {
+          "off": "Vypnuté",
+          "auto_low": "Auto · Nízka",
+          "auto_high": "Auto · Vysoká",
+          "30": "30 min",
+          "60": "60 min",
+          "90": "90 min",
+          "120": "120 min",
+          "180": "180 min"
+        }
+      },
+      "stain_control": {
+        "name": "Typ škvrny",
+        "state": {
+          "off": "Vypnuté",
+          "sauce": "Omáčka",
+          "makeup": "Líčidlá",
+          "fruit": "Ovocie",
+          "milk": "Mlieko",
+          "tea": "Čaj",
+          "wine": "Víno",
+          "grass": "Tráva",
+          "mud": "Blato",
+          "blood": "Krv",
+          "coffee": "Káva",
+          "sweat": "Pot",
+          "oil": "Olej",
+          "ketchup": "Kečup",
+          "marker": "Akvarelová fixka",
+          "dragon_fruit": "Dračie ovocie",
+          "bean_paste": "Fazuľová pasta",
+          "pastel": "Olejový pastel",
+          "egg": "Vajce",
+          "curry": "Karí",
+          "strawberry": "Jahoda",
+          "hot_pot": "Čínske fondue",
+          "chili": "Čili omáčka",
+          "watermelon": "Melónová šťava",
+          "carrot": "Mrkvové pyré",
+          "iodine": "Jód",
+          "cola": "Kola",
+          "vinegar": "Ocot",
+          "milk_tea": "Čaj s mliekom",
+          "urine": "Moč",
+          "baby_food": "Detská výživa"
+        }
+      },
+      "fresh_air_time": {
+        "name": "Bezstarostná starostlivosť (h)"
+      },
       "washer_wash_time_control": {
         "name": "Čas prania (min)"
       },
@@ -1750,6 +1871,42 @@
         "state": {
           "hot_drink": "Horúci nápoj",
           "warm_drink": "Teplý nápoj"
+        }
+      },
+      "top_compartment_program": {
+        "name": "Top Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "bottom_compartment_program": {
+        "name": "Bottom Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "top_compartment_power": {
+        "name": "Top Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
+        }
+      },
+      "bottom_compartment_power": {
+        "name": "Bottom Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
         }
       }
     },
@@ -4735,11 +4892,11 @@
       "door_auto_open_setting": {
         "name": "Automatické otváranie dverí"
       },
-      "ac_anion": {
-        "name": "Air Magic / Anion"
-      },
       "anion": {
         "name": "Anion"
+      },
+      "purify": {
+        "name": "Čistenie vzduchu"
       },
       "humidify": {
         "name": "Zvlhčovanie"
@@ -4879,6 +5036,9 @@
       "water_way": {
         "name": "Vodná cesta"
       },
+      "water_output": {
+        "name": "Výdaj vody"
+      },
       "screen_display": {
         "name": "Screen Display"
       },
@@ -4941,6 +5101,9 @@
       },
       "ieco": {
         "name": "iECO"
+      },
+      "cool_power_saving": {
+        "name": "Úsporné chladenie"
       },
       "sound": {
         "name": "Sound"
@@ -5103,6 +5266,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "Failed to login, account or password was wrong",
+      "cannot_connect": "Pripojenie ku cloudu zlyhalo.",
+      "config_incorrect": "Konfigurácia je nesprávna",
+      "account_storage_error": "Súbor účtu sa nepodarilo zmeniť. Skontrolujte oprávnenia."
+    },
     "step": {
       "init": {
         "data": {
@@ -5121,6 +5290,11 @@
     },
     "abort": {
       "account_option": "The account does not supports this operation.\nClick \"ADD DEVICE\" to  add a new device."
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Zariadenie nie je dostupné."
     }
   },
   "services": {
@@ -5158,6 +5332,18 @@
           "name": "obsah príkazu",
           "description": "Obsah príkazu, (nezahŕňa hlavičku protokolu MSmart a kontrolný súčet na konci)"
         }
+      }
+    }
+  },
+  "selector": {
+    "action": {
+      "options": {
+        "discovery": "Vyhľadať automaticky",
+        "manually": "Nastaviť manuálne",
+        "list": "Zobraziť zariadenia",
+        "cache": "Vymazať iba vyrovnávaciu pamäť prihlásenia",
+        "cloud_account": "Nastaviť cloudový účet",
+        "remove_account": "Odstrániť uložený cloudový účet"
       }
     }
   }

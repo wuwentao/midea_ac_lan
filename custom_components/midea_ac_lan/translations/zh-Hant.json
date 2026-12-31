@@ -7,15 +7,28 @@
       "device_exist": "此家電已設定完成",
       "config_incorrect": "設定內容不正確",
       "connect_error": "無法連線到家電",
-      "invalid_token": "Token 或 Key 格式不正確"
+      "invalid_token": "Token 或 Key 格式不正確",
+      "cannot_connect": "無法連線至雲端。"
     },
     "step": {
       "user": {
         "data": {
-          "way": "新增家電中"
+          "action": "操作"
         },
-        "description": "選擇新增家電的方式",
-        "title": "新增家電"
+        "title": "Midea AC LAN"
+      },
+      "cloud_account": {
+        "data": {
+          "server": "伺服器",
+          "account": "帳號",
+          "password": "密碼"
+        },
+        "description": "所有裝置共用此帳號。登入驗證成功後才會儲存新的登入資訊。",
+        "title": "設定雲端帳號"
+      },
+      "remove_account": {
+        "description": "要從 Home Assistant 移除已儲存的登入資訊嗎？雲端控制和用量報告將停用，裝置和本機金鑰會保留。",
+        "title": "移除已儲存的雲端帳號"
       },
       "login": {
         "data": {
@@ -59,6 +72,12 @@
         "description": "家電設定",
         "title": "新家電"
       }
+    },
+    "abort": {
+      "account_saved": "雲端帳號已驗證並儲存。",
+      "account_removed": "已移除儲存的雲端帳號。",
+      "account_storage_error": "無法變更帳號檔案，請檢查檔案權限。",
+      "account_reload_failed": "雲端帳號已變更，部分裝置未能重新載入。請在 Home Assistant 中重新載入對應的設定項目。"
     }
   },
   "entity": {
@@ -1261,6 +1280,12 @@
       },
       "target_temperature": {
         "name": "目標溫度"
+      },
+      "main_light_brightness": {
+        "name": "Main Light Brightness"
+      },
+      "night_light_brightness": {
+        "name": "Night Light Brightness"
       }
     },
     "select": {
@@ -1388,6 +1413,15 @@
           "silent": "低",
           "high": "高",
           "full": "滿"
+        }
+      },
+      "auxiliary_fan_mode": {
+        "name": "輔助風扇風速",
+        "state": {
+          "low": "低",
+          "medium": "中",
+          "high": "高",
+          "full": "強勁"
         }
       },
       "fresh_air_mode": {
@@ -1665,7 +1699,7 @@
           "water_mixed_wash": "混合洗",
           "fast_wash": "快洗 15 分鐘",
           "single_dehytration": "僅脫水",
-          "rinsing_dehydration": "漂洗脫水",
+          "rinsing_dehydration": "漂洗加脫水",
           "fast_wash_30": "快洗 30 分鐘",
           "big": "大件物品",
           "tub_clean": "筒槽清潔",
@@ -1691,7 +1725,31 @@
           "stain_wash": "去漬洗",
           "sport_clothes": "運動服",
           "yoga": "瑜珈服",
-          "quick_drying_clothes": "速乾衣物"
+          "quick_drying_clothes": "速乾衣物",
+          "single_drying": "單烘乾",
+          "wash_drying_60": "洗烘60分",
+          "blue_oxygen": "藍氧護色洗",
+          "whites": "白衣淨",
+          "color_protect": "防串色",
+          "water_outdoor": "戶外服",
+          "air_down": "空氣洗 · 羽絨服",
+          "air_deodorize": "空氣洗 · 換季祛味",
+          "air_suit": "空氣洗 · 西装",
+          "air_wool_coat": "空氣洗 · 羊毛大衣",
+          "air_mink": "空氣洗 · 貂皮大衣",
+          "air_towels": "空氣洗 · 浴巾",
+          "air_chiffon": "空氣洗 · 雪纺紗",
+          "air_fur": "空氣洗 · 毛皮養護",
+          "air_bedding": "空氣洗 · 四件套",
+          "air_silk_quilt": "空氣洗 · 蚕絲被",
+          "air_pajamas": "空氣洗 · 睡衣",
+          "air_baby": "空氣洗 · 嬰童暖衣",
+          "air_jacket": "空氣洗 · 衝鋒衣",
+          "air_toys": "空氣洗 · 毛絨玩具",
+          "air_cotton": "空氣洗 · 棉麻",
+          "air_shirt": "空氣洗 · 襯衫",
+          "air_silk": "空氣洗 · 絲綢",
+          "air_wool": "空氣洗 · 毛呢"
         }
       },
       "washer_temperature_control": {
@@ -1747,6 +1805,69 @@
           "l4": "L4"
         }
       },
+      "softener_control": {
+        "name": "柔軟精",
+        "state": {
+          "smart": "智慧",
+          "off": "關閉",
+          "l1": "L1",
+          "l2": "L2",
+          "l3": "L3",
+          "l4": "L4"
+        }
+      },
+      "drying_control": {
+        "name": "烘乾設定",
+        "state": {
+          "off": "關閉",
+          "auto_low": "低溫自動烘乾",
+          "auto_high": "高溫自動烘乾",
+          "30": "30 分鐘",
+          "60": "60 分鐘",
+          "90": "90 分鐘",
+          "120": "120 分鐘",
+          "180": "180 分鐘"
+        }
+      },
+      "stain_control": {
+        "name": "汙漬類型",
+        "state": {
+          "off": "關閉",
+          "sauce": "醬漬",
+          "makeup": "妝漬",
+          "fruit": "果漬",
+          "milk": "奶漬",
+          "tea": "茶漬",
+          "wine": "酒漬",
+          "grass": "草漬",
+          "mud": "泥漬",
+          "blood": "血漬",
+          "coffee": "咖啡漬",
+          "sweat": "汗漬",
+          "oil": "油漬",
+          "ketchup": "番茄醬",
+          "marker": "水彩筆",
+          "dragon_fruit": "火龍果",
+          "bean_paste": "豆瓣醬",
+          "pastel": "油画棒",
+          "egg": "蛋漬",
+          "curry": "咖喱",
+          "strawberry": "草莓",
+          "hot_pot": "火锅",
+          "chili": "辣椒醬",
+          "watermelon": "西瓜汁",
+          "carrot": "胡蘿蔔泥",
+          "iodine": "碘伏",
+          "cola": "可乐",
+          "vinegar": "醋",
+          "milk_tea": "奶茶",
+          "urine": "尿漬",
+          "baby_food": "嬰兒食物"
+        }
+      },
+      "fresh_air_time": {
+        "name": "忘取無憂時長（小時）"
+      },
       "washer_wash_time_control": {
         "name": "洗滌時間（分鐘）"
       },
@@ -1766,6 +1887,42 @@
         "state": {
           "hot_drink": "熱飲",
           "warm_drink": "溫飲"
+        }
+      },
+      "top_compartment_program": {
+        "name": "上層程序",
+        "state": {
+          "off": "關閉",
+          "dry": "烘乾",
+          "high_temp_disinfect": "高溫消毒",
+          "clean": "保潔",
+          "long_storage": "長效儲存"
+        }
+      },
+      "bottom_compartment_program": {
+        "name": "下層程序",
+        "state": {
+          "off": "關閉",
+          "dry": "烘乾",
+          "high_temp_disinfect": "高溫消毒",
+          "clean": "保潔",
+          "long_storage": "長效儲存"
+        }
+      },
+      "top_compartment_power": {
+        "name": "上層電源",
+        "state": {
+          "off": "關機",
+          "standby": "開機待機",
+          "working": "運行中"
+        }
+      },
+      "bottom_compartment_power": {
+        "name": "下層電源",
+        "state": {
+          "off": "關機",
+          "standby": "開機待機",
+          "working": "運行中"
         }
       }
     },
@@ -4769,11 +4926,11 @@
       "door_auto_open_setting": {
         "name": "自動開門"
       },
-      "ac_anion": {
-        "name": "Air Magic / 負離子"
-      },
       "anion": {
         "name": "負離子"
+      },
+      "purify": {
+        "name": "淨化"
       },
       "humidify": {
         "name": "加濕"
@@ -4913,6 +5070,9 @@
       "water_way": {
         "name": "出水方式"
       },
+      "water_output": {
+        "name": "出水控制"
+      },
       "screen_display": {
         "name": "螢幕顯示"
       },
@@ -4975,6 +5135,9 @@
       },
       "ieco": {
         "name": "iECO"
+      },
+      "cool_power_saving": {
+        "name": "酷省電"
       },
       "sound": {
         "name": "聲音"
@@ -5137,6 +5300,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "登入失敗，帳號或密碼錯誤",
+      "cannot_connect": "無法連線至雲端。",
+      "config_incorrect": "設定內容不正確",
+      "account_storage_error": "無法變更帳號檔案，請檢查檔案權限。"
+    },
     "step": {
       "init": {
         "data": {
@@ -5155,6 +5324,11 @@
     },
     "abort": {
       "account_option": "此帳號不支援此操作。\n請點選「新增裝置」以加入新裝置。"
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "裝置無法使用，請等候裝置重新連線後再傳送命令。"
     }
   },
   "services": {
@@ -5192,6 +5366,18 @@
           "name": "指令內容",
           "description": "指令內容（不含 MSmart 協定標頭與結尾校驗碼）"
         }
+      }
+    }
+  },
+  "selector": {
+    "action": {
+      "options": {
+        "discovery": "自動探索裝置",
+        "manually": "手動設定裝置",
+        "list": "列出所有裝置",
+        "cache": "僅清除登入快取",
+        "cloud_account": "設定雲端帳號",
+        "remove_account": "移除已儲存的雲端帳號"
       }
     }
   }

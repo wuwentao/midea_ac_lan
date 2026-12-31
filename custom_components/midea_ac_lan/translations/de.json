@@ -7,15 +7,28 @@
       "device_exist": "Das Gerät ist bereits konfiguriert",
       "config_incorrect": "Die Konfiguration ist falsch",
       "connect_error": "Kann keine Verbindung zum Gerät herstellen",
-      "invalid_token": "Token oder Schlüssel hat ein falsches Format"
+      "invalid_token": "Token oder Schlüssel hat ein falsches Format",
+      "cannot_connect": "Verbindung zur Cloud fehlgeschlagen."
     },
     "step": {
       "user": {
         "data": {
-          "way": "Hinzufügen von Geräten"
+          "action": "Aktion"
         },
-        "description": "Die Art des Hinzufügens eines Geräts wählen",
-        "title": "Neues Gerät hinzufügen"
+        "title": "Midea AC LAN"
+      },
+      "cloud_account": {
+        "data": {
+          "server": "Server",
+          "account": "Konto",
+          "password": "Passwort"
+        },
+        "description": "Alle Geräte verwenden dieses Konto. Neue Zugangsdaten werden erst nach erfolgreicher Anmeldung gespeichert.",
+        "title": "Cloud-Konto einrichten"
+      },
+      "remove_account": {
+        "description": "Anmeldedaten aus Home Assistant entfernen? Cloud-Steuerung und Berichte werden deaktiviert. Geräte und lokale Schlüssel bleiben erhalten.",
+        "title": "Gespeichertes Cloud-Konto entfernen"
       },
       "login": {
         "data": {
@@ -59,6 +72,12 @@
         "description": "Konfiguration des Geräts",
         "title": "Neues Gerät"
       }
+    },
+    "abort": {
+      "account_saved": "Cloud-Konto geprüft und gespeichert.",
+      "account_removed": "Gespeichertes Cloud-Konto entfernt.",
+      "account_storage_error": "Kontodatei konnte nicht geändert werden. Prüfe die Berechtigungen.",
+      "account_reload_failed": "Konto geändert. Lade die betroffenen Geräteeinträge in Home Assistant erneut, da das Neuladen fehlgeschlagen ist."
     }
   },
   "entity": {
@@ -1245,6 +1264,12 @@
       },
       "target_temperature": {
         "name": "Zieltemperatur"
+      },
+      "main_light_brightness": {
+        "name": "Main Light Brightness"
+      },
+      "night_light_brightness": {
+        "name": "Night Light Brightness"
       }
     },
     "select": {
@@ -1372,6 +1397,15 @@
           "silent": "Niedrig",
           "high": "Hoch",
           "full": "Voll"
+        }
+      },
+      "auxiliary_fan_mode": {
+        "name": "Geschwindigkeit des Zusatzlüfters",
+        "state": {
+          "low": "Niedrig",
+          "medium": "Mittel",
+          "high": "Hoch",
+          "full": "Maximal"
         }
       },
       "fresh_air_mode": {
@@ -1675,7 +1709,31 @@
           "stain_wash": "Fleckenwäsche",
           "sport_clothes": "Sportbekleidung",
           "yoga": "Yoga-Kleidung",
-          "quick_drying_clothes": "Schnelltrocknende Kleidung"
+          "quick_drying_clothes": "Schnelltrocknende Kleidung",
+          "single_drying": "Nur trocknen",
+          "wash_drying_60": "Waschen und trocknen 60 Min.",
+          "blue_oxygen": "Farbschutz mit blauem Sauerstoff",
+          "whites": "Weißwäsche",
+          "color_protect": "Schutz vor Verfärbung",
+          "water_outdoor": "Outdoor-Kleidung",
+          "air_down": "Luftwäsche · Daunen",
+          "air_deodorize": "Luftwäsche · Gerüche entfernen",
+          "air_suit": "Luftwäsche · Anzug",
+          "air_wool_coat": "Luftwäsche · Wollmantel",
+          "air_mink": "Luftwäsche · Nerz",
+          "air_towels": "Luftwäsche · Badetücher",
+          "air_chiffon": "Luftwäsche · Chiffon",
+          "air_fur": "Luftwäsche · Pelz",
+          "air_bedding": "Luftwäsche · Bettwäsche",
+          "air_silk_quilt": "Luftwäsche · Seidendecke",
+          "air_pajamas": "Luftwäsche · Schlafanzüge",
+          "air_baby": "Luftwäsche · Babykleidung",
+          "air_jacket": "Luftwäsche · Outdoorjacke",
+          "air_toys": "Luftwäsche · Plüschtiere",
+          "air_cotton": "Luftwäsche · Baumwolle und Leinen",
+          "air_shirt": "Luftwäsche · Hemd",
+          "air_silk": "Luftwäsche · Seide",
+          "air_wool": "Luftwäsche · Wollstoff"
         }
       },
       "washer_temperature_control": {
@@ -1731,6 +1789,69 @@
           "l4": "L4"
         }
       },
+      "softener_control": {
+        "name": "Weichspüler",
+        "state": {
+          "smart": "Intelligent",
+          "off": "Aus",
+          "l1": "L1",
+          "l2": "L2",
+          "l3": "L3",
+          "l4": "L4"
+        }
+      },
+      "drying_control": {
+        "name": "Trocknung",
+        "state": {
+          "off": "Aus",
+          "auto_low": "Auto · Niedrig",
+          "auto_high": "Auto · Hoch",
+          "30": "30 Min.",
+          "60": "60 Min.",
+          "90": "90 Min.",
+          "120": "120 Min.",
+          "180": "180 Min."
+        }
+      },
+      "stain_control": {
+        "name": "Fleckenart",
+        "state": {
+          "off": "Aus",
+          "sauce": "Soße",
+          "makeup": "Make-up",
+          "fruit": "Obst",
+          "milk": "Milch",
+          "tea": "Tee",
+          "wine": "Wein",
+          "grass": "Gras",
+          "mud": "Schlamm",
+          "blood": "Blut",
+          "coffee": "Kaffee",
+          "sweat": "Schweiß",
+          "oil": "Öl",
+          "ketchup": "Ketchup",
+          "marker": "Aquarellstift",
+          "dragon_fruit": "Drachenfrucht",
+          "bean_paste": "Bohnenpaste",
+          "pastel": "Ölpastell",
+          "egg": "Ei",
+          "curry": "Curry",
+          "strawberry": "Erdbeere",
+          "hot_pot": "Feuertopf",
+          "chili": "Chilisoße",
+          "watermelon": "Wassermelonensaft",
+          "carrot": "Karottenpüree",
+          "iodine": "Jod",
+          "cola": "Cola",
+          "vinegar": "Essig",
+          "milk_tea": "Milchtee",
+          "urine": "Urin",
+          "baby_food": "Babynahrung"
+        }
+      },
+      "fresh_air_time": {
+        "name": "Sorglos-Pflege (h)"
+      },
       "washer_wash_time_control": {
         "name": "Waschzeit (Min.)"
       },
@@ -1750,6 +1871,42 @@
         "state": {
           "hot_drink": "Heißgetränk",
           "warm_drink": "Warmes Getränk"
+        }
+      },
+      "top_compartment_program": {
+        "name": "Top Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "bottom_compartment_program": {
+        "name": "Bottom Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "top_compartment_power": {
+        "name": "Top Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
+        }
+      },
+      "bottom_compartment_power": {
+        "name": "Bottom Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
         }
       }
     },
@@ -4735,11 +4892,11 @@
       "door_auto_open_setting": {
         "name": "Automatische Türöffnung"
       },
-      "ac_anion": {
-        "name": "Air Magic / Anion"
-      },
       "anion": {
         "name": "Anion"
+      },
+      "purify": {
+        "name": "Luftreinigung"
       },
       "humidify": {
         "name": "Befeuchten"
@@ -4879,6 +5036,9 @@
       "water_way": {
         "name": "Wasserweg"
       },
+      "water_output": {
+        "name": "Wasserausgabe"
+      },
       "screen_display": {
         "name": "Bildschirmanzeige"
       },
@@ -4941,6 +5101,9 @@
       },
       "ieco": {
         "name": "iECO"
+      },
+      "cool_power_saving": {
+        "name": "Energiesparendes Kühlen"
       },
       "sound": {
         "name": "Ton"
@@ -5103,6 +5266,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "Anmeldung fehlgeschlagen, Konto oder Passwort ist falsch",
+      "cannot_connect": "Verbindung zur Cloud fehlgeschlagen.",
+      "config_incorrect": "Die Konfiguration ist falsch",
+      "account_storage_error": "Kontodatei konnte nicht geändert werden. Prüfe die Berechtigungen."
+    },
     "step": {
       "init": {
         "data": {
@@ -5121,6 +5290,11 @@
     },
     "abort": {
       "account_option": "Das Konto unterstützt diesen Vorgang nicht.\nKlicken Sie auf \"GERÄT HINZUFÜGEN\" um ein neues Gerät hinzuzufügen."
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Das Gerät ist nicht verfügbar."
     }
   },
   "services": {
@@ -5158,6 +5332,18 @@
           "name": "Befehl",
           "description": "Der Hauptteil des Befehls (ohne den MSmart-Protokollkopf und die Prüfsumme am Ende)"
         }
+      }
+    }
+  },
+  "selector": {
+    "action": {
+      "options": {
+        "discovery": "Automatisch erkennen",
+        "manually": "Manuell einrichten",
+        "list": "Alle Geräte auflisten",
+        "cache": "Nur Anmeldecache leeren",
+        "cloud_account": "Cloud-Konto einrichten",
+        "remove_account": "Gespeichertes Cloud-Konto entfernen"
       }
     }
   }

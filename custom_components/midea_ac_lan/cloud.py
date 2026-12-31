@@ -1,7 +1,8 @@
 """Coordinators for optional Midea cloud sensors."""
 
+import asyncio
 import logging
-from collections.abc import Callable, Coroutine, Mapping
+from collections.abc import Awaitable, Callable, Coroutine, Mapping
 from dataclasses import fields
 from datetime import timedelta
 from pathlib import Path
@@ -30,7 +31,9 @@ from midealan.exceptions import CloudError, ElementMissing
 
 from .const import (
     ACCOUNT_STORE_FILE,
+    CLOUD_ACCOUNT_LOCK,
     CLOUD_CLIENTS,
+    CLOUD_CONSUMERS,
     CLOUD_CREDENTIALS,
     CONF_ACCOUNT,
     CONF_CLOUD_CONTROL,
@@ -54,6 +57,49 @@ FILTER_UPDATE_INTERVAL = timedelta(hours=1)
 CloudSendFactory = Callable[[bytes], Coroutine[Any, Any, bytes | None]]
 
 
+def account_lock(hass: HomeAssistant) -> asyncio.Lock:
+    """Get the lock shared by setup and account changes.
+
+    Returns
+    -------
+    The account lock for this Home Assistant instance.
+
+    """
+    data = hass.data.setdefault(DOMAIN, {})
+    if CLOUD_ACCOUNT_LOCK not in data:
+        data[CLOUD_ACCOUNT_LOCK] = asyncio.Lock()
+    return cast("asyncio.Lock", data[CLOUD_ACCOUNT_LOCK])
+
+
+async def finish_account_write[T](write: Awaitable[T]) -> T:
+    """Finish the account transaction, including any reload, before cancelling.
+
+    Executor writes cannot be stopped by cancelling their waiter. Defer even
+    repeated cancellations until the write completes, then propagate them.
+
+    Returns
+    -------
+    The result of the completed operation.
+
+    Raises
+    ------
+    asyncio.CancelledError
+        If the caller was cancelled during the write.
+
+    """
+    task = asyncio.ensure_future(write)
+    cancelled = False
+    while not task.done():
+        try:
+            await asyncio.shield(task)
+        except asyncio.CancelledError:
+            cancelled = True
+    result = task.result()
+    if cancelled:
+        raise asyncio.CancelledError
+    return result
+
+
 def account_store_path(hass: HomeAssistant) -> str:
     """Return the path of the shared cloud credential file.
 
@@ -65,13 +111,20 @@ def account_store_path(hass: HomeAssistant) -> str:
     return str(hass.config.path(STORAGE_PATH, ACCOUNT_STORE_FILE))
 
 
+def remove_account_credentials(hass: HomeAssistant) -> None:
+    """Replace credentials with a durable opt-out from legacy migration."""
+    path = Path(account_store_path(hass))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    save_json(str(path), {"removed": True}, private=True)
+
+
 def load_account_credentials(hass: HomeAssistant) -> dict[str, Any]:
     """Load the shared cloud credentials. Blocking; call in an executor.
 
     Returns
     -------
     A mapping with the ``account``/``password``/``server`` keys (values may be
-    None or missing), or an empty dict when the file is absent or malformed.
+    None or missing), a removal marker, or an empty dict for missing or bad files.
 
     """
     record_file = Path(account_store_path(hass))
@@ -89,6 +142,8 @@ def load_account_credentials(hass: HomeAssistant) -> dict[str, Any]:
         return {}
     if not isinstance(stored, Mapping):
         return {}
+    if stored.get("removed") is True:
+        return {"removed": True}
     return {
         CONF_ACCOUNT: stored.get(CONF_ACCOUNT),
         CONF_PASSWORD: stored.get(CONF_PASSWORD),
@@ -137,6 +192,8 @@ def lift_account_credentials(
 
     """
     stored = load_account_credentials(hass)
+    if stored.get("removed"):
+        return {}
     if stored.get(CONF_ACCOUNT) and stored.get(CONF_PASSWORD):
         return stored
     account = config_entry.options.get(CONF_ACCOUNT)
@@ -354,6 +411,13 @@ _REPORT_FACTORIES = {
 }
 
 
+def track_cloud_consumer(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Remember a captured sender or report client until its entry unloads."""
+    consumers = hass.data[DOMAIN].setdefault(CLOUD_CONSUMERS, set())
+    consumers.add(entry.entry_id)
+    entry.async_on_unload(lambda: consumers.discard(entry.entry_id))
+
+
 def create_cloud_report_coordinator(
     hass: HomeAssistant,
     config_entry: ConfigEntry,
@@ -382,7 +446,10 @@ def create_cloud_report_coordinator(
     if factory is None:
         msg = f"Unknown Midea cloud report: {report}"
         raise ValueError(msg)
-    return factory(hass, config_entry, device_id, device_name)
+    coordinator = factory(hass, config_entry, device_id, device_name)
+    if coordinator is not None:
+        track_cloud_consumer(hass, config_entry)
+    return coordinator
 
 
 class _CloudSender:
