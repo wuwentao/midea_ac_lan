@@ -4986,6 +4986,12 @@
       "anion": {
         "name": "Anió"
       },
+      "fresh_air_link": {
+        "name": "Vinculació de la ventilació"
+      },
+      "fresh_air_remove_odor": {
+        "name": "Esterilització de l’aire fresc"
+      },
       "purify": {
         "name": "Purificació"
       },

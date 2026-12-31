@@ -4986,6 +4986,12 @@
       "anion": {
         "name": "Anioni"
       },
+      "fresh_air_link": {
+        "name": "Control corelat al ventilației"
+      },
+      "fresh_air_remove_odor": {
+        "name": "Sterilizarea aerului proaspăt"
+      },
       "purify": {
         "name": "Purificare"
       },
