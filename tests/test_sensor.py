@@ -792,3 +792,37 @@ def test_target_humidity_native_value(
     assert entity.native_value is None
     values["target_humidity"] = None
     assert entity.native_value is None
+
+
+async def test_ac_setup_skips_unreported_telemetry_attributes(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Omit unsupported AC telemetry while retaining reported compressor power."""
+    telemetry_keys = (
+        ACAttributes.total_energy_consumption,
+        ACAttributes.current_energy_consumption,
+        ACAttributes.realtime_power,
+        ACAttributes.compressor_power,
+    )
+    install_config(
+        {
+            key: {**AC_ENTITIES[key], "default": True}
+            for key in telemetry_keys
+        },
+        device_type=0xAC,
+    )
+    device, _ = device_factory(
+        device_type=0xAC,
+        model="00000Q18",
+        subtype=8,
+        attributes={ACAttributes.compressor_power: 1233},
+    )
+    hass, entry, add_entities = setup_context(device)
+
+    await async_setup_entry(hass, entry, add_entities)
+
+    added = add_entities.call_args.args[0]
+    assert [entity._entity_key for entity in added] == [
+        ACAttributes.compressor_power,
+    ]
