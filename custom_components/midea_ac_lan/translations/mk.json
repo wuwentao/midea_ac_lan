@@ -7,15 +7,28 @@
       "device_exist": "Уредот е веќе конфигуриран",
       "config_incorrect": "Конфигурацијата е неточна",
       "connect_error": "Не може да се поврзе со уредот",
-      "invalid_token": "Token или Key е во неточен формат"
+      "invalid_token": "Token или Key е во неточен формат",
+      "cannot_connect": "Неуспешно поврзување со облакот."
     },
     "step": {
       "user": {
         "data": {
-          "way": "Додавање уреди"
+          "action": "Дејство"
         },
-        "description": "Изберете начин за додавање уред",
-        "title": "Додај нов уред"
+        "title": "Midea AC LAN"
+      },
+      "cloud_account": {
+        "data": {
+          "server": "Сервер",
+          "account": "Сметка",
+          "password": "Лозинка"
+        },
+        "description": "Сите уреди ја делат оваа сметка. Новите податоци се зачувуваат само по успешна најава.",
+        "title": "Постави сметка во облакот"
+      },
+      "remove_account": {
+        "description": "Да се отстранат податоците за најава од Home Assistant? Управувањето преку облакот и извештаите ќе запрат. Уредите и локалните клучеви ќе се задржат.",
+        "title": "Отстрани ја зачуваната сметка во облакот"
       },
       "login": {
         "data": {
@@ -59,6 +72,12 @@
         "description": "Конфигурација на уредот",
         "title": "Нов уред"
       }
+    },
+    "abort": {
+      "account_saved": "Сметката во облакот е проверена и зачувана.",
+      "account_removed": "Зачуваната сметка во облакот е отстранета.",
+      "account_storage_error": "Датотеката на сметката не може да се измени. Проверете ги дозволите.",
+      "account_reload_failed": "Сметката е изменета. Некои уреди не се вчитаа повторно. Повторно вчитајте ги записите во Home Assistant."
     }
   },
   "entity": {
@@ -1261,6 +1280,12 @@
       },
       "target_temperature": {
         "name": "Целна температура"
+      },
+      "main_light_brightness": {
+        "name": "Main Light Brightness"
+      },
+      "night_light_brightness": {
+        "name": "Night Light Brightness"
       }
     },
     "select": {
@@ -1379,6 +1404,15 @@
           "silent": "Ниска",
           "high": "Висока",
           "full": "Полно"
+        }
+      },
+      "auxiliary_fan_mode": {
+        "name": "Брзина на помошниот вентилатор",
+        "state": {
+          "low": "Ниска",
+          "medium": "Средна",
+          "high": "Висока",
+          "full": "Максимална"
         }
       },
       "fresh_air_mode": {
@@ -1682,7 +1716,31 @@
           "stain_wash": "Перење со дамки",
           "sport_clothes": "Спортска облека",
           "yoga": "Облека за јога",
-          "quick_drying_clothes": "Облека што брзо се суши"
+          "quick_drying_clothes": "Облека што брзо се суши",
+          "single_drying": "Само сушење",
+          "wash_drying_60": "Перење и сушење 60 мин",
+          "blue_oxygen": "Нега на боите со син кислород",
+          "whites": "Бели алишта",
+          "color_protect": "Заштита од обојување",
+          "water_outdoor": "Планинарска облека",
+          "air_down": "Освежување со воздух · Облека со пердуви",
+          "air_deodorize": "Освежување со воздух · Отстранување мириси",
+          "air_suit": "Освежување со воздух · Костум",
+          "air_wool_coat": "Освежување со воздух · Волнено палто",
+          "air_mink": "Освежување со воздух · Визон",
+          "air_towels": "Освежување со воздух · Крпи за бањање",
+          "air_chiffon": "Освежување со воздух · Шифон",
+          "air_fur": "Освежување со воздух · Крзно",
+          "air_bedding": "Освежување со воздух · Постелнина",
+          "air_silk_quilt": "Освежување со воздух · Свилен јорган",
+          "air_pajamas": "Освежување со воздух · Пижами",
+          "air_baby": "Освежување со воздух · Бебешка облека",
+          "air_jacket": "Освежување со воздух · Планинарска јакна",
+          "air_toys": "Освежување со воздух · Плишани играчки",
+          "air_cotton": "Освежување со воздух · Памук и лен",
+          "air_shirt": "Освежување со воздух · Кошула",
+          "air_silk": "Освежување со воздух · Свила",
+          "air_wool": "Освежување со воздух · Волнена ткаенина"
         }
       },
       "washer_temperature_control": {
@@ -1738,6 +1796,69 @@
           "l4": "L4"
         }
       },
+      "softener_control": {
+        "name": "Омекнувач",
+        "state": {
+          "smart": "Паметно",
+          "off": "Исклучено",
+          "l1": "L1",
+          "l2": "L2",
+          "l3": "L3",
+          "l4": "L4"
+        }
+      },
+      "drying_control": {
+        "name": "Сушење",
+        "state": {
+          "off": "Исклучено",
+          "auto_low": "Авто · Ниска",
+          "auto_high": "Авто · Висока",
+          "30": "30 мин",
+          "60": "60 мин",
+          "90": "90 мин",
+          "120": "120 мин",
+          "180": "180 мин"
+        }
+      },
+      "stain_control": {
+        "name": "Вид дамка",
+        "state": {
+          "off": "Исклучено",
+          "sauce": "Сос",
+          "makeup": "Шминка",
+          "fruit": "Овошје",
+          "milk": "Млеко",
+          "tea": "Чај",
+          "wine": "Вино",
+          "grass": "Трева",
+          "mud": "Кал",
+          "blood": "Крв",
+          "coffee": "Кафе",
+          "sweat": "Пот",
+          "oil": "Масло",
+          "ketchup": "Кечап",
+          "marker": "Акварелен фломастер",
+          "dragon_fruit": "Змејско овошје",
+          "bean_paste": "Паста од грав",
+          "pastel": "Маслен пастел",
+          "egg": "Јајце",
+          "curry": "Кари",
+          "strawberry": "Јагода",
+          "hot_pot": "Кинеско фонду",
+          "chili": "Чили сос",
+          "watermelon": "Сок од лубеница",
+          "carrot": "Пире од морков",
+          "iodine": "Јод",
+          "cola": "Кола",
+          "vinegar": "Оцет",
+          "milk_tea": "Чај со млеко",
+          "urine": "Урина",
+          "baby_food": "Бебешка храна"
+        }
+      },
+      "fresh_air_time": {
+        "name": "Нега без грижи (h)"
+      },
       "washer_wash_time_control": {
         "name": "Време на перење (мин)"
       },
@@ -1757,6 +1878,42 @@
         "state": {
           "hot_drink": "Жежок пијалак",
           "warm_drink": "Топол пијалак"
+        }
+      },
+      "top_compartment_program": {
+        "name": "Top Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "bottom_compartment_program": {
+        "name": "Bottom Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "top_compartment_power": {
+        "name": "Top Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
+        }
+      },
+      "bottom_compartment_power": {
+        "name": "Bottom Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
         }
       }
     },
@@ -4763,6 +4920,9 @@
       "anion": {
         "name": "Анјони"
       },
+      "purify": {
+        "name": "Прочистување"
+      },
       "humidify": {
         "name": "Навлажнување"
       },
@@ -4967,6 +5127,9 @@
       "ieco": {
         "name": "iECO"
       },
+      "cool_power_saving": {
+        "name": "Штедливо ладење"
+      },
       "sound": {
         "name": "Звук"
       },
@@ -5128,6 +5291,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "Најавата не успеа, сметката или лозинката беа погрешни",
+      "cannot_connect": "Неуспешно поврзување со облакот.",
+      "config_incorrect": "Конфигурацијата е неточна",
+      "account_storage_error": "Датотеката на сметката не може да се измени. Проверете ги дозволите."
+    },
     "step": {
       "init": {
         "data": {
@@ -5183,6 +5352,18 @@
           "name": "Тело на командата",
           "description": "Телото на командата (не вклучува MSmart заглавие на протоколот и контролна сума на крајот)"
         }
+      }
+    }
+  },
+  "selector": {
+    "action": {
+      "options": {
+        "discovery": "Автоматско откривање",
+        "manually": "Рачно поставување",
+        "list": "Прикажи ги уредите",
+        "cache": "Исчисти го само кешот за најава",
+        "cloud_account": "Постави сметка во облакот",
+        "remove_account": "Отстрани ја зачуваната сметка во облакот"
       }
     }
   }

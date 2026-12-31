@@ -7,15 +7,28 @@
       "device_exist": "Uređaj je već konfiguriran",
       "config_incorrect": "Konfiguracija je neispravna",
       "connect_error": "Nije moguće povezati se s uređajem",
-      "invalid_token": "Token ili Key u neispravnom formatu"
+      "invalid_token": "Token ili Key u neispravnom formatu",
+      "cannot_connect": "Povezivanje s oblakom nije uspjelo."
     },
     "step": {
       "user": {
         "data": {
-          "way": "Dodavanje uređaja"
+          "action": "Radnja"
         },
-        "description": "Odaberite način dodavanja uređaja",
-        "title": "Dodaj novi uređaj"
+        "title": "Midea AC LAN"
+      },
+      "cloud_account": {
+        "data": {
+          "server": "Poslužitelj",
+          "account": "Račun",
+          "password": "Lozinka"
+        },
+        "description": "Svi uređaji dijele ovaj račun. Novi podaci spremit će se tek nakon uspješne prijave.",
+        "title": "Postavi račun u oblaku"
+      },
+      "remove_account": {
+        "description": "Ukloniti podatke za prijavu iz Home Assistanta? Upravljanje putem oblaka i izvješća prestat će raditi. Uređaji i lokalni ključevi ostat će spremljeni.",
+        "title": "Ukloni spremljeni račun u oblaku"
       },
       "login": {
         "data": {
@@ -59,6 +72,12 @@
         "description": "Konfiguracija uređaja",
         "title": "Novi uređaj"
       }
+    },
+    "abort": {
+      "account_saved": "Račun u oblaku je provjeren i spremljen.",
+      "account_removed": "Spremljeni račun u oblaku je uklonjen.",
+      "account_storage_error": "Datoteka računa ne može se promijeniti. Provjerite dopuštenja.",
+      "account_reload_failed": "Račun je promijenjen. Neki uređaji nisu ponovno učitani. Ponovno učitajte njihove unose u Home Assistantu."
     }
   },
   "entity": {
@@ -1261,6 +1280,12 @@
       },
       "target_temperature": {
         "name": "Ciljna temperatura"
+      },
+      "main_light_brightness": {
+        "name": "Main Light Brightness"
+      },
+      "night_light_brightness": {
+        "name": "Night Light Brightness"
       }
     },
     "select": {
@@ -1379,6 +1404,15 @@
           "silent": "Niska",
           "high": "Visoka",
           "full": "Puno"
+        }
+      },
+      "auxiliary_fan_mode": {
+        "name": "Brzina pomoćnog ventilatora",
+        "state": {
+          "low": "Niska",
+          "medium": "Srednja",
+          "high": "Visoka",
+          "full": "Maksimalna"
         }
       },
       "fresh_air_mode": {
@@ -1682,7 +1716,31 @@
           "stain_wash": "Pranje mrlja",
           "sport_clothes": "Sportska odjeća",
           "yoga": "Odjeća za jogu",
-          "quick_drying_clothes": "Brzosušeća odjeća"
+          "quick_drying_clothes": "Brzosušeća odjeća",
+          "single_drying": "Samo sušenje",
+          "wash_drying_60": "Pranje i sušenje 60 min",
+          "blue_oxygen": "Njega boja plavim kisikom",
+          "whites": "Bijelo rublje",
+          "color_protect": "Zaštita od prijenosa boje",
+          "water_outdoor": "Odjeća za boravak na otvorenom",
+          "air_down": "Osvježavanje zrakom · Perje",
+          "air_deodorize": "Osvježavanje zrakom · Uklanjanje mirisa",
+          "air_suit": "Osvježavanje zrakom · Odijelo",
+          "air_wool_coat": "Osvježavanje zrakom · Vuneni kaput",
+          "air_mink": "Osvježavanje zrakom · Nerc",
+          "air_towels": "Osvježavanje zrakom · Ručnici za kupanje",
+          "air_chiffon": "Osvježavanje zrakom · Šifon",
+          "air_fur": "Osvježavanje zrakom · Krzno",
+          "air_bedding": "Osvježavanje zrakom · Posteljina",
+          "air_silk_quilt": "Osvježavanje zrakom · Svileni poplun",
+          "air_pajamas": "Osvježavanje zrakom · Pidžame",
+          "air_baby": "Osvježavanje zrakom · Odjeća za bebe",
+          "air_jacket": "Osvježavanje zrakom · Planinarska jakna",
+          "air_toys": "Osvježavanje zrakom · Plišane igračke",
+          "air_cotton": "Osvježavanje zrakom · Pamuk i lan",
+          "air_shirt": "Osvježavanje zrakom · Košulja",
+          "air_silk": "Osvježavanje zrakom · Svila",
+          "air_wool": "Osvježavanje zrakom · Vunena tkanina"
         }
       },
       "washer_temperature_control": {
@@ -1738,6 +1796,69 @@
           "l4": "L4"
         }
       },
+      "softener_control": {
+        "name": "Omekšivač",
+        "state": {
+          "smart": "Pametno",
+          "off": "Isključeno",
+          "l1": "L1",
+          "l2": "L2",
+          "l3": "L3",
+          "l4": "L4"
+        }
+      },
+      "drying_control": {
+        "name": "Sušenje",
+        "state": {
+          "off": "Isključeno",
+          "auto_low": "Auto · Niska",
+          "auto_high": "Auto · Visoka",
+          "30": "30 min",
+          "60": "60 min",
+          "90": "90 min",
+          "120": "120 min",
+          "180": "180 min"
+        }
+      },
+      "stain_control": {
+        "name": "Vrsta mrlje",
+        "state": {
+          "off": "Isključeno",
+          "sauce": "Umak",
+          "makeup": "Šminka",
+          "fruit": "Voće",
+          "milk": "Mlijeko",
+          "tea": "Čaj",
+          "wine": "Vino",
+          "grass": "Trava",
+          "mud": "Blato",
+          "blood": "Krv",
+          "coffee": "Kava",
+          "sweat": "Znoj",
+          "oil": "Ulje",
+          "ketchup": "Kečap",
+          "marker": "Akvarelni flomaster",
+          "dragon_fruit": "Pitaja",
+          "bean_paste": "Pasta od graha",
+          "pastel": "Uljna pastela",
+          "egg": "Jaje",
+          "curry": "Curry",
+          "strawberry": "Jagoda",
+          "hot_pot": "Kineski fondue",
+          "chili": "Umak od čilija",
+          "watermelon": "Sok od lubenice",
+          "carrot": "Kaša od mrkve",
+          "iodine": "Jod",
+          "cola": "Cola",
+          "vinegar": "Ocat",
+          "milk_tea": "Čaj s mlijekom",
+          "urine": "Mokraća",
+          "baby_food": "Hrana za bebe"
+        }
+      },
+      "fresh_air_time": {
+        "name": "Njega bez zaboravljanja (h)"
+      },
       "washer_wash_time_control": {
         "name": "Vrijeme pranja (min)"
       },
@@ -1757,6 +1878,42 @@
         "state": {
           "hot_drink": "Vrući napitak",
           "warm_drink": "Topli napitak"
+        }
+      },
+      "top_compartment_program": {
+        "name": "Top Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "bottom_compartment_program": {
+        "name": "Bottom Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "top_compartment_power": {
+        "name": "Top Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
+        }
+      },
+      "bottom_compartment_power": {
+        "name": "Bottom Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
         }
       }
     },
@@ -4763,6 +4920,9 @@
       "anion": {
         "name": "Anion"
       },
+      "purify": {
+        "name": "Pročišćavanje"
+      },
       "humidify": {
         "name": "Ovlaživanje"
       },
@@ -4967,6 +5127,9 @@
       "ieco": {
         "name": "iECO"
       },
+      "cool_power_saving": {
+        "name": "Štedljivo hlađenje"
+      },
       "sound": {
         "name": "Zvuk"
       },
@@ -5128,6 +5291,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "Prijava nije uspjela, račun ili lozinka su pogrešni",
+      "cannot_connect": "Povezivanje s oblakom nije uspjelo.",
+      "config_incorrect": "Konfiguracija je neispravna",
+      "account_storage_error": "Datoteka računa ne može se promijeniti. Provjerite dopuštenja."
+    },
     "step": {
       "init": {
         "data": {
@@ -5183,6 +5352,18 @@
           "name": "Tijelo naredbe",
           "description": "Tijelo naredbe (ne uključuje MSmart zaglavlje protokola i kontrolni zbroj na kraju)"
         }
+      }
+    }
+  },
+  "selector": {
+    "action": {
+      "options": {
+        "discovery": "Automatski otkrij",
+        "manually": "Ručno postavi",
+        "list": "Prikaži uređaje",
+        "cache": "Izbriši samo predmemoriju prijave",
+        "cloud_account": "Postavi račun u oblaku",
+        "remove_account": "Ukloni spremljeni račun u oblaku"
       }
     }
   }

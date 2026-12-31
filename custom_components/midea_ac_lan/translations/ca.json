@@ -7,15 +7,28 @@
       "device_exist": "L'electrodomèstic ja està configurat",
       "config_incorrect": "La configuració és incorrecta",
       "connect_error": "No es pot connectar a l'electrodomèstic",
-      "invalid_token": "El Token o la Key tenen un format incorrecte"
+      "invalid_token": "El Token o la Key tenen un format incorrecte",
+      "cannot_connect": "No s’ha pogut connectar al núvol."
     },
     "step": {
       "user": {
         "data": {
-          "way": "S'estan afegint electrodomèstics"
+          "action": "Acció"
         },
-        "description": "Trieu la manera d'afegir un electrodomèstic",
-        "title": "Afegeix un electrodomèstic nou"
+        "title": "Midea AC LAN"
+      },
+      "cloud_account": {
+        "data": {
+          "server": "Servidor",
+          "account": "Compte",
+          "password": "Contrasenya"
+        },
+        "description": "Tots els dispositius comparteixen aquest compte. Les dades es desaran després d’iniciar la sessió correctament.",
+        "title": "Configura el compte del núvol"
+      },
+      "remove_account": {
+        "description": "Vols treure les credencials de Home Assistant? Es desactivaran el control al núvol i els informes. Es conservaran els dispositius i les claus locals.",
+        "title": "Elimina el compte del núvol desat"
       },
       "login": {
         "data": {
@@ -59,6 +72,12 @@
         "description": "Configuració de l'electrodomèstic",
         "title": "Electrodomèstic nou"
       }
+    },
+    "abort": {
+      "account_saved": "Compte del núvol verificat i desat.",
+      "account_removed": "S’ha tret el compte desat.",
+      "account_storage_error": "No s’ha pogut modificar el fitxer del compte. Comprova els permisos.",
+      "account_reload_failed": "Compte modificat. No s’han pogut tornar a carregar alguns dispositius. Torna a carregar les entrades corresponents a Home Assistant."
     }
   },
   "entity": {
@@ -1261,6 +1280,12 @@
       },
       "target_temperature": {
         "name": "Temperatura objectiu"
+      },
+      "main_light_brightness": {
+        "name": "Main Light Brightness"
+      },
+      "night_light_brightness": {
+        "name": "Night Light Brightness"
       }
     },
     "select": {
@@ -1379,6 +1404,15 @@
           "silent": "Baixa",
           "high": "Alta",
           "full": "Màxim"
+        }
+      },
+      "auxiliary_fan_mode": {
+        "name": "Velocitat del ventilador auxiliar",
+        "state": {
+          "low": "Baixa",
+          "medium": "Mitjana",
+          "high": "Alta",
+          "full": "Màxima"
         }
       },
       "fresh_air_mode": {
@@ -1682,7 +1716,31 @@
           "stain_wash": "Rentat de taques",
           "sport_clothes": "Roba esportiva",
           "yoga": "Roba de ioga",
-          "quick_drying_clothes": "Roba d'assecat ràpid"
+          "quick_drying_clothes": "Roba d'assecat ràpid",
+          "single_drying": "Només assecat",
+          "wash_drying_60": "Rentat i assecat 60 min",
+          "blue_oxygen": "Cura del color amb oxigen blau",
+          "whites": "Roba blanca",
+          "color_protect": "Protecció del color",
+          "water_outdoor": "Roba d’exterior",
+          "air_down": "Rentat amb aire · Plomes",
+          "air_deodorize": "Rentat amb aire · Eliminar olors",
+          "air_suit": "Rentat amb aire · Vestit",
+          "air_wool_coat": "Rentat amb aire · Abric de llana",
+          "air_mink": "Rentat amb aire · Visó",
+          "air_towels": "Rentat amb aire · Tovalloles de bany",
+          "air_chiffon": "Rentat amb aire · Gasa",
+          "air_fur": "Rentat amb aire · Pell",
+          "air_bedding": "Rentat amb aire · Roba de llit",
+          "air_silk_quilt": "Rentat amb aire · Edredó de seda",
+          "air_pajamas": "Rentat amb aire · Pijames",
+          "air_baby": "Rentat amb aire · Roba de nadó",
+          "air_jacket": "Rentat amb aire · Jaqueta de muntanya",
+          "air_toys": "Rentat amb aire · Peluixos",
+          "air_cotton": "Rentat amb aire · Cotó i lli",
+          "air_shirt": "Rentat amb aire · Camisa",
+          "air_silk": "Rentat amb aire · Seda",
+          "air_wool": "Rentat amb aire · Teixit de llana"
         }
       },
       "washer_temperature_control": {
@@ -1738,6 +1796,69 @@
           "l4": "L4"
         }
       },
+      "softener_control": {
+        "name": "Suavitzant",
+        "state": {
+          "smart": "Intel·ligent",
+          "off": "Apagat",
+          "l1": "L1",
+          "l2": "L2",
+          "l3": "L3",
+          "l4": "L4"
+        }
+      },
+      "drying_control": {
+        "name": "Assecat",
+        "state": {
+          "off": "Apagat",
+          "auto_low": "Auto · Baixa",
+          "auto_high": "Auto · Alta",
+          "30": "30 min",
+          "60": "60 min",
+          "90": "90 min",
+          "120": "120 min",
+          "180": "180 min"
+        }
+      },
+      "stain_control": {
+        "name": "Tipus de taca",
+        "state": {
+          "off": "Apagat",
+          "sauce": "Salsa",
+          "makeup": "Maquillatge",
+          "fruit": "Fruita",
+          "milk": "Llet",
+          "tea": "Te",
+          "wine": "Vi",
+          "grass": "Herba",
+          "mud": "Fang",
+          "blood": "Sang",
+          "coffee": "Cafè",
+          "sweat": "Suor",
+          "oil": "Oli",
+          "ketchup": "Quètxup",
+          "marker": "Retolador d’aquarel·la",
+          "dragon_fruit": "Pitaia",
+          "bean_paste": "Pasta de mongetes",
+          "pastel": "Pastel a l’oli",
+          "egg": "Ou",
+          "curry": "Curri",
+          "strawberry": "Maduixa",
+          "hot_pot": "Olla xinesa",
+          "chili": "Salsa picant",
+          "watermelon": "Suc de síndria",
+          "carrot": "Puré de pastanaga",
+          "iodine": "Iode",
+          "cola": "Refresc de cola",
+          "vinegar": "Vinagre",
+          "milk_tea": "Te amb llet",
+          "urine": "Orina",
+          "baby_food": "Menjar per a nadons"
+        }
+      },
+      "fresh_air_time": {
+        "name": "Cura sense oblits (h)"
+      },
       "washer_wash_time_control": {
         "name": "Temps de rentat (min)"
       },
@@ -1757,6 +1878,42 @@
         "state": {
           "hot_drink": "Beguda calenta",
           "warm_drink": "Beguda tèbia"
+        }
+      },
+      "top_compartment_program": {
+        "name": "Top Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "bottom_compartment_program": {
+        "name": "Bottom Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "top_compartment_power": {
+        "name": "Top Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
+        }
+      },
+      "bottom_compartment_power": {
+        "name": "Bottom Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
         }
       }
     },
@@ -4763,6 +4920,9 @@
       "anion": {
         "name": "Anió"
       },
+      "purify": {
+        "name": "Purificació"
+      },
       "humidify": {
         "name": "Humidificació"
       },
@@ -4967,6 +5127,9 @@
       "ieco": {
         "name": "iECO"
       },
+      "cool_power_saving": {
+        "name": "Refrigeració de baix consum"
+      },
       "sound": {
         "name": "So"
       },
@@ -5128,6 +5291,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "No s'ha pogut iniciar la sessió; el compte o la contrasenya són incorrectes",
+      "cannot_connect": "No s’ha pogut connectar al núvol.",
+      "config_incorrect": "La configuració és incorrecta",
+      "account_storage_error": "No s’ha pogut modificar el fitxer del compte. Comprova els permisos."
+    },
     "step": {
       "init": {
         "data": {
@@ -5183,6 +5352,18 @@
           "name": "Cos de l'ordre",
           "description": "El cos de l'ordre (sense incloure la capçalera del protocol MSmart ni la suma de verificació al final)"
         }
+      }
+    }
+  },
+  "selector": {
+    "action": {
+      "options": {
+        "discovery": "Detecta automàticament",
+        "manually": "Configura manualment",
+        "list": "Mostra els dispositius",
+        "cache": "Esborra només la memòria cau d’inici de sessió",
+        "cloud_account": "Configura el compte del núvol",
+        "remove_account": "Elimina el compte del núvol desat"
       }
     }
   }

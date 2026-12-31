@@ -7,15 +7,28 @@
       "device_exist": "Gailua jada konfiguratuta dago",
       "config_incorrect": "Konfigurazioa okerra da",
       "connect_error": "Ezin da gailura konektatu",
-      "invalid_token": "Token edo Key formatu okerrean"
+      "invalid_token": "Token edo Key formatu okerrean",
+      "cannot_connect": "Ezin izan da hodeira konektatu."
     },
     "step": {
       "user": {
         "data": {
-          "way": "Gailuak gehitzen"
+          "action": "Ekintza"
         },
-        "description": "Aukeratu gailua gehitzeko modua",
-        "title": "Gehitu gailu berria"
+        "title": "Midea AC LAN"
+      },
+      "cloud_account": {
+        "data": {
+          "server": "Zerbitzaria",
+          "account": "Kontua",
+          "password": "Pasahitza"
+        },
+        "description": "Gailu guztiek kontu hau partekatzen dute. Saioa ondo hasi ondoren bakarrik gordeko dira datu berriak.",
+        "title": "Konfiguratu hodeiko kontua"
+      },
+      "remove_account": {
+        "description": "Kendu saioa hasteko datuak Home Assistant-etik? Hodeiko kontrola eta txostenak desaktibatuko dira. Gailuak eta tokiko gakoak mantenduko dira.",
+        "title": "Kendu gordetako hodeiko kontua"
       },
       "login": {
         "data": {
@@ -59,6 +72,12 @@
         "description": "Gailuaren konfigurazioa",
         "title": "Gailu berria"
       }
+    },
+    "abort": {
+      "account_saved": "Hodeiko kontua egiaztatu eta gorde da.",
+      "account_removed": "Gordetako hodeiko kontua kendu da.",
+      "account_storage_error": "Ezin izan da kontuaren fitxategia aldatu. Egiaztatu baimenak.",
+      "account_reload_failed": "Kontua aldatu da. Ezin izan dira gailu batzuk berriro kargatu. Kargatu berriro sarrerak Home Assistant-en."
     }
   },
   "entity": {
@@ -1261,6 +1280,12 @@
       },
       "target_temperature": {
         "name": "Helburu tenperatura"
+      },
+      "main_light_brightness": {
+        "name": "Main Light Brightness"
+      },
+      "night_light_brightness": {
+        "name": "Night Light Brightness"
       }
     },
     "select": {
@@ -1379,6 +1404,15 @@
           "silent": "Baxua",
           "high": "Altua",
           "full": "Osoa"
+        }
+      },
+      "auxiliary_fan_mode": {
+        "name": "Haizagailu osagarriaren abiadura",
+        "state": {
+          "low": "Baxua",
+          "medium": "Ertaina",
+          "high": "Altua",
+          "full": "Gehienekoa"
         }
       },
       "fresh_air_mode": {
@@ -1682,7 +1716,31 @@
           "stain_wash": "Orban-garbiketa",
           "sport_clothes": "Kirol-arropa",
           "yoga": "Yoga-arropa",
-          "quick_drying_clothes": "Berehala lehortzen den arropa"
+          "quick_drying_clothes": "Berehala lehortzen den arropa",
+          "single_drying": "Lehortu soilik",
+          "wash_drying_60": "Garbitu eta lehortu 60 min",
+          "blue_oxygen": "Koloreak oxigeno urdinarekin zaindu",
+          "whites": "Arropa zuria",
+          "color_protect": "Koloreak babestu",
+          "water_outdoor": "Kanpoko arropa",
+          "air_down": "Aire bidezko garbiketa · Lumazko arropa",
+          "air_deodorize": "Aire bidezko garbiketa · Usainak kendu",
+          "air_suit": "Aire bidezko garbiketa · Trajea",
+          "air_wool_coat": "Aire bidezko garbiketa · Artilezko berokia",
+          "air_mink": "Aire bidezko garbiketa · Bisoia",
+          "air_towels": "Aire bidezko garbiketa · Bainu-eskuoihalak",
+          "air_chiffon": "Aire bidezko garbiketa · Gasa",
+          "air_fur": "Aire bidezko garbiketa · Larrua",
+          "air_bedding": "Aire bidezko garbiketa · Oheko arropa",
+          "air_silk_quilt": "Aire bidezko garbiketa · Zetazko edredoia",
+          "air_pajamas": "Aire bidezko garbiketa · Pijamak",
+          "air_baby": "Aire bidezko garbiketa · Haurtxoen arropa",
+          "air_jacket": "Aire bidezko garbiketa · Mendiko jaka",
+          "air_toys": "Aire bidezko garbiketa · Peluxeak",
+          "air_cotton": "Aire bidezko garbiketa · Kotoia eta lihoa",
+          "air_shirt": "Aire bidezko garbiketa · Alkandora",
+          "air_silk": "Aire bidezko garbiketa · Zeta",
+          "air_wool": "Aire bidezko garbiketa · Artilezko ehuna"
         }
       },
       "washer_temperature_control": {
@@ -1738,6 +1796,69 @@
           "l4": "L4"
         }
       },
+      "softener_control": {
+        "name": "Bigungarria",
+        "state": {
+          "smart": "Adimenduna",
+          "off": "Itzalita",
+          "l1": "L1",
+          "l2": "L2",
+          "l3": "L3",
+          "l4": "L4"
+        }
+      },
+      "drying_control": {
+        "name": "Lehortzea",
+        "state": {
+          "off": "Itzalita",
+          "auto_low": "Automatikoa · Baxua",
+          "auto_high": "Automatikoa · Altua",
+          "30": "30 min",
+          "60": "60 min",
+          "90": "90 min",
+          "120": "120 min",
+          "180": "180 min"
+        }
+      },
+      "stain_control": {
+        "name": "Orban mota",
+        "state": {
+          "off": "Itzalita",
+          "sauce": "Saltsa",
+          "makeup": "Makillajea",
+          "fruit": "Fruta",
+          "milk": "Esnea",
+          "tea": "Tea",
+          "wine": "Ardoa",
+          "grass": "Belarra",
+          "mud": "Lokatza",
+          "blood": "Odola",
+          "coffee": "Kafea",
+          "sweat": "Izerdia",
+          "oil": "Olioa",
+          "ketchup": "Ketchupa",
+          "marker": "Akuarela-errotuladorea",
+          "dragon_fruit": "Pitaia",
+          "bean_paste": "Babarrun-pasta",
+          "pastel": "Olio-pastela",
+          "egg": "Arrautza",
+          "curry": "Currya",
+          "strawberry": "Marrubia",
+          "hot_pot": "Txinako eltzekaria",
+          "chili": "Saltsa mina",
+          "watermelon": "Sandia-zukua",
+          "carrot": "Azenario-purea",
+          "iodine": "Iodoa",
+          "cola": "Kola-edaria",
+          "vinegar": "Ozpina",
+          "milk_tea": "Tea esnearekin",
+          "urine": "Gernua",
+          "baby_food": "Haurrentzako janaria"
+        }
+      },
+      "fresh_air_time": {
+        "name": "Ahanzturarik gabeko zainketa (h)"
+      },
       "washer_wash_time_control": {
         "name": "Garbiketa-denbora (min)"
       },
@@ -1757,6 +1878,42 @@
         "state": {
           "hot_drink": "Edari beroa",
           "warm_drink": "Edari epela"
+        }
+      },
+      "top_compartment_program": {
+        "name": "Top Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "bottom_compartment_program": {
+        "name": "Bottom Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "top_compartment_power": {
+        "name": "Top Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
+        }
+      },
+      "bottom_compartment_power": {
+        "name": "Bottom Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
         }
       }
     },
@@ -4763,6 +4920,9 @@
       "anion": {
         "name": "Anioia"
       },
+      "purify": {
+        "name": "Airea araztu"
+      },
       "humidify": {
         "name": "Hezetu"
       },
@@ -4967,6 +5127,9 @@
       "ieco": {
         "name": "iECO"
       },
+      "cool_power_saving": {
+        "name": "Energia aurrezteko hoztea"
+      },
       "sound": {
         "name": "Soinua"
       },
@@ -5128,6 +5291,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "Ezin izan da saioa hasi, kontua edo pasahitza okerra zen",
+      "cannot_connect": "Ezin izan da hodeira konektatu.",
+      "config_incorrect": "Konfigurazioa okerra da",
+      "account_storage_error": "Ezin izan da kontuaren fitxategia aldatu. Egiaztatu baimenak."
+    },
     "step": {
       "init": {
         "data": {
@@ -5183,6 +5352,18 @@
           "name": "Komandoaren gorputza",
           "description": "Komandoaren gorputza (ez du MSmart protokoloaren burua eta amaierako egiaztapen-batura barne hartzen)"
         }
+      }
+    }
+  },
+  "selector": {
+    "action": {
+      "options": {
+        "discovery": "Bilatu automatikoki",
+        "manually": "Konfiguratu eskuz",
+        "list": "Erakutsi gailuen zerrenda",
+        "cache": "Garbitu saioa hasteko cachea soilik",
+        "cloud_account": "Konfiguratu hodeiko kontua",
+        "remove_account": "Kendu gordetako hodeiko kontua"
       }
     }
   }

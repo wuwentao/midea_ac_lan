@@ -7,15 +7,28 @@
       "device_exist": "Urządzenie jest już skonfigurowane",
       "config_incorrect": "Konfiguracja jest nieprawidłowa",
       "connect_error": "Nie można połączyć się z urządzeniem",
-      "invalid_token": "Token lub Key w nieprawidłowym formacie"
+      "invalid_token": "Token lub Key w nieprawidłowym formacie",
+      "cannot_connect": "Nie udało się połączyć z chmurą."
     },
     "step": {
       "user": {
         "data": {
-          "way": "Dodawanie urządzeń"
+          "action": "Działanie"
         },
-        "description": "Wybierz sposób dodania urządzenia",
-        "title": "Dodaj nowe urządzenie"
+        "title": "Midea AC LAN"
+      },
+      "cloud_account": {
+        "data": {
+          "server": "Serwer",
+          "account": "Konto",
+          "password": "Hasło"
+        },
+        "description": "Wszystkie urządzenia korzystają z tego konta. Nowe dane zostaną zapisane dopiero po pomyślnym zalogowaniu.",
+        "title": "Skonfiguruj konto w chmurze"
+      },
+      "remove_account": {
+        "description": "Usunąć dane logowania z Home Assistant? Sterowanie w chmurze i raporty przestaną działać. Urządzenia i klucze lokalne zostaną zachowane.",
+        "title": "Usuń zapisane konto w chmurze"
       },
       "login": {
         "data": {
@@ -59,6 +72,12 @@
         "description": "Konfiguracja urządzenia",
         "title": "Nowe urządzenie"
       }
+    },
+    "abort": {
+      "account_saved": "Konto w chmurze zostało zweryfikowane i zapisane.",
+      "account_removed": "Usunięto zapisane konto w chmurze.",
+      "account_storage_error": "Nie można zmienić pliku konta. Sprawdź uprawnienia.",
+      "account_reload_failed": "Konto zmieniono. Nie udało się ponownie wczytać niektórych urządzeń. Wczytaj ich wpisy ponownie w Home Assistant."
     }
   },
   "entity": {
@@ -1261,6 +1280,12 @@
       },
       "target_temperature": {
         "name": "Temperatura docelowa"
+      },
+      "main_light_brightness": {
+        "name": "Main Light Brightness"
+      },
+      "night_light_brightness": {
+        "name": "Night Light Brightness"
       }
     },
     "select": {
@@ -1379,6 +1404,15 @@
           "silent": "Niska",
           "high": "Wysoka",
           "full": "Pełny"
+        }
+      },
+      "auxiliary_fan_mode": {
+        "name": "Prędkość wentylatora pomocniczego",
+        "state": {
+          "low": "Niska",
+          "medium": "Średnia",
+          "high": "Wysoka",
+          "full": "Maksymalna"
         }
       },
       "fresh_air_mode": {
@@ -1682,7 +1716,31 @@
           "stain_wash": "Pranie z usuwaniem plam",
           "sport_clothes": "Odzież sportowa",
           "yoga": "Odzież do jogi",
-          "quick_drying_clothes": "Odzież szybkoschnąca"
+          "quick_drying_clothes": "Odzież szybkoschnąca",
+          "single_drying": "Tylko suszenie",
+          "wash_drying_60": "Pranie i suszenie 60 min",
+          "blue_oxygen": "Ochrona kolorów niebieskim tlenem",
+          "whites": "Białe pranie",
+          "color_protect": "Ochrona przed farbowaniem",
+          "water_outdoor": "Odzież turystyczna",
+          "air_down": "Odświeżanie powietrzem · Puch",
+          "air_deodorize": "Odświeżanie powietrzem · Usuwanie zapachów",
+          "air_suit": "Odświeżanie powietrzem · Garnitur",
+          "air_wool_coat": "Odświeżanie powietrzem · Wełniany płaszcz",
+          "air_mink": "Odświeżanie powietrzem · Norka",
+          "air_towels": "Odświeżanie powietrzem · Ręczniki kąpielowe",
+          "air_chiffon": "Odświeżanie powietrzem · Szyfon",
+          "air_fur": "Odświeżanie powietrzem · Futro",
+          "air_bedding": "Odświeżanie powietrzem · Pościel",
+          "air_silk_quilt": "Odświeżanie powietrzem · Jedwabna kołdra",
+          "air_pajamas": "Odświeżanie powietrzem · Piżamy",
+          "air_baby": "Odświeżanie powietrzem · Ubranka niemowlęce",
+          "air_jacket": "Odświeżanie powietrzem · Kurtka turystyczna",
+          "air_toys": "Odświeżanie powietrzem · Pluszaki",
+          "air_cotton": "Odświeżanie powietrzem · Bawełna i len",
+          "air_shirt": "Odświeżanie powietrzem · Koszula",
+          "air_silk": "Odświeżanie powietrzem · Jedwab",
+          "air_wool": "Odświeżanie powietrzem · Tkanina wełniana"
         }
       },
       "washer_temperature_control": {
@@ -1738,6 +1796,69 @@
           "l4": "L4"
         }
       },
+      "softener_control": {
+        "name": "Płyn zmiękczający",
+        "state": {
+          "smart": "Inteligentne",
+          "off": "Wył.",
+          "l1": "L1",
+          "l2": "L2",
+          "l3": "L3",
+          "l4": "L4"
+        }
+      },
+      "drying_control": {
+        "name": "Suszenie",
+        "state": {
+          "off": "Wył.",
+          "auto_low": "Auto · Niska",
+          "auto_high": "Auto · Wysoka",
+          "30": "30 min",
+          "60": "60 min",
+          "90": "90 min",
+          "120": "120 min",
+          "180": "180 min"
+        }
+      },
+      "stain_control": {
+        "name": "Rodzaj plamy",
+        "state": {
+          "off": "Wył.",
+          "sauce": "Sos",
+          "makeup": "Makijaż",
+          "fruit": "Owoce",
+          "milk": "Mleko",
+          "tea": "Herbata",
+          "wine": "Wino",
+          "grass": "Trawa",
+          "mud": "Błoto",
+          "blood": "Krew",
+          "coffee": "Kawa",
+          "sweat": "Pot",
+          "oil": "Olej",
+          "ketchup": "Keczup",
+          "marker": "Pisak akwarelowy",
+          "dragon_fruit": "Pitaja",
+          "bean_paste": "Pasta z fasoli",
+          "pastel": "Pastel olejna",
+          "egg": "Jajko",
+          "curry": "Curry",
+          "strawberry": "Truskawka",
+          "hot_pot": "Chińskie fondue",
+          "chili": "Sos chili",
+          "watermelon": "Sok z arbuza",
+          "carrot": "Przecier z marchwi",
+          "iodine": "Jod",
+          "cola": "Cola",
+          "vinegar": "Ocet",
+          "milk_tea": "Herbata z mlekiem",
+          "urine": "Mocz",
+          "baby_food": "Jedzenie dla niemowląt"
+        }
+      },
+      "fresh_air_time": {
+        "name": "Pielęgnacja bez zapominania (h)"
+      },
       "washer_wash_time_control": {
         "name": "Czas prania (min)"
       },
@@ -1757,6 +1878,42 @@
         "state": {
           "hot_drink": "Gorący napój",
           "warm_drink": "Ciepły napój"
+        }
+      },
+      "top_compartment_program": {
+        "name": "Top Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "bottom_compartment_program": {
+        "name": "Bottom Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "top_compartment_power": {
+        "name": "Top Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
+        }
+      },
+      "bottom_compartment_power": {
+        "name": "Bottom Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
         }
       }
     },
@@ -4763,6 +4920,9 @@
       "anion": {
         "name": "Anion"
       },
+      "purify": {
+        "name": "Oczyszczanie"
+      },
       "humidify": {
         "name": "Nawilżanie"
       },
@@ -4967,6 +5127,9 @@
       "ieco": {
         "name": "iECO"
       },
+      "cool_power_saving": {
+        "name": "Chłodzenie energooszczędne"
+      },
       "sound": {
         "name": "Dźwięk"
       },
@@ -5128,6 +5291,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "Logowanie nie powiodło się, nieprawidłowe konto lub hasło",
+      "cannot_connect": "Nie udało się połączyć z chmurą.",
+      "config_incorrect": "Konfiguracja jest nieprawidłowa",
+      "account_storage_error": "Nie można zmienić pliku konta. Sprawdź uprawnienia."
+    },
     "step": {
       "init": {
         "data": {
@@ -5183,6 +5352,18 @@
           "name": "Treść polecenia",
           "description": "Treść polecenia (bez nagłówka protokołu MSmart i sumy kontrolnej na końcu)"
         }
+      }
+    }
+  },
+  "selector": {
+    "action": {
+      "options": {
+        "discovery": "Wykryj automatycznie",
+        "manually": "Skonfiguruj ręcznie",
+        "list": "Wyświetl urządzenia",
+        "cache": "Wyczyść tylko pamięć podręczną logowania",
+        "cloud_account": "Skonfiguruj konto w chmurze",
+        "remove_account": "Usuń zapisane konto w chmurze"
       }
     }
   }

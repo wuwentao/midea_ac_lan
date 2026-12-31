@@ -7,15 +7,28 @@
       "device_exist": "Cihaz zaten yapılandırılmış",
       "config_incorrect": "Yapılandırma hatalı",
       "connect_error": "Cihaza bağlanılamıyor",
-      "invalid_token": "Token veya Key hatalı biçimde"
+      "invalid_token": "Token veya Key hatalı biçimde",
+      "cannot_connect": "Buluta bağlanılamadı."
     },
     "step": {
       "user": {
         "data": {
-          "way": "Cihaz ekleniyor"
+          "action": "İşlem"
         },
-        "description": "Cihaz ekleme yöntemini seçin",
-        "title": "Yeni cihaz ekle"
+        "title": "Midea AC LAN"
+      },
+      "cloud_account": {
+        "data": {
+          "server": "Sunucu",
+          "account": "Hesap",
+          "password": "Parola"
+        },
+        "description": "Tüm cihazlar bu hesabı paylaşır. Yeni bilgiler yalnızca başarıyla oturum açıldıktan sonra kaydedilir.",
+        "title": "Bulut hesabını ayarla"
+      },
+      "remove_account": {
+        "description": "Giriş bilgileri Home Assistant’tan kaldırılsın mı? Bulut kontrolü ve raporlar durur. Cihazlar ve yerel anahtarlar korunur.",
+        "title": "Kayıtlı bulut hesabını kaldır"
       },
       "login": {
         "data": {
@@ -59,6 +72,12 @@
         "description": "Cihaz yapılandırması",
         "title": "Yeni cihaz"
       }
+    },
+    "abort": {
+      "account_saved": "Bulut hesabı doğrulandı ve kaydedildi.",
+      "account_removed": "Kayıtlı bulut hesabı kaldırıldı.",
+      "account_storage_error": "Hesap dosyası değiştirilemedi. İzinleri kontrol edin.",
+      "account_reload_failed": "Hesap değişti. Bazı cihazlar yeniden yüklenemedi. Home Assistant’ta ilgili kayıtları yeniden yükleyin."
     }
   },
   "entity": {
@@ -1261,6 +1280,12 @@
       },
       "target_temperature": {
         "name": "Hedef Sıcaklık"
+      },
+      "main_light_brightness": {
+        "name": "Main Light Brightness"
+      },
+      "night_light_brightness": {
+        "name": "Night Light Brightness"
       }
     },
     "select": {
@@ -1379,6 +1404,15 @@
           "silent": "Düşük",
           "high": "Yüksek",
           "full": "Tam"
+        }
+      },
+      "auxiliary_fan_mode": {
+        "name": "Yardımcı fan hızı",
+        "state": {
+          "low": "Düşük",
+          "medium": "Orta",
+          "high": "Yüksek",
+          "full": "Maksimum"
         }
       },
       "fresh_air_mode": {
@@ -1682,7 +1716,31 @@
           "stain_wash": "Leke yıkama",
           "sport_clothes": "Spor giyim",
           "yoga": "Yoga kıyafetleri",
-          "quick_drying_clothes": "Hızlı kuruyan kıyafetler"
+          "quick_drying_clothes": "Hızlı kuruyan kıyafetler",
+          "single_drying": "Yalnızca kurutma",
+          "wash_drying_60": "Yıkama ve kurutma 60 dk",
+          "blue_oxygen": "Mavi oksijenle renk bakımı",
+          "whites": "Beyazlar",
+          "color_protect": "Renk koruma",
+          "water_outdoor": "Doğa sporları giysileri",
+          "air_down": "Havayla yenileme · Kuş tüyü",
+          "air_deodorize": "Havayla yenileme · Koku giderme",
+          "air_suit": "Havayla yenileme · Takım elbise",
+          "air_wool_coat": "Havayla yenileme · Yün palto",
+          "air_mink": "Havayla yenileme · Vizon",
+          "air_towels": "Havayla yenileme · Banyo havluları",
+          "air_chiffon": "Havayla yenileme · Şifon",
+          "air_fur": "Havayla yenileme · Kürk",
+          "air_bedding": "Havayla yenileme · Nevresim",
+          "air_silk_quilt": "Havayla yenileme · İpek yorgan",
+          "air_pajamas": "Havayla yenileme · Pijama",
+          "air_baby": "Havayla yenileme · Bebek giysileri",
+          "air_jacket": "Havayla yenileme · Dağcı montu",
+          "air_toys": "Havayla yenileme · Pelüş oyuncaklar",
+          "air_cotton": "Havayla yenileme · Pamuk ve keten",
+          "air_shirt": "Havayla yenileme · Gömlek",
+          "air_silk": "Havayla yenileme · İpek",
+          "air_wool": "Havayla yenileme · Yünlü kumaş"
         }
       },
       "washer_temperature_control": {
@@ -1738,6 +1796,69 @@
           "l4": "L4"
         }
       },
+      "softener_control": {
+        "name": "Yumuşatıcı",
+        "state": {
+          "smart": "Akıllı",
+          "off": "Kapalı",
+          "l1": "L1",
+          "l2": "L2",
+          "l3": "L3",
+          "l4": "L4"
+        }
+      },
+      "drying_control": {
+        "name": "Kurutma",
+        "state": {
+          "off": "Kapalı",
+          "auto_low": "Otomatik Düşük",
+          "auto_high": "Otomatik Yüksek",
+          "30": "30 dk",
+          "60": "60 dk",
+          "90": "90 dk",
+          "120": "120 dk",
+          "180": "180 dk"
+        }
+      },
+      "stain_control": {
+        "name": "Leke türü",
+        "state": {
+          "off": "Kapalı",
+          "sauce": "Sos",
+          "makeup": "Makyaj",
+          "fruit": "Meyve",
+          "milk": "Süt",
+          "tea": "Çay",
+          "wine": "Şarap",
+          "grass": "Çimen",
+          "mud": "Çamur",
+          "blood": "Kan",
+          "coffee": "Kahve",
+          "sweat": "Ter",
+          "oil": "Yağ",
+          "ketchup": "Ketçap",
+          "marker": "Sulu boya kalemi",
+          "dragon_fruit": "Ejder meyvesi",
+          "bean_paste": "Fasulye ezmesi",
+          "pastel": "Yağlı pastel",
+          "egg": "Yumurta",
+          "curry": "Köri",
+          "strawberry": "Çilek",
+          "hot_pot": "Çin fondüsü",
+          "chili": "Acı sos",
+          "watermelon": "Karpuz suyu",
+          "carrot": "Havuç püresi",
+          "iodine": "İyot",
+          "cola": "Kola",
+          "vinegar": "Sirke",
+          "milk_tea": "Sütlü çay",
+          "urine": "İdrar",
+          "baby_food": "Bebek maması"
+        }
+      },
+      "fresh_air_time": {
+        "name": "Unutma karşıtı bakım (h)"
+      },
       "washer_wash_time_control": {
         "name": "Yıkama süresi (dk)"
       },
@@ -1757,6 +1878,42 @@
         "state": {
           "hot_drink": "Sıcak içecek",
           "warm_drink": "Ilık içecek"
+        }
+      },
+      "top_compartment_program": {
+        "name": "Top Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "bottom_compartment_program": {
+        "name": "Bottom Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "top_compartment_power": {
+        "name": "Top Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
+        }
+      },
+      "bottom_compartment_power": {
+        "name": "Bottom Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
         }
       }
     },
@@ -4763,6 +4920,9 @@
       "anion": {
         "name": "Anyon"
       },
+      "purify": {
+        "name": "Hava temizleme"
+      },
       "humidify": {
         "name": "Nemlendirme"
       },
@@ -4967,6 +5127,9 @@
       "ieco": {
         "name": "iECO"
       },
+      "cool_power_saving": {
+        "name": "Enerji tasarruflu soğutma"
+      },
       "sound": {
         "name": "Ses"
       },
@@ -5128,6 +5291,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "Giriş yapılamadı, hesap veya parola hatalı",
+      "cannot_connect": "Buluta bağlanılamadı.",
+      "config_incorrect": "Yapılandırma hatalı",
+      "account_storage_error": "Hesap dosyası değiştirilemedi. İzinleri kontrol edin."
+    },
     "step": {
       "init": {
         "data": {
@@ -5183,6 +5352,18 @@
           "name": "Komut gövdesi",
           "description": "Komutun gövdesi (sonundaki MSmart protokol başlığı ve sağlama toplamı hariç)"
         }
+      }
+    }
+  },
+  "selector": {
+    "action": {
+      "options": {
+        "discovery": "Otomatik keşfet",
+        "manually": "Elle yapılandır",
+        "list": "Cihazları listele",
+        "cache": "Yalnızca oturum açma önbelleğini temizle",
+        "cloud_account": "Bulut hesabını ayarla",
+        "remove_account": "Kayıtlı bulut hesabını kaldır"
       }
     }
   }

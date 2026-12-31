@@ -126,15 +126,37 @@ them to use the auto-detected set.
 
 ### Power consumption analysis method
 
+> **Hardware support required:** These power-consumption attributes depend on
+> additional metering hardware in the AC. They are not software-only features
+> and are not supported by every model. Confirm that your appliance and the
+> Midea Cloud app report these values before enabling them. If the attributes
+> always report `0`, remain unavailable, or are not available in the Midea Cloud
+> app, remove or disable them in `midea_ac_lan` for that appliance.
+
 There are 5 different methods to decode the consumption of an AC, but we don't
-know which is right for your device. If the power and/or energy consumption data
-looks incorrect, try another method.
+know which is right for your device. The method only changes how reported bytes
+are decoded; it cannot add metering support that the hardware does not provide.
+If the power and/or energy consumption data looks incorrect, first confirm
+hardware and Midea Cloud support, then try another method.
 
 Default mode: `1`
 
-Supported values: `1` (binary), `2` (BCD), `3` (base/radix 100), `12` (BCD like
-`2`, but with an additional `/10` divider for the energy values), `101` (BCD
-energy values with binary real-time power).
+The methods below apply to the C1 group `0x44` energy and real-time power
+fields. They do not apply to AC A5 notification frames: the library decodes an
+A5 `realtime_power` value directly in watts and does not use
+`power_analysis_method` for it.
+
+| Value | Energy decoding                  | Real-time power decoding |
+| ----: | -------------------------------- | ------------------------ |
+|   `1` | BCD (`0.01 kWh/unit`)            | BCD                      |
+|   `2` | Binary (`0.1 kWh/unit`)          | Binary                   |
+|   `3` | Base/radix 100 (`0.01 kWh/unit`) | Base/radix 100           |
+|  `12` | Binary (`0.01 kWh/unit`)         | Binary                   |
+| `101` | BCD (`0.01 kWh/unit`)            | Binary                   |
+
+Mode `12` uses the binary decoder like mode `2`, but its final energy scale is
+`0.01 kWh` per decoded unit, one tenth of mode `2`'s `0.1 kWh` scale. Real-time
+power uses `0.1 W` per decoded unit.
 
 ```json
 { "power_analysis_method": 2 }
@@ -160,7 +182,6 @@ Known settings:
 | EntityID                                       | Class         | Description                               |
 | ---------------------------------------------- | ------------- | ----------------------------------------- |
 | sensor.{DEVICEID}\_full_dust                   | binary_sensor | Full of Dust                              |
-| sensor.{DEVICEID}\_self_clean_active           | binary_sensor | Self Clean Active                         |
 | sensor.{DEVICEID}\_indoor_humidity             | sensor        | Indoor humidity                           |
 | binary_sensor.{DEVICEID}\_humidify             | binary_sensor | Humidify                                  |
 | sensor.{DEVICEID}\_target_humidity             | sensor        | Target Humidity                           |
@@ -192,6 +213,9 @@ Known settings:
 | sensor.{DEVICEID}\_compressor_current_runtime  | sensor        | Current Compressor Runtime (Device Value) |
 | fan.{DEVICEID}\_fresh_air                      | fan           | Fresh Air Fan                             |
 | fan.{DEVICEID}\_fresh_air_exhaust              | fan           | Fresh Air Exhaust                         |
+| select.{DEVICEID}\_auxiliary_fan_mode          | select        | Auxiliary Fan Speed                       |
+| switch.{DEVICEID}\_humidify                    | switch        | Humidify                                  |
+| switch.{DEVICEID}\_purify                      | switch        | Purify                                    |
 | select.{DEVICEID}\_fresh_air_mode              | select        | Fresh Air Speed                           |
 | select.{DEVICEID}\_fresh_air_exhaust_mode      | select        | Fresh Air Exhaust Speed                   |
 | select.{DEVICEID}\_aux_heat_mode               | select        | Aux Heat Mode                             |
@@ -204,6 +228,7 @@ Known settings:
 | switch.{DEVICEID}\_dry                         | switch        | Dry                                       |
 | switch.{DEVICEID}\_eco_mode                    | switch        | ECO Mode                                  |
 | switch.{DEVICEID}\_ieco                        | switch        | iECO                                      |
+| switch.{DEVICEID}\_cool_power_saving           | switch        | Cool Power Saving (supported models only) |
 | switch.{DEVICEID}\_follow_me                   | switch        | Follow Me                                 |
 | switch.{DEVICEID}\_indirect_wind               | switch        | Indirect Wind                             |
 | switch.{DEVICEID}\_natural_wind                | switch        | Natural Wind                              |
@@ -232,6 +257,22 @@ Once enabled, the sensor is unavailable when the device is offline or no
 defrost value is known. While the device remains online, the last reported value
 can persist if subsequent Group 5 reports are missing or incomplete. The sensor
 does not expire that value automatically.
+
+### Optional air controls
+
+The new Humidify and Purify switches and the Auxiliary Fan Speed select are
+disabled by default. Enable the controls you want in the integration options.
+Test each one on your AC and disable any that your model does not support.
+Use the existing Fresh Air fan entity to control fresh air.
+
+The Humidify binary sensor and the optional switch both read `humidify`.
+Some models report the state but cannot change it over the LAN. On those
+models, keep the sensor and leave the switch disabled.
+
+On units with a shared fan, turn on Humidify, Purify or Fresh Air before
+selecting Low, Medium, High or Full. Auxiliary Fan Speed applies to all active
+functions. When all three are off, the speed shows as unknown and changing it
+does not start the fan.
 
 ### Optional C1 group 5 diagnostics
 
@@ -266,17 +307,25 @@ Some Midea appliance be named "Fresh Air Appliance", the protocol that actually 
 
 Set the attribute of appliance. Service data:
 
-| Name      | Description                                                                                                                                                                                                                                                                                                  |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| device_id | The Appliance code (Device ID) of appliance                                                                                                                                                                                                                                                                  |
-| attribute | "aux_heating"<br/>"aux_heat_mode"<br/>"breezeless"<br/>"comfort_mode"<br/>"dry"<br/>"eco_mode"<br/>"follow_me"<br/>"indirect_wind"<br/>"natural_wind"<br/>"prompt_tone"<br/>"power"<br/>"screen_display"<br/>"screen_display_2"<br/>"smart_eye"<br/>"swing_horizontal"<br/>"swing_vertical"<br/>"turbo_mode" |
-| value     | true or false for switches; for "aux_heat_mode" one of "off" / "aux_heat" / "aux_only"                                                                                                                                                                                                                       |
+| Name      | Description                                                                                                                                                                                                                                                                                                                          |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| device_id | The Appliance code (Device ID) of appliance                                                                                                                                                                                                                                                                                          |
+| attribute | "aux_heating"<br/>"aux_heat_mode"<br/>"breezeless"<br/>"comfort_mode"<br/>"cool_power_saving"<br/>"dry"<br/>"eco_mode"<br/>"follow_me"<br/>"indirect_wind"<br/>"natural_wind"<br/>"prompt_tone"<br/>"power"<br/>"screen_display"<br/>"screen_display_2"<br/>"smart_eye"<br/>"swing_horizontal"<br/>"swing_vertical"<br/>"turbo_mode" |
+| value     | true or false for switches including "cool_power_saving". For "aux_heat_mode" one of "off" / "aux_heat" / "aux_only"                                                                                                                                                                                                                 |
 
 | Name      | Description                                 |
 | --------- | ------------------------------------------- |
 | device_id | The Appliance code (Device ID) of appliance |
 | attribute | fan_speed                                   |
 | value     | Range 1 to 100 or "auto"                    |
+
+For the new air controls, use the following service keys and values.
+The integration maps `humidify_switch` to the device attribute `humidify`.
+
+| `attribute`                 | `value`                                                                 |
+| --------------------------- | ----------------------------------------------------------------------- |
+| `humidify_switch`, `purify` | `true` or `false`                                                       |
+| `auxiliary_fan_mode`        | `low`, `medium`, `high` or `full` (turn on at least one function first) |
 
 Example
 

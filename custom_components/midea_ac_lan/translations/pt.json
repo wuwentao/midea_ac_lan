@@ -7,15 +7,28 @@
       "device_exist": "O aparelho já está configurado",
       "config_incorrect": "A configuração está incorreta",
       "connect_error": "Não é possível ligar ao aparelho",
-      "invalid_token": "Token ou Key num formato incorreto"
+      "invalid_token": "Token ou Key num formato incorreto",
+      "cannot_connect": "Não foi possível ligar à nuvem."
     },
     "step": {
       "user": {
         "data": {
-          "way": "A adicionar aparelhos"
+          "action": "Ação"
         },
-        "description": "Escolha a forma de adicionar um aparelho",
-        "title": "Adicionar novo aparelho"
+        "title": "Midea AC LAN"
+      },
+      "cloud_account": {
+        "data": {
+          "server": "Servidor",
+          "account": "Conta",
+          "password": "Palavra-passe"
+        },
+        "description": "Todos os dispositivos partilham esta conta. Os dados só são guardados após iniciar sessão com êxito.",
+        "title": "Configurar a conta na nuvem"
+      },
+      "remove_account": {
+        "description": "Remover as credenciais do Home Assistant? O controlo na nuvem e os relatórios serão desativados. Os dispositivos e as chaves locais serão mantidos.",
+        "title": "Remover a conta guardada na nuvem"
       },
       "login": {
         "data": {
@@ -59,6 +72,12 @@
         "description": "Configuração do aparelho",
         "title": "Novo aparelho"
       }
+    },
+    "abort": {
+      "account_saved": "Conta na nuvem verificada e guardada.",
+      "account_removed": "Conta guardada removida.",
+      "account_storage_error": "Não foi possível alterar o ficheiro da conta. Verifique as permissões.",
+      "account_reload_failed": "Conta alterada. Alguns dispositivos não foram recarregados. Recarregue as respetivas entradas no Home Assistant."
     }
   },
   "entity": {
@@ -1261,6 +1280,12 @@
       },
       "target_temperature": {
         "name": "Temperatura alvo"
+      },
+      "main_light_brightness": {
+        "name": "Main Light Brightness"
+      },
+      "night_light_brightness": {
+        "name": "Night Light Brightness"
       }
     },
     "select": {
@@ -1379,6 +1404,15 @@
           "silent": "Baixa",
           "high": "Alta",
           "full": "Cheio"
+        }
+      },
+      "auxiliary_fan_mode": {
+        "name": "Velocidade do ventilador auxiliar",
+        "state": {
+          "low": "Baixa",
+          "medium": "Média",
+          "high": "Alta",
+          "full": "Máxima"
         }
       },
       "fresh_air_mode": {
@@ -1682,7 +1716,31 @@
           "stain_wash": "Lavagem de nódoas",
           "sport_clothes": "Roupa desportiva",
           "yoga": "Roupa de ioga",
-          "quick_drying_clothes": "Roupa de secagem rápida"
+          "quick_drying_clothes": "Roupa de secagem rápida",
+          "single_drying": "Só secagem",
+          "wash_drying_60": "Lavagem e secagem 60 min",
+          "blue_oxygen": "Cuidado da cor com oxigénio azul",
+          "whites": "Roupa branca",
+          "color_protect": "Proteção da cor",
+          "water_outdoor": "Roupa de exterior",
+          "air_down": "Lavagem a ar · Penas",
+          "air_deodorize": "Lavagem a ar · Remover odores",
+          "air_suit": "Lavagem a ar · Fato",
+          "air_wool_coat": "Lavagem a ar · Casaco de lã",
+          "air_mink": "Lavagem a ar · Vison",
+          "air_towels": "Lavagem a ar · Toalhas de banho",
+          "air_chiffon": "Lavagem a ar · Chiffon",
+          "air_fur": "Lavagem a ar · Peles",
+          "air_bedding": "Lavagem a ar · Roupa de cama",
+          "air_silk_quilt": "Lavagem a ar · Edredão de seda",
+          "air_pajamas": "Lavagem a ar · Pijamas",
+          "air_baby": "Lavagem a ar · Roupa de bebé",
+          "air_jacket": "Lavagem a ar · Casaco de montanha",
+          "air_toys": "Lavagem a ar · Peluches",
+          "air_cotton": "Lavagem a ar · Algodão e linho",
+          "air_shirt": "Lavagem a ar · Camisa",
+          "air_silk": "Lavagem a ar · Seda",
+          "air_wool": "Lavagem a ar · Tecido de lã"
         }
       },
       "washer_temperature_control": {
@@ -1738,6 +1796,69 @@
           "l4": "L4"
         }
       },
+      "softener_control": {
+        "name": "Amaciador",
+        "state": {
+          "smart": "Inteligente",
+          "off": "Desligado",
+          "l1": "L1",
+          "l2": "L2",
+          "l3": "L3",
+          "l4": "L4"
+        }
+      },
+      "drying_control": {
+        "name": "Secagem",
+        "state": {
+          "off": "Desligado",
+          "auto_low": "Auto · Baixa",
+          "auto_high": "Auto · Alta",
+          "30": "30 min",
+          "60": "60 min",
+          "90": "90 min",
+          "120": "120 min",
+          "180": "180 min"
+        }
+      },
+      "stain_control": {
+        "name": "Tipo de mancha",
+        "state": {
+          "off": "Desligado",
+          "sauce": "Molho",
+          "makeup": "Maquilhagem",
+          "fruit": "Fruta",
+          "milk": "Leite",
+          "tea": "Chá",
+          "wine": "Vinho",
+          "grass": "Erva",
+          "mud": "Lama",
+          "blood": "Sangue",
+          "coffee": "Café",
+          "sweat": "Suor",
+          "oil": "Óleo",
+          "ketchup": "Ketchup",
+          "marker": "Marcador de aguarela",
+          "dragon_fruit": "Pitaia",
+          "bean_paste": "Pasta de feijão",
+          "pastel": "Pastel de óleo",
+          "egg": "Ovo",
+          "curry": "Caril",
+          "strawberry": "Morango",
+          "hot_pot": "Fondue chinês",
+          "chili": "Molho picante",
+          "watermelon": "Sumo de melancia",
+          "carrot": "Puré de cenoura",
+          "iodine": "Iodo",
+          "cola": "Cola",
+          "vinegar": "Vinagre",
+          "milk_tea": "Chá com leite",
+          "urine": "Urina",
+          "baby_food": "Papa de bebé"
+        }
+      },
+      "fresh_air_time": {
+        "name": "Cuidado sem esquecimentos (h)"
+      },
       "washer_wash_time_control": {
         "name": "Tempo de lavagem (min)"
       },
@@ -1757,6 +1878,42 @@
         "state": {
           "hot_drink": "Bebida quente",
           "warm_drink": "Bebida morna"
+        }
+      },
+      "top_compartment_program": {
+        "name": "Top Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "bottom_compartment_program": {
+        "name": "Bottom Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "top_compartment_power": {
+        "name": "Top Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
+        }
+      },
+      "bottom_compartment_power": {
+        "name": "Bottom Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
         }
       }
     },
@@ -4763,6 +4920,9 @@
       "anion": {
         "name": "Aniões"
       },
+      "purify": {
+        "name": "Purificar"
+      },
       "humidify": {
         "name": "Humidificar"
       },
@@ -4967,6 +5127,9 @@
       "ieco": {
         "name": "iECO"
       },
+      "cool_power_saving": {
+        "name": "Arrefecimento económico"
+      },
       "sound": {
         "name": "Som"
       },
@@ -5128,6 +5291,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "Falha ao iniciar sessão, a conta ou a palavra-passe estavam incorretas",
+      "cannot_connect": "Não foi possível ligar à nuvem.",
+      "config_incorrect": "A configuração está incorreta",
+      "account_storage_error": "Não foi possível alterar o ficheiro da conta. Verifique as permissões."
+    },
     "step": {
       "init": {
         "data": {
@@ -5183,6 +5352,18 @@
           "name": "Corpo do comando",
           "description": "O corpo do comando (não inclui o cabeçalho do protocolo MSmart nem a soma de verificação no fim)"
         }
+      }
+    }
+  },
+  "selector": {
+    "action": {
+      "options": {
+        "discovery": "Detetar automaticamente",
+        "manually": "Configurar manualmente",
+        "list": "Listar dispositivos",
+        "cache": "Limpar apenas a cache de início de sessão",
+        "cloud_account": "Configurar a conta na nuvem",
+        "remove_account": "Remover a conta guardada na nuvem"
       }
     }
   }

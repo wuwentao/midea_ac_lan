@@ -7,15 +7,28 @@
       "device_exist": "Appliance is already configured",
       "config_incorrect": "The configuration is incorrect",
       "connect_error": "Can't connect to appliance",
-      "invalid_token": "Token or Key in an incorrect format"
+      "invalid_token": "Token or Key in an incorrect format",
+      "cannot_connect": "Could not connect to the cloud."
     },
     "step": {
       "user": {
         "data": {
-          "way": "Adding appliances"
+          "action": "Action"
         },
-        "description": "Choose the way to add a appliance",
-        "title": "Add new appliance"
+        "title": "Midea AC LAN"
+      },
+      "cloud_account": {
+        "data": {
+          "server": "Server",
+          "account": "Account",
+          "password": "Password"
+        },
+        "description": "This account is shared by all appliances. Sign-in must succeed before the new credentials are saved.",
+        "title": "Set cloud account"
+      },
+      "remove_account": {
+        "description": "Remove the saved login from Home Assistant? Cloud control and reports will stop. Devices and local keys will be kept.",
+        "title": "Remove saved cloud account"
       },
       "login": {
         "data": {
@@ -59,6 +72,12 @@
         "description": "Configuration of appliance",
         "title": "New appliance"
       }
+    },
+    "abort": {
+      "account_saved": "Cloud account verified and saved.",
+      "account_removed": "Saved cloud account removed.",
+      "account_storage_error": "Could not change the account file. Check its permissions.",
+      "account_reload_failed": "Account changed. Some appliances could not reload. Reload their entries in Home Assistant."
     }
   },
   "entity": {
@@ -1261,6 +1280,12 @@
       },
       "target_temperature": {
         "name": "Target Temperature"
+      },
+      "main_light_brightness": {
+        "name": "Main Light Brightness"
+      },
+      "night_light_brightness": {
+        "name": "Night Light Brightness"
       }
     },
     "select": {
@@ -1377,6 +1402,15 @@
         "state": {
           "off": "Off",
           "silent": "Low",
+          "high": "High",
+          "full": "Full"
+        }
+      },
+      "auxiliary_fan_mode": {
+        "name": "Auxiliary Fan Speed",
+        "state": {
+          "low": "Low",
+          "medium": "Medium",
           "high": "High",
           "full": "Full"
         }
@@ -1682,7 +1716,31 @@
           "stain_wash": "Stain wash",
           "sport_clothes": "Sportswear",
           "yoga": "Yoga clothes",
-          "quick_drying_clothes": "Quick-drying clothes"
+          "quick_drying_clothes": "Quick-drying clothes",
+          "single_drying": "Dry only",
+          "wash_drying_60": "Wash and dry 60 min",
+          "blue_oxygen": "Blue oxygen color care",
+          "whites": "Whites",
+          "color_protect": "Color protection",
+          "water_outdoor": "Outdoor clothing",
+          "air_down": "Air wash · Down",
+          "air_deodorize": "Air wash · Deodorize",
+          "air_suit": "Air wash · Suit",
+          "air_wool_coat": "Air wash · Wool coat",
+          "air_mink": "Air wash · Mink",
+          "air_towels": "Air wash · Bath towels",
+          "air_chiffon": "Air wash · Chiffon",
+          "air_fur": "Air wash · Fur",
+          "air_bedding": "Air wash · Bedding",
+          "air_silk_quilt": "Air wash · Silk quilt",
+          "air_pajamas": "Air wash · Pajamas",
+          "air_baby": "Air wash · Baby clothes",
+          "air_jacket": "Air wash · Outdoor jacket",
+          "air_toys": "Air wash · Plush toys",
+          "air_cotton": "Air wash · Cotton and linen",
+          "air_shirt": "Air wash · Shirt",
+          "air_silk": "Air wash · Silk",
+          "air_wool": "Air wash · Wool fabric"
         }
       },
       "washer_temperature_control": {
@@ -1738,6 +1796,69 @@
           "l4": "L4"
         }
       },
+      "softener_control": {
+        "name": "Fabric softener",
+        "state": {
+          "smart": "Smart",
+          "off": "Off",
+          "l1": "L1",
+          "l2": "L2",
+          "l3": "L3",
+          "l4": "L4"
+        }
+      },
+      "drying_control": {
+        "name": "Drying setting",
+        "state": {
+          "off": "Off",
+          "auto_low": "Automatic low heat",
+          "auto_high": "Automatic high heat",
+          "30": "30 min",
+          "60": "60 min",
+          "90": "90 min",
+          "120": "120 min",
+          "180": "180 min"
+        }
+      },
+      "stain_control": {
+        "name": "Stain type",
+        "state": {
+          "off": "Off",
+          "sauce": "Sauce",
+          "makeup": "Makeup",
+          "fruit": "Fruit",
+          "milk": "Milk",
+          "tea": "Tea",
+          "wine": "Wine",
+          "grass": "Grass",
+          "mud": "Mud",
+          "blood": "Blood",
+          "coffee": "Coffee",
+          "sweat": "Sweat",
+          "oil": "Oil",
+          "ketchup": "Ketchup",
+          "marker": "Watercolor pen",
+          "dragon_fruit": "Dragon fruit",
+          "bean_paste": "Bean paste",
+          "pastel": "Oil pastel",
+          "egg": "Egg",
+          "curry": "Curry",
+          "strawberry": "Strawberry",
+          "hot_pot": "Hot pot",
+          "chili": "Chili sauce",
+          "watermelon": "Watermelon juice",
+          "carrot": "Carrot purée",
+          "iodine": "Iodine",
+          "cola": "Cola",
+          "vinegar": "Vinegar",
+          "milk_tea": "Milk tea",
+          "urine": "Urine",
+          "baby_food": "Baby food"
+        }
+      },
+      "fresh_air_time": {
+        "name": "Forget-free care (h)"
+      },
       "washer_wash_time_control": {
         "name": "Wash time (min)"
       },
@@ -1757,6 +1878,42 @@
         "state": {
           "hot_drink": "Hot Drink",
           "warm_drink": "Warm Drink"
+        }
+      },
+      "top_compartment_program": {
+        "name": "Top Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "bottom_compartment_program": {
+        "name": "Bottom Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "top_compartment_power": {
+        "name": "Top Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
+        }
+      },
+      "bottom_compartment_power": {
+        "name": "Bottom Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
         }
       }
     },
@@ -4763,6 +4920,9 @@
       "anion": {
         "name": "Anion"
       },
+      "purify": {
+        "name": "Purify"
+      },
       "humidify": {
         "name": "Humidify"
       },
@@ -4967,6 +5127,9 @@
       "ieco": {
         "name": "iECO"
       },
+      "cool_power_saving": {
+        "name": "Cool Power Saving"
+      },
       "sound": {
         "name": "Sound"
       },
@@ -5128,6 +5291,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "Failed to login, account or password was wrong",
+      "cannot_connect": "Could not connect to the cloud.",
+      "config_incorrect": "The configuration is incorrect",
+      "account_storage_error": "Could not change the account file. Check its permissions."
+    },
     "step": {
       "init": {
         "data": {
@@ -5183,6 +5352,18 @@
           "name": "Command body",
           "description": "The body of command, (not include MSmart protocol head and checksum at the end)"
         }
+      }
+    }
+  },
+  "selector": {
+    "action": {
+      "options": {
+        "discovery": "Discover automatically",
+        "manually": "Configure manually",
+        "list": "List appliances",
+        "cache": "Clear login cache only",
+        "cloud_account": "Set cloud account",
+        "remove_account": "Remove saved cloud account"
       }
     }
   }

@@ -7,15 +7,28 @@
       "device_exist": "Aparatul este deja configurat",
       "config_incorrect": "Configurația este incorectă",
       "connect_error": "Nu se poate conecta la aparat",
-      "invalid_token": "Token sau Key într-un format incorect"
+      "invalid_token": "Token sau Key într-un format incorect",
+      "cannot_connect": "Conectarea la cloud a eșuat."
     },
     "step": {
       "user": {
         "data": {
-          "way": "Se adaugă aparate"
+          "action": "Acțiune"
         },
-        "description": "Alegeți modalitatea de a adăuga un aparat",
-        "title": "Adăugați un aparat nou"
+        "title": "Midea AC LAN"
+      },
+      "cloud_account": {
+        "data": {
+          "server": "Server",
+          "account": "Cont",
+          "password": "Parolă"
+        },
+        "description": "Toate dispozitivele folosesc acest cont. Datele noi se salvează numai după autentificarea reușită.",
+        "title": "Configurează contul cloud"
+      },
+      "remove_account": {
+        "description": "Elimini datele de autentificare din Home Assistant? Controlul prin cloud și rapoartele se vor opri. Dispozitivele și cheile locale se păstrează.",
+        "title": "Elimină contul cloud salvat"
       },
       "login": {
         "data": {
@@ -59,6 +72,12 @@
         "description": "Configurarea aparatului",
         "title": "Aparat nou"
       }
+    },
+    "abort": {
+      "account_saved": "Contul cloud a fost verificat și salvat.",
+      "account_removed": "Contul cloud salvat a fost eliminat.",
+      "account_storage_error": "Fișierul contului nu poate fi modificat. Verifică permisiunile.",
+      "account_reload_failed": "Contul a fost modificat. Unele dispozitive nu au putut fi reîncărcate. Reîncarcă intrările lor în Home Assistant."
     }
   },
   "entity": {
@@ -1261,6 +1280,12 @@
       },
       "target_temperature": {
         "name": "Temperatură țintă"
+      },
+      "main_light_brightness": {
+        "name": "Main Light Brightness"
+      },
+      "night_light_brightness": {
+        "name": "Night Light Brightness"
       }
     },
     "select": {
@@ -1379,6 +1404,15 @@
           "silent": "Scăzută",
           "high": "Ridicată",
           "full": "Plin"
+        }
+      },
+      "auxiliary_fan_mode": {
+        "name": "Viteza ventilatorului auxiliar",
+        "state": {
+          "low": "Scăzută",
+          "medium": "Medie",
+          "high": "Ridicată",
+          "full": "Maximă"
         }
       },
       "fresh_air_mode": {
@@ -1682,7 +1716,31 @@
           "stain_wash": "Spălare pete",
           "sport_clothes": "Îmbrăcăminte sport",
           "yoga": "Haine de yoga",
-          "quick_drying_clothes": "Haine cu uscare rapidă"
+          "quick_drying_clothes": "Haine cu uscare rapidă",
+          "single_drying": "Doar uscare",
+          "wash_drying_60": "Spălare și uscare 60 min",
+          "blue_oxygen": "Îngrijirea culorilor cu oxigen albastru",
+          "whites": "Rufe albe",
+          "color_protect": "Protecția culorilor",
+          "water_outdoor": "Îmbrăcăminte de exterior",
+          "air_down": "Reîmprospătare cu aer · Puf",
+          "air_deodorize": "Reîmprospătare cu aer · Eliminarea mirosurilor",
+          "air_suit": "Reîmprospătare cu aer · Costum",
+          "air_wool_coat": "Reîmprospătare cu aer · Palton de lână",
+          "air_mink": "Reîmprospătare cu aer · Blană de nurcă",
+          "air_towels": "Reîmprospătare cu aer · Prosoape de baie",
+          "air_chiffon": "Reîmprospătare cu aer · Șifon",
+          "air_fur": "Reîmprospătare cu aer · Blană",
+          "air_bedding": "Reîmprospătare cu aer · Lenjerie de pat",
+          "air_silk_quilt": "Reîmprospătare cu aer · Pilotă de mătase",
+          "air_pajamas": "Reîmprospătare cu aer · Pijamale",
+          "air_baby": "Reîmprospătare cu aer · Haine pentru bebeluși",
+          "air_jacket": "Reîmprospătare cu aer · Jachetă de drumeție",
+          "air_toys": "Reîmprospătare cu aer · Jucării de pluș",
+          "air_cotton": "Reîmprospătare cu aer · Bumbac și in",
+          "air_shirt": "Reîmprospătare cu aer · Cămașă",
+          "air_silk": "Reîmprospătare cu aer · Mătase",
+          "air_wool": "Reîmprospătare cu aer · Țesătură de lână"
         }
       },
       "washer_temperature_control": {
@@ -1738,6 +1796,69 @@
           "l4": "L4"
         }
       },
+      "softener_control": {
+        "name": "Balsam",
+        "state": {
+          "smart": "Inteligent",
+          "off": "Oprit",
+          "l1": "L1",
+          "l2": "L2",
+          "l3": "L3",
+          "l4": "L4"
+        }
+      },
+      "drying_control": {
+        "name": "Uscare",
+        "state": {
+          "off": "Oprit",
+          "auto_low": "Auto · Joasă",
+          "auto_high": "Auto · Ridicată",
+          "30": "30 min",
+          "60": "60 min",
+          "90": "90 min",
+          "120": "120 min",
+          "180": "180 min"
+        }
+      },
+      "stain_control": {
+        "name": "Tip de pată",
+        "state": {
+          "off": "Oprit",
+          "sauce": "Sos",
+          "makeup": "Machiaj",
+          "fruit": "Fructe",
+          "milk": "Lapte",
+          "tea": "Ceai",
+          "wine": "Vin",
+          "grass": "Iarbă",
+          "mud": "Noroi",
+          "blood": "Sânge",
+          "coffee": "Cafea",
+          "sweat": "Transpirație",
+          "oil": "Ulei",
+          "ketchup": "Ketchup",
+          "marker": "Marker acuarelabil",
+          "dragon_fruit": "Fructul dragonului",
+          "bean_paste": "Pastă de fasole",
+          "pastel": "Pastel în ulei",
+          "egg": "Ou",
+          "curry": "Curry",
+          "strawberry": "Căpșuni",
+          "hot_pot": "Fondue chinezesc",
+          "chili": "Sos de ardei iute",
+          "watermelon": "Suc de pepene verde",
+          "carrot": "Piure de morcovi",
+          "iodine": "Iod",
+          "cola": "Cola",
+          "vinegar": "Oțet",
+          "milk_tea": "Ceai cu lapte",
+          "urine": "Urină",
+          "baby_food": "Mâncare pentru bebeluși"
+        }
+      },
+      "fresh_air_time": {
+        "name": "Îngrijire fără griji (h)"
+      },
       "washer_wash_time_control": {
         "name": "Timp spălare (min)"
       },
@@ -1757,6 +1878,42 @@
         "state": {
           "hot_drink": "Băutură fierbinte",
           "warm_drink": "Băutură caldă"
+        }
+      },
+      "top_compartment_program": {
+        "name": "Top Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "bottom_compartment_program": {
+        "name": "Bottom Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "top_compartment_power": {
+        "name": "Top Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
+        }
+      },
+      "bottom_compartment_power": {
+        "name": "Bottom Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
         }
       }
     },
@@ -4763,6 +4920,9 @@
       "anion": {
         "name": "Anioni"
       },
+      "purify": {
+        "name": "Purificare"
+      },
       "humidify": {
         "name": "Umidificare"
       },
@@ -4967,6 +5127,9 @@
       "ieco": {
         "name": "iECO"
       },
+      "cool_power_saving": {
+        "name": "Răcire economică"
+      },
       "sound": {
         "name": "Sunet"
       },
@@ -5128,6 +5291,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "Autentificarea a eșuat, contul sau parola au fost greșite",
+      "cannot_connect": "Conectarea la cloud a eșuat.",
+      "config_incorrect": "Configurația este incorectă",
+      "account_storage_error": "Fișierul contului nu poate fi modificat. Verifică permisiunile."
+    },
     "step": {
       "init": {
         "data": {
@@ -5183,6 +5352,18 @@
           "name": "Corpul comenzii",
           "description": "Corpul comenzii, (fără a include antetul protocolului MSmart și suma de control de la final)"
         }
+      }
+    }
+  },
+  "selector": {
+    "action": {
+      "options": {
+        "discovery": "Detectează automat",
+        "manually": "Configurează manual",
+        "list": "Afișează dispozitivele",
+        "cache": "Șterge doar memoria cache de autentificare",
+        "cloud_account": "Configurează contul cloud",
+        "remove_account": "Elimină contul cloud salvat"
       }
     }
   }

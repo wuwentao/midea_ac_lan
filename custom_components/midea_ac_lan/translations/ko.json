@@ -7,15 +7,28 @@
       "device_exist": "이미 구성된 기기입니다",
       "config_incorrect": "구성이 올바르지 않습니다",
       "connect_error": "기기에 연결할 수 없습니다",
-      "invalid_token": "Token 또는 Key 형식이 올바르지 않습니다"
+      "invalid_token": "Token 또는 Key 형식이 올바르지 않습니다",
+      "cannot_connect": "클라우드에 연결할 수 없습니다."
     },
     "step": {
       "user": {
         "data": {
-          "way": "기기 추가 중"
+          "action": "작업"
         },
-        "description": "기기를 추가할 방법을 선택하세요",
-        "title": "새 기기 추가"
+        "title": "Midea AC LAN"
+      },
+      "cloud_account": {
+        "data": {
+          "server": "서버",
+          "account": "계정",
+          "password": "비밀번호"
+        },
+        "description": "모든 기기가 이 계정을 공유합니다. 로그인에 성공한 후에만 새 인증 정보를 저장합니다.",
+        "title": "클라우드 계정 설정"
+      },
+      "remove_account": {
+        "description": "Home Assistant에서 로그인 정보를 삭제할까요? 클라우드 제어와 보고서가 중지됩니다. 기기와 로컬 키는 유지됩니다.",
+        "title": "저장된 클라우드 계정 삭제"
       },
       "login": {
         "data": {
@@ -59,6 +72,12 @@
         "description": "기기 구성",
         "title": "새 기기"
       }
+    },
+    "abort": {
+      "account_saved": "클라우드 계정을 확인하고 저장했습니다.",
+      "account_removed": "저장된 클라우드 계정을 삭제했습니다.",
+      "account_storage_error": "계정 파일을 변경할 수 없습니다. 권한을 확인하세요.",
+      "account_reload_failed": "계정이 변경되었지만 일부 기기를 다시 불러오지 못했습니다. Home Assistant에서 해당 항목을 다시 불러오세요."
     }
   },
   "entity": {
@@ -1261,6 +1280,12 @@
       },
       "target_temperature": {
         "name": "목표 온도"
+      },
+      "main_light_brightness": {
+        "name": "Main Light Brightness"
+      },
+      "night_light_brightness": {
+        "name": "Night Light Brightness"
       }
     },
     "select": {
@@ -1377,6 +1402,15 @@
         "state": {
           "off": "끄기",
           "silent": "약",
+          "high": "강",
+          "full": "최대"
+        }
+      },
+      "auxiliary_fan_mode": {
+        "name": "보조 팬 속도",
+        "state": {
+          "low": "약",
+          "medium": "중",
           "high": "강",
           "full": "최대"
         }
@@ -1682,7 +1716,31 @@
           "stain_wash": "얼룩 세탁",
           "sport_clothes": "스포츠웨어",
           "yoga": "요가복",
-          "quick_drying_clothes": "빠른 건조 의류"
+          "quick_drying_clothes": "빠른 건조 의류",
+          "single_drying": "건조만",
+          "wash_drying_60": "세탁 및 건조 60분",
+          "blue_oxygen": "블루 산소 색상 보호",
+          "whites": "흰옷",
+          "color_protect": "이염 방지",
+          "water_outdoor": "아웃도어 의류",
+          "air_down": "에어워시 · 다운 의류",
+          "air_deodorize": "에어워시 · 탈취",
+          "air_suit": "에어워시 · 정장",
+          "air_wool_coat": "에어워시 · 울 코트",
+          "air_mink": "에어워시 · 밍크",
+          "air_towels": "에어워시 · 목욕 수건",
+          "air_chiffon": "에어워시 · 시폰",
+          "air_fur": "에어워시 · 모피",
+          "air_bedding": "에어워시 · 침구",
+          "air_silk_quilt": "에어워시 · 실크 이불",
+          "air_pajamas": "에어워시 · 잠옷",
+          "air_baby": "에어워시 · 아기 옷",
+          "air_jacket": "에어워시 · 등산 재킷",
+          "air_toys": "에어워시 · 봉제 인형",
+          "air_cotton": "에어워시 · 면과 리넨",
+          "air_shirt": "에어워시 · 셔츠",
+          "air_silk": "에어워시 · 실크",
+          "air_wool": "에어워시 · 모직물"
         }
       },
       "washer_temperature_control": {
@@ -1738,6 +1796,69 @@
           "l4": "L4"
         }
       },
+      "softener_control": {
+        "name": "섬유유연제",
+        "state": {
+          "smart": "스마트",
+          "off": "끄기",
+          "l1": "L1",
+          "l2": "L2",
+          "l3": "L3",
+          "l4": "L4"
+        }
+      },
+      "drying_control": {
+        "name": "건조 설정",
+        "state": {
+          "off": "끄기",
+          "auto_low": "자동 저온",
+          "auto_high": "자동 고온",
+          "30": "30분",
+          "60": "60분",
+          "90": "90분",
+          "120": "120분",
+          "180": "180분"
+        }
+      },
+      "stain_control": {
+        "name": "얼룩 종류",
+        "state": {
+          "off": "끄기",
+          "sauce": "소스",
+          "makeup": "화장품",
+          "fruit": "과일",
+          "milk": "우유",
+          "tea": "차",
+          "wine": "와인",
+          "grass": "풀",
+          "mud": "진흙",
+          "blood": "혈액",
+          "coffee": "커피",
+          "sweat": "땀",
+          "oil": "기름",
+          "ketchup": "케첩",
+          "marker": "수성펜",
+          "dragon_fruit": "용과",
+          "bean_paste": "된장",
+          "pastel": "오일 파스텔",
+          "egg": "달걀",
+          "curry": "카레",
+          "strawberry": "딸기",
+          "hot_pot": "훠궈",
+          "chili": "칠리소스",
+          "watermelon": "수박 주스",
+          "carrot": "당근 퓌레",
+          "iodine": "요오드",
+          "cola": "콜라",
+          "vinegar": "식초",
+          "milk_tea": "밀크티",
+          "urine": "소변",
+          "baby_food": "이유식"
+        }
+      },
+      "fresh_air_time": {
+        "name": "잊음 방지 케어 (h)"
+      },
       "washer_wash_time_control": {
         "name": "세탁 시간 (분)"
       },
@@ -1757,6 +1878,42 @@
         "state": {
           "hot_drink": "뜨거운 음료",
           "warm_drink": "따뜻한 음료"
+        }
+      },
+      "top_compartment_program": {
+        "name": "Top Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "bottom_compartment_program": {
+        "name": "Bottom Compartment Program",
+        "state": {
+          "off": "Off",
+          "dry": "Dry",
+          "high_temp_disinfect": "High Temperature Disinfect",
+          "clean": "Clean",
+          "long_storage": "Long Term Storage"
+        }
+      },
+      "top_compartment_power": {
+        "name": "Top Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
+        }
+      },
+      "bottom_compartment_power": {
+        "name": "Bottom Compartment Power",
+        "state": {
+          "off": "Off",
+          "standby": "Standby",
+          "working": "Working"
         }
       }
     },
@@ -4763,6 +4920,9 @@
       "anion": {
         "name": "음이온"
       },
+      "purify": {
+        "name": "공기 청정"
+      },
       "humidify": {
         "name": "가습"
       },
@@ -4967,6 +5127,9 @@
       "ieco": {
         "name": "iECO"
       },
+      "cool_power_saving": {
+        "name": "절전 냉방"
+      },
       "sound": {
         "name": "사운드"
       },
@@ -5128,6 +5291,12 @@
     }
   },
   "options": {
+    "error": {
+      "login_failed": "로그인하지 못했습니다. 계정 또는 비밀번호가 올바르지 않습니다",
+      "cannot_connect": "클라우드에 연결할 수 없습니다.",
+      "config_incorrect": "구성이 올바르지 않습니다",
+      "account_storage_error": "계정 파일을 변경할 수 없습니다. 권한을 확인하세요."
+    },
     "step": {
       "init": {
         "data": {
@@ -5183,6 +5352,18 @@
           "name": "명령 본문",
           "description": "명령 본문 (MSmart 프로토콜 헤더와 끝의 체크섬 제외)"
         }
+      }
+    }
+  },
+  "selector": {
+    "action": {
+      "options": {
+        "discovery": "자동 검색",
+        "manually": "수동 설정",
+        "list": "기기 목록 보기",
+        "cache": "로그인 캐시만 지우기",
+        "cloud_account": "클라우드 계정 설정",
+        "remove_account": "저장된 클라우드 계정 삭제"
       }
     }
   }
