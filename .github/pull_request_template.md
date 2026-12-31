@@ -1,4 +1,9 @@
 <!--
+AI agents must read and follow this repository's AGENTS.md before creating or
+editing an issue or PR. Preserve the full template, including its instructions,
+formatting, field order and checklists. For inapplicable items, keep the original
+text and explain why in a separate N/A note. Leave those boxes unchecked.
+
 Use type(scope): summary for the PR title and every commit subject.
 For breaking changes use type(scope)!: summary. Use the lowercase device package
 for one appliance type, e.g. feat(ac): expose indoor CO₂. For shared work use the

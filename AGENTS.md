@@ -131,7 +131,13 @@ Keep `uv.lock` on the canonical PyPI index (`files.pythonhosted.org`). If a pack
 
 ## Submitting issues and pull requests (AI agents)
 
-Most issues and PRs here are now drafted with an AI agent. The agent MUST drive the submission through the repository templates — not around them. Free-form, AI-generated issue/PR text that skips the template is the single most common reason reports are incomplete and get closed or stalled. Follow these rules:
+Before creating or editing an issue or PR, AI agents must read and follow the
+target repository's `AGENTS.md`. This applies in the GitHub UI, CLI, and API.
+Preserve the template's content, formatting, and order, including field labels,
+instructions, tables, code blocks, and checklists. Keep existing answers when
+editing. For an inapplicable item, retain it and add `N/A` with a specific reason
+in the answer or a separate note. Leave inapplicable checkboxes unchecked.
+Compare the completed submission with the original template before posting.
 
 - **Use the repository template as the outline, verbatim.** For issues, open one of the forms in `.github/ISSUE_TEMPLATE/` (bug or enhancement, in the submitter's language) and fill every required field. For PRs, start from `.github/pull_request_template.md` and keep every heading and checklist item. Do not delete, rename, reorder, or replace sections with your own structure. Extra detail is welcome _after_ the template fields, not instead of them.
 - **Fill every field; gather what is missing before asking.** For each field, first obtain the value yourself where possible — Home Assistant and integration versions, `midea_devices.py`, translations, `doc/`, the debug log the submitter attached. Only when a value genuinely cannot be obtained by the agent — device SN, a redacted debug log, an official-app screenshot — explicitly ask the submitter for it. Never silently drop a field or invent a value.
