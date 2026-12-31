@@ -318,6 +318,17 @@ async def async_setup(  # ruff: ignore[complex-structure, too-many-statements]
         if validated["attribute"] == ACAttributes.breeze_mode:
             # Preserve the literal "off" option before cv.boolean runs.
             validated["value"] = vol.In(BREEZE_MODE_CODES)(raw_value)
+        elif validated["attribute"] in {
+            ACAttributes.cool_hot_sense,
+            ACAttributes.nobody_energy_save,
+            ACAttributes.wind_straight,
+            ACAttributes.wind_avoid,
+        }:
+            # BB switch writes require a real bool, including for service 0/1.
+            validated["value"] = vol.Any(
+                vol.All(vol.In((0, 1)), vol.Coerce(bool)),
+                vol.All(str, cv.boolean),
+            )(raw_value)
         elif validated["attribute"] == "dry_mode":
             # Numeric values would select unrelated HVAC modes via mode.
             validated["value"] = vol.In(tuple(BB_DRY_MODES.values()))(raw_value)

@@ -131,3 +131,37 @@ async def test_bb_dry_mode_service(
         blocking=True,
     )
     device.set_attribute.assert_called_once_with(attr="mode", value="dryconstant")
+
+
+@pytest.mark.parametrize(
+    "attribute",
+    ["cool_hot_sense", "nobody_energy_save", "wind_straight", "wind_avoid"],
+)
+async def test_bb_switch_service(
+    hass: HomeAssistant,
+    device_factory: DeviceFactory,
+    attribute: str,
+) -> None:
+    """Pass actual booleans to the BB switch writer."""
+    device, _ = device_factory(device_type=DeviceType.AC, attributes={attribute: False})
+    await async_setup(hass, {})
+    hass.data[DOMAIN][DEVICES] = {device.device_id: device}
+    payload = {"device_id": device.device_id, "attribute": attribute}
+    for raw, expected in ((0, False), (1, True), (False, False), ("on", True)):
+        await hass.services.async_call(
+            DOMAIN,
+            "set_attribute",
+            {**payload, "value": raw},
+            blocking=True,
+        )
+        device.set_attribute.assert_called_once_with(attr=attribute, value=expected)
+        assert device.set_attribute.call_args.kwargs["value"] is expected
+        device.set_attribute.reset_mock()
+    with pytest.raises(vol.Invalid):
+        await hass.services.async_call(
+            DOMAIN,
+            "set_attribute",
+            {**payload, "value": 2},
+            blocking=True,
+        )
+    device.set_attribute.assert_not_called()
