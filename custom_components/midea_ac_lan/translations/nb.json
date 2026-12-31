@@ -1451,6 +1451,18 @@
           "full": "Maksimal"
         }
       },
+      "fresh_air_ventilation_mode": {
+        "name": "Ventilasjonsmodus",
+        "state": {
+          "heat_exchange": "Varmeveksling",
+          "gentle_intake": "Svak tilluft",
+          "rapid_intake": "Rask tilluft",
+          "gentle_exhaust": "Svakt avtrekk",
+          "rapid_exhaust": "Raskt avtrekk",
+          "recirculation": "Resirkulering",
+          "auto": "Automatisk"
+        }
+      },
       "fresh_air_mode": {
         "name": "Frisklufthastighet",
         "state": {

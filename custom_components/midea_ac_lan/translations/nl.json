@@ -1451,6 +1451,18 @@
           "full": "Maximaal"
         }
       },
+      "fresh_air_ventilation_mode": {
+        "name": "Ventilatiemodus",
+        "state": {
+          "heat_exchange": "Warmtewisseling",
+          "gentle_intake": "Zachte toevoer",
+          "rapid_intake": "Snelle toevoer",
+          "gentle_exhaust": "Zachte afvoer",
+          "rapid_exhaust": "Snelle afvoer",
+          "recirculation": "Recirculatie",
+          "auto": "Automatisch"
+        }
+      },
       "fresh_air_mode": {
         "name": "Snelheid verse lucht",
         "state": {
