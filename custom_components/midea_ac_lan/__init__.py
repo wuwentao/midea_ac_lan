@@ -19,6 +19,7 @@ import homeassistant.helpers.config_validation as cv
 import homeassistant.helpers.device_registry as dr
 import homeassistant.helpers.entity_registry as er
 import voluptuous as vol
+from homeassistant import exceptions as ha_exceptions
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
     CONF_CUSTOMIZE,
@@ -36,7 +37,6 @@ from homeassistant.const import (
     Platform,
 )
 from homeassistant.core import Event, HomeAssistant, callback
-from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.setup import ATTR_COMPONENT
 from homeassistant.util.json import load_json
@@ -240,7 +240,7 @@ def _require_available(device: MideaDevice) -> None:
 
     """
     if not device.available:
-        raise HomeAssistantError(
+        raise ha_exceptions.HomeAssistantError(
             translation_domain=DOMAIN,
             translation_key="device_unavailable",
         )
