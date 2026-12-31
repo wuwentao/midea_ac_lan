@@ -182,9 +182,9 @@ Known settings:
 | EntityID                                       | Class         | Description                               |
 | ---------------------------------------------- | ------------- | ----------------------------------------- |
 | sensor.{DEVICEID}\_full_dust                   | binary_sensor | Full of Dust                              |
-| sensor.{DEVICEID}\_indoor_co2                  | sensor        | CO₂ (ppm) (BB central AC)                 |
-| sensor.{DEVICEID}\_indoor_pm25                 | sensor        | PM2.5 (µg/m³) (BB central AC)             |
-| sensor.{DEVICEID}\_indoor_tvoc                 | sensor        | TVOC index (BB central AC)                |
+| sensor.{DEVICEID}\_indoor_co2                  | sensor        | CO₂ (ppm) (BB central and split AC)       |
+| sensor.{DEVICEID}\_indoor_pm25                 | sensor        | PM2.5 (µg/m³) (BB central and split AC)   |
+| sensor.{DEVICEID}\_indoor_tvoc                 | sensor        | TVOC (BB central and split AC)            |
 | sensor.{DEVICEID}\_indoor_humidity             | sensor        | Indoor humidity                           |
 | binary_sensor.{DEVICEID}\_humidify             | binary_sensor | Humidify                                  |
 | sensor.{DEVICEID}\_target_humidity             | sensor        | Target Humidity                           |

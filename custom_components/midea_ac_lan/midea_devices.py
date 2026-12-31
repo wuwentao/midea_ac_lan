@@ -4428,7 +4428,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
             ACAttributes.indoor_tvoc: {
                 "type": Platform.SENSOR,
                 "translation_key": "indoor_tvoc",
-                "name": "TVOC Index",
+                "name": "TVOC",
                 "icon": "mdi:molecule",
                 "state_class": SensorStateClass.MEASUREMENT,
                 "available_value_attribute": ACAttributes.indoor_tvoc,

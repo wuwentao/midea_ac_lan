@@ -2438,7 +2438,7 @@
         "name": "PM2.5"
       },
       "indoor_tvoc": {
-        "name": "TVOC Index"
+        "name": "TVOC"
       },
       "indoor_humidity": {
         "name": "Indoor Humidity"

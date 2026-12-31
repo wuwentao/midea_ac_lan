@@ -1,4 +1,4 @@
-"""BB indoor air quality entities."""
+"""Optional indoor air quality entities for central and split ACs."""
 
 import pytest
 from homeassistant.const import CONCENTRATION_MICROGRAMS_PER_CUBIC_METER
@@ -18,7 +18,7 @@ from tests.helpers import DeviceFactory, InstallConfig, setup_context
         (ACAttributes.indoor_tvoc, 416, None),
     ],
 )
-def test_bb_air_quality(
+def test_ac_air_quality(
     device_factory: DeviceFactory,
     install_config: InstallConfig,
     attribute: ACAttributes,
@@ -31,6 +31,7 @@ def test_bb_air_quality(
     config = entities[attribute]
     assert supports_device("22396923", 1, config)
     assert supports_device("22396923", 2, config)
+    assert supports_device("220F4047", 8, config)
     assert supports_device("UNKNOWN", 37, config)
     assert not config.get("default")
     assert config.get("unit") == unit

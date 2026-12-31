@@ -2438,7 +2438,7 @@
         "name": "PM2.5"
       },
       "indoor_tvoc": {
-        "name": "TVOC 지수"
+        "name": "TVOC"
       },
       "indoor_humidity": {
         "name": "실내 습도"
