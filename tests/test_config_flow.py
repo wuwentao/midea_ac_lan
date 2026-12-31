@@ -3,6 +3,7 @@
 # mypy: disable-error-code="method-assign"
 
 import asyncio
+import json
 from pathlib import Path
 from threading import Event
 from types import SimpleNamespace
@@ -31,6 +32,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.exceptions import HomeAssistantError
 from midealan.device import DeviceType, ProtocolVersion
+from midealan.diagnostics import ConnectionErrorCode
 from midealan.exceptions import CloudError
 from midealan.message import MessageBase, MessageType, encode_toshiba_frame
 from midealan.setup_diagnostics import (
@@ -2504,3 +2506,28 @@ async def test_cloud_probe_transport_errors() -> None:
             session.request.side_effect = failure
             form = await flow._add_cloud_only({}, login)
             assert form["errors"] == {"base": expected}
+
+
+def test_setup_diagnostics_show_codes_in_every_language() -> None:
+    """Keep translated setup explanations traceable to library diagnostics."""
+    codes = {
+        *ConnectionErrorCode,
+        CloudErrorCode.CLOUD_LOGIN_FAILED,
+        CloudErrorCode.CLOUD_UNAVAILABLE,
+        CloudErrorCode.CLOUD_TIMEOUT,
+        CloudErrorCode.CLOUD_API_ERROR,
+        CloudErrorCode.DEVICE_NOT_BOUND,
+        CloudErrorCode.TOKEN_UNAVAILABLE,
+        CloudErrorCode.TOKEN_INVALID,
+        CloudErrorCode.TLS_CERT_FAILED,
+        CloudErrorCode.CLOUD_QUERY_FAILED,
+        CloudErrorCode.CLOUD_QUERY_TIMEOUT,
+        CloudErrorCode.CLOUD_INVALID_RESPONSE,
+    }
+    directory = Path(config_flow.__file__).parent / "translations"
+    files = sorted(directory.glob("*.json"))
+    assert files
+    for path in files:
+        errors = json.loads(path.read_text(encoding="utf-8"))["config"]["error"]
+        for code in codes:
+            assert errors[code].endswith(f" [{code}]"), (path.name, code)
