@@ -1415,6 +1415,18 @@
           "full": "Màxima"
         }
       },
+      "ventilation_mode": {
+        "name": "Mode de ventilació",
+        "state": {
+          "heat_exchange": "Intercanvi de calor",
+          "gentle_intake": "Entrada suau",
+          "rapid_intake": "Entrada ràpida",
+          "gentle_exhaust": "Extracció suau",
+          "rapid_exhaust": "Extracció ràpida",
+          "recirculation": "Recirculació",
+          "auto": "Automàtic"
+        }
+      },
       "fresh_air_mode": {
         "name": "Velocitat de l'aire fresc",
         "state": {

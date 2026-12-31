@@ -1415,6 +1415,18 @@
           "full": "Najvišja"
         }
       },
+      "ventilation_mode": {
+        "name": "Način prezračevanja",
+        "state": {
+          "heat_exchange": "Izmenjava toplote",
+          "gentle_intake": "Nežen dovod",
+          "rapid_intake": "Hiter dovod",
+          "gentle_exhaust": "Nežen odvod",
+          "rapid_exhaust": "Hiter odvod",
+          "recirculation": "Kroženje zraka",
+          "auto": "Samodejno"
+        }
+      },
       "fresh_air_mode": {
         "name": "Hitrost svežega zraka",
         "state": {

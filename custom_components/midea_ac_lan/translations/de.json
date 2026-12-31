@@ -1399,6 +1399,18 @@
           "full": "Maximal"
         }
       },
+      "ventilation_mode": {
+        "name": "Frischluftmodus",
+        "state": {
+          "heat_exchange": "Wärmeaustausch",
+          "gentle_intake": "Sanfte Zuluft",
+          "rapid_intake": "Schnelle Zuluft",
+          "gentle_exhaust": "Sanfte Abluft",
+          "rapid_exhaust": "Schnelle Abluft",
+          "recirculation": "Umluft",
+          "auto": "Automatisch"
+        }
+      },
       "fresh_air_mode": {
         "name": "Frischluftgeschwindigkeit",
         "state": {

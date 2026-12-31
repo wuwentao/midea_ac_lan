@@ -158,6 +158,7 @@ X9CAttributes: Any = _X9CAttributes
 
 FRESH_AIR_EXHAUST = "fresh_air_exhaust"
 FRESH_AIR_EXHAUST_MODE = "fresh_air_exhaust_mode"
+VENTILATION_MODE = "ventilation_mode"
 FRESH_AIR_EXHAUST_POWER = "fresh_air_exhaust_power"
 FRESH_AIR_EXHAUST_SPEED = "fresh_air_exhaust_speed"
 ED_TEA_BAR_SUBTYPES = [395]
@@ -4165,6 +4166,14 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "translation_key": "fresh_air",
                 "name": "Fresh Air",
                 "icon": "mdi:fan",
+            },
+            VENTILATION_MODE: {
+                "type": Platform.SELECT,
+                "required_attribute": VENTILATION_MODE,
+                "translation_key": VENTILATION_MODE,
+                "name": "Fresh Air Mode",
+                "icon": "mdi:air-filter",
+                "options": "ventilation_modes",
             },
             ACAttributes.fresh_air_mode: {
                 "type": Platform.SELECT,

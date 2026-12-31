@@ -1415,6 +1415,18 @@
           "full": "Full"
         }
       },
+      "ventilation_mode": {
+        "name": "Fresh Air Mode",
+        "state": {
+          "heat_exchange": "Heat exchange",
+          "gentle_intake": "Gentle intake",
+          "rapid_intake": "Rapid intake",
+          "gentle_exhaust": "Gentle exhaust",
+          "rapid_exhaust": "Rapid exhaust",
+          "recirculation": "Recirculation",
+          "auto": "Auto"
+        }
+      },
       "fresh_air_mode": {
         "name": "Fresh Air Speed",
         "state": {

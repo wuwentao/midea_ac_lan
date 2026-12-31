@@ -1399,6 +1399,18 @@
           "full": "Maximális"
         }
       },
+      "ventilation_mode": {
+        "name": "Szellőztetési mód",
+        "state": {
+          "heat_exchange": "Hőcsere",
+          "gentle_intake": "Enyhe befúvás",
+          "rapid_intake": "Gyors befúvás",
+          "gentle_exhaust": "Enyhe elszívás",
+          "rapid_exhaust": "Gyors elszívás",
+          "recirculation": "Belső keringetés",
+          "auto": "Automatikus"
+        }
+      },
       "fresh_air_mode": {
         "name": "Frisslevegő sebessége",
         "state": {

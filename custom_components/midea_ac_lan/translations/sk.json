@@ -1399,6 +1399,18 @@
           "full": "Maximálna"
         }
       },
+      "ventilation_mode": {
+        "name": "Režim vetrania",
+        "state": {
+          "heat_exchange": "Výmena tepla",
+          "gentle_intake": "Mierny prívod",
+          "rapid_intake": "Rýchly prívod",
+          "gentle_exhaust": "Mierny odťah",
+          "rapid_exhaust": "Rýchly odťah",
+          "recirculation": "Recirkulácia",
+          "auto": "Automaticky"
+        }
+      },
       "fresh_air_mode": {
         "name": "Rýchlosť čerstvého vzduchu",
         "state": {

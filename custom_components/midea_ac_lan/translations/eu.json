@@ -1415,6 +1415,18 @@
           "full": "Gehienekoa"
         }
       },
+      "ventilation_mode": {
+        "name": "Aireztapen modua",
+        "state": {
+          "heat_exchange": "Bero-trukea",
+          "gentle_intake": "Aire-sarrera leuna",
+          "rapid_intake": "Aire-sarrera azkarra",
+          "gentle_exhaust": "Aire-irteera leuna",
+          "rapid_exhaust": "Aire-irteera azkarra",
+          "recirculation": "Birzirkulazioa",
+          "auto": "Automatikoa"
+        }
+      },
       "fresh_air_mode": {
         "name": "Aire freskoaren abiadura",
         "state": {

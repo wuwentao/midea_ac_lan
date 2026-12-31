@@ -1415,6 +1415,18 @@
           "full": "Máxima"
         }
       },
+      "ventilation_mode": {
+        "name": "Modo de ventilação",
+        "state": {
+          "heat_exchange": "Troca de calor",
+          "gentle_intake": "Entrada suave",
+          "rapid_intake": "Entrada rápida",
+          "gentle_exhaust": "Extração suave",
+          "rapid_exhaust": "Extração rápida",
+          "recirculation": "Recirculação",
+          "auto": "Automático"
+        }
+      },
       "fresh_air_mode": {
         "name": "Velocidade do ar fresco",
         "state": {

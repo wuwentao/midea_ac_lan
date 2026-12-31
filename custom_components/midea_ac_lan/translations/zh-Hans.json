@@ -1415,6 +1415,18 @@
           "full": "强劲"
         }
       },
+      "ventilation_mode": {
+        "name": "新风模式",
+        "state": {
+          "heat_exchange": "热交换",
+          "gentle_intake": "舒缓进风",
+          "rapid_intake": "快速进风",
+          "gentle_exhaust": "舒缓排风",
+          "rapid_exhaust": "快速排风",
+          "recirculation": "内循环",
+          "auto": "自动"
+        }
+      },
       "fresh_air_mode": {
         "name": "新风风速",
         "state": {

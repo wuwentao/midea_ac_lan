@@ -142,6 +142,7 @@ async def test_extended_bb_fresh_air_entities(model: str, subtype: int) -> None:
         switches=[
             "fresh_air",
             "fresh_air_mode",
+            "ventilation_mode",
             "fresh_air_exhaust",
             "fresh_air_exhaust_mode",
         ],
@@ -149,11 +150,23 @@ async def test_extended_bb_fresh_air_entities(model: str, subtype: int) -> None:
     await fan_platform.async_setup_entry(hass, entry, add)
     (fan,) = add.call_args.args[0]
     await select.async_setup_entry(hass, entry, add)
-    (speed,) = (
-        entity
-        for entity in add.call_args.args[0]
-        if entity._entity_key.startswith("fresh_air")
-    )
+    selects = {entity._entity_key: entity for entity in add.call_args.args[0]}
+    speed = selects["fresh_air_mode"]
+    mode = selects["ventilation_mode"]
+    assert mode.current_option == "heat_exchange"
+    assert mode.options == [
+        "heat_exchange",
+        "gentle_intake",
+        "rapid_intake",
+        "gentle_exhaust",
+        "rapid_exhaust",
+        "auto",
+    ]
+    with patch.object(MideaDevice, "build_send", autospec=True) as send:
+        mode.select_option("rapid_exhaust")
+        command = send.call_args.args[1].body
+        assert command[10] == 0x80
+        assert command[21:23] == bytes((3, 100))
     assert fan.is_on is False
     assert speed.current_option == fan.preset_mode == "off"
     assert speed.options == fan.preset_modes

@@ -1415,6 +1415,18 @@
           "full": "Maksimalna"
         }
       },
+      "ventilation_mode": {
+        "name": "Način ventilacije",
+        "state": {
+          "heat_exchange": "Izmjena topline",
+          "gentle_intake": "Blagi dovod",
+          "rapid_intake": "Brzi dovod",
+          "gentle_exhaust": "Blagi odvod",
+          "rapid_exhaust": "Brzi odvod",
+          "recirculation": "Recirkulacija",
+          "auto": "Automatski"
+        }
+      },
       "fresh_air_mode": {
         "name": "Brzina svježeg zraka",
         "state": {
