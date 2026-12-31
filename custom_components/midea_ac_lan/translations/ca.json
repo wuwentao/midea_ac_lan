@@ -1587,6 +1587,14 @@
       "water_level_set": {
         "name": "Ajust del nivell d'aigua"
       },
+      "dry_mode": {
+        "name": "Mode de deshumidificació",
+        "state": {
+          "dry": "Deshumidifica",
+          "dryconstant": "Temperatura i humitat constants",
+          "dryauto": "Deshumidificació automàtica"
+        }
+      },
       "wind_lr_angle": {
         "name": "Flux d'aire horitzontal",
         "state": {
@@ -5004,6 +5012,18 @@
       },
       "boost_mode": {
         "name": "Mode Boost"
+      },
+      "cool_hot_sense": {
+        "name": "Detecció tèrmica"
+      },
+      "nobody_energy_save": {
+        "name": "Estalvi en absència"
+      },
+      "wind_straight": {
+        "name": "Aire cap a les persones"
+      },
+      "wind_avoid": {
+        "name": "Evita les persones"
       },
       "breezeless": {
         "name": "Sense corrents d'aire"

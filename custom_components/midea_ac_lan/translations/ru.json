@@ -1571,6 +1571,14 @@
       "water_level_set": {
         "name": "Water Level Setting"
       },
+      "dry_mode": {
+        "name": "Режим осушения",
+        "state": {
+          "dry": "Осушение",
+          "dryconstant": "Постоянные температура и влажность",
+          "dryauto": "Автоосушение"
+        }
+      },
       "wind_lr_angle": {
         "name": "Горизонтальный поток воздуха",
         "state": {
@@ -4970,6 +4978,18 @@
       },
       "boost_mode": {
         "name": "Boost Mode"
+      },
+      "cool_hot_sense": {
+        "name": "Тепловой датчик"
+      },
+      "nobody_energy_save": {
+        "name": "Экономия при отсутствии людей"
+      },
+      "wind_straight": {
+        "name": "Поток на людей"
+      },
+      "wind_avoid": {
+        "name": "Поток в обход людей"
       },
       "breezeless": {
         "name": "Breezeless"

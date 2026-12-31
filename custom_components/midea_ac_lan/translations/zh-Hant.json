@@ -1587,6 +1587,14 @@
       "water_level_set": {
         "name": "水位設定"
       },
+      "dry_mode": {
+        "name": "除濕模式",
+        "state": {
+          "dry": "除濕",
+          "dryconstant": "恆溫恆濕",
+          "dryauto": "自動除濕"
+        }
+      },
       "wind_lr_angle": {
         "name": "水平出風",
         "state": {
@@ -5004,6 +5012,18 @@
       },
       "boost_mode": {
         "name": "強力模式"
+      },
+      "cool_hot_sense": {
+        "name": "冷暖感應"
+      },
+      "nobody_energy_save": {
+        "name": "無人節能"
+      },
+      "wind_straight": {
+        "name": "風吹人"
+      },
+      "wind_avoid": {
+        "name": "風避人"
       },
       "breezeless": {
         "name": "無風感"

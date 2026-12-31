@@ -1587,6 +1587,14 @@
       "water_level_set": {
         "name": "Setare nivel apă"
       },
+      "dry_mode": {
+        "name": "Mod de dezumidificare",
+        "state": {
+          "dry": "Dezumidificare",
+          "dryconstant": "Temperatură și umiditate constante",
+          "dryauto": "Dezumidificare automată"
+        }
+      },
       "wind_lr_angle": {
         "name": "Flux aer orizontal",
         "state": {
@@ -5004,6 +5012,18 @@
       },
       "boost_mode": {
         "name": "Mod Boost"
+      },
+      "cool_hot_sense": {
+        "name": "Detectare termică"
+      },
+      "nobody_energy_save": {
+        "name": "Economisire în absență"
+      },
+      "wind_straight": {
+        "name": "Aer spre persoane"
+      },
+      "wind_avoid": {
+        "name": "Evitare persoane"
       },
       "breezeless": {
         "name": "Fără curent de aer"

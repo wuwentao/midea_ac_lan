@@ -1571,6 +1571,14 @@
       "water_level_set": {
         "name": "Einstellung Wasserhöhe"
       },
+      "dry_mode": {
+        "name": "Entfeuchtungsmodus",
+        "state": {
+          "dry": "Entfeuchten",
+          "dryconstant": "Konstante Temperatur und Feuchte",
+          "dryauto": "Automatisch entfeuchten"
+        }
+      },
       "wind_lr_angle": {
         "name": "Luftstrom horizontal",
         "state": {
@@ -4970,6 +4978,18 @@
       },
       "boost_mode": {
         "name": "Turbo-Modus"
+      },
+      "cool_hot_sense": {
+        "name": "Wärmeerkennung"
+      },
+      "nobody_energy_save": {
+        "name": "Energiesparen bei Abwesenheit"
+      },
+      "wind_straight": {
+        "name": "Luftstrom auf Personen"
+      },
+      "wind_avoid": {
+        "name": "Luftstrom von Personen weg"
       },
       "breezeless": {
         "name": "Breezeless"

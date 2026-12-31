@@ -226,6 +226,11 @@ Known settings:
 | switch.{DEVICEID}\_anion                       | switch        | Anion (Ionizer, Air Magic)                |
 | switch.{DEVICEID}\_aux_heating                 | switch        | Aux Heating                               |
 | switch.{DEVICEID}\_boost_mode                  | switch        | Boost Mode                                |
+| switch.{DEVICEID}\_cool_hot_sense              | switch        | Thermal sensing (BB central AC)           |
+| switch.{DEVICEID}\_nobody_energy_save          | switch        | Unoccupied energy saving (BB central AC)  |
+| switch.{DEVICEID}\_wind_straight               | switch        | Follow occupant (BB central AC)           |
+| switch.{DEVICEID}\_wind_avoid                  | switch        | Avoid occupant (BB central AC)            |
+| select.{DEVICEID}\_dry_mode                    | select        | Dry Mode (BB central AC)                  |
 | select.{DEVICEID}\_breeze_mode                 | select        | Breeze Mode                               |
 | switch.{DEVICEID}\_breezeless                  | switch        | Breezeless                                |
 | switch.{DEVICEID}\_comfort_mode                | switch        | Comfort Mode                              |
@@ -332,6 +337,11 @@ The integration maps `humidify_switch` to the device attribute `humidify`.
 | `humidify_switch`, `purify`  | `true` or `false`                                                                                                                                   |
 | `auxiliary_fan_mode`         | `low`, `medium`, `high` or `full` (turn on at least one function first)                                                                             |
 | `fresh_air_ventilation_mode` | `heat_exchange`, `gentle_intake`, `rapid_intake`, `gentle_exhaust`, `rapid_exhaust`, `auto`, or `recirculation` (only when supported by the device) |
+| `cool_hot_sense`             | `true`, `false`                                                                                                                                     |
+| `nobody_energy_save`         | `true`, `false`                                                                                                                                     |
+| `wind_straight`              | `true`, `false`                                                                                                                                     |
+| `wind_avoid`                 | `true`, `false`                                                                                                                                     |
+| `dry_mode`                   | `dry`, `dryconstant` (constant temp/humidity), `dryauto` (Auto Dry)                                                                                 |
 
 Example
 

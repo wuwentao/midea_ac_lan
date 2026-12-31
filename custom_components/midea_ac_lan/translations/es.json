@@ -1571,6 +1571,14 @@
       "water_level_set": {
         "name": "Ajuste de nivel de agua"
       },
+      "dry_mode": {
+        "name": "Modo de deshumidificación",
+        "state": {
+          "dry": "Deshumidificar",
+          "dryconstant": "Temperatura y humedad constantes",
+          "dryauto": "Deshumidificación automática"
+        }
+      },
       "wind_lr_angle": {
         "name": "Flujo de aire horizontal",
         "state": {
@@ -4970,6 +4978,18 @@
       },
       "boost_mode": {
         "name": "Modo potente"
+      },
+      "cool_hot_sense": {
+        "name": "Detección térmica"
+      },
+      "nobody_energy_save": {
+        "name": "Ahorro en ausencia"
+      },
+      "wind_straight": {
+        "name": "Dirigir aire a personas"
+      },
+      "wind_avoid": {
+        "name": "Evitar personas"
       },
       "breezeless": {
         "name": "Sin corrientes"

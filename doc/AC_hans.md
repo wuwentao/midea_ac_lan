@@ -207,6 +207,11 @@
 | switch.{DEVICEID}\_anion                       | switch        | Anion (Ionizer, Air Magic)                | 负离子（Air Magic）          |
 | switch.{DEVICEID}\_aux_heating                 | switch        | Aux Heating                               | 电辅热                       |
 | switch.{DEVICEID}\_boost_mode                  | switch        | Boost Mode                                | 强劲模式                     |
+| switch.{DEVICEID}\_cool_hot_sense              | switch        | Thermal Sensing                           | 知冷暖（中央空调 BB）        |
+| switch.{DEVICEID}\_nobody_energy_save          | switch        | Unoccupied Energy Saving                  | 无人节能（中央空调 BB）      |
+| switch.{DEVICEID}\_wind_straight               | switch        | Follow Occupant                           | 风吹人（中央空调 BB）        |
+| switch.{DEVICEID}\_wind_avoid                  | switch        | Avoid Occupant                            | 风避人（中央空调 BB）        |
+| select.{DEVICEID}\_dry_mode                    | select        | Dry Mode                                  | 除湿模式（中央空调 BB）      |
 | select.{DEVICEID}\_breeze_mode                 | select        | Breeze Mode                               | 风感模式                     |
 | switch.{DEVICEID}\_breezeless                  | switch        | Breezeless                                | 无风感                       |
 | switch.{DEVICEID}\_comfort_mode                | switch        | Comfort Mode                              | 舒省模式                     |
@@ -296,6 +301,11 @@
 | `humidify_switch`、`purify`  | `true` 或 `false`                                                                                                                                                                                                 |
 | `auxiliary_fan_mode`         | `low`、`medium`、`high` 或 `full`（需先开启至少一个功能）                                                                                                                                                         |
 | `fresh_air_ventilation_mode` | `heat_exchange`（热交换）、`gentle_intake`（舒缓进风）、`rapid_intake`（快速进风）、`gentle_exhaust`（舒缓排风）、`rapid_exhaust`（快速排风）、`auto`（自动）或 `recirculation`（内循环，仅支持该功能的设备可选） |
+| `cool_hot_sense`             | `true`、`false`                                                                                                                                                                                                   |
+| `nobody_energy_save`         | `true`、`false`                                                                                                                                                                                                   |
+| `wind_straight`              | `true`、`false`                                                                                                                                                                                                   |
+| `wind_avoid`                 | `true`、`false`                                                                                                                                                                                                   |
+| `dry_mode`                   | `dry`、`dryconstant`（恒温恒湿）、`dryauto`（自动抽湿）                                                                                                                                                           |
 
 示例
 

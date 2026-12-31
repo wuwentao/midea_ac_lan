@@ -1587,6 +1587,14 @@
       "water_level_set": {
         "name": "Innstilling av vannnivå"
       },
+      "dry_mode": {
+        "name": "Avfuktingsmodus",
+        "state": {
+          "dry": "Avfukting",
+          "dryconstant": "Konstant temperatur og fuktighet",
+          "dryauto": "Automatisk avfukting"
+        }
+      },
       "wind_lr_angle": {
         "name": "Horisontal luftstrøm",
         "state": {
@@ -5004,6 +5012,18 @@
       },
       "boost_mode": {
         "name": "Boost-modus"
+      },
+      "cool_hot_sense": {
+        "name": "Varmeregistrering"
+      },
+      "nobody_energy_save": {
+        "name": "Strømsparing ved fravær"
+      },
+      "wind_straight": {
+        "name": "Luft mot personer"
+      },
+      "wind_avoid": {
+        "name": "Unngå personer"
       },
       "breezeless": {
         "name": "Trekkfritt"

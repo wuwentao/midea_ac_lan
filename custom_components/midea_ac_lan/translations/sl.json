@@ -1587,6 +1587,14 @@
       "water_level_set": {
         "name": "Nastavitev nivoja vode"
       },
+      "dry_mode": {
+        "name": "Način razvlaževanja",
+        "state": {
+          "dry": "Razvlaževanje",
+          "dryconstant": "Stalna temperatura in vlažnost",
+          "dryauto": "Samodejno razvlaževanje"
+        }
+      },
       "wind_lr_angle": {
         "name": "Vodoravni pretok zraka",
         "state": {
@@ -5004,6 +5012,18 @@
       },
       "boost_mode": {
         "name": "Način ojačanja"
+      },
+      "cool_hot_sense": {
+        "name": "Zaznavanje toplote"
+      },
+      "nobody_energy_save": {
+        "name": "Varčevanje ob odsotnosti"
+      },
+      "wind_straight": {
+        "name": "Zrak proti ljudem"
+      },
+      "wind_avoid": {
+        "name": "Izogibanje ljudem"
       },
       "breezeless": {
         "name": "Brez prepiha"
