@@ -1433,6 +1433,15 @@
           "full": "Pełny"
         }
       },
+      "auxiliary_fan_mode": {
+        "name": "Prędkość wentylatora pomocniczego",
+        "state": {
+          "low": "Niska",
+          "medium": "Średnia",
+          "high": "Wysoka",
+          "full": "Maksymalna"
+        }
+      },
       "fresh_air_mode": {
         "name": "Prędkość świeżego powietrza",
         "state": {
@@ -4938,6 +4947,9 @@
       "anion": {
         "name": "Anion"
       },
+      "purify": {
+        "name": "Oczyszczanie"
+      },
       "humidify": {
         "name": "Nawilżanie"
       },
@@ -5075,6 +5087,9 @@
       },
       "water_way": {
         "name": "Obieg wody"
+      },
+      "water_output": {
+        "name": "Wydawanie wody"
       },
       "screen_display": {
         "name": "Wyświetlacz"
@@ -5327,6 +5342,11 @@
     },
     "abort": {
       "account_option": "To konto nie obsługuje tej operacji.\nKliknij \"DODAJ URZĄDZENIE\", aby  dodać nowe urządzenie."
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Urządzenie jest niedostępne."
     }
   },
   "services": {

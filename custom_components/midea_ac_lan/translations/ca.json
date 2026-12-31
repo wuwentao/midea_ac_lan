@@ -1433,6 +1433,15 @@
           "full": "Màxim"
         }
       },
+      "auxiliary_fan_mode": {
+        "name": "Velocitat del ventilador auxiliar",
+        "state": {
+          "low": "Baixa",
+          "medium": "Mitjana",
+          "high": "Alta",
+          "full": "Màxima"
+        }
+      },
       "fresh_air_mode": {
         "name": "Velocitat de l'aire fresc",
         "state": {
@@ -4938,6 +4947,9 @@
       "anion": {
         "name": "Anió"
       },
+      "purify": {
+        "name": "Purificació"
+      },
       "humidify": {
         "name": "Humidificació"
       },
@@ -5075,6 +5087,9 @@
       },
       "water_way": {
         "name": "Via de l'aigua"
+      },
+      "water_output": {
+        "name": "Sortida d'aigua"
       },
       "screen_display": {
         "name": "Visualització de la pantalla"
@@ -5327,6 +5342,11 @@
     },
     "abort": {
       "account_option": "El compte no admet aquesta operació.\nFeu clic a \"AFEGEIX UN DISPOSITIU\" per afegir un dispositiu nou."
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "El dispositiu no està disponible."
     }
   },
   "services": {

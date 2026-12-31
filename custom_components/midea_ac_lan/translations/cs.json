@@ -1433,6 +1433,15 @@
           "full": "Plný"
         }
       },
+      "auxiliary_fan_mode": {
+        "name": "Rychlost pomocného ventilátoru",
+        "state": {
+          "low": "Nízká",
+          "medium": "Střední",
+          "high": "Vysoká",
+          "full": "Maximální"
+        }
+      },
       "fresh_air_mode": {
         "name": "Rychlost čerstvého vzduchu",
         "state": {
@@ -4938,6 +4947,9 @@
       "anion": {
         "name": "Anion"
       },
+      "purify": {
+        "name": "Čištění vzduchu"
+      },
       "humidify": {
         "name": "Zvlhčování"
       },
@@ -5075,6 +5087,9 @@
       },
       "water_way": {
         "name": "Cesta vody"
+      },
+      "water_output": {
+        "name": "Výdej vody"
       },
       "screen_display": {
         "name": "Displej"
@@ -5327,6 +5342,11 @@
     },
     "abort": {
       "account_option": "Účet tuto operaci nepodporuje.\nKliknutím na \"PŘIDAT ZAŘÍZENÍ\" přidáte nové zařízení."
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Zařízení není dostupné."
     }
   },
   "services": {

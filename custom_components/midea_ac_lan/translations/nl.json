@@ -1433,6 +1433,15 @@
           "full": "Vol"
         }
       },
+      "auxiliary_fan_mode": {
+        "name": "Snelheid van de hulpventilator",
+        "state": {
+          "low": "Laag",
+          "medium": "Gemiddeld",
+          "high": "Hoog",
+          "full": "Maximaal"
+        }
+      },
       "fresh_air_mode": {
         "name": "Snelheid verse lucht",
         "state": {
@@ -4938,6 +4947,9 @@
       "anion": {
         "name": "Anionen"
       },
+      "purify": {
+        "name": "Luchtzuivering"
+      },
       "humidify": {
         "name": "Bevochtigen"
       },
@@ -5075,6 +5087,9 @@
       },
       "water_way": {
         "name": "Waterweg"
+      },
+      "water_output": {
+        "name": "Wateruitloop"
       },
       "screen_display": {
         "name": "Schermweergave"
@@ -5327,6 +5342,11 @@
     },
     "abort": {
       "account_option": "Het account ondersteunt deze bewerking niet.\nKlik op \"APPARAAT TOEVOEGEN\" om een nieuw apparaat toe te voegen."
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Het apparaat is niet beschikbaar."
     }
   },
   "services": {

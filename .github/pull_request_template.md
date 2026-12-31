@@ -1,3 +1,17 @@
+<!--
+AI agents must read and follow this repository's AGENTS.md before creating or
+editing an issue or PR. Preserve the full template, including its instructions,
+formatting, field order and checklists. For inapplicable items, keep the original
+text and explain why in a separate N/A note. Leave those boxes unchecked.
+
+PR titles must include a scope using type(scope): summary.
+We recommend including a scope in commit messages.
+For breaking changes use type(scope)!: summary. Use the lowercase device package
+for one appliance type, e.g. feat(ac): expose indoor CO₂. For shared work use the
+component, e.g. fix(cloud): handle login timeouts. List affected device types and
+any model or subtype limits in the summary.
+-->
+
 ## Summary
 
 <!-- What changed, why is it needed, and which appliance type/model is affected? -->
@@ -61,6 +75,7 @@ release.
 
 ## Checklist
 
+- [ ] The PR title includes the device or component scope for the changelog and release notes.
 - [ ] I linked the exact `midea-lua` protocol source and related cross-repository PRs, or explained why they do not apply.
 - [ ] I have updated the device attribute translations.
 - [ ] I have added the new device attributes to the English and Chinese device documentation files.

@@ -1433,6 +1433,15 @@
           "full": "滿"
         }
       },
+      "auxiliary_fan_mode": {
+        "name": "輔助風扇風速",
+        "state": {
+          "low": "低",
+          "medium": "中",
+          "high": "高",
+          "full": "強勁"
+        }
+      },
       "fresh_air_mode": {
         "name": "新風風速",
         "state": {
@@ -4938,6 +4947,9 @@
       "anion": {
         "name": "負離子"
       },
+      "purify": {
+        "name": "淨化"
+      },
       "humidify": {
         "name": "加濕"
       },
@@ -5075,6 +5087,9 @@
       },
       "water_way": {
         "name": "出水方式"
+      },
+      "water_output": {
+        "name": "出水控制"
       },
       "screen_display": {
         "name": "螢幕顯示"
@@ -5327,6 +5342,11 @@
     },
     "abort": {
       "account_option": "此帳號不支援此操作。\n請點選「新增裝置」以加入新裝置。"
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "裝置無法使用，請等候裝置重新連線後再傳送命令。"
     }
   },
   "services": {

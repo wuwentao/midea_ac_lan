@@ -1433,6 +1433,15 @@
           "full": "Tam"
         }
       },
+      "auxiliary_fan_mode": {
+        "name": "Yardımcı fan hızı",
+        "state": {
+          "low": "Düşük",
+          "medium": "Orta",
+          "high": "Yüksek",
+          "full": "Maksimum"
+        }
+      },
       "fresh_air_mode": {
         "name": "Taze Hava Hızı",
         "state": {
@@ -4938,6 +4947,9 @@
       "anion": {
         "name": "Anyon"
       },
+      "purify": {
+        "name": "Hava temizleme"
+      },
       "humidify": {
         "name": "Nemlendirme"
       },
@@ -5075,6 +5087,9 @@
       },
       "water_way": {
         "name": "Su Yolu"
+      },
+      "water_output": {
+        "name": "Su çıkışı"
       },
       "screen_display": {
         "name": "Ekran Gösterimi"
@@ -5327,6 +5342,11 @@
     },
     "abort": {
       "account_option": "Hesap bu işlemi desteklemiyor.\nYeni bir cihaz eklemek için \"CİHAZ EKLE\" düğmesine tıklayın."
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Cihaz kullanılamıyor."
     }
   },
   "services": {

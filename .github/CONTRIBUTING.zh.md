@@ -16,7 +16,7 @@ GitHub 文件路径：`.github/CONTRIBUTING.zh.md`
 3. [初始化项目](#三-初始化项目)
 4. [本地运行 Home Assistant](#四-本地运行-home-assistant)
 5. [测试多个 Python 版本](#五-测试多个-python-版本)
-6. [中国大陆网络镜像配置](#六-中国大陆网络镜像配置)
+6. [依赖来源](#六-依赖来源)
 7. [代码风格、Pre-commit 与检查](#七-代码风格pre-commit-与检查)
 8. [代码提交流程](#八-代码提交流程)
 9. [问题反馈与社区守则](#九-问题反馈与社区守则)
@@ -138,24 +138,11 @@ UV_PROJECT_ENVIRONMENT=.venv-test312 uv run --no-sync pytest
 
 ---
 
-## 六、中国大陆网络镜像配置
+## 六、依赖来源
 
-如果依赖或 Python 下载缓慢，可在运行 uv **之前**设置以下环境变量（可写入 `~/.bashrc` / `~/.zshrc` / PowerShell 配置文件以持久化）：
-
-```bash
-# PyPI 镜像（清华）
-export UV_DEFAULT_INDEX="https://pypi.tuna.tsinghua.edu.cn/simple"
-
-# Python 解释器下载镜像
-export UV_PYTHON_INSTALL_MIRROR="https://mirror.nju.edu.cn/github-release/astral-sh/python-build-standalone"
-```
-
-Windows PowerShell：
-
-```powershell
-$env:UV_DEFAULT_INDEX = "https://pypi.tuna.tsinghua.edu.cn/simple"
-$env:UV_PYTHON_INSTALL_MIRROR = "https://mirror.nju.edu.cn/github-release/astral-sh/python-build-standalone"
-```
+提交 `uv.lock` 前，请确认包索引为 `https://pypi.org/simple`，下载地址以
+`https://files.pythonhosted.org/` 开头。请将本地网络设置保留在本机，避免影响
+其他贡献者和 GitHub Actions。
 
 ---
 

@@ -1433,6 +1433,15 @@
           "full": "최대"
         }
       },
+      "auxiliary_fan_mode": {
+        "name": "보조 팬 속도",
+        "state": {
+          "low": "약",
+          "medium": "중",
+          "high": "강",
+          "full": "최대"
+        }
+      },
       "fresh_air_mode": {
         "name": "신선 공기 속도",
         "state": {
@@ -4938,6 +4947,9 @@
       "anion": {
         "name": "음이온"
       },
+      "purify": {
+        "name": "공기 청정"
+      },
       "humidify": {
         "name": "가습"
       },
@@ -5075,6 +5087,9 @@
       },
       "water_way": {
         "name": "급수 방식"
+      },
+      "water_output": {
+        "name": "물 출수"
       },
       "screen_display": {
         "name": "화면 표시"
@@ -5327,6 +5342,11 @@
     },
     "abort": {
       "account_option": "이 계정은 이 작업을 지원하지 않습니다.\n\"기기 추가\"를 클릭하여 새 기기를 추가하세요."
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "기기를 사용할 수 없습니다."
     }
   },
   "services": {

@@ -1433,6 +1433,15 @@
           "full": "强劲"
         }
       },
+      "auxiliary_fan_mode": {
+        "name": "辅助风机风速",
+        "state": {
+          "low": "低速",
+          "medium": "中速",
+          "high": "高速",
+          "full": "强劲"
+        }
+      },
       "fresh_air_mode": {
         "name": "新风风速",
         "state": {
@@ -4938,6 +4947,9 @@
       "anion": {
         "name": "负离子开关"
       },
+      "purify": {
+        "name": "净化"
+      },
       "humidify": {
         "name": "加湿"
       },
@@ -5075,6 +5087,9 @@
       },
       "water_way": {
         "name": "水路"
+      },
+      "water_output": {
+        "name": "出水控制"
       },
       "screen_display": {
         "name": "屏幕显示"
@@ -5327,6 +5342,11 @@
     },
     "abort": {
       "account_option": "账户配置不支持此操作.\n点击\"添加设备\"完成添加新设备的操作"
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "设备不可用，请等待设备重新连接后再发送命令。"
     }
   },
   "services": {

@@ -1417,6 +1417,15 @@
           "full": "Voll"
         }
       },
+      "auxiliary_fan_mode": {
+        "name": "Geschwindigkeit des Zusatzlüfters",
+        "state": {
+          "low": "Niedrig",
+          "medium": "Mittel",
+          "high": "Hoch",
+          "full": "Maximal"
+        }
+      },
       "fresh_air_mode": {
         "name": "Frischluftgeschwindigkeit",
         "state": {
@@ -4904,6 +4913,9 @@
       "anion": {
         "name": "Anion"
       },
+      "purify": {
+        "name": "Luftreinigung"
+      },
       "humidify": {
         "name": "Befeuchten"
       },
@@ -5041,6 +5053,9 @@
       },
       "water_way": {
         "name": "Wasserweg"
+      },
+      "water_output": {
+        "name": "Wasserausgabe"
       },
       "screen_display": {
         "name": "Bildschirmanzeige"
@@ -5293,6 +5308,11 @@
     },
     "abort": {
       "account_option": "Das Konto unterstützt diesen Vorgang nicht.\nKlicken Sie auf \"GERÄT HINZUFÜGEN\" um ein neues Gerät hinzuzufügen."
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Das Gerät ist nicht verfügbar."
     }
   },
   "services": {

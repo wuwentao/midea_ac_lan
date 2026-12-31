@@ -1433,6 +1433,15 @@
           "full": "Polno"
         }
       },
+      "auxiliary_fan_mode": {
+        "name": "Hitrost pomožnega ventilatorja",
+        "state": {
+          "low": "Nizka",
+          "medium": "Srednja",
+          "high": "Visoka",
+          "full": "Najvišja"
+        }
+      },
       "fresh_air_mode": {
         "name": "Hitrost svežega zraka",
         "state": {
@@ -4938,6 +4947,9 @@
       "anion": {
         "name": "Anion"
       },
+      "purify": {
+        "name": "Čiščenje zraka"
+      },
       "humidify": {
         "name": "Vlaženje"
       },
@@ -5075,6 +5087,9 @@
       },
       "water_way": {
         "name": "Pot vode"
+      },
+      "water_output": {
+        "name": "Izhod vode"
       },
       "screen_display": {
         "name": "Prikaz na zaslonu"
@@ -5327,6 +5342,11 @@
     },
     "abort": {
       "account_option": "Ta račun ne podpira te operacije.\nKliknite \"DODAJ NAPRAVO\" za  dodajanje nove naprave."
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Naprava ni na voljo."
     }
   },
   "services": {

@@ -1433,6 +1433,15 @@
           "full": "Osoa"
         }
       },
+      "auxiliary_fan_mode": {
+        "name": "Haizagailu osagarriaren abiadura",
+        "state": {
+          "low": "Baxua",
+          "medium": "Ertaina",
+          "high": "Altua",
+          "full": "Gehienekoa"
+        }
+      },
       "fresh_air_mode": {
         "name": "Aire freskoaren abiadura",
         "state": {
@@ -4938,6 +4947,9 @@
       "anion": {
         "name": "Anioia"
       },
+      "purify": {
+        "name": "Airea araztu"
+      },
       "humidify": {
         "name": "Hezetu"
       },
@@ -5075,6 +5087,9 @@
       },
       "water_way": {
         "name": "Ur-bidea"
+      },
+      "water_output": {
+        "name": "Ur-irteera"
       },
       "screen_display": {
         "name": "Pantailaren bistaratzea"
@@ -5327,6 +5342,11 @@
     },
     "abort": {
       "account_option": "Kontuak ez du eragiketa hau onartzen.\nEgin klik \"GEHITU GAILUA\" botoian gailu berria gehitzeko."
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Gailua ez dago erabilgarri."
     }
   },
   "services": {

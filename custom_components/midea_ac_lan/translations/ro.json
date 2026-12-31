@@ -1433,6 +1433,15 @@
           "full": "Plin"
         }
       },
+      "auxiliary_fan_mode": {
+        "name": "Viteza ventilatorului auxiliar",
+        "state": {
+          "low": "Scăzută",
+          "medium": "Medie",
+          "high": "Ridicată",
+          "full": "Maximă"
+        }
+      },
       "fresh_air_mode": {
         "name": "Viteză aer proaspăt",
         "state": {
@@ -4938,6 +4947,9 @@
       "anion": {
         "name": "Anioni"
       },
+      "purify": {
+        "name": "Purificare"
+      },
       "humidify": {
         "name": "Umidificare"
       },
@@ -5075,6 +5087,9 @@
       },
       "water_way": {
         "name": "Mod apă"
+      },
+      "water_output": {
+        "name": "Evacuare apă"
       },
       "screen_display": {
         "name": "Afișaj ecran"
@@ -5327,6 +5342,11 @@
     },
     "abort": {
       "account_option": "Contul nu acceptă această operație.\nFaceți clic pe \"ADĂUGARE DISPOZITIV\" pentru a  adăuga un dispozitiv nou."
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Dispozitivul nu este disponibil."
     }
   },
   "services": {

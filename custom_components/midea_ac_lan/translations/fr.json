@@ -1417,6 +1417,15 @@
           "full": "Maximum"
         }
       },
+      "auxiliary_fan_mode": {
+        "name": "Vitesse du ventilateur auxiliaire",
+        "state": {
+          "low": "Faible",
+          "medium": "Moyenne",
+          "high": "Élevée",
+          "full": "Maximale"
+        }
+      },
       "fresh_air_mode": {
         "name": "Vitesse d'air frais",
         "state": {
@@ -4904,6 +4913,9 @@
       "anion": {
         "name": "Anion"
       },
+      "purify": {
+        "name": "Purification"
+      },
       "humidify": {
         "name": "Humidifier"
       },
@@ -5038,6 +5050,9 @@
       },
       "water_way": {
         "name": "Voie d'eau"
+      },
+      "water_output": {
+        "name": "Sortie d'eau"
       },
       "screen_display": {
         "name": "Screen Display"
@@ -5290,6 +5305,11 @@
     },
     "abort": {
       "account_option": "The account does not supports this operation.\nClick \"ADD DEVICE\" to  add a new device."
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "L’appareil est indisponible."
     }
   },
   "services": {

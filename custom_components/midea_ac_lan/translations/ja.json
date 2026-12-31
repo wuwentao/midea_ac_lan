@@ -1433,6 +1433,15 @@
           "full": "満タン"
         }
       },
+      "auxiliary_fan_mode": {
+        "name": "補助ファンの風量",
+        "state": {
+          "low": "弱",
+          "medium": "中",
+          "high": "強",
+          "full": "最大"
+        }
+      },
       "fresh_air_mode": {
         "name": "換気風量",
         "state": {
@@ -4938,6 +4947,9 @@
       "anion": {
         "name": "アニオン"
       },
+      "purify": {
+        "name": "空気清浄"
+      },
       "humidify": {
         "name": "加湿"
       },
@@ -5075,6 +5087,9 @@
       },
       "water_way": {
         "name": "給水経路"
+      },
+      "water_output": {
+        "name": "出水制御"
       },
       "screen_display": {
         "name": "画面表示"
@@ -5327,6 +5342,11 @@
     },
     "abort": {
       "account_option": "このアカウントではこの操作に対応していません。\n「機器を追加」をクリックして新しい機器を追加してください。"
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "機器が利用できません。"
     }
   },
   "services": {

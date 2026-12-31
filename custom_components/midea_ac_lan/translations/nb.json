@@ -1433,6 +1433,15 @@
           "full": "Full"
         }
       },
+      "auxiliary_fan_mode": {
+        "name": "Hastighet på hjelpevifte",
+        "state": {
+          "low": "Lav",
+          "medium": "Middels",
+          "high": "Høy",
+          "full": "Maksimal"
+        }
+      },
       "fresh_air_mode": {
         "name": "Frisklufthastighet",
         "state": {
@@ -4938,6 +4947,9 @@
       "anion": {
         "name": "Anion"
       },
+      "purify": {
+        "name": "Luftrensing"
+      },
       "humidify": {
         "name": "Fukting"
       },
@@ -5075,6 +5087,9 @@
       },
       "water_way": {
         "name": "Vannvei"
+      },
+      "water_output": {
+        "name": "Vannutløp"
       },
       "screen_display": {
         "name": "Skjermvisning"
@@ -5327,6 +5342,11 @@
     },
     "abort": {
       "account_option": "Kontoen støtter ikke denne operasjonen.\nKlikk \"LEGG TIL ENHET\" for å  legge til en ny enhet."
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Enheten er utilgjengelig."
     }
   },
   "services": {

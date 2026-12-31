@@ -1417,6 +1417,15 @@
           "full": "Teljes"
         }
       },
+      "auxiliary_fan_mode": {
+        "name": "Kiegészítő ventilátor sebessége",
+        "state": {
+          "low": "Alacsony",
+          "medium": "Közepes",
+          "high": "Magas",
+          "full": "Maximális"
+        }
+      },
       "fresh_air_mode": {
         "name": "Frisslevegő sebessége",
         "state": {
@@ -4904,6 +4913,9 @@
       "anion": {
         "name": "Anion"
       },
+      "purify": {
+        "name": "Légtisztítás"
+      },
       "humidify": {
         "name": "Párásítás"
       },
@@ -5038,6 +5050,9 @@
       },
       "water_way": {
         "name": "Vízi út"
+      },
+      "water_output": {
+        "name": "Vízadagolás"
       },
       "screen_display": {
         "name": "Screen Display"
@@ -5290,6 +5305,11 @@
     },
     "abort": {
       "account_option": "A fiók nem támogatja ezt a műveletet.\nKattintson az \"ESZKÖZ HOZZÁADÁSA\" gombra egy új eszköz hozzáadásához."
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Az eszköz nem érhető el."
     }
   },
   "services": {
