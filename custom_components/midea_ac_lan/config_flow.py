@@ -22,7 +22,6 @@ job process:
 
 import logging
 from collections.abc import AsyncIterator
-from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
@@ -76,16 +75,17 @@ from midealan.cloud import (
 )
 from midealan.device import DeviceType, MideaDevice, ProtocolVersion
 from midealan.devices import device_selector
-from midealan.diagnostics import (
-    ConnectionErrorCode,
-    ConnectionErrorInfo,
-    ConnectionStage,
+from midealan.discover import discover
+from midealan.exceptions import CloudError, MideaLanError
+from midealan.setup_diagnostics import (
+    CloudErrorCode,
+    SetupFailure,
+    SetupStage,
     capture_connection_errors,
+    probe_failure,
     record_connection_error,
     summarize_connection_errors,
 )
-from midealan.discover import discover
-from midealan.exceptions import CloudError, MideaLanError
 
 if TYPE_CHECKING:
     from aiohttp import ClientSession
@@ -94,6 +94,7 @@ if TYPE_CHECKING:
 from homeassistant.config_entries import ConfigFlowResult  # pylint: disable=E0611
 
 from .cloud import (
+    _CloudSender,
     _supports_transparent_send,
     account_cloud_sender,
     account_lock,
@@ -145,23 +146,6 @@ _ACCOUNT_VISIBLE_CHARS = 3
 # authenticated account. A preset account cannot provide a user's appliance
 # token, even when the preset login itself succeeds.
 _ACCOUNT_BOUND_CLOUDS = ("SmartHome", "美的美居")
-
-
-def _connection_error(device: MideaDevice) -> ConnectionErrorInfo:
-    """Read the LAN result after closing the temporary connection.
-
-    Returns
-    -------
-    The sanitized failure, or an unknown reason for a superseded connection.
-
-    """
-    failure = device.last_connection_error
-    if isinstance(failure, ConnectionErrorInfo):
-        return failure
-    return ConnectionErrorInfo(
-        ConnectionStage.TCP_CONNECT,
-        ConnectionErrorCode.LAN_UNKNOWN_ERROR,
-    )
 
 
 def _mask_account(account: str | None) -> str:
@@ -709,9 +693,9 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                 error = "cloud_login_failed"
                 if isinstance(self.cloud, MideaCloud):
                     error = self.cloud.request_failure(
-                        ConnectionStage.CLOUD_LOGIN,
-                        ConnectionErrorCode.CLOUD_LOGIN_FAILED,
-                    ).code.value
+                        SetupStage.CLOUD_LOGIN,
+                        CloudErrorCode.CLOUD_LOGIN_FAILED,
+                    ).code
                 return await self.async_step_login(error=error)
             credentials = {
                 CONF_ACCOUNT: account,
@@ -984,11 +968,11 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                 )
                 if await self._try_connect_device(dm):
                     return value
-                record_connection_error(replace(_connection_error(dm), method=k))
+                record_connection_error(probe_failure(dm, k))
         if not attempts:
             return {"error": "token_unavailable"}
         failure = summarize_connection_errors(attempts)
-        return {"error": failure.code.value, "failure": failure}
+        return {"error": failure.code, "failure": failure}
 
     async def _report_lan_failure(
         self,
@@ -1004,12 +988,12 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
         """
         failure = result.get("failure")
         code = result.get("error")
-        if code not in ConnectionErrorCode:
+        if not isinstance(failure, SetupFailure) and code not in CloudErrorCode:
             code = "lan_unknown_error"
         detail: dict[str, Any] = {"code": code, "time": datetime.now(UTC).isoformat()}
-        if isinstance(failure, ConnectionErrorInfo):
+        if isinstance(failure, SetupFailure):
             detail.update(
-                stage=failure.stage.value,
+                stage=failure.stage,
                 method=failure.method,
                 cloud_error_code=failure.cloud_error_code,
             )
@@ -1131,7 +1115,7 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
         dm.apply_cert_bundle(cert_bundle)
         if not await self._try_connect_device(dm):
             return await self.async_step_auto(
-                error=_connection_error(dm).code.value,
+                error=probe_failure(dm).code,
             )
         name = (
             self.manual_device_name
@@ -1366,11 +1350,16 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                     return self.async_create_entry(title=name, data=data)
         except TimeoutError:
             return await self.async_step_auto(error="cloud_query_timeout")
-        except (ValueError, IndexError):
+        except (ValueError, IndexError, ClientPayloadError):
             return await self.async_step_auto(error="cloud_invalid_response")
-        except (MideaLanError, OSError):
-            _LOGGER.debug("Cloud status probe failed")
-        return await self.async_step_auto(error="cloud_query_failed")
+        except (MideaLanError, ClientError, OSError):
+            return await self.async_step_auto(error="cloud_query_failed")
+        error = (
+            sender.query_failure()
+            if isinstance(sender, _CloudSender)
+            else "cloud_query_failed"
+        )
+        return await self.async_step_auto(error=error)
 
     async def _async_provision_device(
         self,
@@ -1660,7 +1649,7 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                     data=data,
                 )
             return await self.async_step_manually(
-                error=_connection_error(dm).code.value,
+                error=probe_failure(dm).code,
             )
         protocol = self.found_device.get(CONF_PROTOCOL)
         return self.async_show_form(

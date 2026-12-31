@@ -31,13 +31,13 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.exceptions import HomeAssistantError
 from midealan.device import DeviceType, ProtocolVersion
-from midealan.diagnostics import (
-    ConnectionErrorCode,
-    ConnectionErrorInfo,
-    ConnectionStage,
-)
 from midealan.exceptions import CloudError
 from midealan.message import MessageBase, MessageType, encode_toshiba_frame
+from midealan.setup_diagnostics import (
+    CloudErrorCode,
+    SetupFailure,
+    SetupStage,
+)
 
 from custom_components import midea_ac_lan
 from custom_components.midea_ac_lan import cloud, config_flow
@@ -765,9 +765,9 @@ async def test_login_form_and_input_paths() -> None:
         assert result["step_id"] == "login"
         assert result["errors"] == {"base": "cloud_login_failed"}
         flow.cloud = Mock(spec=config_flow.MideaCloud)
-        flow.cloud.request_failure.return_value = ConnectionErrorInfo(
-            ConnectionStage.CLOUD_LOGIN,
-            ConnectionErrorCode.CLOUD_TIMEOUT,
+        flow.cloud.request_failure.return_value = SetupFailure(
+            SetupStage.CLOUD_LOGIN,
+            CloudErrorCode.CLOUD_TIMEOUT,
         )
         result = await flow.async_step_login(
             {CONF_SERVER: 2, CONF_ACCOUNT: "user", CONF_PASSWORD: "password"},
@@ -2424,9 +2424,9 @@ async def test_preserve_lan_probe_failure() -> None:
     flow.hass.async_add_executor_job.return_value = {}
     flow._try_connect_device = AsyncMock(return_value=False)
     with patch.object(config_flow, "MideaDevice") as device:
-        device.return_value.last_connection_error = ConnectionErrorInfo(
-            ConnectionStage.TOKEN_AUTH,
-            ConnectionErrorCode.TOKEN_AUTH_FAILED,
+        device.return_value.last_connection_error = SetupFailure(
+            "token_auth",
+            "token_auth_failed",
         )
         result = await flow.async_step_auto({CONF_DEVICE: DEVICE_ID})
     assert result["errors"] == {"base": "token_auth_failed"}
@@ -2465,3 +2465,42 @@ async def test_empty_lookup_with_no_default() -> None:
     assert result == {"error": "token_unavailable"}
     form = await flow._report_lan_failure(DEVICE_ID, {"error": "unexpected"})
     assert form["errors"] == {"base": "lan_unknown_error"}
+
+
+async def test_cloud_probe_transport_errors() -> None:
+    """Surface swallowed timeouts and interrupted HTTP payloads in the form."""
+    flow = make_flow()
+    flow.found_device = {
+        CONF_DEVICE_ID: DEVICE_ID,
+        CONF_TYPE: 0xAC,
+        CONF_IP_ADDRESS: "192.0.2.1",
+        CONF_PORT: 6444,
+        CONF_MODEL: "AC",
+    }
+    flow.available_device = {DEVICE_ID: "Device"}
+    appliance = Mock()
+    appliance.build_query.return_value = [Mock()]
+    appliance.build_query.return_value[0].serialize.return_value = b"query"
+    flow.hass.async_add_executor_job.return_value = appliance
+    login = {CONF_ACCOUNT: "u", CONF_PASSWORD: "p", CONF_SERVER: "SmartHome"}
+    session = Mock()
+    session.request = AsyncMock(side_effect=TimeoutError)
+    client = cloud.get_midea_cloud("SmartHome", session, "u", "p")
+    assert client is not None
+    sender = cloud._CloudSender(client, DEVICE_ID)
+
+    async def send(_device: int, _frame: bytes) -> None:
+        await client._api_request("/v1/appliance/transparent/send", {})
+
+    with (
+        patch.object(config_flow, "account_cloud_sender", return_value=sender),
+        patch.object(client, "login_with_backoff", return_value=True),
+        patch.object(client, "send_transparent", side_effect=send),
+    ):
+        for failure, expected in (
+            (TimeoutError, "cloud_query_timeout"),
+            (config_flow.ClientPayloadError, "cloud_invalid_response"),
+        ):
+            session.request.side_effect = failure
+            form = await flow._add_cloud_only({}, login)
+            assert form["errors"] == {"base": expected}

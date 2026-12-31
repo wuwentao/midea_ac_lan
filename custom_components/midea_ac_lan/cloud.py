@@ -29,6 +29,7 @@ from midealan.cloud import (
 from midealan.devices.e1.cloud import E1CloudClient
 from midealan.devices.e3.cloud import E3CloudClient, E3DayReport
 from midealan.exceptions import CloudError, ElementMissing
+from midealan.setup_diagnostics import CloudErrorCode, SetupStage
 
 from .const import (
     ACCOUNT_STORE_FILE,
@@ -472,6 +473,19 @@ class _CloudSender:
         """Bind the sender to one cloud session and appliance id."""
         self._cloud = cloud
         self._appliance_id = appliance_id
+
+    def query_failure(self) -> str:
+        """Recover the request failure after a silent status probe.
+
+        Returns
+        -------
+        A translated error key, including a fallback for asynchronous replies.
+
+        """
+        return self._cloud.request_failure(
+            SetupStage.CLOUD_QUERY,
+            CloudErrorCode.CLOUD_QUERY_FAILED,
+        ).code
 
     async def __call__(self, frame: bytes) -> bytes | None:
         """Log in if needed, then transparently send the frame to the cloud.
