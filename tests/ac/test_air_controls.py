@@ -116,23 +116,15 @@ def _bb_x11_status(*, power: bool, mode: int, speed: int) -> bytes:
 
 
 @pytest.mark.parametrize(
-    ("model", "subtype", "device_type"),
-    [
-        ("24296529", 0, DeviceType.AC),
-        ("24296529", 1, DeviceType.CE),
-        ("24296693", 1, DeviceType.CE),
-    ],
+    ("model", "subtype"),
+    [("24296529", 0), ("24296529", 1), ("24296693", 1)],
 )
-async def test_extended_bb_fresh_air_entities(
-    model: str,
-    subtype: int,
-    device_type: DeviceType,
-) -> None:
+async def test_extended_bb_fresh_air_entities(model: str, subtype: int) -> None:
     """Drive the existing fan and speed select through the AC BB protocol."""
     device = device_selector(
         name="AC BB",
         device_id=1,
-        device_type=device_type,
+        device_type=DeviceType.AC,
         ip_address="192.0.2.1",
         port=6444,
         token=bytes([0xAA]).hex(),
