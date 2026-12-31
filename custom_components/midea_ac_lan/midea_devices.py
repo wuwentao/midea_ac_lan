@@ -4415,6 +4415,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "unit": CONCENTRATION_PARTS_PER_MILLION,
                 "state_class": SensorStateClass.MEASUREMENT,
                 "required_attribute": ACAttributes.indoor_co2,
+                "add_on_report": True,
                 "default": True,
             },
             ACAttributes.indoor_pm25: {
@@ -4425,6 +4426,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "unit": CONCENTRATION_MICROGRAMS_PER_CUBIC_METER,
                 "state_class": SensorStateClass.MEASUREMENT,
                 "required_attribute": ACAttributes.indoor_pm25,
+                "add_on_report": True,
                 "default": True,
             },
             ACAttributes.indoor_tvoc: {
@@ -4434,6 +4436,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "icon": "mdi:molecule",
                 "state_class": SensorStateClass.MEASUREMENT,
                 "required_attribute": ACAttributes.indoor_tvoc,
+                "add_on_report": True,
                 "default": True,
             },
             ACAttributes.indoor_humidity: {

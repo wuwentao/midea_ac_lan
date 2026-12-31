@@ -45,6 +45,7 @@ async def async_setup_entry(
     device = hass.data[DOMAIN][DEVICES].get(device_id)
     extra_sensors = config_entry.options.get(CONF_SENSORS, [])
     sensors = []
+    pending: set[str] = set()
     # Shared by all cloud usage sensors of the device; created lazily by the
     # first opted-in one and left None when no cloud account is stored.
     cloud_coordinator: (
@@ -66,6 +67,8 @@ async def async_setup_entry(
             required_attribute is not None
             and required_attribute not in device.attributes
         ):
+            if config.get("add_on_report"):
+                pending.add(entity_key)
             continue
         if config.get("cloud_report") is not None:
             if cloud_coordinator is None and not cloud_unconfigured:
@@ -102,17 +105,13 @@ async def async_setup_entry(
                 continue
             sensors.append(sensor)
         elif config.get("duration_from_minutes"):
-            sensor = MideaMinuteDurationSensor(device, entity_key)
-            sensors.append(sensor)
+            sensors.append(MideaMinuteDurationSensor(device, entity_key))
         elif config.get("state_from_flags"):
-            sensor = MideaFlagStateSensor(device, entity_key)
-            sensors.append(sensor)
+            sensors.append(MideaFlagStateSensor(device, entity_key))
         elif config.get("restore_last_value"):
-            sensor = MideaLastValueSensor(device, entity_key)
-            sensors.append(sensor)
+            sensors.append(MideaLastValueSensor(device, entity_key))
         else:
-            sensor = MideaSensor(device, entity_key)
-            sensors.append(sensor)
+            sensors.append(MideaSensor(device, entity_key))
     if cloud_coordinator is not None:
         if cloud_coordinator.prime_in_background:
             config_entry.async_create_background_task(
@@ -123,6 +122,39 @@ async def async_setup_entry(
         else:
             await cloud_coordinator.async_refresh()
     async_add_entities(sensors)
+    if pending:
+        _watch_sensor_reports(device, config_entry, async_add_entities, pending)
+
+
+def _watch_sensor_reports(
+    device: MideaDevice,
+    entry: ConfigEntry,
+    add_entities: AddEntitiesCallback,
+    pending: set[str],
+) -> None:
+    """Add each late-reported channel once, including reports during setup."""
+    loop = asyncio.get_running_loop()
+
+    @callback
+    def add_reported() -> None:
+        ready = pending.intersection(device.attributes)
+        if ready:
+            pending.difference_update(ready)
+            add_entities([MideaSensor(device, key) for key in sorted(ready)])
+
+    def on_report(status: dict[str, Any]) -> None:
+        if not pending.isdisjoint(status):
+            # Leave the device listener iteration before adding entities.
+            loop.call_soon_threadsafe(add_reported)
+
+    @callback
+    def unload() -> None:
+        pending.clear()
+        device.unregister_update(on_report)
+
+    device.register_update(on_report)
+    entry.async_on_unload(unload)
+    add_reported()
 
 
 class MideaSensor(MideaEntity, SensorEntity):
