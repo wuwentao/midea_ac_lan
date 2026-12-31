@@ -4406,6 +4406,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
             },
             ACAttributes.total_energy_consumption: {
                 "type": Platform.SENSOR,
+                "required_attribute": ACAttributes.total_energy_consumption,
                 "translation_key": "total_energy_consumption",
                 "name": "Total Energy Consumption",
                 "device_class": SensorDeviceClass.ENERGY,
@@ -4414,6 +4415,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
             },
             ACAttributes.current_energy_consumption: {
                 "type": Platform.SENSOR,
+                "required_attribute": ACAttributes.current_energy_consumption,
                 "translation_key": "current_energy_consumption",
                 "name": "Current Energy Consumption",
                 "device_class": SensorDeviceClass.ENERGY,
@@ -4422,6 +4424,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
             },
             ACAttributes.realtime_power: {
                 "type": Platform.SENSOR,
+                "required_attribute": ACAttributes.realtime_power,
                 "translation_key": "realtime_power",
                 "name": "Realtime Power",
                 "device_class": SensorDeviceClass.POWER,
