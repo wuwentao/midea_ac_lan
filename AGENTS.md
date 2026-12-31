@@ -93,11 +93,24 @@ Development and test dependencies (including per-Python `homeassistant==` pins) 
 
 The pinned Node version under `default_language_version` in `.pre-commit-config.yaml` keeps Prettier reproducible across platforms. Do not remove or change it without validating the full pre-commit suite on Windows as well as the primary development platform.
 
-Keep `uv.lock` on the canonical PyPI index (`files.pythonhosted.org`). If a package mirror is configured in uv's own config — a global `~/.config/uv/uv.toml` with an `[[index]]` pointing at a mirror such as `pypi.tuna.tsinghua.edu.cn` or an Aliyun mirror, or `UV_DEFAULT_INDEX` / `--index-url` — uv rewrites every `url`/`sdist`/`wheel` entry in `uv.lock` to that mirror host the next time the lock is regenerated. That rewrite is non-portable (mirrors lag on Home Assistant pre-releases and resolve to different hosts) and must never be committed. Before committing any `uv.lock` change, confirm that every artifact `url`/`sdist`/`wheel` entry resolves to `files.pythonhosted.org` — the `source = { registry = "https://pypi.org/simple" }` lines are expected and fine — by checking each artifact host against that single allowed host rather than matching known mirror names (a denylist misses an unseen mirror). For example, `grep -oE 'url = "https?://[^/]+' uv.lock | sort -u | grep -vE 'https?://files\.pythonhosted\.org$'` must print nothing; any line it does print is an off-PyPI host. The `https?` catches an insecure `http://` mirror, and anchoring the host with `$` rejects a look-alike such as `files.pythonhosted.org.evil.com`. If you only meant to bump a dependency version, regenerate the lock against the default PyPI index with the mirror disabled, or restore the unrelated URL churn from `main`. Keep any mirror or proxy scoped to the single command that needs it; never persist it into the global uv config the lock step reads.
+Keep `uv.lock` on official PyPI. Before committing a lockfile change, verify that
+registry entries use `https://pypi.org/simple` and artifact URLs start with
+`https://files.pythonhosted.org/`. Keep local network settings out of tracked
+files and GitHub Actions.
 
 ## Conventions
 
-- **Commits must follow Conventional Commits** — enforced by commitlint + commitizen on the `commit-msg` hook. Types: `feat`, `fix`, `chore`, `docs`, `refactor`, `test`. Releases are automated from these messages (see recent `chore(main): midea_ac_lan release vX.Y.Z` commits).
+- **PR titles must include a scope.** Use Conventional
+  Commits `type(scope): summary` or `type(scope)!: summary` for breaking changes.
+  For one appliance type, use its lowercase device package name in both repos
+  (e.g. `feat(ac): expose indoor CO₂`, `fix(x13): correct fan speed`). Put model
+  and subtype limits in the summary or PR body. For shared or multi-device work,
+  use the affected component (e.g. `fix(cloud): handle login timeouts` or
+  `docs(contributing): clarify PR titles`) and list affected types in the PR body.
+  Use the scoped PR title as the squash subject so git-cliff can show the scope
+  in the changelog and release notes.
+- **Commits** must follow Conventional Commits. We recommend including
+  a scope in commit messages.
 - **Do not commit directly to `main`** — blocked by a pre-commit hook; branch and open a PR.
 - **Releasing** bumps `version` in `manifest.json`, which must be valid semver **without a `v` prefix** (HACS 2.0+ rejects `v`-prefixed); enforced by `.github/workflows/release.yml`.
 - **Adding a new device type**: add a `0xXX` entry to `MIDEA_DEVICES` in `midea_devices.py`, add a `doc/<TYPE>.md` (+ `_hans` Chinese variant) and a row in `README.md`'s supported-appliances table. Add UI strings keyed by `translation_key` to every locale in `custom_components/midea_ac_lan/translations/`. For paired unreleased library work, follow the dependency handoff policy below so the feature and CI can be verified without waiting for a `midea-lan` release. The full step-by-step walkthrough is in [`doc/adding-a-new-device.md`](doc/adding-a-new-device.md) (and its `.zh-Hans.md` translation), which uses `0xD9` ([PR #1086](https://github.com/wuwentao/midea_ac_lan/pull/1086)) as its running example and `0x9B` ([PR #1096](https://github.com/wuwentao/midea_ac_lan/pull/1096)) as a second, larger example (61 entities) covering the duplicate-translation-key hazard (`check-json` fails on a duplicate key within a platform section — reuse a shared key or namespace yours, e.g. `x9b_fire_power`), distinct `translation_key`s for a coexisting read sensor + write control, and the bool-not-string requirement for switch/binary_sensor/lock states.
@@ -122,7 +135,13 @@ Keep `uv.lock` on the canonical PyPI index (`files.pythonhosted.org`). If a pack
 
 ## Submitting issues and pull requests (AI agents)
 
-Most issues and PRs here are now drafted with an AI agent. The agent MUST drive the submission through the repository templates — not around them. Free-form, AI-generated issue/PR text that skips the template is the single most common reason reports are incomplete and get closed or stalled. Follow these rules:
+Before creating or editing an issue or PR, AI agents must read and follow the
+target repository's `AGENTS.md`. This applies in the GitHub UI, CLI, and API.
+Preserve the template's content, formatting, and order, including field labels,
+instructions, tables, code blocks, and checklists. Keep existing answers when
+editing. For an inapplicable item, retain it and add `N/A` with a specific reason
+in the answer or a separate note. Leave inapplicable checkboxes unchecked.
+Compare the completed submission with the original template before posting.
 
 - **Use the repository template as the outline, verbatim.** For issues, open one of the forms in `.github/ISSUE_TEMPLATE/` (bug or enhancement, in the submitter's language) and fill every required field. For PRs, start from `.github/pull_request_template.md` and keep every heading and checklist item. Do not delete, rename, reorder, or replace sections with your own structure. Extra detail is welcome _after_ the template fields, not instead of them.
 - **Fill every field; gather what is missing before asking.** For each field, first obtain the value yourself where possible — Home Assistant and integration versions, `midea_devices.py`, translations, `doc/`, the debug log the submitter attached. Only when a value genuinely cannot be obtained by the agent — device SN, a redacted debug log, an official-app screenshot — explicitly ask the submitter for it. Never silently drop a field or invent a value.
