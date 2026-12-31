@@ -23,6 +23,7 @@ from homeassistant.const import (
     EVENT_HOMEASSISTANT_STOP,
     Platform,
 )
+from homeassistant.exceptions import HomeAssistantError
 from midealan.device import DeviceType, MideaDevice, ProtocolVersion
 
 from custom_components import midea_ac_lan
@@ -1735,3 +1736,36 @@ async def test_prepare_cloud_control_caches_when_no_prior_account() -> None:
     # Even an account-less read is cached so resolve_cloud_credentials later finds
     # a mapping instead of a missing key.
     assert hass.data[DOMAIN][CLOUD_CREDENTIALS] is credentials
+
+
+@pytest.mark.parametrize("cloud_only", [False, True])
+async def test_service_availability_gate(*, cloud_only: bool) -> None:
+    """Offline devices reject both writes and accept commands after recovery."""
+    hass = Mock()
+    hass.data = {}
+    assert await midea_ac_lan.async_setup(hass, {})
+    setter, sender = (
+        args.args[2] for args in hass.services.async_register.call_args_list
+    )
+    device = Mock(available=False, cloud_only=cloud_only, device_type=DeviceType.AC)
+    device.model = "AC"
+    device.subtype = 0
+    device.manufacturer_code = None
+    hass.data[DOMAIN][DEVICES] = {7: device}
+    attribute = SimpleNamespace(
+        data={"device_id": 7, "attribute": "fan_speed", "value": 20},
+    )
+    command = SimpleNamespace(data={"device_id": 7, "cmd_type": 2, "cmd_body": "01"})
+    with pytest.raises(HomeAssistantError) as error:
+        await setter(attribute)
+    assert error.value.translation_key == "device_unavailable"
+    with pytest.raises(HomeAssistantError) as error:
+        sender(command)
+    assert error.value.translation_key == "device_unavailable"
+    device.set_attribute.assert_not_called()
+    device.send_command.assert_not_called()
+    device.available = True
+    await setter(attribute)
+    sender(command)
+    device.set_attribute.assert_called_once_with(attr="fan_speed", value=20)
+    device.send_command.assert_called_once_with(2, bytearray([1]))

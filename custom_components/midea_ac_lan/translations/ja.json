@@ -5302,6 +5302,11 @@
       "account_option": "このアカウントではこの操作に対応していません。\n「機器を追加」をクリックして新しい機器を追加してください。"
     }
   },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "機器が利用できません。"
+    }
+  },
   "services": {
     "set_attribute": {
       "name": "属性を設定",

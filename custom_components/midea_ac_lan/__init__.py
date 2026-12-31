@@ -36,6 +36,7 @@ from homeassistant.const import (
     Platform,
 )
 from homeassistant.core import Event, HomeAssistant, callback
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.setup import ATTR_COMPONENT
 from homeassistant.util.json import load_json
@@ -229,6 +230,22 @@ async def update_listener(hass: HomeAssistant, config_entry: ConfigEntry) -> Non
     await hass.config_entries.async_reload(config_entry.entry_id)
 
 
+def _require_available(device: MideaDevice) -> None:
+    """Apply the entity availability gate to direct service calls.
+
+    Raises
+    ------
+    HomeAssistantError
+        If the current transport is unavailable.
+
+    """
+    if not device.available:
+        raise HomeAssistantError(
+            translation_domain=DOMAIN,
+            translation_key="device_unavailable",
+        )
+
+
 async def async_setup(  # ruff: ignore[complex-structure, too-many-statements]
     hass: HomeAssistant,
     _config: ConfigType,
@@ -309,6 +326,7 @@ async def async_setup(  # ruff: ignore[complex-structure, too-many-statements]
         value = service.data["value"]
         dev: MideaDevice = hass.data[DOMAIN][DEVICES].get(device_id)
         if dev:
+            _require_available(dev)
             attr = _ATTRIBUTE_ALIASES.get(dev.device_type, {}).get(
                 requested_attr,
                 requested_attr,
@@ -379,6 +397,7 @@ async def async_setup(  # ruff: ignore[complex-structure, too-many-statements]
             return
         dev = hass.data[DOMAIN][DEVICES].get(device_id)
         if dev:
+            _require_available(dev)
             dev.send_command(cmd_type, cmd_body)
 
     # register service func calls:

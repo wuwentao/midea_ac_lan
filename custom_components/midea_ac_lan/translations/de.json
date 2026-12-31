@@ -5268,6 +5268,11 @@
       "account_option": "Das Konto unterstützt diesen Vorgang nicht.\nKlicken Sie auf \"GERÄT HINZUFÜGEN\" um ein neues Gerät hinzuzufügen."
     }
   },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Das Gerät ist nicht verfügbar."
+    }
+  },
   "services": {
     "set_attribute": {
       "name": "Attribut setzen",

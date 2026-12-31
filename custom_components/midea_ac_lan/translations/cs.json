@@ -5302,6 +5302,11 @@
       "account_option": "Účet tuto operaci nepodporuje.\nKliknutím na \"PŘIDAT ZAŘÍZENÍ\" přidáte nové zařízení."
     }
   },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Zařízení není dostupné."
+    }
+  },
   "services": {
     "set_attribute": {
       "name": "Nastavit atribut",

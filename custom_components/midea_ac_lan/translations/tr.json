@@ -5302,6 +5302,11 @@
       "account_option": "Hesap bu işlemi desteklemiyor.\nYeni bir cihaz eklemek için \"CİHAZ EKLE\" düğmesine tıklayın."
     }
   },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Cihaz kullanılamıyor."
+    }
+  },
   "services": {
     "set_attribute": {
       "name": "Özniteliği ayarla",
