@@ -5280,6 +5280,11 @@
       "account_option": "A fiók nem támogatja ezt a műveletet.\nKattintson az \"ESZKÖZ HOZZÁADÁSA\" gombra egy új eszköz hozzáadásához."
     }
   },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Az eszköz nem érhető el."
+    }
+  },
   "services": {
     "set_attribute": {
       "name": "Attribútum beállítása",

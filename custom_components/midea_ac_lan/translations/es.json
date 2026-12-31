@@ -5283,6 +5283,11 @@
       "account_option": "La cuenta no admite esta operación.\nHaga clic en \"AÑADIR DISPOSITIVO\" para agregar un nuevo dispositivo."
     }
   },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "El dispositivo no está disponible."
+    }
+  },
   "services": {
     "set_attribute": {
       "name": "Establecer atributo",

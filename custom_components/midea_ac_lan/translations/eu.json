@@ -5317,6 +5317,11 @@
       "account_option": "Kontuak ez du eragiketa hau onartzen.\nEgin klik \"GEHITU GAILUA\" botoian gailu berria gehitzeko."
     }
   },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Gailua ez dago erabilgarri."
+    }
+  },
   "services": {
     "set_attribute": {
       "name": "Ezarri atributua",

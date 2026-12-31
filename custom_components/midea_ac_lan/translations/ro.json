@@ -5317,6 +5317,11 @@
       "account_option": "Contul nu acceptă această operație.\nFaceți clic pe \"ADĂUGARE DISPOZITIV\" pentru a  adăuga un dispozitiv nou."
     }
   },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Dispozitivul nu este disponibil."
+    }
+  },
   "services": {
     "set_attribute": {
       "name": "Setare atribut",

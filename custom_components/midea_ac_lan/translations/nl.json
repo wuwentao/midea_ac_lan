@@ -5317,6 +5317,11 @@
       "account_option": "Het account ondersteunt deze bewerking niet.\nKlik op \"APPARAAT TOEVOEGEN\" om een nieuw apparaat toe te voegen."
     }
   },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Het apparaat is niet beschikbaar."
+    }
+  },
   "services": {
     "set_attribute": {
       "name": "Attribuut instellen",

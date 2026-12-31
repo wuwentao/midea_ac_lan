@@ -5317,6 +5317,11 @@
       "account_option": "账户配置不支持此操作.\n点击\"添加设备\"完成添加新设备的操作"
     }
   },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "设备不可用，请等待设备重新连接后再发送命令。"
+    }
+  },
   "services": {
     "set_attribute": {
       "name": "设置属性",

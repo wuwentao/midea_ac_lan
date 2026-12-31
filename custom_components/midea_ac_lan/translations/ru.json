@@ -5280,6 +5280,11 @@
       "account_option": "The account does not supports this operation.\nClick \"ADD DEVICE\" to  add a new device."
     }
   },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Устройство недоступно."
+    }
+  },
   "services": {
     "set_attribute": {
       "name": "Установить атрибут",

@@ -5317,6 +5317,11 @@
       "account_option": "A conta não suporta esta operação.\nClique em \"ADICIONAR DISPOSITIVO\" para  adicionar um novo dispositivo."
     }
   },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "O dispositivo está indisponível."
+    }
+  },
   "services": {
     "set_attribute": {
       "name": "Definir atributo",

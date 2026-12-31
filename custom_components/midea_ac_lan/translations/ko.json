@@ -5317,6 +5317,11 @@
       "account_option": "이 계정은 이 작업을 지원하지 않습니다.\n\"기기 추가\"를 클릭하여 새 기기를 추가하세요."
     }
   },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "기기를 사용할 수 없습니다."
+    }
+  },
   "services": {
     "set_attribute": {
       "name": "속성 설정",

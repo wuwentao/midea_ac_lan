@@ -5283,6 +5283,11 @@
       "account_option": "The account does not supports this operation.\nClick \"ADD DEVICE\" to  add a new device."
     }
   },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Zariadenie nie je dostupné."
+    }
+  },
   "services": {
     "set_attribute": {
       "name": "Nastaviť atribút",
