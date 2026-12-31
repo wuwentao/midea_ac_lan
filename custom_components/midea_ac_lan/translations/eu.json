@@ -1304,6 +1304,15 @@
           "reverse": "Alderantzizkoa"
         }
       },
+      "breeze_mode": {
+        "name": "Aire-fluxuaren modua",
+        "state": {
+          "off": "Itzalita",
+          "breeze_away": "Zeharkako aire-fluxua",
+          "breeze_mild": "Aire-fluxu leuna",
+          "breezeless": "Haize gabekoa"
+        }
+      },
       "aux_heat_mode": {
         "name": "Laguntza-berogailu modua",
         "state": {

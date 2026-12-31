@@ -1288,6 +1288,15 @@
           "reverse": "Inverse"
         }
       },
+      "breeze_mode": {
+        "name": "Mode brise",
+        "state": {
+          "off": "Arrêt",
+          "breeze_away": "Brise indirecte",
+          "breeze_mild": "Brise douce",
+          "breezeless": "Breezeless"
+        }
+      },
       "aux_heat_mode": {
         "name": "Mode chauffage d'appoint",
         "state": {

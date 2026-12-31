@@ -42,6 +42,8 @@ from homeassistant.setup import ATTR_COMPONENT
 from homeassistant.util.json import load_json
 from midealan.device import DeviceType, MideaDevice, ProtocolVersion
 from midealan.devices import device_selector
+from midealan.devices.ac import DeviceAttributes as ACAttributes
+from midealan.devices.ac.message import BREEZE_MODE_CODES
 from midealan.discover import discover
 
 from .cloud import (
@@ -311,7 +313,10 @@ async def async_setup(  # ruff: ignore[complex-structure, too-many-statements]
     def validate_set_attribute_data(data: dict[str, Any]) -> dict[str, Any]:
         validated = set_attribute_base_schema(data)
         raw_value = validated["value"]
-        if validated["attribute"] in string_attributes:
+        if validated["attribute"] == ACAttributes.breeze_mode:
+            # Preserve the literal "off" option before cv.boolean runs.
+            validated["value"] = vol.In(BREEZE_MODE_CODES)(raw_value)
+        elif validated["attribute"] in string_attributes:
             if isinstance(raw_value, bool):
                 raise vol.Invalid("Select values must be strings or integers")
             validated["value"] = vol.Any(str, int)(raw_value)
@@ -320,7 +325,14 @@ async def async_setup(  # ruff: ignore[complex-structure, too-many-statements]
         return cast("dict[str, Any]", validated)
 
     async def service_set_attribute(service: Any) -> None:  # ruff:ignore[any-type]
-        """Set service attribute func."""
+        """Set an attribute after the device reports support.
+
+        Raises
+        ------
+        ServiceValidationError
+            If the air conditioner has not reported a Breeze Mode.
+
+        """
         device_id: int = service.data["device_id"]
         requested_attr = service.data["attribute"]
         value = service.data["value"]
@@ -353,6 +365,12 @@ async def async_setup(  # ruff: ignore[complex-structure, too-many-statements]
                 )
                 return
             if item is not None and item.get("type") in EXTRA_SWITCH:
+                if (
+                    attr == ACAttributes.breeze_mode
+                    and dev.get_attribute(ACAttributes.breeze_mode) is None
+                ):
+                    msg = "This air conditioner has not reported a Breeze Mode"
+                    raise ha_exceptions.ServiceValidationError(msg)
                 if item.get("off_only_when_active"):
                     await hass.async_add_executor_job(
                         set_guarded_mode_attribute,

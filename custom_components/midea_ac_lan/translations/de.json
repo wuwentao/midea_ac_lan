@@ -1288,6 +1288,15 @@
           "reverse": "Rückwärts"
         }
       },
+      "breeze_mode": {
+        "name": "Breeze-Modus",
+        "state": {
+          "off": "Aus",
+          "breeze_away": "Indirekter Luftstrom",
+          "breeze_mild": "Sanfter Luftstrom",
+          "breezeless": "Breezeless"
+        }
+      },
       "aux_heat_mode": {
         "name": "Zusatzheizmodus",
         "state": {

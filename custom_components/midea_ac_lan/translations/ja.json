@@ -1304,6 +1304,15 @@
           "reverse": "逆方向"
         }
       },
+      "breeze_mode": {
+        "name": "気流モード",
+        "state": {
+          "off": "オフ",
+          "breeze_away": "風よけ",
+          "breeze_mild": "そよ風",
+          "breezeless": "無風感"
+        }
+      },
       "aux_heat_mode": {
         "name": "補助暖房モード",
         "state": {

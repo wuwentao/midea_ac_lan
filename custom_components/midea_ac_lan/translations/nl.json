@@ -1304,6 +1304,15 @@
           "reverse": "Omgekeerd"
         }
       },
+      "breeze_mode": {
+        "name": "Briesmodus",
+        "state": {
+          "off": "Uit",
+          "breeze_away": "Indirecte bries",
+          "breeze_mild": "Zachte bries",
+          "breezeless": "Tochtvrij"
+        }
+      },
       "aux_heat_mode": {
         "name": "Bijverwarmingsmodus",
         "state": {

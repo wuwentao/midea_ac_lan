@@ -1288,6 +1288,15 @@
           "reverse": "Обратное"
         }
       },
+      "breeze_mode": {
+        "name": "Режим обдува",
+        "state": {
+          "off": "Выкл",
+          "breeze_away": "Непрямой обдув",
+          "breeze_mild": "Мягкий обдув",
+          "breezeless": "Breezeless"
+        }
+      },
       "aux_heat_mode": {
         "name": "Режим вспом. нагрева",
         "state": {

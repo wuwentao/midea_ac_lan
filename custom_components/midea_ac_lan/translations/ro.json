@@ -1304,6 +1304,15 @@
           "reverse": "Inversă"
         }
       },
+      "breeze_mode": {
+        "name": "Mod de adiere",
+        "state": {
+          "off": "Oprit",
+          "breeze_away": "Adiere indirectă",
+          "breeze_mild": "Adiere ușoară",
+          "breezeless": "Fără curent de aer"
+        }
+      },
       "aux_heat_mode": {
         "name": "Mod încălzire auxiliară",
         "state": {
