@@ -217,6 +217,7 @@ Known settings:
 | switch.{DEVICEID}\_humidify                    | switch        | Humidify                                  |
 | switch.{DEVICEID}\_purify                      | switch        | Purify                                    |
 | select.{DEVICEID}\_fresh_air_mode              | select        | Fresh Air Speed                           |
+| select.{DEVICEID}\_ventilation_mode            | select        | Fresh Air Mode                            |
 | select.{DEVICEID}\_fresh_air_exhaust_mode      | select        | Fresh Air Exhaust Speed                   |
 | select.{DEVICEID}\_aux_heat_mode               | select        | Aux Heat Mode                             |
 | switch.{DEVICEID}\_anion                       | switch        | Anion (Ionizer)                           |

@@ -198,6 +198,7 @@
 | switch.{DEVICEID}\_humidify                    | switch        | Humidify                                  | 加湿                         |
 | switch.{DEVICEID}\_purify                      | switch        | Purify                                    | 净化                         |
 | select.{DEVICEID}\_fresh_air_mode              | select        | Fresh Air Speed                           | 新风风速                     |
+| select.{DEVICEID}\_ventilation_mode            | select        | Fresh Air Mode                            | 新风模式                     |
 | select.{DEVICEID}\_fresh_air_exhaust_mode      | select        | Fresh Air Exhaust Speed                   | 排风风速                     |
 | select.{DEVICEID}\_aux_heat_mode               | select        | Aux Heat Mode                             | 电辅热模式                   |
 | switch.{DEVICEID}\_anion                       | switch        | Anion (Ionizer)                           | 负离子                       |
