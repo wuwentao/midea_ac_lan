@@ -1575,7 +1575,7 @@
         "name": "Ur-mailaren ezarpena"
       },
       "dry_mode": {
-        "name": "Hezetasun modua",
+        "name": "Deshezetze modua",
         "state": {
           "dry": "Deshezetu",
           "dryconstant": "Tenperatura eta hezetasun konstanteak",

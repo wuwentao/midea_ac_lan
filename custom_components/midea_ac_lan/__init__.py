@@ -44,7 +44,7 @@ from homeassistant.util.json import load_json
 from midealan.device import DeviceType, MideaDevice, ProtocolVersion
 from midealan.devices import device_selector
 from midealan.devices.ac import DeviceAttributes as ACAttributes
-from midealan.devices.ac.message import BREEZE_MODE_CODES
+from midealan.devices.ac.message import BB_DRY_MODES, BREEZE_MODE_CODES
 from midealan.discover import discover
 
 from .cloud import (
@@ -318,6 +318,9 @@ async def async_setup(  # ruff: ignore[complex-structure, too-many-statements]
         if validated["attribute"] == ACAttributes.breeze_mode:
             # Preserve the literal "off" option before cv.boolean runs.
             validated["value"] = vol.In(BREEZE_MODE_CODES)(raw_value)
+        elif validated["attribute"] == "dry_mode":
+            # Numeric values would select unrelated HVAC modes via mode.
+            validated["value"] = vol.In(tuple(BB_DRY_MODES.values()))(raw_value)
         elif validated["attribute"] in string_attributes:
             if isinstance(raw_value, bool):
                 raise vol.Invalid("Select values must be strings or integers")
@@ -332,7 +335,7 @@ async def async_setup(  # ruff: ignore[complex-structure, too-many-statements]
         Raises
         ------
         ServiceValidationError
-            If the air conditioner has not reported a Breeze Mode.
+            If the air conditioner has not reported the requested mode.
 
         """
         device_id: int = service.data["device_id"]
@@ -372,6 +375,9 @@ async def async_setup(  # ruff: ignore[complex-structure, too-many-statements]
                     and dev.get_attribute(ACAttributes.breeze_mode) is None
                 ):
                     msg = "This air conditioner has not reported a Breeze Mode"
+                    raise ha_exceptions.ServiceValidationError(msg)
+                if attr == "dry_mode" and value not in getattr(dev, "dry_modes", ()):
+                    msg = "This air conditioner has not reported the requested Dry Mode"
                     raise ha_exceptions.ServiceValidationError(msg)
                 if item.get("off_only_when_active"):
                     await hass.async_add_executor_job(

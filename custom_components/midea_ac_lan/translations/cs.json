@@ -1575,7 +1575,7 @@
         "name": "Nastavení hladiny vody"
       },
       "dry_mode": {
-        "name": "Režim vlhkosti",
+        "name": "Režim odvlhčování",
         "state": {
           "dry": "Odvlhčování",
           "dryconstant": "Stálá teplota a vlhkost",

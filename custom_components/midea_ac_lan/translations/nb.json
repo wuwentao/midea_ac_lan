@@ -1575,7 +1575,7 @@
         "name": "Innstilling av vannnivå"
       },
       "dry_mode": {
-        "name": "Fuktighetsmodus",
+        "name": "Avfuktingsmodus",
         "state": {
           "dry": "Avfukting",
           "dryconstant": "Konstant temperatur og fuktighet",

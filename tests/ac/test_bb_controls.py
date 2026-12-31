@@ -1,10 +1,14 @@
-"""BB airflow and humidity controls."""
+"""BB airflow and dry mode controls."""
 
 import pytest
+import voluptuous as vol
 from homeassistant.components.climate import HVACMode
+from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ServiceValidationError
+from midealan.const import DeviceType
 
-from custom_components.midea_ac_lan import select, switch
-from custom_components.midea_ac_lan.const import supports_device
+from custom_components.midea_ac_lan import async_setup, select, switch
+from custom_components.midea_ac_lan.const import DEVICES, DOMAIN, supports_device
 from custom_components.midea_ac_lan.midea_devices import MIDEA_DEVICES
 from custom_components.midea_ac_lan.select import MideaSelect
 from tests.helpers import DeviceFactory, InstallConfig, setup_context
@@ -83,12 +87,47 @@ async def test_selected_bb_controls_after_reload(
     switches = add.call_args.args[0]
     assert [item._entity_key for item in switches] == keys
     await select.async_setup_entry(hass, entry, add)
-    (humidity,) = add.call_args.args[0]
-    assert not humidity.available
+    (dry_select,) = add.call_args.args[0]
+    assert not dry_select.available
     assert not any(item.available for item in switches)
     values.update(dict.fromkeys(keys, False))
     values["mode"] = 6
     device.dry_modes = ["dry", "dryconstant"]
     assert all(item.available for item in switches)
-    assert humidity.available
-    assert humidity.current_option == "dryconstant"
+    assert dry_select.available
+    assert dry_select.current_option == "dryconstant"
+
+
+async def test_bb_dry_mode_service(
+    hass: HomeAssistant,
+    device_factory: DeviceFactory,
+) -> None:
+    """Restrict the mode alias to supported Dry options."""
+    device, _ = device_factory(device_type=DeviceType.AC)
+    device.dry_modes = ["dry", "dryconstant"]
+    await async_setup(hass, {})
+    hass.data[DOMAIN][DEVICES] = {device.device_id: device}
+    payload = {"device_id": device.device_id, "attribute": "dry_mode"}
+    for invalid in (1, True, "1", "auto"):
+        with pytest.raises(vol.Invalid):
+            await hass.services.async_call(
+                DOMAIN,
+                "set_attribute",
+                {**payload, "value": invalid},
+                blocking=True,
+            )
+    with pytest.raises(ServiceValidationError, match="requested Dry Mode"):
+        await hass.services.async_call(
+            DOMAIN,
+            "set_attribute",
+            {**payload, "value": "dryauto"},
+            blocking=True,
+        )
+    device.set_attribute.assert_not_called()
+    await hass.services.async_call(
+        DOMAIN,
+        "set_attribute",
+        {**payload, "value": "dryconstant"},
+        blocking=True,
+    )
+    device.set_attribute.assert_called_once_with(attr="mode", value="dryconstant")

@@ -1575,7 +1575,7 @@
         "name": "水位設定"
       },
       "dry_mode": {
-        "name": "湿度モード",
+        "name": "除湿モード",
         "state": {
           "dry": "除湿",
           "dryconstant": "恒温恒湿",

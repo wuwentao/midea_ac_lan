@@ -1575,7 +1575,7 @@
         "name": "Ustawienie poziomu wody"
       },
       "dry_mode": {
-        "name": "Tryb wilgotności",
+        "name": "Tryb osuszania",
         "state": {
           "dry": "Osuszanie",
           "dryconstant": "Stała temperatura i wilgotność",

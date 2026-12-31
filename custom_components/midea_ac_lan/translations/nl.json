@@ -1575,7 +1575,7 @@
         "name": "Instelling waterniveau"
       },
       "dry_mode": {
-        "name": "Vochtigheidsmodus",
+        "name": "Ontvochtigingsmodus",
         "state": {
           "dry": "Ontvochtigen",
           "dryconstant": "Constante temperatuur en vochtigheid",

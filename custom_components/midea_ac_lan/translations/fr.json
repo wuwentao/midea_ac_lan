@@ -1559,7 +1559,7 @@
         "name": "Water Level Setting"
       },
       "dry_mode": {
-        "name": "Mode humidité",
+        "name": "Mode de déshumidification",
         "state": {
           "dry": "Déshumidification",
           "dryconstant": "Température et humidité constantes",

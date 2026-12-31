@@ -1559,7 +1559,7 @@
         "name": "Water Level Setting"
       },
       "dry_mode": {
-        "name": "Páratartalom mód",
+        "name": "Párátlanítási mód",
         "state": {
           "dry": "Párátlanítás",
           "dryconstant": "Állandó hőmérséklet és páratartalom",

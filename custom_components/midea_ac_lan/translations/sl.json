@@ -1575,7 +1575,7 @@
         "name": "Nastavitev nivoja vode"
       },
       "dry_mode": {
-        "name": "Način vlažnosti",
+        "name": "Način razvlaževanja",
         "state": {
           "dry": "Razvlaževanje",
           "dryconstant": "Stalna temperatura in vlažnost",

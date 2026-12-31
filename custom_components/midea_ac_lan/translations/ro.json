@@ -1575,7 +1575,7 @@
         "name": "Setare nivel apă"
       },
       "dry_mode": {
-        "name": "Mod de umiditate",
+        "name": "Mod de dezumidificare",
         "state": {
           "dry": "Dezumidificare",
           "dryconstant": "Temperatură și umiditate constante",

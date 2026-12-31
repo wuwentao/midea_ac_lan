@@ -1559,7 +1559,7 @@
         "name": "Water Level Setting"
       },
       "dry_mode": {
-        "name": "Режим влажности",
+        "name": "Режим осушения",
         "state": {
           "dry": "Осушение",
           "dryconstant": "Постоянные температура и влажность",

@@ -1575,7 +1575,7 @@
         "name": "수위 설정"
       },
       "dry_mode": {
-        "name": "습도 모드",
+        "name": "제습 모드",
         "state": {
           "dry": "제습",
           "dryconstant": "항온 항습",

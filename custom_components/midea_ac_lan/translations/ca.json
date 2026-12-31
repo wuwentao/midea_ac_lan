@@ -1575,7 +1575,7 @@
         "name": "Ajust del nivell d'aigua"
       },
       "dry_mode": {
-        "name": "Mode d’humitat",
+        "name": "Mode de deshumidificació",
         "state": {
           "dry": "Deshumidifica",
           "dryconstant": "Temperatura i humitat constants",

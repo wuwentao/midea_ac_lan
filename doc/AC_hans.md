@@ -210,7 +210,7 @@
 | switch.{DEVICEID}\_nobody_energy_save          | switch        | Unoccupied Energy Saving                  | 无人节能（中央空调 BB）      |
 | switch.{DEVICEID}\_wind_straight               | switch        | Follow Occupant                           | 风吹人（中央空调 BB）        |
 | switch.{DEVICEID}\_wind_avoid                  | switch        | Avoid Occupant                            | 风避人（中央空调 BB）        |
-| select.{DEVICEID}\_dry_mode                    | select        | Humidity Mode                             | BB：除湿、恒温恒湿、自动抽湿 |
+| select.{DEVICEID}\_dry_mode                    | select        | Dry Mode                                  | 除湿模式（中央空调 BB）      |
 | select.{DEVICEID}\_breeze_mode                 | select        | Breeze Mode                               | 风感模式                     |
 | switch.{DEVICEID}\_breezeless                  | switch        | Breezeless                                | 无风感                       |
 | switch.{DEVICEID}\_comfort_mode                | switch        | Comfort Mode                              | 舒省模式                     |
@@ -303,7 +303,7 @@
 | `nobody_energy_save`        | `true`、`false`                                           |
 | `wind_straight`             | `true`、`false`                                           |
 | `wind_avoid`                | `true`、`false`                                           |
-| `dry_mode`                  | `dry`、`dryconstant`、`dryauto`                           |
+| `dry_mode`                  | `dry`、`dryconstant`（恒温恒湿）、`dryauto`（自动抽湿）   |
 
 示例
 

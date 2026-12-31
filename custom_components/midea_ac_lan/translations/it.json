@@ -1559,7 +1559,7 @@
         "name": "Impostazione Livello Acqua"
       },
       "dry_mode": {
-        "name": "Modalità umidità",
+        "name": "Modalità deumidificazione",
         "state": {
           "dry": "Deumidifica",
           "dryconstant": "Temperatura e umidità costanti",

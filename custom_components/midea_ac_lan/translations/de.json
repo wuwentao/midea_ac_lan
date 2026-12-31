@@ -1559,7 +1559,7 @@
         "name": "Einstellung Wasserhöhe"
       },
       "dry_mode": {
-        "name": "Feuchtigkeitsmodus",
+        "name": "Entfeuchtungsmodus",
         "state": {
           "dry": "Entfeuchten",
           "dryconstant": "Konstante Temperatur und Feuchte",

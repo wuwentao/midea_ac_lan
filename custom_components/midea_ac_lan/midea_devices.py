@@ -4721,7 +4721,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
             "dry_mode": {
                 "type": Platform.SELECT,
                 "translation_key": "dry_mode",
-                "name": "Humidity Mode",
+                "name": "Dry Mode",
                 "options": "dry_modes",
                 "attribute": ACAttributes.mode,
                 "state_map": BB_DRY_MODES,

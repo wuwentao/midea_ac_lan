@@ -1575,7 +1575,7 @@
         "name": "Postavka razine vode"
       },
       "dry_mode": {
-        "name": "Način vlažnosti",
+        "name": "Način odvlaživanja",
         "state": {
           "dry": "Odvlaživanje",
           "dryconstant": "Stalna temperatura i vlažnost",

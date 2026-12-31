@@ -1575,7 +1575,7 @@
         "name": "Definição do nível de água"
       },
       "dry_mode": {
-        "name": "Modo de humidade",
+        "name": "Modo de desumidificação",
         "state": {
           "dry": "Desumidificar",
           "dryconstant": "Temperatura e humidade constantes",

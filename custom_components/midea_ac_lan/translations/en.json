@@ -1575,7 +1575,7 @@
         "name": "Water Level Setting"
       },
       "dry_mode": {
-        "name": "Humidity Mode",
+        "name": "Dry Mode",
         "state": {
           "dry": "Dry",
           "dryconstant": "Constant Temperature and Humidity",

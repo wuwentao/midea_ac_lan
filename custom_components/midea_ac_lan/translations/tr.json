@@ -1575,7 +1575,7 @@
         "name": "Su Seviyesi Ayarı"
       },
       "dry_mode": {
-        "name": "Nem modu",
+        "name": "Nem alma modu",
         "state": {
           "dry": "Nem alma",
           "dryconstant": "Sabit sıcaklık ve nem",

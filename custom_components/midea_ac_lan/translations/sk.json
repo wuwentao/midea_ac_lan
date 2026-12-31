@@ -1559,7 +1559,7 @@
         "name": "Water Level Setting"
       },
       "dry_mode": {
-        "name": "Režim vlhkosti",
+        "name": "Režim odvlhčovania",
         "state": {
           "dry": "Odvlhčovanie",
           "dryconstant": "Stála teplota a vlhkosť",

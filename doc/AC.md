@@ -229,7 +229,7 @@ Known settings:
 | switch.{DEVICEID}\_nobody_energy_save          | switch        | Unoccupied energy saving (BB central AC)  |
 | switch.{DEVICEID}\_wind_straight               | switch        | Follow occupant (BB central AC)           |
 | switch.{DEVICEID}\_wind_avoid                  | switch        | Avoid occupant (BB central AC)            |
-| select.{DEVICEID}\_dry_mode                    | select        | BB: Dry, constant temp/humidity, auto dry |
+| select.{DEVICEID}\_dry_mode                    | select        | Dry Mode (BB central AC)                  |
 | select.{DEVICEID}\_breeze_mode                 | select        | Breeze Mode                               |
 | switch.{DEVICEID}\_breezeless                  | switch        | Breezeless                                |
 | switch.{DEVICEID}\_comfort_mode                | switch        | Comfort Mode                              |
@@ -339,7 +339,7 @@ The integration maps `humidify_switch` to the device attribute `humidify`.
 | `nobody_energy_save`        | `true`, `false`                                                         |
 | `wind_straight`             | `true`, `false`                                                         |
 | `wind_avoid`                | `true`, `false`                                                         |
-| `dry_mode`                  | `dry`, `dryconstant`, `dryauto`                                         |
+| `dry_mode`                  | `dry`, `dryconstant` (constant temp/humidity), `dryauto` (Auto Dry)     |
 
 Example
 
