@@ -4187,6 +4187,31 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "options": "fresh_air_exhaust_fan_speeds",
                 "required_attribute": FRESH_AIR_EXHAUST_POWER,
             },
+            # Only a validated humidify record permits writes. Purify and
+            # fresh air can report the shared speed on their own.
+            # Keep the BB humidify binary sensor's existing registry key.
+            "humidify_switch": {
+                "attribute": ACAttributes.humidify,
+                "type": Platform.SWITCH,
+                "translation_key": "humidify",
+                "name": "Humidify",
+                "icon": "mdi:water-percent",
+            },
+            ACAttributes.purify: {
+                "type": Platform.SWITCH,
+                "translation_key": "purify",
+                "name": "Purify",
+                "icon": "mdi:air-purifier",
+                "required_attribute": ACAttributes.purify,
+            },
+            ACAttributes.auxiliary_fan_mode: {
+                "type": Platform.SELECT,
+                "translation_key": "auxiliary_fan_mode",
+                "name": "Auxiliary Fan Speed",
+                "icon": "mdi:fan-chevron-up",
+                "options": "auxiliary_fan_modes",
+                "required_attribute": ACAttributes.auxiliary_fan_mode,
+            },
             ACAttributes.aux_heating: {
                 "type": Platform.SWITCH,
                 "translation_key": "aux_heating",

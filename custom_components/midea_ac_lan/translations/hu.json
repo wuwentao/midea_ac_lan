@@ -1390,6 +1390,15 @@
           "full": "Teljes"
         }
       },
+      "auxiliary_fan_mode": {
+        "name": "Kiegészítő ventilátor sebessége",
+        "state": {
+          "low": "Alacsony",
+          "medium": "Közepes",
+          "high": "Magas",
+          "full": "Maximális"
+        }
+      },
       "fresh_air_mode": {
         "name": "Frisslevegő sebessége",
         "state": {
@@ -4876,6 +4885,9 @@
       },
       "anion": {
         "name": "Anion"
+      },
+      "purify": {
+        "name": "Légtisztítás"
       },
       "humidify": {
         "name": "Párásítás"

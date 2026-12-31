@@ -1406,6 +1406,15 @@
           "full": "Plin"
         }
       },
+      "auxiliary_fan_mode": {
+        "name": "Viteza ventilatorului auxiliar",
+        "state": {
+          "low": "Scăzută",
+          "medium": "Medie",
+          "high": "Ridicată",
+          "full": "Maximă"
+        }
+      },
       "fresh_air_mode": {
         "name": "Viteză aer proaspăt",
         "state": {
@@ -4910,6 +4919,9 @@
       },
       "anion": {
         "name": "Anioni"
+      },
+      "purify": {
+        "name": "Purificare"
       },
       "humidify": {
         "name": "Umidificare"

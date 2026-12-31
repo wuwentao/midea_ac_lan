@@ -1406,6 +1406,15 @@
           "full": "Pełny"
         }
       },
+      "auxiliary_fan_mode": {
+        "name": "Prędkość wentylatora pomocniczego",
+        "state": {
+          "low": "Niska",
+          "medium": "Średnia",
+          "high": "Wysoka",
+          "full": "Maksymalna"
+        }
+      },
       "fresh_air_mode": {
         "name": "Prędkość świeżego powietrza",
         "state": {
@@ -4910,6 +4919,9 @@
       },
       "anion": {
         "name": "Anion"
+      },
+      "purify": {
+        "name": "Oczyszczanie"
       },
       "humidify": {
         "name": "Nawilżanie"

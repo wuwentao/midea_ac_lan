@@ -1406,6 +1406,15 @@
           "full": "Puno"
         }
       },
+      "auxiliary_fan_mode": {
+        "name": "Brzina pomoćnog ventilatora",
+        "state": {
+          "low": "Niska",
+          "medium": "Srednja",
+          "high": "Visoka",
+          "full": "Maksimalna"
+        }
+      },
       "fresh_air_mode": {
         "name": "Brzina svježeg zraka",
         "state": {
@@ -4910,6 +4919,9 @@
       },
       "anion": {
         "name": "Anion"
+      },
+      "purify": {
+        "name": "Pročišćavanje"
       },
       "humidify": {
         "name": "Ovlaživanje"

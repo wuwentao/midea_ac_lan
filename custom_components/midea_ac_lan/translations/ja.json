@@ -1406,6 +1406,15 @@
           "full": "満タン"
         }
       },
+      "auxiliary_fan_mode": {
+        "name": "補助ファンの風量",
+        "state": {
+          "low": "弱",
+          "medium": "中",
+          "high": "強",
+          "full": "最大"
+        }
+      },
       "fresh_air_mode": {
         "name": "換気風量",
         "state": {
@@ -4910,6 +4919,9 @@
       },
       "anion": {
         "name": "アニオン"
+      },
+      "purify": {
+        "name": "空気清浄"
       },
       "humidify": {
         "name": "加湿"

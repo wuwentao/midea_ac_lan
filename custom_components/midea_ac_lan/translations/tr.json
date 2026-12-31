@@ -1406,6 +1406,15 @@
           "full": "Tam"
         }
       },
+      "auxiliary_fan_mode": {
+        "name": "Yardımcı fan hızı",
+        "state": {
+          "low": "Düşük",
+          "medium": "Orta",
+          "high": "Yüksek",
+          "full": "Maksimum"
+        }
+      },
       "fresh_air_mode": {
         "name": "Taze Hava Hızı",
         "state": {
@@ -4910,6 +4919,9 @@
       },
       "anion": {
         "name": "Anyon"
+      },
+      "purify": {
+        "name": "Hava temizleme"
       },
       "humidify": {
         "name": "Nemlendirme"

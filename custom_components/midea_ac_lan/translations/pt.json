@@ -1406,6 +1406,15 @@
           "full": "Cheio"
         }
       },
+      "auxiliary_fan_mode": {
+        "name": "Velocidade do ventilador auxiliar",
+        "state": {
+          "low": "Baixa",
+          "medium": "Média",
+          "high": "Alta",
+          "full": "Máxima"
+        }
+      },
       "fresh_air_mode": {
         "name": "Velocidade do ar fresco",
         "state": {
@@ -4910,6 +4919,9 @@
       },
       "anion": {
         "name": "Aniões"
+      },
+      "purify": {
+        "name": "Purificar"
       },
       "humidify": {
         "name": "Humidificar"

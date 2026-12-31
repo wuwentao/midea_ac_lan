@@ -1406,6 +1406,15 @@
           "full": "滿"
         }
       },
+      "auxiliary_fan_mode": {
+        "name": "輔助風扇風速",
+        "state": {
+          "low": "低",
+          "medium": "中",
+          "high": "高",
+          "full": "強勁"
+        }
+      },
       "fresh_air_mode": {
         "name": "新風風速",
         "state": {
@@ -4910,6 +4919,9 @@
       },
       "anion": {
         "name": "負離子"
+      },
+      "purify": {
+        "name": "淨化"
       },
       "humidify": {
         "name": "加濕"

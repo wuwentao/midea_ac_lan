@@ -1406,6 +1406,15 @@
           "full": "Osoa"
         }
       },
+      "auxiliary_fan_mode": {
+        "name": "Haizagailu osagarriaren abiadura",
+        "state": {
+          "low": "Baxua",
+          "medium": "Ertaina",
+          "high": "Altua",
+          "full": "Gehienekoa"
+        }
+      },
       "fresh_air_mode": {
         "name": "Aire freskoaren abiadura",
         "state": {
@@ -4910,6 +4919,9 @@
       },
       "anion": {
         "name": "Anioia"
+      },
+      "purify": {
+        "name": "Airea araztu"
       },
       "humidify": {
         "name": "Hezetu"

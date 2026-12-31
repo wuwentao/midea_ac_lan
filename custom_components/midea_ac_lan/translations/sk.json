@@ -1390,6 +1390,15 @@
           "full": "Plná"
         }
       },
+      "auxiliary_fan_mode": {
+        "name": "Rýchlosť pomocného ventilátora",
+        "state": {
+          "low": "Nízka",
+          "medium": "Stredná",
+          "high": "Vysoká",
+          "full": "Maximálna"
+        }
+      },
       "fresh_air_mode": {
         "name": "Rýchlosť čerstvého vzduchu",
         "state": {
@@ -4876,6 +4885,9 @@
       },
       "anion": {
         "name": "Anion"
+      },
+      "purify": {
+        "name": "Čistenie vzduchu"
       },
       "humidify": {
         "name": "Zvlhčovanie"

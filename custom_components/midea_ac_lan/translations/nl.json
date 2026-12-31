@@ -1406,6 +1406,15 @@
           "full": "Vol"
         }
       },
+      "auxiliary_fan_mode": {
+        "name": "Snelheid van de hulpventilator",
+        "state": {
+          "low": "Laag",
+          "medium": "Gemiddeld",
+          "high": "Hoog",
+          "full": "Maximaal"
+        }
+      },
       "fresh_air_mode": {
         "name": "Snelheid verse lucht",
         "state": {
@@ -4910,6 +4919,9 @@
       },
       "anion": {
         "name": "Anionen"
+      },
+      "purify": {
+        "name": "Luchtzuivering"
       },
       "humidify": {
         "name": "Bevochtigen"

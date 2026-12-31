@@ -1406,6 +1406,15 @@
           "full": "최대"
         }
       },
+      "auxiliary_fan_mode": {
+        "name": "보조 팬 속도",
+        "state": {
+          "low": "약",
+          "medium": "중",
+          "high": "강",
+          "full": "최대"
+        }
+      },
       "fresh_air_mode": {
         "name": "신선 공기 속도",
         "state": {
@@ -4910,6 +4919,9 @@
       },
       "anion": {
         "name": "음이온"
+      },
+      "purify": {
+        "name": "공기 청정"
       },
       "humidify": {
         "name": "가습"
