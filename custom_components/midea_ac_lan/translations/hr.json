@@ -1460,6 +1460,8 @@
           "gentle_exhaust": "Blagi odvod",
           "rapid_exhaust": "Brzi odvod",
           "recirculation": "Recirkulacija",
+          "boost": "Pojačano",
+          "holiday": "Odmor",
           "auto": "Automatski"
         }
       },

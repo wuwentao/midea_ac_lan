@@ -236,6 +236,33 @@ async def test_extended_bb_fresh_air_entities(model: str, subtype: int) -> None:
         assert send.call_args.args[1].body[21:23] == bytes((6, 60))
 
 
+async def test_special_fresh_air_menu(device_factory: DeviceFactory) -> None:
+    """The existing select follows the X10 menu without adding a second entity."""
+    key = "fresh_air_ventilation_mode"
+    device, values = device_factory(device_type=0xAC, attributes={key: "boost"})
+    device.fresh_air_ventilation_modes = ["heat_exchange", "boost", "holiday", "auto"]
+    hass, entry, add = setup_context(device, switches=[key])
+    await select.async_setup_entry(hass, entry, add)
+    (mode,) = (entity for entity in add.call_args.args[0] if entity._entity_key == key)
+    assert mode.current_option == "boost"
+    assert mode.options == device.fresh_air_ventilation_modes
+    mode.select_option("holiday")
+    device.set_attribute.assert_called_once_with(key, "holiday")
+    values[key] = "holiday"
+    assert mode.current_option == "holiday"
+
+
+def test_special_air_translations() -> None:
+    """Every locale names all four options in the special menu."""
+    key = "fresh_air_ventilation_mode"
+    options = ("heat_exchange", "boost", "holiday", "auto")
+    for path in (INTEGRATION_ROOT / "translations").glob("*.json"):
+        states = json.loads(path.read_text(encoding="utf-8"))["entity"]["select"][key][
+            "state"
+        ]
+        assert all(states[option].strip() for option in options), path
+
+
 async def test_fresh_air_uses_existing_fan(device_factory: DeviceFactory) -> None:
     """The existing fan handles fresh-air power without a duplicate switch."""
     device, _ = device_factory(

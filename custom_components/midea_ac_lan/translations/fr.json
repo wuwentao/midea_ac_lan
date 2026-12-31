@@ -1444,6 +1444,8 @@
           "gentle_exhaust": "Extraction douce",
           "rapid_exhaust": "Extraction rapide",
           "recirculation": "Recyclage de l’air",
+          "boost": "Intensif",
+          "holiday": "Vacances",
           "auto": "Automatique"
         }
       },

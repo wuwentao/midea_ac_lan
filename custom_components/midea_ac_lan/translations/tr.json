@@ -1460,6 +1460,8 @@
           "gentle_exhaust": "Hafif hava çıkışı",
           "rapid_exhaust": "Hızlı hava çıkışı",
           "recirculation": "İç hava dolaşımı",
+          "boost": "Güçlü",
+          "holiday": "Tatil",
           "auto": "Otomatik"
         }
       },

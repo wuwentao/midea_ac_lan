@@ -1460,6 +1460,8 @@
           "gentle_exhaust": "약한 배기",
           "rapid_exhaust": "빠른 배기",
           "recirculation": "내부 순환",
+          "boost": "강력",
+          "holiday": "휴가",
           "auto": "자동"
         }
       },

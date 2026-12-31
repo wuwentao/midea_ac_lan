@@ -1460,6 +1460,8 @@
           "gentle_exhaust": "Extração suave",
           "rapid_exhaust": "Extração rápida",
           "recirculation": "Recirculação",
+          "boost": "Intensivo",
+          "holiday": "Férias",
           "auto": "Automático"
         }
       },

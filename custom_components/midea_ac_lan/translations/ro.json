@@ -1460,6 +1460,8 @@
           "gentle_exhaust": "Evacuare lentă",
           "rapid_exhaust": "Evacuare rapidă",
           "recirculation": "Recirculare",
+          "boost": "Intensiv",
+          "holiday": "Vacanță",
           "auto": "Automat"
         }
       },

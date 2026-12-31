@@ -1460,6 +1460,8 @@
           "gentle_exhaust": "Aire-irteera leuna",
           "rapid_exhaust": "Aire-irteera azkarra",
           "recirculation": "Birzirkulazioa",
+          "boost": "Indartsua",
+          "holiday": "Oporrak",
           "auto": "Automatikoa"
         }
       },

@@ -1460,6 +1460,8 @@
           "gentle_exhaust": "Zachte afvoer",
           "rapid_exhaust": "Snelle afvoer",
           "recirculation": "Recirculatie",
+          "boost": "Intensief",
+          "holiday": "Vakantie",
           "auto": "Automatisch"
         }
       },

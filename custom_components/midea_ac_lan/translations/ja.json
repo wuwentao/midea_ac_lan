@@ -1460,6 +1460,8 @@
           "gentle_exhaust": "弱排気",
           "rapid_exhaust": "急速排気",
           "recirculation": "室内循環",
+          "boost": "強力",
+          "holiday": "休暇",
           "auto": "自動"
         }
       },

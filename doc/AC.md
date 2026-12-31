@@ -334,18 +334,18 @@ Set the attribute of appliance. Service data:
 For the new air controls, use the following service keys and values.
 The integration maps `humidify_switch` to the device attribute `humidify`.
 
-| `attribute`                  | `value`                                                                                                                                             |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `humidify_switch`, `purify`  | `true` or `false`                                                                                                                                   |
-| `auxiliary_fan_mode`         | `low`, `medium`, `high` or `full` (turn on at least one function first)                                                                             |
-| `fresh_air_ventilation_mode` | `heat_exchange`, `gentle_intake`, `rapid_intake`, `gentle_exhaust`, `rapid_exhaust`, `auto`, or `recirculation` (only when supported by the device) |
-| `cool_hot_sense`             | `true`, `false`                                                                                                                                     |
-| `nobody_energy_save`         | `true`, `false`                                                                                                                                     |
-| `wind_straight`              | `true`, `false`                                                                                                                                     |
-| `wind_avoid`                 | `true`, `false`                                                                                                                                     |
-| `dry_mode`                   | `dry`, `dryconstant` (constant temp/humidity), `dryauto` (Auto Dry)                                                                                 |
-| `fresh_air_link`             | `true`, `false` (requires fresh air on, both actions select Auto)                                                                                   |
-| `fresh_air_remove_odor`      | `true`, `false` (requires fresh air on and sterilization support)                                                                                   |
+| `attribute`                  | `value`                                                                                                                                                                                                                       |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `humidify_switch`, `purify`  | `true` or `false`                                                                                                                                                                                                             |
+| `auxiliary_fan_mode`         | `low`, `medium`, `high` or `full` (turn on at least one function first)                                                                                                                                                       |
+| `fresh_air_ventilation_mode` | `heat_exchange`, `gentle_intake`, `rapid_intake`, `gentle_exhaust`, `rapid_exhaust`, `auto`, or `recirculation` (only when supported by the device). Some models accept only `heat_exchange`, `boost`, `holiday`, and `auto`. |
+| `cool_hot_sense`             | `true`, `false`                                                                                                                                                                                                               |
+| `nobody_energy_save`         | `true`, `false`                                                                                                                                                                                                               |
+| `wind_straight`              | `true`, `false`                                                                                                                                                                                                               |
+| `wind_avoid`                 | `true`, `false`                                                                                                                                                                                                               |
+| `dry_mode`                   | `dry`, `dryconstant` (constant temp/humidity), `dryauto` (Auto Dry)                                                                                                                                                           |
+| `fresh_air_link`             | `true`, `false` (requires fresh air on, both actions select Auto)                                                                                                                                                             |
+| `fresh_air_remove_odor`      | `true`, `false` (requires fresh air on and sterilization support)                                                                                                                                                             |
 
 Example
 

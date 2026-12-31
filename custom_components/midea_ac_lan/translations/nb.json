@@ -1460,6 +1460,8 @@
           "gentle_exhaust": "Svakt avtrekk",
           "rapid_exhaust": "Raskt avtrekk",
           "recirculation": "Resirkulering",
+          "boost": "Forsterket",
+          "holiday": "Ferie",
           "auto": "Automatisk"
         }
       },

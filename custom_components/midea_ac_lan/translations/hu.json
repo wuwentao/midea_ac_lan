@@ -1444,6 +1444,8 @@
           "gentle_exhaust": "Enyhe elszívás",
           "rapid_exhaust": "Gyors elszívás",
           "recirculation": "Belső keringetés",
+          "boost": "Intenzív",
+          "holiday": "Nyaralás",
           "auto": "Automatikus"
         }
       },
