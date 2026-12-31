@@ -182,6 +182,9 @@ Known settings:
 | EntityID                                       | Class         | Description                               |
 | ---------------------------------------------- | ------------- | ----------------------------------------- |
 | sensor.{DEVICEID}\_full_dust                   | binary_sensor | Full of Dust                              |
+| sensor.{DEVICEID}\_indoor_co2                  | sensor        | CO₂ (ppm) (BB central and split AC)       |
+| sensor.{DEVICEID}\_indoor_pm25                 | sensor        | PM2.5 (µg/m³) (BB central and split AC)   |
+| sensor.{DEVICEID}\_indoor_tvoc                 | sensor        | TVOC (BB central and split AC)            |
 | sensor.{DEVICEID}\_indoor_humidity             | sensor        | Indoor humidity                           |
 | binary_sensor.{DEVICEID}\_humidify             | binary_sensor | Humidify                                  |
 | sensor.{DEVICEID}\_target_humidity             | sensor        | Target Humidity                           |
@@ -213,12 +216,24 @@ Known settings:
 | sensor.{DEVICEID}\_compressor_current_runtime  | sensor        | Current Compressor Runtime (Device Value) |
 | fan.{DEVICEID}\_fresh_air                      | fan           | Fresh Air Fan                             |
 | fan.{DEVICEID}\_fresh_air_exhaust              | fan           | Fresh Air Exhaust                         |
+| select.{DEVICEID}\_auxiliary_fan_mode          | select        | Auxiliary Fan Speed                       |
+| switch.{DEVICEID}\_humidify                    | switch        | Humidify                                  |
+| switch.{DEVICEID}\_fresh_air_link              | switch        | Fresh Air Link                            |
+| switch.{DEVICEID}\_fresh_air_remove_odor       | switch        | Fresh Air Sterilization                   |
+| switch.{DEVICEID}\_purify                      | switch        | Purify                                    |
 | select.{DEVICEID}\_fresh_air_mode              | select        | Fresh Air Speed                           |
+| select.{DEVICEID}\_fresh_air_ventilation_mode  | select        | Fresh Air Mode                            |
 | select.{DEVICEID}\_fresh_air_exhaust_mode      | select        | Fresh Air Exhaust Speed                   |
 | select.{DEVICEID}\_aux_heat_mode               | select        | Aux Heat Mode                             |
-| switch.{DEVICEID}\_anion                       | switch        | Anion (Ionizer)                           |
+| switch.{DEVICEID}\_anion                       | switch        | Anion (Ionizer, Air Magic)                |
 | switch.{DEVICEID}\_aux_heating                 | switch        | Aux Heating                               |
 | switch.{DEVICEID}\_boost_mode                  | switch        | Boost Mode                                |
+| switch.{DEVICEID}\_cool_hot_sense              | switch        | Thermal sensing (BB central AC)           |
+| switch.{DEVICEID}\_nobody_energy_save          | switch        | Unoccupied energy saving (BB central AC)  |
+| switch.{DEVICEID}\_wind_straight               | switch        | Follow occupant (BB central AC)           |
+| switch.{DEVICEID}\_wind_avoid                  | switch        | Avoid occupant (BB central AC)            |
+| select.{DEVICEID}\_dry_mode                    | select        | Dry Mode (BB central AC)                  |
+| select.{DEVICEID}\_breeze_mode                 | select        | Breeze Mode                               |
 | switch.{DEVICEID}\_breezeless                  | switch        | Breezeless                                |
 | switch.{DEVICEID}\_comfort_mode                | switch        | Comfort Mode                              |
 | switch.{DEVICEID}\_degerming                   | switch        | Degerming                                 |
@@ -255,6 +270,22 @@ defrost value is known. While the device remains online, the last reported value
 can persist if subsequent Group 5 reports are missing or incomplete. The sensor
 does not expire that value automatically.
 
+### Optional air controls
+
+The new Humidify and Purify switches and the Auxiliary Fan Speed select are
+disabled by default. Enable the controls you want in the integration options.
+Test each one on your AC and disable any that your model does not support.
+Use the existing Fresh Air fan entity to control fresh air.
+
+The Humidify binary sensor and the optional switch both read `humidify`.
+Some models report the state but cannot change it over the LAN. On those
+models, keep the sensor and leave the switch disabled.
+
+On units with a shared fan, turn on Humidify, Purify or Fresh Air before
+selecting Low, Medium, High or Full. Auxiliary Fan Speed applies to all active
+functions. When all three are off, the speed shows as unknown and changing it
+does not start the fan.
+
 ### Optional C1 group 5 diagnostics
 
 The sensor selector offers these diagnostics on devices whose library exposes the
@@ -288,17 +319,33 @@ Some Midea appliance be named "Fresh Air Appliance", the protocol that actually 
 
 Set the attribute of appliance. Service data:
 
-| Name      | Description                                                                                                                                                                                                                                                                                                                          |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| device_id | The Appliance code (Device ID) of appliance                                                                                                                                                                                                                                                                                          |
-| attribute | "aux_heating"<br/>"aux_heat_mode"<br/>"breezeless"<br/>"comfort_mode"<br/>"cool_power_saving"<br/>"dry"<br/>"eco_mode"<br/>"follow_me"<br/>"indirect_wind"<br/>"natural_wind"<br/>"prompt_tone"<br/>"power"<br/>"screen_display"<br/>"screen_display_2"<br/>"smart_eye"<br/>"swing_horizontal"<br/>"swing_vertical"<br/>"turbo_mode" |
-| value     | true or false for switches including "cool_power_saving". For "aux_heat_mode" one of "off" / "aux_heat" / "aux_only"                                                                                                                                                                                                                 |
+| Name      | Description                                                                                                                                                                                                                                                                                                                                                        |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| device_id | The Appliance code (Device ID) of appliance                                                                                                                                                                                                                                                                                                                        |
+| attribute | "anion"<br/>"aux_heating"<br/>"aux_heat_mode"<br/>"breeze_mode"<br/>"breezeless"<br/>"comfort_mode"<br/>"cool_power_saving"<br/>"dry"<br/>"eco_mode"<br/>"follow_me"<br/>"indirect_wind"<br/>"natural_wind"<br/>"prompt_tone"<br/>"power"<br/>"screen_display"<br/>"screen_display_2"<br/>"smart_eye"<br/>"swing_horizontal"<br/>"swing_vertical"<br/>"turbo_mode" |
+| value     | true or false for switches including "cool_power_saving". For "aux_heat_mode" one of "off" / "aux_heat" / "aux_only"<br/>"breeze_mode" — "off" / "breeze_away" / "breeze_mild" / "breezeless"                                                                                                                                                                      |
 
 | Name      | Description                                 |
 | --------- | ------------------------------------------- |
 | device_id | The Appliance code (Device ID) of appliance |
 | attribute | fan_speed                                   |
 | value     | Range 1 to 100 or "auto"                    |
+
+For the new air controls, use the following service keys and values.
+The integration maps `humidify_switch` to the device attribute `humidify`.
+
+| `attribute`                  | `value`                                                                                                                                                                                                                       |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `humidify_switch`, `purify`  | `true` or `false`                                                                                                                                                                                                             |
+| `auxiliary_fan_mode`         | `low`, `medium`, `high` or `full` (turn on at least one function first)                                                                                                                                                       |
+| `fresh_air_ventilation_mode` | `heat_exchange`, `gentle_intake`, `rapid_intake`, `gentle_exhaust`, `rapid_exhaust`, `auto`, or `recirculation` (only when supported by the device). Some models accept only `heat_exchange`, `boost`, `holiday`, and `auto`. |
+| `cool_hot_sense`             | `true`, `false`                                                                                                                                                                                                               |
+| `nobody_energy_save`         | `true`, `false`                                                                                                                                                                                                               |
+| `wind_straight`              | `true`, `false`                                                                                                                                                                                                               |
+| `wind_avoid`                 | `true`, `false`                                                                                                                                                                                                               |
+| `dry_mode`                   | `dry`, `dryconstant` (constant temp/humidity), `dryauto` (Auto Dry)                                                                                                                                                           |
+| `fresh_air_link`             | `true`, `false` (requires fresh air on, both actions select Auto)                                                                                                                                                             |
+| `fresh_air_remove_odor`      | `true`, `false` (requires fresh air on and sterilization support)                                                                                                                                                             |
 
 Example
 

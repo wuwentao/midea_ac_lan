@@ -2,6 +2,32 @@
   "config": {
     "error": {
       "preset_account": "Kunne ikke logge inn med forhåndsinnstilt konto, vennligst rapporter dette problemet",
+      "cloud_login_failed": "Innlogging i skyen mislyktes [cloud_login_failed]",
+      "cloud_unavailable": "Cloud · Tjenesten er utilgjengelig [cloud_unavailable]",
+      "cloud_timeout": "Cloud · Tidsavbrudd [cloud_timeout]",
+      "cloud_api_error": "Feil i sky-API [cloud_api_error]",
+      "device_not_bound": "Enheten er ikke knyttet til denne kontoen [device_not_bound]",
+      "token_unavailable": "Fant ingen passende LAN-token eller nøkkel [token_unavailable]",
+      "token_invalid": "Cloud Token/Key · Ugyldig eller ufullstendig svar [token_invalid]",
+      "token_auth_failed": "Enheten avviste LAN-tokenet eller nøkkelen [token_auth_failed]",
+      "legacy_login_invalid_response": "V1 LAN · Ugyldig eller ufullstendig svar [legacy_login_invalid_response]",
+      "token_auth_invalid_response": "Token/Key · Ugyldig eller ufullstendig svar [token_auth_invalid_response]",
+      "token_auth_verification_failed": "Token/Key · Bekreftelse mislyktes [token_auth_verification_failed]",
+      "token_auth_timeout": "Token/Key · Tidsavbrudd [token_auth_timeout]",
+      "lan_timeout": "LAN TCP · Tidsavbrudd [lan_timeout]",
+      "lan_unreachable": "LAN · Ikke tilgjengelig [lan_unreachable]",
+      "lan_connection_refused": "LAN · Tilkobling avvist [lan_connection_refused]",
+      "lan_connection_reset": "LAN · Tilkobling brutt [lan_connection_reset]",
+      "lan_connection_closed": "LAN · Tilkobling lukket [lan_connection_closed]",
+      "lan_protocol_unsupported": "LAN · Ingen støttet statusrespons [lan_protocol_unsupported]",
+      "lan_unknown_error": "LAN · Ukjent tilkoblingsfeil [lan_unknown_error]",
+      "lan_query_timeout": "LAN Status · Tidsavbrudd [lan_query_timeout]",
+      "cloud_query_failed": "Cloud · Spørring mislyktes [cloud_query_failed]",
+      "cloud_query_timeout": "Cloud Status · Tidsavbrudd [cloud_query_timeout]",
+      "cloud_invalid_response": "Cloud · Ugyldig eller ufullstendig svar [cloud_invalid_response]",
+      "tls_cert_failed": "TLS · Sertifikatforespørsel mislyktes [tls_cert_failed]",
+      "tls_handshake_failed": "TLS · Håndtrykk mislyktes [tls_handshake_failed]",
+      "tls_handshake_timeout": "TLS · Tidsavbrudd [tls_handshake_timeout]",
       "login_failed": "Kunne ikke logge inn, konto eller passord var feil",
       "no_devices": "Ingen nye tilgjengelige apparater funnet på nettverket",
       "device_exist": "Apparatet er allerede konfigurert",
@@ -51,6 +77,7 @@
       },
       "auto": {
         "data": {
+          "cloud_control": "Styr denne enheten via Midea-skyen (for enheter uten LAN-styring; sender all trafikk gjennom Mideas servere)",
           "device": "Apparater"
         },
         "description": "Velg et apparat å legge til",
@@ -1316,6 +1343,15 @@
           "reverse": "Omvendt"
         }
       },
+      "breeze_mode": {
+        "name": "Brismodus",
+        "state": {
+          "off": "Av",
+          "breeze_away": "Indirekte bris",
+          "breeze_mild": "Myk bris",
+          "breezeless": "Trekkfritt"
+        }
+      },
       "aux_heat_mode": {
         "name": "Tilleggsvarmemodus",
         "state": {
@@ -1418,10 +1454,34 @@
           "full": "Full"
         }
       },
+      "auxiliary_fan_mode": {
+        "name": "Hastighet på hjelpevifte",
+        "state": {
+          "low": "Lav",
+          "medium": "Middels",
+          "high": "Høy",
+          "full": "Maksimal"
+        }
+      },
+      "fresh_air_ventilation_mode": {
+        "name": "Ventilasjonsmodus",
+        "state": {
+          "heat_exchange": "Varmeveksling",
+          "gentle_intake": "Svak tilluft",
+          "rapid_intake": "Rask tilluft",
+          "gentle_exhaust": "Svakt avtrekk",
+          "rapid_exhaust": "Raskt avtrekk",
+          "recirculation": "Resirkulering",
+          "boost": "Forsterket",
+          "holiday": "Ferie",
+          "auto": "Automatisk"
+        }
+      },
       "fresh_air_mode": {
         "name": "Frisklufthastighet",
         "state": {
           "off": "Av",
+          "silent": "Stille",
           "low": "Lav",
           "medium": "Middels",
           "high": "Høy",
@@ -1540,6 +1600,14 @@
       },
       "water_level_set": {
         "name": "Innstilling av vannnivå"
+      },
+      "dry_mode": {
+        "name": "Avfuktingsmodus",
+        "state": {
+          "dry": "Avfukting",
+          "dryconstant": "Konstant temperatur og fuktighet",
+          "dryauto": "Automatisk avfukting"
+        }
       },
       "wind_lr_angle": {
         "name": "Horisontal luftstrøm",
@@ -2433,6 +2501,15 @@
       },
       "in_tds": {
         "name": "Inn-TDS"
+      },
+      "indoor_co2": {
+        "name": "CO₂"
+      },
+      "indoor_pm25": {
+        "name": "PM2.5"
+      },
+      "indoor_tvoc": {
+        "name": "TVOC"
       },
       "indoor_humidity": {
         "name": "Innendørs luftfuktighet"
@@ -4923,6 +5000,15 @@
       "anion": {
         "name": "Anion"
       },
+      "fresh_air_link": {
+        "name": "Koblet ventilasjon"
+      },
+      "fresh_air_remove_odor": {
+        "name": "Sterilisering av friskluft"
+      },
+      "purify": {
+        "name": "Luftrensing"
+      },
       "humidify": {
         "name": "Fukting"
       },
@@ -4946,6 +5032,18 @@
       },
       "boost_mode": {
         "name": "Boost-modus"
+      },
+      "cool_hot_sense": {
+        "name": "Varmeregistrering"
+      },
+      "nobody_energy_save": {
+        "name": "Strømsparing ved fravær"
+      },
+      "wind_straight": {
+        "name": "Luft mot personer"
+      },
+      "wind_avoid": {
+        "name": "Unngå personer"
       },
       "breezeless": {
         "name": "Trekkfritt"
@@ -5060,6 +5158,9 @@
       },
       "water_way": {
         "name": "Vannvei"
+      },
+      "water_output": {
+        "name": "Vannutløp"
       },
       "screen_display": {
         "name": "Skjermvisning"
@@ -5312,6 +5413,11 @@
     },
     "abort": {
       "account_option": "Kontoen støtter ikke denne operasjonen.\nKlikk \"LEGG TIL ENHET\" for å  legge til en ny enhet."
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Enheten er utilgjengelig."
     }
   },
   "services": {

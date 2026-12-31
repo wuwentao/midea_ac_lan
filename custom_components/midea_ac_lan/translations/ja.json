@@ -2,6 +2,32 @@
   "config": {
     "error": {
       "preset_account": "プリセットアカウントでのログインに失敗しました。この問題を報告してください",
+      "cloud_login_failed": "クラウドへのログインに失敗しました [cloud_login_failed]",
+      "cloud_unavailable": "Cloud · サービスを利用できません [cloud_unavailable]",
+      "cloud_timeout": "Cloud · タイムアウトしました [cloud_timeout]",
+      "cloud_api_error": "クラウド API エラー [cloud_api_error]",
+      "device_not_bound": "このアカウントに機器が登録されていません [device_not_bound]",
+      "token_unavailable": "該当する LAN トークンまたはキーがありません [token_unavailable]",
+      "token_invalid": "Cloud Token/Key · 応答が不正または不完全です [token_invalid]",
+      "token_auth_failed": "機器が LAN トークンまたはキーを拒否しました [token_auth_failed]",
+      "legacy_login_invalid_response": "V1 LAN · 応答が不正または不完全です [legacy_login_invalid_response]",
+      "token_auth_invalid_response": "Token/Key · 応答が不正または不完全です [token_auth_invalid_response]",
+      "token_auth_verification_failed": "Token/Key · 検証に失敗しました [token_auth_verification_failed]",
+      "token_auth_timeout": "Token/Key · タイムアウトしました [token_auth_timeout]",
+      "lan_timeout": "LAN TCP · タイムアウトしました [lan_timeout]",
+      "lan_unreachable": "LAN · 到達できません [lan_unreachable]",
+      "lan_connection_refused": "LAN · 接続が拒否されました [lan_connection_refused]",
+      "lan_connection_reset": "LAN · 接続がリセットされました [lan_connection_reset]",
+      "lan_connection_closed": "LAN · 接続が閉じられました [lan_connection_closed]",
+      "lan_protocol_unsupported": "LAN · 対応する状態応答がありません [lan_protocol_unsupported]",
+      "lan_unknown_error": "LAN · 原因不明の接続エラー [lan_unknown_error]",
+      "lan_query_timeout": "LAN Status · タイムアウトしました [lan_query_timeout]",
+      "cloud_query_failed": "Cloud · 照会に失敗しました [cloud_query_failed]",
+      "cloud_query_timeout": "Cloud Status · タイムアウトしました [cloud_query_timeout]",
+      "cloud_invalid_response": "Cloud · 応答が不正または不完全です [cloud_invalid_response]",
+      "tls_cert_failed": "TLS · 証明書の取得に失敗しました [tls_cert_failed]",
+      "tls_handshake_failed": "TLS · ハンドシェイクに失敗しました [tls_handshake_failed]",
+      "tls_handshake_timeout": "TLS · タイムアウトしました [tls_handshake_timeout]",
       "login_failed": "ログインに失敗しました。アカウントまたはパスワードが正しくありません",
       "no_devices": "ネットワーク上に追加可能な新しい機器が見つかりませんでした",
       "device_exist": "この機器はすでに設定されています",
@@ -51,6 +77,7 @@
       },
       "auto": {
         "data": {
+          "cloud_control": "この機器を Midea クラウド経由で制御する（LAN 制御のない機器向け。すべての通信が Midea のサーバーを経由します）",
           "device": "機器"
         },
         "description": "追加する機器を選択してください",
@@ -1316,6 +1343,15 @@
           "reverse": "逆方向"
         }
       },
+      "breeze_mode": {
+        "name": "気流モード",
+        "state": {
+          "off": "オフ",
+          "breeze_away": "風よけ",
+          "breeze_mild": "そよ風",
+          "breezeless": "無風感"
+        }
+      },
       "aux_heat_mode": {
         "name": "補助暖房モード",
         "state": {
@@ -1418,10 +1454,34 @@
           "full": "満タン"
         }
       },
+      "auxiliary_fan_mode": {
+        "name": "補助ファンの風量",
+        "state": {
+          "low": "弱",
+          "medium": "中",
+          "high": "強",
+          "full": "最大"
+        }
+      },
+      "fresh_air_ventilation_mode": {
+        "name": "換気モード",
+        "state": {
+          "heat_exchange": "熱交換",
+          "gentle_intake": "弱給気",
+          "rapid_intake": "急速給気",
+          "gentle_exhaust": "弱排気",
+          "rapid_exhaust": "急速排気",
+          "recirculation": "室内循環",
+          "boost": "強力",
+          "holiday": "休暇",
+          "auto": "自動"
+        }
+      },
       "fresh_air_mode": {
         "name": "換気風量",
         "state": {
           "off": "オフ",
+          "silent": "静音",
           "low": "弱",
           "medium": "中",
           "high": "強",
@@ -1540,6 +1600,14 @@
       },
       "water_level_set": {
         "name": "水位設定"
+      },
+      "dry_mode": {
+        "name": "除湿モード",
+        "state": {
+          "dry": "除湿",
+          "dryconstant": "恒温恒湿",
+          "dryauto": "自動除湿"
+        }
       },
       "wind_lr_angle": {
         "name": "左右風向",
@@ -2433,6 +2501,15 @@
       },
       "in_tds": {
         "name": "入口 TDS"
+      },
+      "indoor_co2": {
+        "name": "CO₂"
+      },
+      "indoor_pm25": {
+        "name": "PM2.5"
+      },
+      "indoor_tvoc": {
+        "name": "TVOC"
       },
       "indoor_humidity": {
         "name": "室内湿度"
@@ -4923,6 +5000,15 @@
       "anion": {
         "name": "アニオン"
       },
+      "fresh_air_link": {
+        "name": "換気連動"
+      },
+      "fresh_air_remove_odor": {
+        "name": "外気の除菌"
+      },
+      "purify": {
+        "name": "空気清浄"
+      },
       "humidify": {
         "name": "加湿"
       },
@@ -4946,6 +5032,18 @@
       },
       "boost_mode": {
         "name": "ブーストモード"
+      },
+      "cool_hot_sense": {
+        "name": "温冷感知"
+      },
+      "nobody_energy_save": {
+        "name": "不在時省エネ"
+      },
+      "wind_straight": {
+        "name": "人に送風"
+      },
+      "wind_avoid": {
+        "name": "人を避ける"
       },
       "breezeless": {
         "name": "無風感"
@@ -5060,6 +5158,9 @@
       },
       "water_way": {
         "name": "給水経路"
+      },
+      "water_output": {
+        "name": "出水制御"
       },
       "screen_display": {
         "name": "画面表示"
@@ -5312,6 +5413,11 @@
     },
     "abort": {
       "account_option": "このアカウントではこの操作に対応していません。\n「機器を追加」をクリックして新しい機器を追加してください。"
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "機器が利用できません。"
     }
   },
   "services": {

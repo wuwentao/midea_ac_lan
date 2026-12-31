@@ -2,6 +2,32 @@
   "config": {
     "error": {
       "preset_account": "Prijava s prednastavljenim računom ni uspela, prosimo, prijavite to težavo",
+      "cloud_login_failed": "Prijava v oblak ni uspela [cloud_login_failed]",
+      "cloud_unavailable": "Cloud · Storitev ni na voljo [cloud_unavailable]",
+      "cloud_timeout": "Cloud · Časovna omejitev je potekla [cloud_timeout]",
+      "cloud_api_error": "Napaka API-ja v oblaku [cloud_api_error]",
+      "device_not_bound": "Naprava ni povezana s tem računom [device_not_bound]",
+      "token_unavailable": "Ni ustreznega žetona ali ključa LAN [token_unavailable]",
+      "token_invalid": "Cloud Token/Key · Neveljaven ali nepopoln odgovor [token_invalid]",
+      "token_auth_failed": "Naprava je zavrnila žeton ali ključ LAN [token_auth_failed]",
+      "legacy_login_invalid_response": "V1 LAN · Neveljaven ali nepopoln odgovor [legacy_login_invalid_response]",
+      "token_auth_invalid_response": "Token/Key · Neveljaven ali nepopoln odgovor [token_auth_invalid_response]",
+      "token_auth_verification_failed": "Token/Key · Preverjanje ni uspelo [token_auth_verification_failed]",
+      "token_auth_timeout": "Token/Key · Časovna omejitev je potekla [token_auth_timeout]",
+      "lan_timeout": "LAN TCP · Časovna omejitev je potekla [lan_timeout]",
+      "lan_unreachable": "LAN · Nedosegljivo [lan_unreachable]",
+      "lan_connection_refused": "LAN · Povezava zavrnjena [lan_connection_refused]",
+      "lan_connection_reset": "LAN · Povezava prekinjena [lan_connection_reset]",
+      "lan_connection_closed": "LAN · Povezava zaprta [lan_connection_closed]",
+      "lan_protocol_unsupported": "LAN · Ni podprtega odgovora o stanju [lan_protocol_unsupported]",
+      "lan_unknown_error": "LAN · Neznana napaka povezave [lan_unknown_error]",
+      "lan_query_timeout": "LAN Status · Časovna omejitev je potekla [lan_query_timeout]",
+      "cloud_query_failed": "Cloud · Poizvedba ni uspela [cloud_query_failed]",
+      "cloud_query_timeout": "Cloud Status · Časovna omejitev je potekla [cloud_query_timeout]",
+      "cloud_invalid_response": "Cloud · Neveljaven ali nepopoln odgovor [cloud_invalid_response]",
+      "tls_cert_failed": "TLS · Zahteva za potrdilo ni uspela [tls_cert_failed]",
+      "tls_handshake_failed": "TLS · Rokovanje ni uspelo [tls_handshake_failed]",
+      "tls_handshake_timeout": "TLS · Časovna omejitev je potekla [tls_handshake_timeout]",
       "login_failed": "Prijava ni uspela, račun ali geslo je bilo napačno",
       "no_devices": "V omrežju ni bilo najdenih novih razpoložljivih naprav",
       "device_exist": "Naprava je že konfigurirana",
@@ -51,6 +77,7 @@
       },
       "auto": {
         "data": {
+          "cloud_control": "Upravljanje te naprave prek oblaka Midea (za naprave brez upravljanja prek omrežja LAN; ves promet poteka prek Mideinih strežnikov)",
           "device": "Naprave"
         },
         "description": "Izberite napravo za dodajanje",
@@ -1316,6 +1343,15 @@
           "reverse": "Obratna"
         }
       },
+      "breeze_mode": {
+        "name": "Način pretoka zraka",
+        "state": {
+          "off": "Izklopljeno",
+          "breeze_away": "Posredno pihanje",
+          "breeze_mild": "Nežno pihanje",
+          "breezeless": "Brez prepiha"
+        }
+      },
       "aux_heat_mode": {
         "name": "Način pomožnega ogrevanja",
         "state": {
@@ -1418,10 +1454,34 @@
           "full": "Polno"
         }
       },
+      "auxiliary_fan_mode": {
+        "name": "Hitrost pomožnega ventilatorja",
+        "state": {
+          "low": "Nizka",
+          "medium": "Srednja",
+          "high": "Visoka",
+          "full": "Najvišja"
+        }
+      },
+      "fresh_air_ventilation_mode": {
+        "name": "Način prezračevanja",
+        "state": {
+          "heat_exchange": "Izmenjava toplote",
+          "gentle_intake": "Nežen dovod",
+          "rapid_intake": "Hiter dovod",
+          "gentle_exhaust": "Nežen odvod",
+          "rapid_exhaust": "Hiter odvod",
+          "recirculation": "Kroženje zraka",
+          "boost": "Okrepljeno",
+          "holiday": "Počitnice",
+          "auto": "Samodejno"
+        }
+      },
       "fresh_air_mode": {
         "name": "Hitrost svežega zraka",
         "state": {
           "off": "Izklopljeno",
+          "silent": "Tiho",
           "low": "Nizka",
           "medium": "Srednja",
           "high": "Visoka",
@@ -1540,6 +1600,14 @@
       },
       "water_level_set": {
         "name": "Nastavitev nivoja vode"
+      },
+      "dry_mode": {
+        "name": "Način razvlaževanja",
+        "state": {
+          "dry": "Razvlaževanje",
+          "dryconstant": "Stalna temperatura in vlažnost",
+          "dryauto": "Samodejno razvlaževanje"
+        }
       },
       "wind_lr_angle": {
         "name": "Vodoravni pretok zraka",
@@ -2433,6 +2501,15 @@
       },
       "in_tds": {
         "name": "TDS na vhodu"
+      },
+      "indoor_co2": {
+        "name": "CO₂"
+      },
+      "indoor_pm25": {
+        "name": "PM2.5"
+      },
+      "indoor_tvoc": {
+        "name": "TVOC"
       },
       "indoor_humidity": {
         "name": "Notranja vlažnost"
@@ -4923,6 +5000,15 @@
       "anion": {
         "name": "Anion"
       },
+      "fresh_air_link": {
+        "name": "Povezava prezračevanja"
+      },
+      "fresh_air_remove_odor": {
+        "name": "Sterilizacija svežega zraka"
+      },
+      "purify": {
+        "name": "Čiščenje zraka"
+      },
       "humidify": {
         "name": "Vlaženje"
       },
@@ -4946,6 +5032,18 @@
       },
       "boost_mode": {
         "name": "Način ojačanja"
+      },
+      "cool_hot_sense": {
+        "name": "Zaznavanje toplote"
+      },
+      "nobody_energy_save": {
+        "name": "Varčevanje ob odsotnosti"
+      },
+      "wind_straight": {
+        "name": "Zrak proti ljudem"
+      },
+      "wind_avoid": {
+        "name": "Izogibanje ljudem"
       },
       "breezeless": {
         "name": "Brez prepiha"
@@ -5060,6 +5158,9 @@
       },
       "water_way": {
         "name": "Pot vode"
+      },
+      "water_output": {
+        "name": "Izhod vode"
       },
       "screen_display": {
         "name": "Prikaz na zaslonu"
@@ -5312,6 +5413,11 @@
     },
     "abort": {
       "account_option": "Ta račun ne podpira te operacije.\nKliknite \"DODAJ NAPRAVO\" za  dodajanje nove naprave."
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Naprava ni na voljo."
     }
   },
   "services": {

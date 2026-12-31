@@ -2,6 +2,32 @@
   "config": {
     "error": {
       "preset_account": "使用預設帳號登入失敗，請回報此問題",
+      "cloud_login_failed": "雲端帳號登入失敗，請檢查帳號及所選 App。 [cloud_login_failed]",
+      "cloud_unavailable": "雲端 · 雲端服務無法使用，請檢查網路。 [cloud_unavailable]",
+      "cloud_timeout": "雲端 · 請求逾時 [cloud_timeout]",
+      "cloud_api_error": "雲端介面請求失敗，請稍後重試。 [cloud_api_error]",
+      "device_not_bound": "目前帳號未綁定此裝置。 [device_not_bound]",
+      "token_unavailable": "雲端未傳回符合的 LAN Token/Key。請重試或選擇雲端控制。 [token_unavailable]",
+      "token_invalid": "雲端 Token/Key · 回應格式錯誤或資料不完整 [token_invalid]",
+      "token_auth_failed": "裝置拒絕 LAN Token/Key 驗證。請重試或選擇雲端控制。 [token_auth_failed]",
+      "legacy_login_invalid_response": "V1 LAN · 回應格式錯誤或資料不完整 [legacy_login_invalid_response]",
+      "token_auth_invalid_response": "Token/Key · 回應格式錯誤或資料不完整 [token_auth_invalid_response]",
+      "token_auth_verification_failed": "Token/Key · 回應驗證失敗 [token_auth_verification_failed]",
+      "token_auth_timeout": "Token/Key · 請求逾時 [token_auth_timeout]",
+      "lan_timeout": "區域網路 TCP · 請求逾時 [lan_timeout]",
+      "lan_unreachable": "區域網路 · 無法存取裝置 [lan_unreachable]",
+      "lan_connection_refused": "區域網路 · 裝置拒絕連線 [lan_connection_refused]",
+      "lan_connection_reset": "區域網路 · 裝置重設連線 [lan_connection_reset]",
+      "lan_connection_closed": "區域網路 · 連線已關閉 [lan_connection_closed]",
+      "lan_protocol_unsupported": "區域網路 · 未收到支援的狀態回應 [lan_protocol_unsupported]",
+      "lan_unknown_error": "區域網路 · 未知的連線錯誤 [lan_unknown_error]",
+      "lan_query_timeout": "區域網路 狀態查詢 · 請求逾時 [lan_query_timeout]",
+      "cloud_query_failed": "雲端 · 狀態查詢失敗 [cloud_query_failed]",
+      "cloud_query_timeout": "雲端 狀態查詢 · 請求逾時 [cloud_query_timeout]",
+      "cloud_invalid_response": "雲端 · 回應格式錯誤或資料不完整 [cloud_invalid_response]",
+      "tls_cert_failed": "TLS · 憑證申請失敗 [tls_cert_failed]",
+      "tls_handshake_failed": "TLS · 交握失敗 [tls_handshake_failed]",
+      "tls_handshake_timeout": "TLS · 請求逾時 [tls_handshake_timeout]",
       "login_failed": "登入失敗，帳號或密碼錯誤",
       "no_devices": "網路上找不到新的可用家電",
       "device_exist": "此家電已設定完成",
@@ -51,6 +77,7 @@
       },
       "auto": {
         "data": {
+          "cloud_control": "透過 Midea 雲端控制此裝置（用於不支援區域網路控制的裝置；所有流量將經過 Midea 伺服器）",
           "device": "家電"
         },
         "description": "選擇要新增的家電",
@@ -1316,6 +1343,15 @@
           "reverse": "反向"
         }
       },
+      "breeze_mode": {
+        "name": "風感模式",
+        "state": {
+          "off": "關閉",
+          "breeze_away": "防直吹",
+          "breeze_mild": "柔風感",
+          "breezeless": "無風感"
+        }
+      },
       "aux_heat_mode": {
         "name": "電輔熱模式",
         "state": {
@@ -1418,10 +1454,34 @@
           "full": "滿"
         }
       },
+      "auxiliary_fan_mode": {
+        "name": "輔助風扇風速",
+        "state": {
+          "low": "低",
+          "medium": "中",
+          "high": "高",
+          "full": "強勁"
+        }
+      },
+      "fresh_air_ventilation_mode": {
+        "name": "新風模式",
+        "state": {
+          "heat_exchange": "熱交換",
+          "gentle_intake": "舒緩進風",
+          "rapid_intake": "快速進風",
+          "gentle_exhaust": "舒緩排風",
+          "rapid_exhaust": "快速排風",
+          "recirculation": "內循環",
+          "boost": "強勁",
+          "holiday": "度假",
+          "auto": "自動"
+        }
+      },
       "fresh_air_mode": {
         "name": "新風風速",
         "state": {
           "off": "關閉",
+          "silent": "靜音",
           "low": "低",
           "medium": "中",
           "high": "高",
@@ -1540,6 +1600,14 @@
       },
       "water_level_set": {
         "name": "水位設定"
+      },
+      "dry_mode": {
+        "name": "除濕模式",
+        "state": {
+          "dry": "除濕",
+          "dryconstant": "恆溫恆濕",
+          "dryauto": "自動除濕"
+        }
       },
       "wind_lr_angle": {
         "name": "水平出風",
@@ -2433,6 +2501,15 @@
       },
       "in_tds": {
         "name": "進水 TDS"
+      },
+      "indoor_co2": {
+        "name": "CO₂"
+      },
+      "indoor_pm25": {
+        "name": "PM2.5"
+      },
+      "indoor_tvoc": {
+        "name": "TVOC"
       },
       "indoor_humidity": {
         "name": "室內濕度"
@@ -4923,6 +5000,15 @@
       "anion": {
         "name": "負離子"
       },
+      "fresh_air_link": {
+        "name": "新風聯動"
+      },
+      "fresh_air_remove_odor": {
+        "name": "新風除菌"
+      },
+      "purify": {
+        "name": "淨化"
+      },
       "humidify": {
         "name": "加濕"
       },
@@ -4946,6 +5032,18 @@
       },
       "boost_mode": {
         "name": "強力模式"
+      },
+      "cool_hot_sense": {
+        "name": "冷暖感應"
+      },
+      "nobody_energy_save": {
+        "name": "無人節能"
+      },
+      "wind_straight": {
+        "name": "風吹人"
+      },
+      "wind_avoid": {
+        "name": "風避人"
       },
       "breezeless": {
         "name": "無風感"
@@ -5060,6 +5158,9 @@
       },
       "water_way": {
         "name": "出水方式"
+      },
+      "water_output": {
+        "name": "出水控制"
       },
       "screen_display": {
         "name": "螢幕顯示"
@@ -5312,6 +5413,11 @@
     },
     "abort": {
       "account_option": "此帳號不支援此操作。\n請點選「新增裝置」以加入新裝置。"
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "裝置無法使用，請等候裝置重新連線後再傳送命令。"
     }
   },
   "services": {

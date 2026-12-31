@@ -2,6 +2,32 @@
   "config": {
     "error": {
       "preset_account": "사전 설정된 계정으로 로그인하지 못했습니다. 이 문제를 신고해 주세요",
+      "cloud_login_failed": "클라우드 로그인 실패 [cloud_login_failed]",
+      "cloud_unavailable": "Cloud · 서비스 사용 불가 [cloud_unavailable]",
+      "cloud_timeout": "Cloud · 시간 초과 [cloud_timeout]",
+      "cloud_api_error": "클라우드 API 오류 [cloud_api_error]",
+      "device_not_bound": "이 계정에 연결되지 않은 기기입니다 [device_not_bound]",
+      "token_unavailable": "일치하는 LAN 토큰 또는 키가 없습니다 [token_unavailable]",
+      "token_invalid": "Cloud Token/Key · 잘못되거나 불완전한 응답 [token_invalid]",
+      "token_auth_failed": "기기가 LAN 토큰 또는 키를 거부했습니다 [token_auth_failed]",
+      "legacy_login_invalid_response": "V1 LAN · 잘못되거나 불완전한 응답 [legacy_login_invalid_response]",
+      "token_auth_invalid_response": "Token/Key · 잘못되거나 불완전한 응답 [token_auth_invalid_response]",
+      "token_auth_verification_failed": "Token/Key · 검증 실패 [token_auth_verification_failed]",
+      "token_auth_timeout": "Token/Key · 시간 초과 [token_auth_timeout]",
+      "lan_timeout": "LAN TCP · 시간 초과 [lan_timeout]",
+      "lan_unreachable": "LAN · 접근 불가 [lan_unreachable]",
+      "lan_connection_refused": "LAN · 연결 거부 [lan_connection_refused]",
+      "lan_connection_reset": "LAN · 연결 재설정 [lan_connection_reset]",
+      "lan_connection_closed": "LAN · 연결 종료 [lan_connection_closed]",
+      "lan_protocol_unsupported": "LAN · 지원되는 상태 응답 없음 [lan_protocol_unsupported]",
+      "lan_unknown_error": "LAN · 알 수 없는 연결 오류 [lan_unknown_error]",
+      "lan_query_timeout": "LAN Status · 시간 초과 [lan_query_timeout]",
+      "cloud_query_failed": "Cloud · 조회 실패 [cloud_query_failed]",
+      "cloud_query_timeout": "Cloud Status · 시간 초과 [cloud_query_timeout]",
+      "cloud_invalid_response": "Cloud · 잘못되거나 불완전한 응답 [cloud_invalid_response]",
+      "tls_cert_failed": "TLS · 인증서 요청 실패 [tls_cert_failed]",
+      "tls_handshake_failed": "TLS · 핸드셰이크 실패 [tls_handshake_failed]",
+      "tls_handshake_timeout": "TLS · 시간 초과 [tls_handshake_timeout]",
       "login_failed": "로그인하지 못했습니다. 계정 또는 비밀번호가 올바르지 않습니다",
       "no_devices": "네트워크에서 새로 사용할 수 있는 기기를 찾지 못했습니다",
       "device_exist": "이미 구성된 기기입니다",
@@ -51,6 +77,7 @@
       },
       "auto": {
         "data": {
+          "cloud_control": "이 기기를 Midea 클라우드를 통해 제어 (LAN 제어가 없는 기기용, 모든 트래픽이 Midea 서버를 거칩니다)",
           "device": "기기"
         },
         "description": "추가할 기기를 선택하세요",
@@ -1316,6 +1343,15 @@
           "reverse": "역방향"
         }
       },
+      "breeze_mode": {
+        "name": "바람 모드",
+        "state": {
+          "off": "꺼짐",
+          "breeze_away": "간접풍",
+          "breeze_mild": "약한 바람",
+          "breezeless": "무풍"
+        }
+      },
       "aux_heat_mode": {
         "name": "보조 난방 모드",
         "state": {
@@ -1418,10 +1454,34 @@
           "full": "최대"
         }
       },
+      "auxiliary_fan_mode": {
+        "name": "보조 팬 속도",
+        "state": {
+          "low": "약",
+          "medium": "중",
+          "high": "강",
+          "full": "최대"
+        }
+      },
+      "fresh_air_ventilation_mode": {
+        "name": "환기 모드",
+        "state": {
+          "heat_exchange": "열교환",
+          "gentle_intake": "약한 급기",
+          "rapid_intake": "빠른 급기",
+          "gentle_exhaust": "약한 배기",
+          "rapid_exhaust": "빠른 배기",
+          "recirculation": "내부 순환",
+          "boost": "강력",
+          "holiday": "휴가",
+          "auto": "자동"
+        }
+      },
       "fresh_air_mode": {
         "name": "신선 공기 속도",
         "state": {
           "off": "끄기",
+          "silent": "저소음",
           "low": "약",
           "medium": "중",
           "high": "강",
@@ -1540,6 +1600,14 @@
       },
       "water_level_set": {
         "name": "수위 설정"
+      },
+      "dry_mode": {
+        "name": "제습 모드",
+        "state": {
+          "dry": "제습",
+          "dryconstant": "항온 항습",
+          "dryauto": "자동 제습"
+        }
       },
       "wind_lr_angle": {
         "name": "좌우 풍향",
@@ -2433,6 +2501,15 @@
       },
       "in_tds": {
         "name": "입수 TDS"
+      },
+      "indoor_co2": {
+        "name": "CO₂"
+      },
+      "indoor_pm25": {
+        "name": "PM2.5"
+      },
+      "indoor_tvoc": {
+        "name": "TVOC"
       },
       "indoor_humidity": {
         "name": "실내 습도"
@@ -4923,6 +5000,15 @@
       "anion": {
         "name": "음이온"
       },
+      "fresh_air_link": {
+        "name": "환기 연동"
+      },
+      "fresh_air_remove_odor": {
+        "name": "외기 살균"
+      },
+      "purify": {
+        "name": "공기 청정"
+      },
       "humidify": {
         "name": "가습"
       },
@@ -4946,6 +5032,18 @@
       },
       "boost_mode": {
         "name": "부스트 모드"
+      },
+      "cool_hot_sense": {
+        "name": "온열 감지"
+      },
+      "nobody_energy_save": {
+        "name": "부재 시 절전"
+      },
+      "wind_straight": {
+        "name": "사람에게 송풍"
+      },
+      "wind_avoid": {
+        "name": "사람 피하기"
       },
       "breezeless": {
         "name": "무풍"
@@ -5060,6 +5158,9 @@
       },
       "water_way": {
         "name": "급수 방식"
+      },
+      "water_output": {
+        "name": "물 출수"
       },
       "screen_display": {
         "name": "화면 표시"
@@ -5312,6 +5413,11 @@
     },
     "abort": {
       "account_option": "이 계정은 이 작업을 지원하지 않습니다.\n\"기기 추가\"를 클릭하여 새 기기를 추가하세요."
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "기기를 사용할 수 없습니다."
     }
   },
   "services": {

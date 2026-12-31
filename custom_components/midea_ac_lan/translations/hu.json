@@ -2,6 +2,32 @@
   "config": {
     "error": {
       "preset_account": "Failed to login with preset account, please report this issue",
+      "cloud_login_failed": "Sikertelen felhőbejelentkezés [cloud_login_failed]",
+      "cloud_unavailable": "Cloud · A szolgáltatás nem érhető el [cloud_unavailable]",
+      "cloud_timeout": "Cloud · Időtúllépés [cloud_timeout]",
+      "cloud_api_error": "Felhő API-hiba [cloud_api_error]",
+      "device_not_bound": "Az eszköz nincs ehhez a fiókhoz kapcsolva [device_not_bound]",
+      "token_unavailable": "Nincs megfelelő LAN-token vagy kulcs [token_unavailable]",
+      "token_invalid": "Cloud Token/Key · Érvénytelen vagy hiányos válasz [token_invalid]",
+      "token_auth_failed": "Az eszköz elutasította a LAN-tokent vagy a kulcsot [token_auth_failed]",
+      "legacy_login_invalid_response": "V1 LAN · Érvénytelen vagy hiányos válasz [legacy_login_invalid_response]",
+      "token_auth_invalid_response": "Token/Key · Érvénytelen vagy hiányos válasz [token_auth_invalid_response]",
+      "token_auth_verification_failed": "Token/Key · Sikertelen ellenőrzés [token_auth_verification_failed]",
+      "token_auth_timeout": "Token/Key · Időtúllépés [token_auth_timeout]",
+      "lan_timeout": "LAN TCP · Időtúllépés [lan_timeout]",
+      "lan_unreachable": "LAN · Nem érhető el [lan_unreachable]",
+      "lan_connection_refused": "LAN · Kapcsolat elutasítva [lan_connection_refused]",
+      "lan_connection_reset": "LAN · Kapcsolat megszakadt [lan_connection_reset]",
+      "lan_connection_closed": "LAN · Kapcsolat lezárva [lan_connection_closed]",
+      "lan_protocol_unsupported": "LAN · Nincs támogatott állapotválasz [lan_protocol_unsupported]",
+      "lan_unknown_error": "LAN · Ismeretlen kapcsolódási hiba [lan_unknown_error]",
+      "lan_query_timeout": "LAN Status · Időtúllépés [lan_query_timeout]",
+      "cloud_query_failed": "Cloud · Sikertelen lekérdezés [cloud_query_failed]",
+      "cloud_query_timeout": "Cloud Status · Időtúllépés [cloud_query_timeout]",
+      "cloud_invalid_response": "Cloud · Érvénytelen vagy hiányos válasz [cloud_invalid_response]",
+      "tls_cert_failed": "TLS · Sikertelen tanúsítványkérelem [tls_cert_failed]",
+      "tls_handshake_failed": "TLS · Sikertelen kézfogás [tls_handshake_failed]",
+      "tls_handshake_timeout": "TLS · Időtúllépés [tls_handshake_timeout]",
       "login_failed": "Bejelentkezés sikertelen, a fiók vagy a jelszó helytelen",
       "no_devices": "Nem találhatóak új eszközök a hálózaton",
       "device_exist": "Az eszköz már be van állítva",
@@ -51,6 +77,7 @@
       },
       "auto": {
         "data": {
+          "cloud_control": "Az eszköz vezérlése a Midea-felhőn keresztül (LAN-vezérlés nélküli eszközökhöz; minden forgalmat a Midea szerverein keresztül küld)",
           "device": "Eszközök"
         },
         "description": "Válassza ki a hozzáadandó eszközt",
@@ -1300,6 +1327,15 @@
           "reverse": "Fordított"
         }
       },
+      "breeze_mode": {
+        "name": "Légáramlási mód",
+        "state": {
+          "off": "Ki",
+          "breeze_away": "Közvetett légáram",
+          "breeze_mild": "Enyhe légáram",
+          "breezeless": "Breezeless"
+        }
+      },
       "aux_heat_mode": {
         "name": "Kiegészítő fűtés mód",
         "state": {
@@ -1402,10 +1438,34 @@
           "full": "Teljes"
         }
       },
+      "auxiliary_fan_mode": {
+        "name": "Kiegészítő ventilátor sebessége",
+        "state": {
+          "low": "Alacsony",
+          "medium": "Közepes",
+          "high": "Magas",
+          "full": "Maximális"
+        }
+      },
+      "fresh_air_ventilation_mode": {
+        "name": "Szellőztetési mód",
+        "state": {
+          "heat_exchange": "Hőcsere",
+          "gentle_intake": "Enyhe befúvás",
+          "rapid_intake": "Gyors befúvás",
+          "gentle_exhaust": "Enyhe elszívás",
+          "rapid_exhaust": "Gyors elszívás",
+          "recirculation": "Belső keringetés",
+          "boost": "Intenzív",
+          "holiday": "Nyaralás",
+          "auto": "Automatikus"
+        }
+      },
       "fresh_air_mode": {
         "name": "Frisslevegő sebessége",
         "state": {
           "off": "Ki",
+          "silent": "Csendes",
           "low": "Alacsony",
           "medium": "Közepes",
           "high": "Magas",
@@ -1524,6 +1584,14 @@
       },
       "water_level_set": {
         "name": "Water Level Setting"
+      },
+      "dry_mode": {
+        "name": "Párátlanítási mód",
+        "state": {
+          "dry": "Párátlanítás",
+          "dryconstant": "Állandó hőmérséklet és páratartalom",
+          "dryauto": "Automatikus párátlanítás"
+        }
       },
       "wind_lr_angle": {
         "name": "Légáramlás vízszintes",
@@ -2375,6 +2443,15 @@
       },
       "in_tds": {
         "name": "In TDS"
+      },
+      "indoor_co2": {
+        "name": "CO₂"
+      },
+      "indoor_pm25": {
+        "name": "PM2.5"
+      },
+      "indoor_tvoc": {
+        "name": "TVOC"
       },
       "indoor_humidity": {
         "name": "Indoor Humidity"
@@ -4889,6 +4966,15 @@
       "anion": {
         "name": "Anion"
       },
+      "fresh_air_link": {
+        "name": "Szellőztetés összekapcsolása"
+      },
+      "fresh_air_remove_odor": {
+        "name": "Friss levegő sterilizálása"
+      },
+      "purify": {
+        "name": "Légtisztítás"
+      },
       "humidify": {
         "name": "Párásítás"
       },
@@ -4912,6 +4998,18 @@
       },
       "boost_mode": {
         "name": "Boost Mode"
+      },
+      "cool_hot_sense": {
+        "name": "Hőérzékelés"
+      },
+      "nobody_energy_save": {
+        "name": "Energiatakarékosság távollétkor"
+      },
+      "wind_straight": {
+        "name": "Légáram az emberekre"
+      },
+      "wind_avoid": {
+        "name": "Emberek elkerülése"
       },
       "breezeless": {
         "name": "Breezeless"
@@ -5023,6 +5121,9 @@
       },
       "water_way": {
         "name": "Vízi út"
+      },
+      "water_output": {
+        "name": "Vízadagolás"
       },
       "screen_display": {
         "name": "Screen Display"
@@ -5275,6 +5376,11 @@
     },
     "abort": {
       "account_option": "A fiók nem támogatja ezt a műveletet.\nKattintson az \"ESZKÖZ HOZZÁADÁSA\" gombra egy új eszköz hozzáadásához."
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Az eszköz nem érhető el."
     }
   },
   "services": {

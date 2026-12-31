@@ -2,6 +2,32 @@
   "config": {
     "error": {
       "preset_account": "Failed to login with preset account, please report this issue",
+      "cloud_login_failed": "Prihlásenie do cloudu zlyhalo [cloud_login_failed]",
+      "cloud_unavailable": "Cloud · Služba je nedostupná [cloud_unavailable]",
+      "cloud_timeout": "Cloud · Časový limit vypršal [cloud_timeout]",
+      "cloud_api_error": "Chyba cloudového API [cloud_api_error]",
+      "device_not_bound": "Zariadenie nie je priradené k tomuto účtu [device_not_bound]",
+      "token_unavailable": "Chýba zodpovedajúci token alebo kľúč LAN [token_unavailable]",
+      "token_invalid": "Cloud Token/Key · Neplatná alebo neúplná odpoveď [token_invalid]",
+      "token_auth_failed": "Zariadenie odmietlo token alebo kľúč LAN [token_auth_failed]",
+      "legacy_login_invalid_response": "V1 LAN · Neplatná alebo neúplná odpoveď [legacy_login_invalid_response]",
+      "token_auth_invalid_response": "Token/Key · Neplatná alebo neúplná odpoveď [token_auth_invalid_response]",
+      "token_auth_verification_failed": "Token/Key · Overenie zlyhalo [token_auth_verification_failed]",
+      "token_auth_timeout": "Token/Key · Časový limit vypršal [token_auth_timeout]",
+      "lan_timeout": "LAN TCP · Časový limit vypršal [lan_timeout]",
+      "lan_unreachable": "LAN · Nedostupné [lan_unreachable]",
+      "lan_connection_refused": "LAN · Pripojenie odmietnuté [lan_connection_refused]",
+      "lan_connection_reset": "LAN · Spojenie prerušené [lan_connection_reset]",
+      "lan_connection_closed": "LAN · Spojenie ukončené [lan_connection_closed]",
+      "lan_protocol_unsupported": "LAN · Chýba podporovaná odpoveď o stave [lan_protocol_unsupported]",
+      "lan_unknown_error": "LAN · Neznáma chyba pripojenia [lan_unknown_error]",
+      "lan_query_timeout": "LAN Status · Časový limit vypršal [lan_query_timeout]",
+      "cloud_query_failed": "Cloud · Dopyt zlyhal [cloud_query_failed]",
+      "cloud_query_timeout": "Cloud Status · Časový limit vypršal [cloud_query_timeout]",
+      "cloud_invalid_response": "Cloud · Neplatná alebo neúplná odpoveď [cloud_invalid_response]",
+      "tls_cert_failed": "TLS · Žiadosť o certifikát zlyhala [tls_cert_failed]",
+      "tls_handshake_failed": "TLS · Vyjednávanie zlyhalo [tls_handshake_failed]",
+      "tls_handshake_timeout": "TLS · Časový limit vypršal [tls_handshake_timeout]",
       "login_failed": "Failed to login, account or password was wrong",
       "no_devices": "V sieti sa nenašli žiadne nové dostupné zariadenia",
       "device_exist": "Spotrebič je už nakonfigurovaný",
@@ -51,6 +77,7 @@
       },
       "auto": {
         "data": {
+          "cloud_control": "Ovládať toto zariadenie cez cloud Midea (pre zariadenia bez ovládania cez sieť LAN; všetka komunikácia prechádza cez servery Midea)",
           "device": "Spotrebiče"
         },
         "description": "Vyberte zariadenie, ktoré chcete pridať",
@@ -1300,6 +1327,15 @@
           "reverse": "Obrátený"
         }
       },
+      "breeze_mode": {
+        "name": "Režim prúdenia vzduchu",
+        "state": {
+          "off": "Vypnuté",
+          "breeze_away": "Nepriame prúdenie",
+          "breeze_mild": "Jemné prúdenie",
+          "breezeless": "Breezeless"
+        }
+      },
       "aux_heat_mode": {
         "name": "Režim prídavného ohrevu",
         "state": {
@@ -1402,10 +1438,34 @@
           "full": "Plná"
         }
       },
+      "auxiliary_fan_mode": {
+        "name": "Rýchlosť pomocného ventilátora",
+        "state": {
+          "low": "Nízka",
+          "medium": "Stredná",
+          "high": "Vysoká",
+          "full": "Maximálna"
+        }
+      },
+      "fresh_air_ventilation_mode": {
+        "name": "Režim vetrania",
+        "state": {
+          "heat_exchange": "Výmena tepla",
+          "gentle_intake": "Mierny prívod",
+          "rapid_intake": "Rýchly prívod",
+          "gentle_exhaust": "Mierny odťah",
+          "rapid_exhaust": "Rýchly odťah",
+          "recirculation": "Recirkulácia",
+          "boost": "Intenzívny",
+          "holiday": "Dovolenka",
+          "auto": "Automaticky"
+        }
+      },
       "fresh_air_mode": {
         "name": "Rýchlosť čerstvého vzduchu",
         "state": {
           "off": "Vypnuté",
+          "silent": "Tichý",
           "low": "Nízka",
           "medium": "Stredná",
           "high": "Vysoká",
@@ -1524,6 +1584,14 @@
       },
       "water_level_set": {
         "name": "Water Level Setting"
+      },
+      "dry_mode": {
+        "name": "Režim odvlhčovania",
+        "state": {
+          "dry": "Odvlhčovanie",
+          "dryconstant": "Stála teplota a vlhkosť",
+          "dryauto": "Automatické odvlhčovanie"
+        }
       },
       "wind_lr_angle": {
         "name": "Vodorovné prúdenie vzduchu",
@@ -2375,6 +2443,15 @@
       },
       "in_tds": {
         "name": "In TDS"
+      },
+      "indoor_co2": {
+        "name": "CO₂"
+      },
+      "indoor_pm25": {
+        "name": "PM2.5"
+      },
+      "indoor_tvoc": {
+        "name": "TVOC"
       },
       "indoor_humidity": {
         "name": "Indoor Humidity"
@@ -4889,6 +4966,15 @@
       "anion": {
         "name": "Anion"
       },
+      "fresh_air_link": {
+        "name": "Prepojenie vetrania"
+      },
+      "fresh_air_remove_odor": {
+        "name": "Sterilizácia čerstvého vzduchu"
+      },
+      "purify": {
+        "name": "Čistenie vzduchu"
+      },
       "humidify": {
         "name": "Zvlhčovanie"
       },
@@ -4912,6 +4998,18 @@
       },
       "boost_mode": {
         "name": "Boost Mode"
+      },
+      "cool_hot_sense": {
+        "name": "Detekcia tepla"
+      },
+      "nobody_energy_save": {
+        "name": "Úspora v neprítomnosti"
+      },
+      "wind_straight": {
+        "name": "Prúdenie na osoby"
+      },
+      "wind_avoid": {
+        "name": "Vyhnúť sa osobám"
       },
       "breezeless": {
         "name": "Breezeless"
@@ -5026,6 +5124,9 @@
       },
       "water_way": {
         "name": "Vodná cesta"
+      },
+      "water_output": {
+        "name": "Výdaj vody"
       },
       "screen_display": {
         "name": "Screen Display"
@@ -5278,6 +5379,11 @@
     },
     "abort": {
       "account_option": "The account does not supports this operation.\nClick \"ADD DEVICE\" to  add a new device."
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Zariadenie nie je dostupné."
     }
   },
   "services": {

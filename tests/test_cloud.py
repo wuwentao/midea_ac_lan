@@ -472,12 +472,18 @@ async def test_cloud_sender_delegates_concurrent_login_backoff() -> None:
     [
         (DEFAULT_CLOUD, True),
         ("美的美居", True),
-        ("NetHome Plus", False),
+        ("NetHome Plus", True),
         ("unknown-cloud", False),
     ],
 )
+@patch.object(
+    cloud_module.MideaAirCloud,
+    "enable_cloud_control",
+    new=Mock(),
+    create=True,
+)
 def test_supports_transparent_send(server: str, expected: bool) -> None:
-    """Report transparent-control support only for the alias= proxy clouds."""
+    """Report transparent-control support for proxy and direct clouds."""
     assert cloud_module._supports_transparent_send(server) is expected
 
 
@@ -552,8 +558,14 @@ def test_build_cloud_sender_reuses_shared_cloud_client() -> None:
     assert len(hass.data[DOMAIN][CLOUD_CLIENTS]) == 1
 
 
-def test_build_cloud_sender_falls_back_to_default_cloud() -> None:
-    """Fall back to the alias-capable DEFAULT_CLOUD for a report-only server."""
+@patch.object(
+    cloud_module.MideaAirCloud,
+    "enable_cloud_control",
+    new=Mock(),
+    create=True,
+)
+def test_build_cloud_sender_keeps_direct_cloud() -> None:
+    """Never send an account to a different cloud service."""
     hass = Mock()
     _cache_credentials(hass, server="NetHome Plus")
     entry = Mock(data={CONF_TLS: True}, options={CONF_CLOUD_CONTROL: True})
@@ -569,7 +581,7 @@ def test_build_cloud_sender_falls_back_to_default_cloud() -> None:
     ):
         sender = build_cloud_sender(hass, entry, 7)
     assert sender is not None
-    assert get_cloud.call_args.args[0] == DEFAULT_CLOUD
+    assert get_cloud.call_args.args[0] == "NetHome Plus"
 
 
 @pytest.mark.parametrize("error", [CloudError("bad"), ElementMissing("missing")])
@@ -589,3 +601,22 @@ def test_build_cloud_sender_handles_cloud_init_failure(error: Exception) -> None
         ),
     ):
         assert build_cloud_sender(hass, entry, 7) is None
+
+
+@patch.object(
+    cloud_module.MideaAirCloud,
+    "enable_cloud_control",
+    new=Mock(),
+    create=True,
+)
+def test_direct_sender_never_switches_services() -> None:
+    """Fail closed for unavailable or mismatched services."""
+    hass = Mock()
+    _cache_credentials(hass, server="Toshiba Iolife")
+    data = {CONF_CLOUD_CONTROL: True, cloud_module.CONF_CLOUD_NAME: "SmartHome"}
+    entry = Mock(data=data, options={})
+    assert build_cloud_sender(hass, entry, 1) is None
+    data[cloud_module.CONF_CLOUD_NAME] = "Toshiba Iolife"
+    with patch.object(cloud_module, "async_get_clientsession", return_value=Mock()):
+        assert build_cloud_sender(hass, entry, 1) is not None
+    assert cloud_module.account_cloud_sender(hass, 1, "u", "p", "unknown") is None

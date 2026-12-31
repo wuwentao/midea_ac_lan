@@ -163,6 +163,9 @@
 | EntityID                                       | 类型          | 名称                                      | 描述                         |
 | ---------------------------------------------- | ------------- | ----------------------------------------- | ---------------------------- |
 | sensor.{DEVICEID}\_full_dust                   | binary_sensor | Full of Dust                              | 尘满                         |
+| sensor.{DEVICEID}\_indoor_co2                  | sensor        | CO₂                                       | CO₂（BB 中央空调和分体机）   |
+| sensor.{DEVICEID}\_indoor_pm25                 | sensor        | PM2.5                                     | PM2.5（BB 中央空调和分体机） |
+| sensor.{DEVICEID}\_indoor_tvoc                 | sensor        | TVOC                                      | TVOC（BB 中央空调和分体机）  |
 | sensor.{DEVICEID}\_indoor_humidity             | sensor        | Indoor humidity                           | 湿度                         |
 | binary_sensor.{DEVICEID}\_humidify             | binary_sensor | Humidify                                  | 加湿                         |
 | sensor.{DEVICEID}\_target_humidity             | sensor        | Target Humidity                           | 目标湿度                     |
@@ -194,12 +197,24 @@
 | sensor.{DEVICEID}\_compressor_current_runtime  | sensor        | Current Compressor Runtime (Device Value) | 压缩机当前运行时间（设备值） |
 | fan.{DEVICEID}\_fresh_air                      | fan           | Fresh Air                                 | 新风                         |
 | fan.{DEVICEID}\_fresh_air_exhaust              | fan           | Fresh Air Exhaust                         | 排风                         |
+| select.{DEVICEID}\_auxiliary_fan_mode          | select        | Auxiliary Fan Speed                       | 辅助风机风速                 |
+| switch.{DEVICEID}\_humidify                    | switch        | Humidify                                  | 加湿                         |
+| switch.{DEVICEID}\_fresh_air_link              | switch        | Fresh Air Link                            | 新风联动                     |
+| switch.{DEVICEID}\_fresh_air_remove_odor       | switch        | Fresh Air Sterilization                   | 新风除菌                     |
+| switch.{DEVICEID}\_purify                      | switch        | Purify                                    | 净化                         |
 | select.{DEVICEID}\_fresh_air_mode              | select        | Fresh Air Speed                           | 新风风速                     |
+| select.{DEVICEID}\_fresh_air_ventilation_mode  | select        | Fresh Air Mode                            | 新风模式                     |
 | select.{DEVICEID}\_fresh_air_exhaust_mode      | select        | Fresh Air Exhaust Speed                   | 排风风速                     |
 | select.{DEVICEID}\_aux_heat_mode               | select        | Aux Heat Mode                             | 电辅热模式                   |
-| switch.{DEVICEID}\_anion                       | switch        | Anion (Ionizer)                           | 负离子                       |
+| switch.{DEVICEID}\_anion                       | switch        | Anion (Ionizer, Air Magic)                | 负离子（Air Magic）          |
 | switch.{DEVICEID}\_aux_heating                 | switch        | Aux Heating                               | 电辅热                       |
 | switch.{DEVICEID}\_boost_mode                  | switch        | Boost Mode                                | 强劲模式                     |
+| switch.{DEVICEID}\_cool_hot_sense              | switch        | Thermal Sensing                           | 知冷暖（中央空调 BB）        |
+| switch.{DEVICEID}\_nobody_energy_save          | switch        | Unoccupied Energy Saving                  | 无人节能（中央空调 BB）      |
+| switch.{DEVICEID}\_wind_straight               | switch        | Follow Occupant                           | 风吹人（中央空调 BB）        |
+| switch.{DEVICEID}\_wind_avoid                  | switch        | Avoid Occupant                            | 风避人（中央空调 BB）        |
+| select.{DEVICEID}\_dry_mode                    | select        | Dry Mode                                  | 除湿模式（中央空调 BB）      |
+| select.{DEVICEID}\_breeze_mode                 | select        | Breeze Mode                               | 风感模式                     |
 | switch.{DEVICEID}\_breezeless                  | switch        | Breezeless                                | 无风感                       |
 | switch.{DEVICEID}\_comfort_mode                | switch        | Comfort Mode                              | 舒省模式                     |
 | switch.{DEVICEID}\_degerming                   | switch        | Degerming                                 | 除菌                         |
@@ -233,6 +248,14 @@
 设备在线时，如果后续第 5 组数据缺失或不完整，传感器可能保留上一次报告的状态，
 该状态不会自动过期。
 
+### 可选空气调节功能
+
+加湿开关、净化开关和辅助风机风速选择器默认均不启用。请在集成选项中按需启用并测试，设备不支持的功能请禁用。新风仍通过已有的新风风扇实体控制。
+
+加湿二进制传感器和可选的加湿开关都读取 `humidify` 属性。部分机型只能上报加湿状态，无法通过局域网控制加湿。此时可保留传感器，禁用开关。
+
+在共用风机的设备上，请先开启加湿、净化或新风，再选择低速、中速、高速或强劲。辅助风机风速对所有已开启的功能生效。全部关闭时，风速显示为未知，更改风速不会启动风机。
+
 ### 可选 C1 第 5 组诊断传感器
 
 在设备库提供相应属性时，可在传感器选项中启用以下诊断：
@@ -261,17 +284,32 @@
 
 设置设备属性, 服务数据:
 
-| 名称      | 描述                                                                                                                                                                                                                                                                                                                                 |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| device_id | 设备的编号(Device ID)                                                                                                                                                                                                                                                                                                                |
-| attribute | "aux_heating"<br/>"aux_heat_mode"<br/>"breezeless"<br/>"comfort_mode"<br/>"cool_power_saving"<br/>"dry"<br/>"eco_mode"<br/>"follow_me"<br/>"indirect_wind"<br/>"natural_wind"<br/>"prompt_tone"<br/>"power"<br/>"screen_display"<br/>"screen_display_2"<br/>"smart_eye"<br/>"swing_horizontal"<br/>"swing_vertical"<br/>"turbo_mode" |
-| value     | 开关类（含 "cool_power_saving"）为 true 或 false；"aux_heat_mode" 取值为 "off" / "aux_heat" / "aux_only"                                                                                                                                                                                                                             |
+| 名称      | 描述                                                                                                                                                                                                                                                                                                                                                               |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| device_id | 设备的编号(Device ID)                                                                                                                                                                                                                                                                                                                                              |
+| attribute | "anion"<br/>"aux_heating"<br/>"aux_heat_mode"<br/>"breeze_mode"<br/>"breezeless"<br/>"comfort_mode"<br/>"cool_power_saving"<br/>"dry"<br/>"eco_mode"<br/>"follow_me"<br/>"indirect_wind"<br/>"natural_wind"<br/>"prompt_tone"<br/>"power"<br/>"screen_display"<br/>"screen_display_2"<br/>"smart_eye"<br/>"swing_horizontal"<br/>"swing_vertical"<br/>"turbo_mode" |
+| value     | 开关类（含 "cool_power_saving"）为 true 或 false；"aux_heat_mode" 取值为 "off" / "aux_heat" / "aux_only"<br/>"breeze_mode" — "off" / "breeze_away" / "breeze_mild" / "breezeless"                                                                                                                                                                                  |
 
 | 名称      | 描述                  |
 | --------- | --------------------- |
 | device_id | 设备的编号(Device ID) |
 | attribute | fan_speed             |
 | value     | 范围为1-100, 或者auto |
+
+新增空气调节功能的服务参数如下。集成会将 `humidify_switch` 映射到设备属性 `humidify`。
+
+| `attribute`                  | `value`                                                                                                                                                                                                                                                                                                            |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `humidify_switch`、`purify`  | `true` 或 `false`                                                                                                                                                                                                                                                                                                  |
+| `auxiliary_fan_mode`         | `low`、`medium`、`high` 或 `full`（需先开启至少一个功能）                                                                                                                                                                                                                                                          |
+| `fresh_air_ventilation_mode` | `heat_exchange`（热交换）、`gentle_intake`（舒缓进风）、`rapid_intake`（快速进风）、`gentle_exhaust`（舒缓排风）、`rapid_exhaust`（快速排风）、`auto`（自动）或 `recirculation`（内循环，仅支持该功能的设备可选）。部分机型仅支持 `heat_exchange`（热交换）、`boost`（强劲）、`holiday`（度假）和 `auto`（自动）。 |
+| `cool_hot_sense`             | `true`、`false`                                                                                                                                                                                                                                                                                                    |
+| `nobody_energy_save`         | `true`、`false`                                                                                                                                                                                                                                                                                                    |
+| `wind_straight`              | `true`、`false`                                                                                                                                                                                                                                                                                                    |
+| `wind_avoid`                 | `true`、`false`                                                                                                                                                                                                                                                                                                    |
+| `dry_mode`                   | `dry`、`dryconstant`（恒温恒湿）、`dryauto`（自动抽湿）                                                                                                                                                                                                                                                            |
+| `fresh_air_link`             | `true`、`false`（开启新风后可用，开关联动都会切换到自动模式）                                                                                                                                                                                                                                                      |
+| `fresh_air_remove_odor`      | `true`、`false`（开启新风后可用，仅支持除菌的设备显示）                                                                                                                                                                                                                                                            |
 
 示例
 

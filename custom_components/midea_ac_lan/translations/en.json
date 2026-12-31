@@ -2,6 +2,32 @@
   "config": {
     "error": {
       "preset_account": "Failed to login with preset account, please report this issue",
+      "cloud_login_failed": "Cloud login failed [cloud_login_failed]",
+      "cloud_unavailable": "Cloud · Service unavailable [cloud_unavailable]",
+      "cloud_timeout": "Cloud · Timed out [cloud_timeout]",
+      "cloud_api_error": "Cloud API error [cloud_api_error]",
+      "device_not_bound": "Device not linked to this account [device_not_bound]",
+      "token_unavailable": "No matching LAN token or key. Retry or select cloud control with your personal account. [token_unavailable]",
+      "token_invalid": "The cloud returned a missing or malformed LAN token or key. [token_invalid]",
+      "token_auth_failed": "Device rejected the LAN token or key. Retry or select cloud control with your personal account. [token_auth_failed]",
+      "legacy_login_invalid_response": "V1 LAN · Invalid or incomplete response [legacy_login_invalid_response]",
+      "token_auth_invalid_response": "Token/Key · Invalid or incomplete response [token_auth_invalid_response]",
+      "token_auth_verification_failed": "Could not verify the signature of the LAN token authentication reply. [token_auth_verification_failed]",
+      "token_auth_timeout": "Connected to the appliance, but LAN token authentication timed out. [token_auth_timeout]",
+      "lan_timeout": "LAN TCP · Timed out [lan_timeout]",
+      "lan_unreachable": "LAN · Unreachable [lan_unreachable]",
+      "lan_connection_refused": "LAN · Connection refused [lan_connection_refused]",
+      "lan_connection_reset": "LAN · Connection reset [lan_connection_reset]",
+      "lan_connection_closed": "LAN · Connection closed [lan_connection_closed]",
+      "lan_protocol_unsupported": "LAN · No supported status reply [lan_protocol_unsupported]",
+      "lan_unknown_error": "LAN · Connection failed for an unknown reason [lan_unknown_error]",
+      "lan_query_timeout": "LAN Status · Timed out [lan_query_timeout]",
+      "cloud_query_failed": "Cloud · Query failed [cloud_query_failed]",
+      "cloud_query_timeout": "Cloud Status · Timed out [cloud_query_timeout]",
+      "cloud_invalid_response": "Cloud · Invalid or incomplete response [cloud_invalid_response]",
+      "tls_cert_failed": "TLS · Certificate request failed [tls_cert_failed]",
+      "tls_handshake_failed": "TLS · Handshake failed [tls_handshake_failed]",
+      "tls_handshake_timeout": "TLS handshake timed out. [tls_handshake_timeout]",
       "login_failed": "Failed to login, account or password was wrong",
       "no_devices": "No new available appliances found on the network",
       "device_exist": "Appliance is already configured",
@@ -51,6 +77,7 @@
       },
       "auto": {
         "data": {
+          "cloud_control": "Control this device over the Midea cloud (for devices without LAN control; sends all traffic through Midea's servers)",
           "device": "Appliances"
         },
         "description": "Choose a appliance to add",
@@ -1316,6 +1343,15 @@
           "reverse": "Reverse"
         }
       },
+      "breeze_mode": {
+        "name": "Breeze Mode",
+        "state": {
+          "off": "Off",
+          "breeze_away": "Breeze Away",
+          "breeze_mild": "Breeze Mild",
+          "breezeless": "Breezeless"
+        }
+      },
       "aux_heat_mode": {
         "name": "Aux Heat Mode",
         "state": {
@@ -1418,10 +1454,34 @@
           "full": "Full"
         }
       },
+      "auxiliary_fan_mode": {
+        "name": "Auxiliary Fan Speed",
+        "state": {
+          "low": "Low",
+          "medium": "Medium",
+          "high": "High",
+          "full": "Full"
+        }
+      },
+      "fresh_air_ventilation_mode": {
+        "name": "Fresh Air Mode",
+        "state": {
+          "heat_exchange": "Heat exchange",
+          "gentle_intake": "Gentle intake",
+          "rapid_intake": "Rapid intake",
+          "gentle_exhaust": "Gentle exhaust",
+          "rapid_exhaust": "Rapid exhaust",
+          "recirculation": "Recirculation",
+          "boost": "Boost",
+          "holiday": "Holiday",
+          "auto": "Auto"
+        }
+      },
       "fresh_air_mode": {
         "name": "Fresh Air Speed",
         "state": {
           "off": "Off",
+          "silent": "Silent",
           "low": "Low",
           "medium": "Medium",
           "high": "High",
@@ -1540,6 +1600,14 @@
       },
       "water_level_set": {
         "name": "Water Level Setting"
+      },
+      "dry_mode": {
+        "name": "Dry Mode",
+        "state": {
+          "dry": "Dry",
+          "dryconstant": "Constant Temperature and Humidity",
+          "dryauto": "Auto Dry"
+        }
       },
       "wind_lr_angle": {
         "name": "Airflow Horizontal",
@@ -2433,6 +2501,15 @@
       },
       "in_tds": {
         "name": "In TDS"
+      },
+      "indoor_co2": {
+        "name": "CO₂"
+      },
+      "indoor_pm25": {
+        "name": "PM2.5"
+      },
+      "indoor_tvoc": {
+        "name": "TVOC"
       },
       "indoor_humidity": {
         "name": "Indoor Humidity"
@@ -4923,6 +5000,15 @@
       "anion": {
         "name": "Anion"
       },
+      "fresh_air_link": {
+        "name": "Fresh Air Link"
+      },
+      "fresh_air_remove_odor": {
+        "name": "Fresh Air Sterilization"
+      },
+      "purify": {
+        "name": "Purify"
+      },
       "humidify": {
         "name": "Humidify"
       },
@@ -4946,6 +5032,18 @@
       },
       "boost_mode": {
         "name": "Boost Mode"
+      },
+      "cool_hot_sense": {
+        "name": "Thermal Sensing"
+      },
+      "nobody_energy_save": {
+        "name": "Unoccupied Energy Saving"
+      },
+      "wind_straight": {
+        "name": "Follow Occupant"
+      },
+      "wind_avoid": {
+        "name": "Avoid Occupant"
       },
       "breezeless": {
         "name": "Breezeless"
@@ -5060,6 +5158,9 @@
       },
       "water_way": {
         "name": "Water Way"
+      },
+      "water_output": {
+        "name": "Water Output"
       },
       "screen_display": {
         "name": "Screen Display"
@@ -5312,6 +5413,11 @@
     },
     "abort": {
       "account_option": "The account does not supports this operation.\nClick \"ADD DEVICE\" to  add a new device."
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "The appliance is unavailable. Wait for it to reconnect before sending a command."
     }
   },
   "services": {

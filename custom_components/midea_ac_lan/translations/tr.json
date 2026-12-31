@@ -2,6 +2,32 @@
   "config": {
     "error": {
       "preset_account": "Ön tanımlı hesapla giriş yapılamadı, lütfen bu sorunu bildirin",
+      "cloud_login_failed": "Bulut oturumu açılamadı [cloud_login_failed]",
+      "cloud_unavailable": "Cloud · Hizmet kullanılamıyor [cloud_unavailable]",
+      "cloud_timeout": "Cloud · Zaman aşımı [cloud_timeout]",
+      "cloud_api_error": "Bulut API hatası [cloud_api_error]",
+      "device_not_bound": "Cihaz bu hesaba bağlı değil [device_not_bound]",
+      "token_unavailable": "Uygun LAN belirteci veya anahtarı yok [token_unavailable]",
+      "token_invalid": "Cloud Token/Key · Geçersiz veya eksik yanıt [token_invalid]",
+      "token_auth_failed": "Cihaz LAN belirtecini veya anahtarını reddetti [token_auth_failed]",
+      "legacy_login_invalid_response": "V1 LAN · Geçersiz veya eksik yanıt [legacy_login_invalid_response]",
+      "token_auth_invalid_response": "Token/Key · Geçersiz veya eksik yanıt [token_auth_invalid_response]",
+      "token_auth_verification_failed": "Token/Key · Doğrulama başarısız [token_auth_verification_failed]",
+      "token_auth_timeout": "Token/Key · Zaman aşımı [token_auth_timeout]",
+      "lan_timeout": "LAN TCP · Zaman aşımı [lan_timeout]",
+      "lan_unreachable": "LAN · Erişilemiyor [lan_unreachable]",
+      "lan_connection_refused": "LAN · Bağlantı reddedildi [lan_connection_refused]",
+      "lan_connection_reset": "LAN · Bağlantı sıfırlandı [lan_connection_reset]",
+      "lan_connection_closed": "LAN · Bağlantı kapatıldı [lan_connection_closed]",
+      "lan_protocol_unsupported": "LAN · Desteklenen durum yanıtı yok [lan_protocol_unsupported]",
+      "lan_unknown_error": "LAN · Bilinmeyen bağlantı hatası [lan_unknown_error]",
+      "lan_query_timeout": "LAN Status · Zaman aşımı [lan_query_timeout]",
+      "cloud_query_failed": "Cloud · Sorgu başarısız [cloud_query_failed]",
+      "cloud_query_timeout": "Cloud Status · Zaman aşımı [cloud_query_timeout]",
+      "cloud_invalid_response": "Cloud · Geçersiz veya eksik yanıt [cloud_invalid_response]",
+      "tls_cert_failed": "TLS · Sertifika isteği başarısız [tls_cert_failed]",
+      "tls_handshake_failed": "TLS · El sıkışma başarısız [tls_handshake_failed]",
+      "tls_handshake_timeout": "TLS · Zaman aşımı [tls_handshake_timeout]",
       "login_failed": "Giriş yapılamadı, hesap veya parola hatalı",
       "no_devices": "Ağda yeni kullanılabilir cihaz bulunamadı",
       "device_exist": "Cihaz zaten yapılandırılmış",
@@ -51,6 +77,7 @@
       },
       "auto": {
         "data": {
+          "cloud_control": "Bu cihazı Midea bulutu üzerinden kontrol et (LAN kontrolü olmayan cihazlar için; tüm trafiği Midea'nın sunucuları üzerinden gönderir)",
           "device": "Cihazlar"
         },
         "description": "Eklenecek bir cihaz seçin",
@@ -1316,6 +1343,15 @@
           "reverse": "Ters"
         }
       },
+      "breeze_mode": {
+        "name": "Esinti modu",
+        "state": {
+          "off": "Kapalı",
+          "breeze_away": "Dolaylı esinti",
+          "breeze_mild": "Hafif esinti",
+          "breezeless": "Esintisiz"
+        }
+      },
       "aux_heat_mode": {
         "name": "Yardımcı ısıtma modu",
         "state": {
@@ -1418,10 +1454,34 @@
           "full": "Tam"
         }
       },
+      "auxiliary_fan_mode": {
+        "name": "Yardımcı fan hızı",
+        "state": {
+          "low": "Düşük",
+          "medium": "Orta",
+          "high": "Yüksek",
+          "full": "Maksimum"
+        }
+      },
+      "fresh_air_ventilation_mode": {
+        "name": "Havalandırma modu",
+        "state": {
+          "heat_exchange": "Isı değişimi",
+          "gentle_intake": "Hafif hava girişi",
+          "rapid_intake": "Hızlı hava girişi",
+          "gentle_exhaust": "Hafif hava çıkışı",
+          "rapid_exhaust": "Hızlı hava çıkışı",
+          "recirculation": "İç hava dolaşımı",
+          "boost": "Güçlü",
+          "holiday": "Tatil",
+          "auto": "Otomatik"
+        }
+      },
       "fresh_air_mode": {
         "name": "Taze Hava Hızı",
         "state": {
           "off": "Kapalı",
+          "silent": "Sessiz",
           "low": "Düşük",
           "medium": "Orta",
           "high": "Yüksek",
@@ -1540,6 +1600,14 @@
       },
       "water_level_set": {
         "name": "Su Seviyesi Ayarı"
+      },
+      "dry_mode": {
+        "name": "Nem alma modu",
+        "state": {
+          "dry": "Nem alma",
+          "dryconstant": "Sabit sıcaklık ve nem",
+          "dryauto": "Otomatik nem alma"
+        }
       },
       "wind_lr_angle": {
         "name": "Yatay Hava Akışı",
@@ -2433,6 +2501,15 @@
       },
       "in_tds": {
         "name": "Giriş TDS"
+      },
+      "indoor_co2": {
+        "name": "CO₂"
+      },
+      "indoor_pm25": {
+        "name": "PM2.5"
+      },
+      "indoor_tvoc": {
+        "name": "TVOC"
       },
       "indoor_humidity": {
         "name": "İç Mekan Nemi"
@@ -4923,6 +5000,15 @@
       "anion": {
         "name": "Anyon"
       },
+      "fresh_air_link": {
+        "name": "Havalandırma bağlantısı"
+      },
+      "fresh_air_remove_odor": {
+        "name": "Taze hava sterilizasyonu"
+      },
+      "purify": {
+        "name": "Hava temizleme"
+      },
       "humidify": {
         "name": "Nemlendirme"
       },
@@ -4946,6 +5032,18 @@
       },
       "boost_mode": {
         "name": "Boost Modu"
+      },
+      "cool_hot_sense": {
+        "name": "Isı algılama"
+      },
+      "nobody_energy_save": {
+        "name": "Kimse yokken enerji tasarrufu"
+      },
+      "wind_straight": {
+        "name": "Kişilere üfle"
+      },
+      "wind_avoid": {
+        "name": "Kişilerden uzak tut"
       },
       "breezeless": {
         "name": "Esintisiz"
@@ -5060,6 +5158,9 @@
       },
       "water_way": {
         "name": "Su Yolu"
+      },
+      "water_output": {
+        "name": "Su çıkışı"
       },
       "screen_display": {
         "name": "Ekran Gösterimi"
@@ -5312,6 +5413,11 @@
     },
     "abort": {
       "account_option": "Hesap bu işlemi desteklemiyor.\nYeni bir cihaz eklemek için \"CİHAZ EKLE\" düğmesine tıklayın."
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Cihaz kullanılamıyor."
     }
   },
   "services": {

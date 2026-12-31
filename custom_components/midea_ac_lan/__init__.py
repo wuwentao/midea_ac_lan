@@ -19,6 +19,7 @@ import homeassistant.helpers.config_validation as cv
 import homeassistant.helpers.device_registry as dr
 import homeassistant.helpers.entity_registry as er
 import voluptuous as vol
+from homeassistant import exceptions as ha_exceptions
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
     CONF_CUSTOMIZE,
@@ -36,11 +37,14 @@ from homeassistant.const import (
     Platform,
 )
 from homeassistant.core import Event, HomeAssistant, callback
+from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.setup import ATTR_COMPONENT
 from homeassistant.util.json import load_json
 from midealan.device import DeviceType, MideaDevice, ProtocolVersion
 from midealan.devices import device_selector
+from midealan.devices.ac import DeviceAttributes as ACAttributes
+from midealan.devices.ac.message import BB_DRY_MODES, BREEZE_MODE_CODES
 from midealan.discover import discover
 
 from .cloud import (
@@ -57,6 +61,7 @@ from .const import (
     CLOUD_CONSUMERS,
     CLOUD_CREDENTIALS,
     CONF_ACCOUNT,
+    CONF_CLOUD_CONTROL,
     CONF_CLOUD_NAME,
     CONF_KEY,
     CONF_MAC,
@@ -229,6 +234,22 @@ async def update_listener(hass: HomeAssistant, config_entry: ConfigEntry) -> Non
     await hass.config_entries.async_reload(config_entry.entry_id)
 
 
+def _require_available(device: MideaDevice) -> None:
+    """Apply the entity availability gate to direct service calls.
+
+    Raises
+    ------
+    HomeAssistantError
+        If the current transport is unavailable.
+
+    """
+    if not device.available:
+        raise ha_exceptions.HomeAssistantError(
+            translation_domain=DOMAIN,
+            translation_key="device_unavailable",
+        )
+
+
 async def async_setup(  # ruff: ignore[complex-structure, too-many-statements]
     hass: HomeAssistant,
     _config: ConfigType,
@@ -294,7 +315,24 @@ async def async_setup(  # ruff: ignore[complex-structure, too-many-statements]
     def validate_set_attribute_data(data: dict[str, Any]) -> dict[str, Any]:
         validated = set_attribute_base_schema(data)
         raw_value = validated["value"]
-        if validated["attribute"] in string_attributes:
+        if validated["attribute"] == ACAttributes.breeze_mode:
+            # Preserve the literal "off" option before cv.boolean runs.
+            validated["value"] = vol.In(BREEZE_MODE_CODES)(raw_value)
+        elif validated["attribute"] in {
+            ACAttributes.cool_hot_sense,
+            ACAttributes.nobody_energy_save,
+            ACAttributes.wind_straight,
+            ACAttributes.wind_avoid,
+        }:
+            # BB switch writes require a real bool, including for service 0/1.
+            validated["value"] = vol.Any(
+                vol.All(vol.In((0, 1)), vol.Coerce(bool)),
+                vol.All(str, cv.boolean),
+            )(raw_value)
+        elif validated["attribute"] == "dry_mode":
+            # Numeric values would select unrelated HVAC modes via mode.
+            validated["value"] = vol.In(tuple(BB_DRY_MODES.values()))(raw_value)
+        elif validated["attribute"] in string_attributes:
             if isinstance(raw_value, bool):
                 raise vol.Invalid("Select values must be strings or integers")
             validated["value"] = vol.Any(str, int)(raw_value)
@@ -303,12 +341,20 @@ async def async_setup(  # ruff: ignore[complex-structure, too-many-statements]
         return cast("dict[str, Any]", validated)
 
     async def service_set_attribute(service: Any) -> None:  # ruff:ignore[any-type]
-        """Set service attribute func."""
+        """Set an attribute after the device reports support.
+
+        Raises
+        ------
+        ServiceValidationError
+            If the air conditioner has not reported the requested mode.
+
+        """
         device_id: int = service.data["device_id"]
         requested_attr = service.data["attribute"]
         value = service.data["value"]
         dev: MideaDevice = hass.data[DOMAIN][DEVICES].get(device_id)
         if dev:
+            _require_available(dev)
             attr = _ATTRIBUTE_ALIASES.get(dev.device_type, {}).get(
                 requested_attr,
                 requested_attr,
@@ -335,6 +381,15 @@ async def async_setup(  # ruff: ignore[complex-structure, too-many-statements]
                 )
                 return
             if item is not None and item.get("type") in EXTRA_SWITCH:
+                if (
+                    attr == ACAttributes.breeze_mode
+                    and dev.get_attribute(ACAttributes.breeze_mode) is None
+                ):
+                    msg = "This air conditioner has not reported a Breeze Mode"
+                    raise ha_exceptions.ServiceValidationError(msg)
+                if attr == "dry_mode" and value not in getattr(dev, "dry_modes", ()):
+                    msg = "This air conditioner has not reported the requested Dry Mode"
+                    raise ha_exceptions.ServiceValidationError(msg)
                 if item.get("off_only_when_active"):
                     await hass.async_add_executor_job(
                         set_guarded_mode_attribute,
@@ -379,6 +434,7 @@ async def async_setup(  # ruff: ignore[complex-structure, too-many-statements]
             return
         dev = hass.data[DOMAIN][DEVICES].get(device_id)
         if dev:
+            _require_available(dev)
             dev.send_command(cmd_type, cmd_body)
 
     # register service func calls:
@@ -440,8 +496,8 @@ async def _prepare_cloud_control(
     Returns
     -------
     tuple[CloudSendFactory | None, bool]
-        The transparent-send factory and the cloud-only flag. A dead-LAN TLS
-        device with cloud control enabled gets a factory and runs entirely over
+        The transparent-send factory and the cloud-only flag. A cloud-only
+        device gets a factory and runs entirely over
         the cloud; every other device gets ``(None, False)`` and stays on its
         normal LAN path.
 
@@ -482,6 +538,8 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> b
 
     Raises
     ------
+    ConfigEntryNotReady
+        If cloud-only credentials are unavailable.
     CancelledError
         If setup is cancelled (e.g. Home Assistant stops), after closing the device.
 
@@ -489,7 +547,7 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> b
     device_type = config_entry.data.get(CONF_TYPE)
     if device_type == CONF_ACCOUNT:
         return True
-    if device_type == DeviceType.CA:
+    if device_type == DeviceType.CA and not config_entry.data.get(CONF_CLOUD_CONTROL):
         await _async_prepare_manufacturer_code(hass, config_entry)
     name = config_entry.data.get(CONF_NAME)
     device_id: int = config_entry.data[CONF_DEVICE_ID]
@@ -530,10 +588,14 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> b
                 device_id,
             )
             return False
-    elif protocol == ProtocolVersion.V3 and (key == "" or token == ""):
+    elif (
+        protocol == ProtocolVersion.V3
+        and not config_entry.data.get(CONF_CLOUD_CONTROL)
+        and (key == "" or token == "")
+    ):
         _LOGGER.error("For V3 devices, the key and the token is required")
         return False
-    # A dead-LAN TLS device with cloud control enabled is driven entirely over
+    # An explicitly cloud-controlled device runs entirely over
     # the cloud transparent channel; otherwise this returns (None, False) and
     # the device stays on its normal LAN path.
     cloud_send_factory, cloud_only = await _prepare_cloud_control(
@@ -541,6 +603,10 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> b
         config_entry,
         device_id,
     )
+    if config_entry.data.get(CONF_CLOUD_CONTROL) and not cloud_only:
+        raise ConfigEntryNotReady(
+            "Restore the original cloud account for cloud-only control",
+        )
     # device_selector in `midealan/devices/__init__.py`
     device = await hass.async_add_import_executor_job(
         device_selector,

@@ -46,6 +46,7 @@ else:
     )
 from midealan.devices.a1 import DeviceAttributes as A1Attributes
 from midealan.devices.ac import DeviceAttributes as ACAttributes
+from midealan.devices.ac.message import BB_DRY_MODES, BREEZE_MODE_CODES
 from midealan.devices.ad import DeviceAttributes as ADAttributes
 from midealan.devices.b0 import DeviceAttributes as B0Attributes
 from midealan.devices.b1 import DeviceAttributes as B1Attributes
@@ -158,11 +159,14 @@ X9CAttributes: Any = _X9CAttributes
 
 FRESH_AIR_EXHAUST = "fresh_air_exhaust"
 FRESH_AIR_EXHAUST_MODE = "fresh_air_exhaust_mode"
+FRESH_AIR_VENTILATION_MODE = "fresh_air_ventilation_mode"
 FRESH_AIR_EXHAUST_POWER = "fresh_air_exhaust_power"
 FRESH_AIR_EXHAUST_SPEED = "fresh_air_exhaust_speed"
 ED_TEA_BAR_SUBTYPES = [395]
 ED_TEA_BAR_MODELS = ["63000622"]
 ED_TEA_BAR_DEVICES = [(ED_TEA_BAR_MODELS[0], ED_TEA_BAR_SUBTYPES[0])]
+ED_WATER_OUTPUT_SUBTYPES = [0]
+ED_WATER_OUTPUT_MODELS = ["632009GC"]
 ED_SOFT_WATER_SUBTYPES = [703]
 BF_WORK_MODES = list(BF_WORK_MODE_MAP)
 BF_FIRE_POWERS = list(BFFirePower.__members__)
@@ -4158,11 +4162,38 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "icon": "mdi:air-conditioner",
                 "default": True,
             },
+            "fresh_air_link": {
+                "type": Platform.SWITCH,
+                "translation_key": "fresh_air_link",
+                "name": "Fresh Air Link",
+                "icon": "mdi:link-variant",
+                "required_attribute": "fresh_air_link",
+                "available_attribute": ACAttributes.fresh_air_power,
+                "available_value_attribute": "fresh_air_link",
+            },
+            "fresh_air_remove_odor": {
+                "type": Platform.SWITCH,
+                "translation_key": "fresh_air_remove_odor",
+                "name": "Fresh Air Sterilization",
+                "icon": "mdi:air-purifier",
+                "required_attribute": "fresh_air_remove_odor",
+                "available_attribute": ACAttributes.fresh_air_power,
+                "available_value_attribute": "fresh_air_remove_odor",
+            },
             "fresh_air": {
                 "type": Platform.FAN,
                 "translation_key": "fresh_air",
                 "name": "Fresh Air",
                 "icon": "mdi:fan",
+            },
+            FRESH_AIR_VENTILATION_MODE: {
+                "type": Platform.SELECT,
+                "required_attribute": FRESH_AIR_VENTILATION_MODE,
+                "offer_before_value": True,
+                "translation_key": FRESH_AIR_VENTILATION_MODE,
+                "name": "Fresh Air Mode",
+                "icon": "mdi:air-filter",
+                "options": "fresh_air_ventilation_modes",
             },
             ACAttributes.fresh_air_mode: {
                 "type": Platform.SELECT,
@@ -4187,6 +4218,31 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "options": "fresh_air_exhaust_fan_speeds",
                 "required_attribute": FRESH_AIR_EXHAUST_POWER,
             },
+            # Only a validated humidify record permits writes. Purify and
+            # fresh air can report the shared speed on their own.
+            # Keep the BB humidify binary sensor's existing registry key.
+            "humidify_switch": {
+                "attribute": ACAttributes.humidify,
+                "type": Platform.SWITCH,
+                "translation_key": "humidify",
+                "name": "Humidify",
+                "icon": "mdi:water-percent",
+            },
+            ACAttributes.purify: {
+                "type": Platform.SWITCH,
+                "translation_key": "purify",
+                "name": "Purify",
+                "icon": "mdi:air-purifier",
+                "required_attribute": ACAttributes.purify,
+            },
+            ACAttributes.auxiliary_fan_mode: {
+                "type": Platform.SELECT,
+                "translation_key": "auxiliary_fan_mode",
+                "name": "Auxiliary Fan Speed",
+                "icon": "mdi:fan-chevron-up",
+                "options": "auxiliary_fan_modes",
+                "required_attribute": ACAttributes.auxiliary_fan_mode,
+            },
             ACAttributes.aux_heating: {
                 "type": Platform.SWITCH,
                 "translation_key": "aux_heating",
@@ -4205,6 +4261,43 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "translation_key": "boost_mode",
                 "name": "Boost Mode",
                 "icon": "mdi:turbine",
+            },
+            ACAttributes.cool_hot_sense: {
+                "type": Platform.SWITCH,
+                "translation_key": "cool_hot_sense",
+                "name": "Thermal Sensing",
+                "icon": "mdi:thermometer",
+                "available_value_attribute": ACAttributes.cool_hot_sense,
+            },
+            ACAttributes.nobody_energy_save: {
+                "type": Platform.SWITCH,
+                "translation_key": "nobody_energy_save",
+                "name": "Unoccupied Energy Saving",
+                "icon": "mdi:home-export-outline",
+                "available_value_attribute": ACAttributes.nobody_energy_save,
+            },
+            ACAttributes.wind_straight: {
+                "type": Platform.SWITCH,
+                "translation_key": "wind_straight",
+                "name": "Follow Occupant",
+                "icon": "mdi:account-arrow-left",
+                "available_value_attribute": ACAttributes.wind_straight,
+            },
+            ACAttributes.wind_avoid: {
+                "type": Platform.SWITCH,
+                "translation_key": "wind_avoid",
+                "name": "Avoid Occupant",
+                "icon": "mdi:account-arrow-right",
+                "available_value_attribute": ACAttributes.wind_avoid,
+            },
+            ACAttributes.breeze_mode: {
+                "type": Platform.SELECT,
+                "translation_key": "breeze_mode",
+                "name": "Breeze Mode",
+                "icon": "mdi:tailwind",
+                "options": list(BREEZE_MODE_CODES),
+                "required_attribute": ACAttributes.breeze_mode,
+                "available_value_attribute": ACAttributes.breeze_mode,
             },
             ACAttributes.breezeless: {
                 "type": Platform.SWITCH,
@@ -4379,6 +4472,32 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "models": ["22396933", "22396945", "22396937"],
                 "subtypes": [0, 1],
                 "default": True,
+            },
+            ACAttributes.indoor_co2: {
+                "type": Platform.SENSOR,
+                "translation_key": "indoor_co2",
+                "name": "CO₂",
+                "device_class": SensorDeviceClass.CO2,
+                "unit": CONCENTRATION_PARTS_PER_MILLION,
+                "state_class": SensorStateClass.MEASUREMENT,
+                "available_value_attribute": ACAttributes.indoor_co2,
+            },
+            ACAttributes.indoor_pm25: {
+                "type": Platform.SENSOR,
+                "translation_key": "indoor_pm25",
+                "name": "PM2.5",
+                "device_class": SensorDeviceClass.PM25,
+                "unit": CONCENTRATION_MICROGRAMS_PER_CUBIC_METER,
+                "state_class": SensorStateClass.MEASUREMENT,
+                "available_value_attribute": ACAttributes.indoor_pm25,
+            },
+            ACAttributes.indoor_tvoc: {
+                "type": Platform.SENSOR,
+                "translation_key": "indoor_tvoc",
+                "name": "TVOC",
+                "icon": "mdi:molecule",
+                "state_class": SensorStateClass.MEASUREMENT,
+                "available_value_attribute": ACAttributes.indoor_tvoc,
             },
             ACAttributes.indoor_humidity: {
                 "type": Platform.SENSOR,
@@ -4626,6 +4745,15 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "device_class": SensorDeviceClass.POWER,
                 "unit": UnitOfPower.WATT,
                 "state_class": SensorStateClass.MEASUREMENT,
+            },
+            "dry_mode": {
+                "type": Platform.SELECT,
+                "translation_key": "dry_mode",
+                "name": "Dry Mode",
+                "options": "dry_modes",
+                "attribute": ACAttributes.mode,
+                "state_map": BB_DRY_MODES,
+                "require_options": True,
             },
             # Fixed-airflow selects are opt-in controls, filtered by direction support.
             ACAttributes.wind_lr_angle: {
@@ -11759,6 +11887,16 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "name": "Out Water",
                 "icon": "mdi:water-pump",
                 "device_class": BinarySensorDeviceClass.RUNNING,
+            },
+            EDAttributes.water_output: {
+                "type": Platform.SWITCH,
+                "translation_key": "water_output",
+                "name": "Water Output",
+                "icon": "mdi:water-pump",
+                "default": True,
+                "required_attribute": EDAttributes.water_output,
+                "models": ED_WATER_OUTPUT_MODELS,
+                "subtypes": ED_WATER_OUTPUT_SUBTYPES,
             },
             EDAttributes.out_hot_water: {
                 "type": Platform.BINARY_SENSOR,

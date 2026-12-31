@@ -2,6 +2,32 @@
   "config": {
     "error": {
       "preset_account": "Falha ao iniciar sessão com a conta predefinida, por favor reporte este problema",
+      "cloud_login_failed": "Falha ao iniciar sessão na nuvem [cloud_login_failed]",
+      "cloud_unavailable": "Cloud · Serviço indisponível [cloud_unavailable]",
+      "cloud_timeout": "Cloud · Tempo de espera esgotado [cloud_timeout]",
+      "cloud_api_error": "Erro da API da nuvem [cloud_api_error]",
+      "device_not_bound": "Dispositivo não associado a esta conta [device_not_bound]",
+      "token_unavailable": "Token ou chave LAN não encontrados [token_unavailable]",
+      "token_invalid": "Cloud Token/Key · Resposta inválida ou incompleta [token_invalid]",
+      "token_auth_failed": "O dispositivo rejeitou o token ou a chave LAN [token_auth_failed]",
+      "legacy_login_invalid_response": "V1 LAN · Resposta inválida ou incompleta [legacy_login_invalid_response]",
+      "token_auth_invalid_response": "Token/Key · Resposta inválida ou incompleta [token_auth_invalid_response]",
+      "token_auth_verification_failed": "Token/Key · Falha na verificação [token_auth_verification_failed]",
+      "token_auth_timeout": "Token/Key · Tempo de espera esgotado [token_auth_timeout]",
+      "lan_timeout": "LAN TCP · Tempo de espera esgotado [lan_timeout]",
+      "lan_unreachable": "LAN · Inacessível [lan_unreachable]",
+      "lan_connection_refused": "LAN · Ligação recusada [lan_connection_refused]",
+      "lan_connection_reset": "LAN · Ligação interrompida [lan_connection_reset]",
+      "lan_connection_closed": "LAN · Ligação fechada [lan_connection_closed]",
+      "lan_protocol_unsupported": "LAN · Sem resposta de estado compatível [lan_protocol_unsupported]",
+      "lan_unknown_error": "LAN · Erro de ligação desconhecido [lan_unknown_error]",
+      "lan_query_timeout": "LAN Status · Tempo de espera esgotado [lan_query_timeout]",
+      "cloud_query_failed": "Cloud · Falha na consulta [cloud_query_failed]",
+      "cloud_query_timeout": "Cloud Status · Tempo de espera esgotado [cloud_query_timeout]",
+      "cloud_invalid_response": "Cloud · Resposta inválida ou incompleta [cloud_invalid_response]",
+      "tls_cert_failed": "TLS · Falha ao solicitar certificado [tls_cert_failed]",
+      "tls_handshake_failed": "TLS · Falha na negociação [tls_handshake_failed]",
+      "tls_handshake_timeout": "TLS · Tempo de espera esgotado [tls_handshake_timeout]",
       "login_failed": "Falha ao iniciar sessão, a conta ou a palavra-passe estavam incorretas",
       "no_devices": "Não foram encontrados novos aparelhos disponíveis na rede",
       "device_exist": "O aparelho já está configurado",
@@ -51,6 +77,7 @@
       },
       "auto": {
         "data": {
+          "cloud_control": "Controlar este dispositivo através da cloud da Midea (para dispositivos sem controlo por LAN; envia todo o tráfego através dos servidores da Midea)",
           "device": "Aparelhos"
         },
         "description": "Escolha um aparelho para adicionar",
@@ -1316,6 +1343,15 @@
           "reverse": "Inversa"
         }
       },
+      "breeze_mode": {
+        "name": "Modo de brisa",
+        "state": {
+          "off": "Desligado",
+          "breeze_away": "Brisa indireta",
+          "breeze_mild": "Brisa suave",
+          "breezeless": "Sem corrente de ar"
+        }
+      },
       "aux_heat_mode": {
         "name": "Modo de aquecimento auxiliar",
         "state": {
@@ -1418,10 +1454,34 @@
           "full": "Cheio"
         }
       },
+      "auxiliary_fan_mode": {
+        "name": "Velocidade do ventilador auxiliar",
+        "state": {
+          "low": "Baixa",
+          "medium": "Média",
+          "high": "Alta",
+          "full": "Máxima"
+        }
+      },
+      "fresh_air_ventilation_mode": {
+        "name": "Modo de ventilação",
+        "state": {
+          "heat_exchange": "Troca de calor",
+          "gentle_intake": "Entrada suave",
+          "rapid_intake": "Entrada rápida",
+          "gentle_exhaust": "Extração suave",
+          "rapid_exhaust": "Extração rápida",
+          "recirculation": "Recirculação",
+          "boost": "Intensivo",
+          "holiday": "Férias",
+          "auto": "Automático"
+        }
+      },
       "fresh_air_mode": {
         "name": "Velocidade do ar fresco",
         "state": {
           "off": "Desligado",
+          "silent": "Silencioso",
           "low": "Baixa",
           "medium": "Média",
           "high": "Alta",
@@ -1540,6 +1600,14 @@
       },
       "water_level_set": {
         "name": "Definição do nível de água"
+      },
+      "dry_mode": {
+        "name": "Modo de desumidificação",
+        "state": {
+          "dry": "Desumidificar",
+          "dryconstant": "Temperatura e humidade constantes",
+          "dryauto": "Desumidificação automática"
+        }
       },
       "wind_lr_angle": {
         "name": "Fluxo de ar horizontal",
@@ -2433,6 +2501,15 @@
       },
       "in_tds": {
         "name": "TDS de entrada"
+      },
+      "indoor_co2": {
+        "name": "CO₂"
+      },
+      "indoor_pm25": {
+        "name": "PM2.5"
+      },
+      "indoor_tvoc": {
+        "name": "TVOC"
       },
       "indoor_humidity": {
         "name": "Humidade interior"
@@ -4923,6 +5000,15 @@
       "anion": {
         "name": "Aniões"
       },
+      "fresh_air_link": {
+        "name": "Ligação da ventilação"
+      },
+      "fresh_air_remove_odor": {
+        "name": "Esterilização do ar fresco"
+      },
+      "purify": {
+        "name": "Purificar"
+      },
       "humidify": {
         "name": "Humidificar"
       },
@@ -4946,6 +5032,18 @@
       },
       "boost_mode": {
         "name": "Modo Boost"
+      },
+      "cool_hot_sense": {
+        "name": "Deteção térmica"
+      },
+      "nobody_energy_save": {
+        "name": "Poupança na ausência"
+      },
+      "wind_straight": {
+        "name": "Ar para as pessoas"
+      },
+      "wind_avoid": {
+        "name": "Evitar pessoas"
       },
       "breezeless": {
         "name": "Sem corrente de ar"
@@ -5060,6 +5158,9 @@
       },
       "water_way": {
         "name": "Circuito de água"
+      },
+      "water_output": {
+        "name": "Saída de água"
       },
       "screen_display": {
         "name": "Visualização no ecrã"
@@ -5312,6 +5413,11 @@
     },
     "abort": {
       "account_option": "A conta não suporta esta operação.\nClique em \"ADICIONAR DISPOSITIVO\" para  adicionar um novo dispositivo."
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "O dispositivo está indisponível."
     }
   },
   "services": {

@@ -2,6 +2,32 @@
   "config": {
     "error": {
       "preset_account": "Failed to login with preset account, please report this issue",
+      "cloud_login_failed": "Ошибка входа в облако [cloud_login_failed]",
+      "cloud_unavailable": "Cloud · Сервис недоступен [cloud_unavailable]",
+      "cloud_timeout": "Cloud · Время ожидания истекло [cloud_timeout]",
+      "cloud_api_error": "Ошибка облачного API [cloud_api_error]",
+      "device_not_bound": "Устройство не привязано к этой учётной записи [device_not_bound]",
+      "token_unavailable": "Нет подходящего токена или ключа LAN [token_unavailable]",
+      "token_invalid": "Cloud Token/Key · Неверный или неполный ответ [token_invalid]",
+      "token_auth_failed": "Устройство отклонило токен или ключ LAN [token_auth_failed]",
+      "legacy_login_invalid_response": "V1 LAN · Неверный или неполный ответ [legacy_login_invalid_response]",
+      "token_auth_invalid_response": "Token/Key · Неверный или неполный ответ [token_auth_invalid_response]",
+      "token_auth_verification_failed": "Token/Key · Ошибка проверки [token_auth_verification_failed]",
+      "token_auth_timeout": "Token/Key · Время ожидания истекло [token_auth_timeout]",
+      "lan_timeout": "LAN TCP · Время ожидания истекло [lan_timeout]",
+      "lan_unreachable": "LAN · Нет доступа [lan_unreachable]",
+      "lan_connection_refused": "LAN · Соединение отклонено [lan_connection_refused]",
+      "lan_connection_reset": "LAN · Соединение сброшено [lan_connection_reset]",
+      "lan_connection_closed": "LAN · Соединение закрыто [lan_connection_closed]",
+      "lan_protocol_unsupported": "LAN · Нет поддерживаемого ответа о состоянии [lan_protocol_unsupported]",
+      "lan_unknown_error": "LAN · Неизвестная ошибка подключения [lan_unknown_error]",
+      "lan_query_timeout": "LAN Status · Время ожидания истекло [lan_query_timeout]",
+      "cloud_query_failed": "Cloud · Ошибка запроса [cloud_query_failed]",
+      "cloud_query_timeout": "Cloud Status · Время ожидания истекло [cloud_query_timeout]",
+      "cloud_invalid_response": "Cloud · Неверный или неполный ответ [cloud_invalid_response]",
+      "tls_cert_failed": "TLS · Ошибка запроса сертификата [tls_cert_failed]",
+      "tls_handshake_failed": "TLS · Ошибка согласования [tls_handshake_failed]",
+      "tls_handshake_timeout": "TLS · Время ожидания истекло [tls_handshake_timeout]",
       "login_failed": "Не удалось авторизоваться, неверное имя аккаунта или пароль",
       "no_devices": "Новые доступные устройства в локальной сети не найдены",
       "device_exist": "Устройство уже настроено",
@@ -51,6 +77,7 @@
       },
       "auto": {
         "data": {
+          "cloud_control": "Управлять этим устройством через облако Midea (для устройств без управления по локальной сети; весь трафик идёт через серверы Midea)",
           "device": "Устройства"
         },
         "description": "Выберите устройство для добавления",
@@ -1300,6 +1327,15 @@
           "reverse": "Обратное"
         }
       },
+      "breeze_mode": {
+        "name": "Режим обдува",
+        "state": {
+          "off": "Выкл",
+          "breeze_away": "Непрямой обдув",
+          "breeze_mild": "Мягкий обдув",
+          "breezeless": "Breezeless"
+        }
+      },
       "aux_heat_mode": {
         "name": "Режим вспом. нагрева",
         "state": {
@@ -1402,10 +1438,34 @@
           "full": "Максимальная"
         }
       },
+      "auxiliary_fan_mode": {
+        "name": "Скорость вспомогательного вентилятора",
+        "state": {
+          "low": "Низкая",
+          "medium": "Средняя",
+          "high": "Высокая",
+          "full": "Максимальная"
+        }
+      },
+      "fresh_air_ventilation_mode": {
+        "name": "Режим вентиляции",
+        "state": {
+          "heat_exchange": "Теплообмен",
+          "gentle_intake": "Слабый приток",
+          "rapid_intake": "Быстрый приток",
+          "gentle_exhaust": "Слабая вытяжка",
+          "rapid_exhaust": "Быстрая вытяжка",
+          "recirculation": "Рециркуляция",
+          "boost": "Интенсивный",
+          "holiday": "Отпуск",
+          "auto": "Автоматически"
+        }
+      },
       "fresh_air_mode": {
         "name": "Скорость свежего воздуха",
         "state": {
           "off": "Выкл",
+          "silent": "Тихий",
           "low": "Низкая",
           "medium": "Средняя",
           "high": "Высокая",
@@ -1524,6 +1584,14 @@
       },
       "water_level_set": {
         "name": "Water Level Setting"
+      },
+      "dry_mode": {
+        "name": "Режим осушения",
+        "state": {
+          "dry": "Осушение",
+          "dryconstant": "Постоянные температура и влажность",
+          "dryauto": "Автоосушение"
+        }
       },
       "wind_lr_angle": {
         "name": "Горизонтальный поток воздуха",
@@ -2402,6 +2470,15 @@
       },
       "in_tds": {
         "name": "In TDS"
+      },
+      "indoor_co2": {
+        "name": "CO₂"
+      },
+      "indoor_pm25": {
+        "name": "PM2.5"
+      },
+      "indoor_tvoc": {
+        "name": "TVOC"
       },
       "indoor_humidity": {
         "name": "Indoor Humidity"
@@ -4889,6 +4966,15 @@
       "anion": {
         "name": "Anion"
       },
+      "fresh_air_link": {
+        "name": "Связанное управление вентиляцией"
+      },
+      "fresh_air_remove_odor": {
+        "name": "Обеззараживание приточного воздуха"
+      },
+      "purify": {
+        "name": "Очистка воздуха"
+      },
       "humidify": {
         "name": "Увлажнение"
       },
@@ -4912,6 +4998,18 @@
       },
       "boost_mode": {
         "name": "Boost Mode"
+      },
+      "cool_hot_sense": {
+        "name": "Тепловой датчик"
+      },
+      "nobody_energy_save": {
+        "name": "Экономия при отсутствии людей"
+      },
+      "wind_straight": {
+        "name": "Поток на людей"
+      },
+      "wind_avoid": {
+        "name": "Поток в обход людей"
       },
       "breezeless": {
         "name": "Breezeless"
@@ -5023,6 +5121,9 @@
       },
       "water_way": {
         "name": "Водный путь"
+      },
+      "water_output": {
+        "name": "Подача воды"
       },
       "screen_display": {
         "name": "Screen Display"
@@ -5275,6 +5376,11 @@
     },
     "abort": {
       "account_option": "The account does not supports this operation.\nClick \"ADD DEVICE\" to  add a new device."
+    }
+  },
+  "exceptions": {
+    "device_unavailable": {
+      "message": "Устройство недоступно."
     }
   },
   "services": {
