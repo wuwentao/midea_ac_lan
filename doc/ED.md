@@ -98,8 +98,7 @@ subtype 703. They are not offered to tea bar appliance subtype 395.
 
 The entities below are reported by water purifiers that answer with the FF
 status body. They are extra (opt-in) entities and are only populated on models
-that report the matching records, except for the default-enabled `water_output`
-switch, which is created automatically for model 632009GC/subtype 0.
+that report the matching records.
 
 ##### Sensors
 
@@ -137,12 +136,20 @@ This is a display priority, not a guarantee that device flags are exclusive.
 
 ##### Switches
 
-| EntityID                        | Class  | Description                                                                       |
-| ------------------------------- | ------ | --------------------------------------------------------------------------------- |
-| switch.{DEVICEID}\_wash         | switch | Start a filter wash cycle (fixed 60 s duration).                                  |
-| switch.{DEVICEID}\_antifreeze   | switch | Toggle antifreeze protection.                                                     |
-| switch.{DEVICEID}\_heat         | switch | Turn the heating on or off.                                                       |
-| switch.{DEVICEID}\_water_output | switch | Automatically created for model 632009GC/subtype 0; starts or stops water output. |
+| EntityID                        | Class  | Description                                      |
+| ------------------------------- | ------ | ------------------------------------------------ |
+| switch.{DEVICEID}\_wash         | switch | Start a filter wash cycle (fixed 60 s duration). |
+| switch.{DEVICEID}\_antifreeze   | switch | Toggle antifreeze protection.                    |
+| switch.{DEVICEID}\_heat         | switch | Turn the heating on or off.                      |
+| switch.{DEVICEID}\_water_output | switch | Start or stop water output.                      |
+
+The current library supports water output control only on
+[model 632009GC, subtype 0](https://github.com/wuwentao/midea-lua/blob/main/lua/0xED/T_0000_ED_632009GC_2025090401.lua).
+The entity is disabled by default. Select **Water Output** under **Extra controls**
+in the integration options to enable it. Clear the selection to disable it.
+The option is hidden when the library does not expose `water_output`.
+Test with a container under the outlet and stay nearby to stop dispensing
+manually if needed. The `out_water` binary sensor remains read-only.
 
 ##### Select
 

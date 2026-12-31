@@ -95,9 +95,8 @@
 
 #### 净水器实体（FF 状态帧）
 
-以下实体来自使用 FF 状态帧上报的净水器。它们均为额外实体，通常需手动开启，
-且仅在上报对应记录的型号上才会有数据；`water_output` 开关例外，会为
-632009GC（子型号 0）设备自动创建。
+以下实体来自使用 FF 状态帧上报的净水器。它们均为额外（需手动开启）实体，
+仅在上报对应记录的型号上才会有数据。
 
 ##### 传感器
 
@@ -134,12 +133,18 @@
 
 ##### 开关
 
-| EntityID                        | 类型   | 名称         | 描述                                               |
-| ------------------------------- | ------ | ------------ | -------------------------------------------------- |
-| switch.{DEVICEID}\_wash         | switch | Filter Wash  | 启动滤芯冲洗（固定 60 秒）。                       |
-| switch.{DEVICEID}\_antifreeze   | switch | Antifreeze   | 切换防冻保护。                                     |
-| switch.{DEVICEID}\_heat         | switch | Heat         | 开启/关闭加热功能。                                |
-| switch.{DEVICEID}\_water_output | switch | Water Output | 632009GC（子型号 0）设备自动创建；控制净水机出水。 |
+| EntityID                        | 类型   | 名称         | 描述                         |
+| ------------------------------- | ------ | ------------ | ---------------------------- |
+| switch.{DEVICEID}\_wash         | switch | Filter Wash  | 启动滤芯冲洗（固定 60 秒）。 |
+| switch.{DEVICEID}\_antifreeze   | switch | Antifreeze   | 切换防冻保护。               |
+| switch.{DEVICEID}\_heat         | switch | Heat         | 开启/关闭加热功能。          |
+| switch.{DEVICEID}\_water_output | switch | Water Output | 开始或停止出水。             |
+
+当前底层库仅支持 [632009GC（子型号 0）](https://github.com/wuwentao/midea-lua/blob/main/lua/0xED/T_0000_ED_632009GC_2025090401.lua) 的出水控制。
+该实体默认禁用。在集成选项的「扩展控制」中勾选「Water Output」即可启用，取消勾选即可禁用。
+如果底层库未提供 `water_output` 属性，集成会隐藏该选项。
+测试时请在出水口下方放好容器并留在设备旁，必要时手动停止出水。
+`out_water` 二值传感器仍为只读。
 
 ##### 下拉选择
 
