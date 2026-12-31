@@ -129,6 +129,7 @@ def test_identity_and_device_info(
         (True, {}, {}, True),
         (True, {"capable": False}, {"available_attribute": "capable"}, False),
         (True, {"capable": True}, {"available_attribute": "capable"}, True),
+        (True, {}, {"available_capability": "feature"}, False),
         (
             True,
             {"capable": True, "value": None},
@@ -160,7 +161,34 @@ def test_available(
     """Combine device, capability, and value availability."""
     install_config({"value": {"type": Platform.SENSOR, **config}})
     device, _ = device_factory(attributes=values, available=device_available)
+    device.capabilities = (
+        {"feature": True} if expected and "available_capability" in config else {}
+    )
     assert MideaEntity(device, "value").available is expected
+
+
+def test_capability_availability_tracks_device_map(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Expose controls only while the device advertises the capability."""
+    install_config(
+        {
+            "value": {
+                "type": Platform.SWITCH,
+                "available_capability": "feature",
+            },
+        },
+    )
+    device, _ = device_factory()
+    device.capabilities = {}
+    entity = MideaEntity(device, "value")
+
+    assert not entity.available
+    device.capabilities = {"feature": True}
+    assert entity.available
+    device.capabilities = {"feature": False}
+    assert not entity.available
 
 
 async def test_update_subscription_lifecycle(
@@ -256,3 +284,26 @@ def test_update_state_filters_reports(
     detached.update_state({"reported": False})
     assert entity.schedule_update_if_running.call_count == 3
     detached.schedule_update_if_running.assert_not_called()
+
+
+def test_update_state_accepts_capability_reports(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Refresh an entity when its dynamic capability map changes."""
+    install_config(
+        {
+            "control": {
+                "type": Platform.SWITCH,
+                "available_capability": "feature",
+            },
+        },
+    )
+    device, _ = device_factory()
+    entity = MideaEntity(device, "control")
+    entity.hass = Mock()
+    entity.schedule_update_if_running = Mock()
+
+    entity.update_state({"capabilities": {"feature": True}})
+
+    entity.schedule_update_if_running.assert_called_once_with()
