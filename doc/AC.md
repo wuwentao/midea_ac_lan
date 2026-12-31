@@ -222,11 +222,11 @@ Known settings:
 | switch.{DEVICEID}\_anion                       | switch        | Anion (Ionizer)                           |
 | switch.{DEVICEID}\_aux_heating                 | switch        | Aux Heating                               |
 | switch.{DEVICEID}\_boost_mode                  | switch        | Boost Mode                                |
-| switch.{DEVICEID}\_cool_hot_sense              | switch        | Thermal Sensing                           |
-| switch.{DEVICEID}\_nobody_energy_save          | switch        | Unoccupied Energy Saving                  |
-| switch.{DEVICEID}\_wind_straight               | switch        | Follow Occupant                           |
-| switch.{DEVICEID}\_wind_avoid                  | switch        | Avoid Occupant                            |
-| select.{DEVICEID}\_dry_mode                    | select        | Humidity Mode                             |
+| switch.{DEVICEID}\_cool_hot_sense              | switch        | Thermal sensing (BB central AC)           |
+| switch.{DEVICEID}\_nobody_energy_save          | switch        | Unoccupied energy saving (BB central AC)  |
+| switch.{DEVICEID}\_wind_straight               | switch        | Follow occupant (BB central AC)           |
+| switch.{DEVICEID}\_wind_avoid                  | switch        | Avoid occupant (BB central AC)            |
+| select.{DEVICEID}\_dry_mode                    | select        | BB: Dry, constant temp/humidity, auto dry |
 | switch.{DEVICEID}\_breezeless                  | switch        | Breezeless                                |
 | switch.{DEVICEID}\_comfort_mode                | switch        | Comfort Mode                              |
 | switch.{DEVICEID}\_degerming                   | switch        | Degerming                                 |
@@ -279,10 +279,6 @@ selecting Low, Medium, High or Full. Auxiliary Fan Speed applies to all active
 functions. When all three are off, the speed shows as unknown and changing it
 does not start the fan.
 
-### BB airflow and humidity controls
-
-Use the existing swing and fixed airflow controls. Enable Humidity Mode, Thermal Sensing, Unoccupied Energy Saving, Follow Occupant and Avoid Occupant in the integration options. Choosing Dry, Constant Temperature and Humidity, or Auto Dry turns the unit on in climate Dry mode. Auto remains separate. Controllers with short status reports cannot advertise individual modes, so verify them on the unit. Follow Occupant, Avoid Occupant and Breezeless are mutually exclusive and stop swing. Use the existing Self Clean and Breezeless switches.
-
 ### Optional C1 group 5 diagnostics
 
 The sensor selector offers these diagnostics on devices whose library exposes the
@@ -322,13 +318,6 @@ Set the attribute of appliance. Service data:
 | attribute | "aux_heating"<br/>"aux_heat_mode"<br/>"breezeless"<br/>"comfort_mode"<br/>"cool_power_saving"<br/>"dry"<br/>"eco_mode"<br/>"follow_me"<br/>"indirect_wind"<br/>"natural_wind"<br/>"prompt_tone"<br/>"power"<br/>"screen_display"<br/>"screen_display_2"<br/>"smart_eye"<br/>"swing_horizontal"<br/>"swing_vertical"<br/>"turbo_mode" |
 | value     | true or false for switches including "cool_power_saving". For "aux_heat_mode" one of "off" / "aux_heat" / "aux_only"                                                                                                                                                                                                                 |
 
-Compatible BB controls
-
-| attribute                                                             | value                           |
-| --------------------------------------------------------------------- | ------------------------------- |
-| `cool_hot_sense`, `nobody_energy_save`, `wind_straight`, `wind_avoid` | `true`, `false`                 |
-| `dry_mode`                                                            | `dry`, `dryconstant`, `dryauto` |
-
 | Name      | Description                                 |
 | --------- | ------------------------------------------- |
 | device_id | The Appliance code (Device ID) of appliance |
@@ -342,6 +331,11 @@ The integration maps `humidify_switch` to the device attribute `humidify`.
 | --------------------------- | ----------------------------------------------------------------------- |
 | `humidify_switch`, `purify` | `true` or `false`                                                       |
 | `auxiliary_fan_mode`        | `low`, `medium`, `high` or `full` (turn on at least one function first) |
+| `cool_hot_sense`            | `true`, `false`                                                         |
+| `nobody_energy_save`        | `true`, `false`                                                         |
+| `wind_straight`             | `true`, `false`                                                         |
+| `wind_avoid`                | `true`, `false`                                                         |
+| `dry_mode`                  | `dry`, `dryconstant`, `dryauto`                                         |
 
 Example
 

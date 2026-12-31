@@ -4240,7 +4240,6 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "name": "Thermal Sensing",
                 "icon": "mdi:thermometer",
                 "available_value_attribute": ACAttributes.cool_hot_sense,
-                "offer_when_reported": True,
             },
             ACAttributes.nobody_energy_save: {
                 "type": Platform.SWITCH,
@@ -4248,7 +4247,6 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "name": "Unoccupied Energy Saving",
                 "icon": "mdi:home-export-outline",
                 "available_value_attribute": ACAttributes.nobody_energy_save,
-                "offer_when_reported": True,
             },
             ACAttributes.wind_straight: {
                 "type": Platform.SWITCH,
@@ -4256,7 +4254,6 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "name": "Follow Occupant",
                 "icon": "mdi:account-arrow-left",
                 "available_value_attribute": ACAttributes.wind_straight,
-                "offer_when_reported": True,
             },
             ACAttributes.wind_avoid: {
                 "type": Platform.SWITCH,
@@ -4264,7 +4261,6 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "name": "Avoid Occupant",
                 "icon": "mdi:account-arrow-right",
                 "available_value_attribute": ACAttributes.wind_avoid,
-                "offer_when_reported": True,
             },
             ACAttributes.breezeless: {
                 "type": Platform.SWITCH,

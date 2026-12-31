@@ -1812,18 +1812,7 @@ class MideaLanOptionsFlowHandler(OptionsFlow):
             attribute_name = (
                 attribute if isinstance(attribute, str) else attribute.value
             )
-            options = attribute_config.get("options")
-            if (
-                attribute_config.get("require_options")
-                and isinstance(options, str)
-                and attribute_name not in selected_attributes
-                and not getattr(device, options, None)
-            ):
-                continue
-            # A saved choice survives reload while its first report is pending.
             required_attribute = attribute_config.get("required_attribute")
-            if attribute_config.get("offer_when_reported"):
-                required_attribute = attribute_config["available_value_attribute"]
             if (
                 required_attribute is not None
                 and attribute_name not in selected_attributes

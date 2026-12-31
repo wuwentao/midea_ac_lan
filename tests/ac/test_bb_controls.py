@@ -1,25 +1,10 @@
 """BB airflow and humidity controls."""
 
-from types import SimpleNamespace
-
 import pytest
 from homeassistant.components.climate import HVACMode
-from homeassistant.const import (
-    CONF_DEVICE_ID,
-    CONF_IP_ADDRESS,
-    CONF_SWITCHES,
-    CONF_TYPE,
-)
 
 from custom_components.midea_ac_lan import select, switch
-from custom_components.midea_ac_lan.config_flow import MideaLanOptionsFlowHandler
-from custom_components.midea_ac_lan.const import (
-    CONF_MODEL,
-    CONF_SUBTYPE,
-    DEVICES,
-    DOMAIN,
-    supports_device,
-)
+from custom_components.midea_ac_lan.const import supports_device
 from custom_components.midea_ac_lan.midea_devices import MIDEA_DEVICES
 from custom_components.midea_ac_lan.select import MideaSelect
 from tests.helpers import DeviceFactory, InstallConfig, setup_context
@@ -78,35 +63,6 @@ def test_bb_dry_mode_select(
     assert entity.current_option is None
 
 
-@pytest.mark.parametrize("present", [True, False])
-async def test_bb_humidity_options_before_dry(
-    device_factory: DeviceFactory,
-    present: bool,
-) -> None:
-    """Offer the humidity selector outside Dry only on supporting devices."""
-    device, _ = device_factory(
-        attributes={"mode": 1, "cool_hot_sense": False if present else None},
-    )
-    device.dry_modes = ["dry", "dryauto"] if present else []
-    entry = SimpleNamespace(
-        data={
-            CONF_TYPE: 0xAC,
-            CONF_DEVICE_ID: device.device_id,
-            CONF_MODEL: "22396923",
-            CONF_SUBTYPE: 1,
-            CONF_IP_ADDRESS: "192.0.2.1",
-        },
-        options={},
-    )
-    handler = MideaLanOptionsFlowHandler(entry)
-    handler.hass = SimpleNamespace(data={DOMAIN: {DEVICES: {device.device_id: device}}})
-    result = await handler.async_step_init()
-    switches = result["data_schema"].schema[CONF_SWITCHES]
-    assert ("dry_mode" in switches.options) is present
-
-    assert ("cool_hot_sense" in switches.options) is present
-
-
 async def test_selected_bb_controls_after_reload(
     device_factory: DeviceFactory,
     install_config: InstallConfig,
@@ -118,6 +74,10 @@ async def test_selected_bb_controls_after_reload(
     install_config({key: entities[key] for key in [*keys, "dry_mode"]})
     device, values = device_factory()
     device.dry_modes = []
+    hass, entry, add = setup_context(device)
+    for platform in (switch, select):
+        await platform.async_setup_entry(hass, entry, add)
+        assert not add.call_args.args[0]
     hass, entry, add = setup_context(device, switches=[*keys, "dry_mode"])
     await switch.async_setup_entry(hass, entry, add)
     switches = add.call_args.args[0]
