@@ -1,3 +1,11 @@
+<!--
+Use type(scope): summary for the PR title and every commit subject.
+For breaking changes use type(scope)!: summary. Use the lowercase device package
+for one appliance type, e.g. feat(ac): expose indoor CO₂. For shared work use the
+component, e.g. fix(cloud): handle login timeouts. List affected device types and
+any model or subtype limits in the summary.
+-->
+
 ## Summary
 
 <!-- What changed, why is it needed, and which appliance type/model is affected? -->
@@ -61,6 +69,7 @@ release.
 
 ## Checklist
 
+- [ ] The PR title and every commit subject include the device or component scope. I will preserve it when squashing for the changelog and release notes.
 - [ ] I linked the exact `midea-lua` protocol source and related cross-repository PRs, or explained why they do not apply.
 - [ ] I have updated the device attribute translations.
 - [ ] I have added the new device attributes to the English and Chinese device documentation files.
