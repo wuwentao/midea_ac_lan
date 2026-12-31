@@ -16,7 +16,7 @@ GitHub Path: `.github/CONTRIBUTING.md`
 3. [Set Up the Project](#3-set-up-the-project)
 4. [Run Home Assistant Locally](#4-run-home-assistant-locally)
 5. [Testing Multiple Python Versions](#5-testing-multiple-python-versions)
-6. [China Mainland Network Mirrors](#6-china-mainland-network-mirrors)
+6. [Dependency Sources](#6-dependency-sources)
 7. [Code Style, Pre-commit & Linting](#7-code-style-pre-commit--linting)
 8. [Commit & Pull Request Workflow](#8-commit--pull-request-workflow)
 9. [Issues & Community Conduct](#9-issues--community-conduct)
@@ -138,24 +138,11 @@ Change the environment path and `--python` to test another baseline. See the [te
 
 ---
 
-## 6. China Mainland Network Mirrors
+## 6. Dependency Sources
 
-If package or Python downloads are slow, set these environment variables **before** running uv (put them in your `~/.bashrc` / `~/.zshrc` / PowerShell profile to persist):
-
-```bash
-# PyPI mirror (Tsinghua)
-export UV_DEFAULT_INDEX="https://pypi.tuna.tsinghua.edu.cn/simple"
-
-# Python interpreter download mirror
-export UV_PYTHON_INSTALL_MIRROR="https://mirror.nju.edu.cn/github-release/astral-sh/python-build-standalone"
-```
-
-On Windows PowerShell:
-
-```powershell
-$env:UV_DEFAULT_INDEX = "https://pypi.tuna.tsinghua.edu.cn/simple"
-$env:UV_PYTHON_INSTALL_MIRROR = "https://mirror.nju.edu.cn/github-release/astral-sh/python-build-standalone"
-```
+Before committing `uv.lock`, check that the package index is `https://pypi.org/simple`
+and artifact URLs start with `https://files.pythonhosted.org/`. Keep local network
+settings on your machine so they do not affect other contributors or GitHub Actions.
 
 ---
 

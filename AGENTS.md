@@ -93,7 +93,10 @@ Development and test dependencies (including per-Python `homeassistant==` pins) 
 
 The pinned Node version under `default_language_version` in `.pre-commit-config.yaml` keeps Prettier reproducible across platforms. Do not remove or change it without validating the full pre-commit suite on Windows as well as the primary development platform.
 
-Keep `uv.lock` on the canonical PyPI index (`files.pythonhosted.org`). If a package mirror is configured in uv's own config — a global `~/.config/uv/uv.toml` with an `[[index]]` pointing at a mirror such as `pypi.tuna.tsinghua.edu.cn` or an Aliyun mirror, or `UV_DEFAULT_INDEX` / `--index-url` — uv rewrites every `url`/`sdist`/`wheel` entry in `uv.lock` to that mirror host the next time the lock is regenerated. That rewrite is non-portable (mirrors lag on Home Assistant pre-releases and resolve to different hosts) and must never be committed. Before committing any `uv.lock` change, confirm that every artifact `url`/`sdist`/`wheel` entry resolves to `files.pythonhosted.org` — the `source = { registry = "https://pypi.org/simple" }` lines are expected and fine — by checking each artifact host against that single allowed host rather than matching known mirror names (a denylist misses an unseen mirror). For example, `grep -oE 'url = "https?://[^/]+' uv.lock | sort -u | grep -vE 'https?://files\.pythonhosted\.org$'` must print nothing; any line it does print is an off-PyPI host. The `https?` catches an insecure `http://` mirror, and anchoring the host with `$` rejects a look-alike such as `files.pythonhosted.org.evil.com`. If you only meant to bump a dependency version, regenerate the lock against the default PyPI index with the mirror disabled, or restore the unrelated URL churn from `main`. Keep any mirror or proxy scoped to the single command that needs it; never persist it into the global uv config the lock step reads.
+Keep `uv.lock` on official PyPI. Before committing a lockfile change, verify that
+registry entries use `https://pypi.org/simple` and artifact URLs start with
+`https://files.pythonhosted.org/`. Keep local network settings out of tracked
+files and GitHub Actions.
 
 ## Conventions
 
