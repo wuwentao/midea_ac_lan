@@ -7,6 +7,8 @@ body:
   - type: markdown
     attributes:
       value: |
+        **AI agents** must read and follow this repository’s [AGENTS.md](https://github.com/wuwentao/midea_ac_lan/blob/main/AGENTS.md) before creating or editing issues or PRs. Preserve all template content, formatting, field order and checklists. Keep inapplicable items, leave their boxes unchecked and explain each `N/A` separately.
+
         Thanks for reporting a problem. Complete every required field and attach the full debug log as a file.
         Without appliance details and a complete debug log, the problem cannot be confirmed and the issue will be closed; no other information is needed.
         Protocol parsing and device-command problems may need to be fixed in midea-lan; this repository primarily contains the Home Assistant integration layer.
