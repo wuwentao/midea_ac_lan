@@ -16,8 +16,8 @@ TRANSLATIONS_DIR = (
 )
 
 
-def test_ed_water_output_switch_is_opt_in() -> None:
-    """Offer optional faucet control independently of model and subtype."""
+def test_ed_water_output_switch_is_limited_to_verified_model() -> None:
+    """Expose faucet control only to the verified model and subtype."""
     entities = cast(
         "dict[EDAttributes, dict[str, object]]",
         MIDEA_DEVICES[DeviceType.ED]["entities"],
@@ -25,13 +25,13 @@ def test_ed_water_output_switch_is_opt_in() -> None:
     config = entities[EDAttributes.water_output]
 
     assert config["type"] is Platform.SWITCH
-    assert not config.get("default")
+    assert config["default"] is True
     assert config["required_attribute"] is EDAttributes.water_output
-    assert "models" not in config
-    assert "subtypes" not in config
+    assert config["models"] == ["632009GC"]
+    assert config["subtypes"] == [0]
     assert supports_device("632009GC", 0, config)
-    assert supports_device("632009GC", 1, config)
-    assert supports_device("632009F5", 1002, config)
+    assert not supports_device("632009GC", 1, config)
+    assert not supports_device("632009F5", 1002, config)
 
 
 def test_ed_water_output_translation_exists_in_every_locale() -> None:
