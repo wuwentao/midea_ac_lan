@@ -56,6 +56,12 @@
         "description": "Aanmeldgegevens uit Home Assistant verwijderen? Cloudbediening en rapporten worden uitgeschakeld. Apparaten en lokale sleutels blijven behouden.",
         "title": "Opgeslagen cloudaccount verwijderen"
       },
+      "region": {
+        "data": {
+          "country_code": "Accountregio (Automatisch of land)"
+        },
+        "title": "Accountregio (Automatisch of land)"
+      },
       "login": {
         "data": {
           "account": "Account",

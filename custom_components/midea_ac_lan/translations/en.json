@@ -56,6 +56,12 @@
         "description": "Remove the saved login from Home Assistant? Cloud control and reports will stop. Devices and local keys will be kept.",
         "title": "Remove saved cloud account"
       },
+      "region": {
+        "data": {
+          "country_code": "Account region (Auto or country)"
+        },
+        "title": "Account region (Auto or country)"
+      },
       "login": {
         "data": {
           "account": "Account",

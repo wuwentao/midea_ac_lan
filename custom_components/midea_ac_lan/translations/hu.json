@@ -56,6 +56,12 @@
         "description": "Eltávolítja a bejelentkezési adatokat a Home Assistantból? A felhőalapú vezérlés és a jelentések leállnak. Az eszközök és a helyi kulcsok megmaradnak.",
         "title": "Mentett felhőfiók eltávolítása"
       },
+      "region": {
+        "data": {
+          "country_code": "Fiók régiója (Automatikus vagy ország)"
+        },
+        "title": "Fiók régiója (Automatikus vagy ország)"
+      },
       "login": {
         "data": {
           "account": "Fiók",

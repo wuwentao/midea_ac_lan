@@ -56,6 +56,12 @@
         "description": "Odebrat přihlašovací údaje z Home Assistant? Ovládání přes cloud a přehledy přestanou fungovat. Zařízení a místní klíče zůstanou zachovány.",
         "title": "Odebrat uložený cloudový účet"
       },
+      "region": {
+        "data": {
+          "country_code": "Oblast účtu (Automaticky nebo země)"
+        },
+        "title": "Oblast účtu (Automaticky nebo země)"
+      },
       "login": {
         "data": {
           "account": "Účet",

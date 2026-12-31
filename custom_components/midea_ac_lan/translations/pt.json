@@ -56,6 +56,12 @@
         "description": "Remover as credenciais do Home Assistant? O controlo na nuvem e os relatórios serão desativados. Os dispositivos e as chaves locais serão mantidos.",
         "title": "Remover a conta guardada na nuvem"
       },
+      "region": {
+        "data": {
+          "country_code": "Região da conta (Automático ou país)"
+        },
+        "title": "Região da conta (Automático ou país)"
+      },
       "login": {
         "data": {
           "account": "Conta",

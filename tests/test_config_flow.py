@@ -31,6 +31,7 @@ from homeassistant.const import (
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.exceptions import HomeAssistantError
+from midealan.cloud import COUNTRY_CODES, SUPPORTED_CLOUDS
 from midealan.device import DeviceType, ProtocolVersion
 from midealan.diagnostics import ConnectionErrorCode
 from midealan.exceptions import CloudError
@@ -53,6 +54,7 @@ from custom_components.midea_ac_lan.const import (
     CONF_ACCOUNT,
     CONF_CLOUD_CONTROL,
     CONF_CLOUD_NAME,
+    CONF_COUNTRY_CODE,
     CONF_KEY,
     CONF_MAC,
     CONF_MANUFACTURER_CODE,
@@ -63,6 +65,7 @@ from custom_components.midea_ac_lan.const import (
     CONF_SN8,
     CONF_SUBTYPE,
     CONF_TLS,
+    COUNTRY_CODE_OPTIONS,
     DEFAULT_CLOUD,
     DEVICES,
     DOMAIN,
@@ -352,6 +355,7 @@ async def test_manage_shared_account(
         "new@example.invalid",
         "replacement",
         force_login=True,
+        country_code=None,
     )
     assert data[CLOUD_CREDENTIALS] == submitted
     assert not cached.keys() & data.keys()
@@ -398,6 +402,8 @@ async def test_shared_account_blank_and_storage_errors() -> None:
     flow.hass.config.path.return_value = "unused"
     flow.hass.async_add_executor_job.side_effect = [HomeAssistantError, PermissionError]
     result = await flow.async_step_cloud_account({**submitted, CONF_ACCOUNT: "tester"})
+    assert result["step_id"] == "region"
+    result = await flow.async_step_region({CONF_COUNTRY_CODE: "auto"})
     assert result["reason"] == "account_storage_error"
     removed = await flow.async_step_remove_account({})
     assert removed["reason"] == "account_storage_error"
@@ -451,6 +457,8 @@ async def test_account_validation_superseded_by_removal() -> None:
             CONF_SERVER: DEFAULT_CLOUD,
         },
     )
+    assert form["step_id"] == "region"
+    form = await flow.async_step_region({CONF_COUNTRY_CODE: "auto"})
     assert form["step_id"] == "cloud_account"
     assert flow.cloud is None
     assert not flow.hass.data[DOMAIN][CLOUD_CREDENTIALS]
@@ -476,10 +484,11 @@ async def test_cancelled_migration_cannot_restore_removed_account(
         account: str,
         password: str,
         server: str,
+        country: str | None,
     ) -> None:
         hass.loop.call_soon_threadsafe(started.set)
         assert resume.wait(timeout=10)
-        save(instance, account, password, server)
+        save(instance, account, password, server, country)
 
     monkeypatch.setattr(cloud, "save_account_credentials", delayed_save)
     entry = Mock(
@@ -554,7 +563,8 @@ async def test_shared_account_remove_during_io(operation: str) -> None:
         handler.hass = flow.hass
         first = handler._save_and_strip_cloud_account(credentials)
     elif operation == "save":
-        first = flow.async_step_cloud_account(credentials)
+        await flow.async_step_cloud_account(credentials)
+        first = flow.async_step_region({CONF_COUNTRY_CODE: "auto"})
     else:
         first = midea_ac_lan._prepare_cloud_control(flow.hass, Mock(data={}), DEVICE_ID)
     _, result = await asyncio.gather(first, removal.async_step_remove_account({}))
@@ -709,6 +719,142 @@ async def test_shared_account_reloads_only_cloud_users() -> None:
     ]
 
 
+@pytest.mark.parametrize("server", list(SUPPORTED_CLOUDS))
+async def test_region_step_is_limited_to_personal_app_logins(server: str) -> None:
+    """Keep automatic routing for other servers and default the app selector to Auto."""
+    flow = make_flow()
+    flow._check_cloud_login = AsyncMock(return_value=True)
+    flow.async_step_auto = AsyncMock(return_value="auto")
+    server_id = list(SUPPORTED_CLOUDS).index(server) + 1
+    credentials = {
+        CONF_SERVER: server_id,
+        CONF_ACCOUNT: "tester",
+        CONF_PASSWORD: "example",
+    }
+    result = await flow.async_step_login(credentials)
+    country = None
+    if server in {"SmartHome", "TSmartLife"}:
+        assert result["step_id"] == "region"
+        flow._check_cloud_login.assert_not_awaited()
+        schema = result["data_schema"]
+        assert schema({}) == {CONF_COUNTRY_CODE: "auto"}
+        assert [
+            {"value": "auto", "label": "Auto"},
+            *[
+                {"value": code, "label": f"{label} ({code})"}
+                for code, label in COUNTRY_CODES
+            ],
+        ] == COUNTRY_CODE_OPTIONS
+        with pytest.raises(vol.Invalid):
+            schema({CONF_COUNTRY_CODE: "ZZ"})
+        country = "TR" if server == "SmartHome" else None
+        result = await flow.async_step_region(
+            schema({CONF_COUNTRY_CODE: country or "auto"}),
+        )
+    assert result == "auto"
+    flow._check_cloud_login.assert_awaited_once_with(
+        cloud_name=server,
+        account="tester",
+        password=credentials[CONF_PASSWORD],
+        force_login=True,
+        country_code=country,
+    )
+    assert flow.hass.data[DOMAIN]["login_data"].get(CONF_COUNTRY_CODE) == country
+    assert flow.hass.data[DOMAIN][CLOUD_CREDENTIALS].get(CONF_COUNTRY_CODE) == country
+
+
+async def test_region_cannot_restore_a_removed_account() -> None:
+    """Discard credentials if the shared account changed while selecting a region."""
+    flow = make_flow()
+    flow.hass.async_add_executor_job.return_value = {}
+    flow._check_cloud_login = AsyncMock()
+    await flow.async_step_cloud_account(
+        {CONF_ACCOUNT: "tester", CONF_PASSWORD: "example", CONF_SERVER: "SmartHome"},
+    )
+    await flow.async_step_remove_account({})
+    result = await flow.async_step_region({CONF_COUNTRY_CODE: "TR"})
+    assert result["step_id"] == "cloud_account"
+    flow._check_cloud_login.assert_not_awaited()
+
+
+@pytest.mark.usefixtures("enable_integration")
+async def test_shared_account_region_round_trip(
+    hass: HomeAssistant,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The actual HA form saves a manual region and clears it on Auto."""
+    monkeypatch.setattr(hass.config, "config_dir", str(tmp_path))
+    login = AsyncMock(return_value=True)
+    monkeypatch.setattr(MideaLanConfigFlow, "_check_cloud_login", login)
+    manager = hass.config_entries.flow
+    for code in ("TR", None):
+        start = await manager.async_init(DOMAIN, context={"source": SOURCE_USER})
+        flow_id = start["flow_id"]
+        await manager.async_configure(flow_id, {"action": "cloud_account"})
+        form = await manager.async_configure(
+            flow_id,
+            {
+                CONF_SERVER: "TSmartLife",
+                CONF_ACCOUNT: "tester",
+                CONF_PASSWORD: "example",
+            },
+        )
+        assert form["step_id"] == "region"
+        result = await manager.async_configure(
+            flow_id,
+            {CONF_COUNTRY_CODE: code} if code else {},
+        )
+        assert result["reason"] == "account_saved"
+        login.assert_awaited_with(
+            "TSmartLife",
+            "tester",
+            "example",
+            force_login=True,
+            country_code=code,
+        )
+        saved = await hass.async_add_executor_job(cloud.load_account_credentials, hass)
+        assert saved.get(CONF_COUNTRY_CODE) == code
+
+
+@pytest.mark.usefixtures("options_login")
+@pytest.mark.parametrize(
+    ("account", "server", "expected"),
+    [
+        ("tester", "SmartHome", "TR"),
+        ("other", "SmartHome", None),
+        ("tester", "TSmartLife", None),
+    ],
+)
+async def test_options_region_belongs_to_one_login(
+    account: str,
+    server: str,
+    expected: str | None,
+) -> None:
+    """Only keep a saved country when updating the same login's password."""
+    handler = MideaLanOptionsFlowHandler(Mock(data={CONF_TYPE: DeviceType.E3}))
+    handler.hass = make_flow().hass
+    handler.hass.async_add_executor_job.return_value = {
+        CONF_ACCOUNT: "tester",
+        CONF_SERVER: "SmartHome",
+        CONF_COUNTRY_CODE: "TR",
+    }
+    handler.hass.config_entries.async_entries.return_value = []
+    result = await handler.async_step_init(
+        {
+            CONF_ACCOUNT: account,
+            CONF_SERVER: server,
+            CONF_PASSWORD: "example",
+            CONF_REFRESH_INTERVAL: 30,
+        },
+    )
+    assert result["data"] == {CONF_REFRESH_INTERVAL: 30}
+    assert (
+        handler.hass.data[DOMAIN][CLOUD_CREDENTIALS].get(CONF_COUNTRY_CODE) == expected
+    )
+    assert handler.hass.async_add_executor_job.await_args.args[-1] == expected
+
+
 async def test_login_form_and_input_paths() -> None:
     """Show login form, support skip-login, input-login, success, and failure."""
     flow = make_flow()
@@ -742,6 +888,7 @@ async def test_login_form_and_input_paths() -> None:
             account=flow.preset_account,
             password=flow.preset_password,
             force_login=True,
+            country_code=None,
         )
         assert flow.hass.data[DOMAIN]["login_mode"] == "preset"
         assert flow.hass.data[DOMAIN]["login_data"][CONF_SERVER] == DEFAULT_CLOUD
@@ -757,6 +904,7 @@ async def test_login_form_and_input_paths() -> None:
             account="user",
             password="password",  # ruff: ignore[hardcoded-password-func-arg]
             force_login=True,
+            country_code=None,
         )
         assert flow.hass.data[DOMAIN]["login_mode"] == "input"
 
@@ -801,6 +949,8 @@ async def test_discovery_login_superseded_by_removal() -> None:
         result = await flow.async_step_login(
             {CONF_SERVER: 1, CONF_ACCOUNT: "example", CONF_PASSWORD: "example"},
         )
+        assert result["step_id"] == "region"
+        result = await flow.async_step_region({CONF_COUNTRY_CODE: "auto"})
     assert result["step_id"] == "login"
     assert flow.cloud is None
     assert "login_data" not in flow.hass.data[DOMAIN]
@@ -979,11 +1129,13 @@ async def test_cloud_login_helper() -> None:
             password="password",  # ruff: ignore[hardcoded-password-func-arg]
         )
         assert await flow._check_cloud_login(
-            cloud_name="custom",
+            cloud_name="SmartHome",
+            country_code="TR",
             account="user",
             password="password",  # ruff: ignore[hardcoded-password-func-arg]
             force_login=True,
         )
+    assert factory.call_args.kwargs["country_code"] == "TR"
     assert factory.call_count == 2
     assert flow.session is session
 
@@ -1141,6 +1293,7 @@ async def test_auto_login_and_v2_paths() -> None:
         DOMAIN: {
             "login_data": {
                 CONF_SERVER: DEFAULT_CLOUD,
+                CONF_COUNTRY_CODE: "TR",
                 CONF_ACCOUNT: "user",
                 CONF_PASSWORD: "password",
             },
@@ -1149,6 +1302,7 @@ async def test_auto_login_and_v2_paths() -> None:
     }
     flow._check_cloud_login = AsyncMock(return_value=False)
     assert await flow.async_step_auto({CONF_DEVICE: DEVICE_ID}) == "login"
+    assert flow._check_cloud_login.await_args_list[-1].kwargs["country_code"] == "TR"
     assert not {"login_data", "login_mode"} & flow.hass.data[DOMAIN].keys()
 
     cloud = Mock()
@@ -1321,6 +1475,7 @@ async def test_auto_v3_retry_restores_user_cloud_after_preset_fallback() -> None
     ]
     flow._check_cloud_login.assert_awaited_with(
         cloud_name="Midea Air",
+        country_code=None,
         account="user",
         password="password",  # ruff: ignore[hardcoded-password-func-arg]
     )
@@ -1371,6 +1526,7 @@ async def test_auto_v3_retry_restores_user_cloud_after_preset_login_failure() ->
     assert await flow.async_step_auto({CONF_DEVICE: DEVICE_ID}) == "manual"
     flow._check_cloud_login.assert_awaited_with(
         cloud_name="Midea Air",
+        country_code=None,
         account="user",
         password="password",  # ruff: ignore[hardcoded-password-func-arg]
     )
@@ -2013,6 +2169,7 @@ async def test_options_flow_submit_saves_account() -> None:
             "user@example.com",
             "secret",
             "美的美居",
+            None,
         ),
     ]
 
@@ -2054,6 +2211,7 @@ async def test_options_flow_keeps_stored_report_server_on_default_resubmit() -> 
             "user@example.com",
             "secret",
             "NetHome Plus",
+            None,
         ),
     ]
 
@@ -2095,6 +2253,7 @@ async def test_options_flow_honors_explicit_e3_server_change() -> None:
             "user@example.com",
             "secret",
             DEFAULT_CLOUD,
+            None,
         ),
     ]
 
@@ -2293,7 +2452,11 @@ async def test_explicit_v3_cloud_only(server: str) -> None:
             result["data_schema"]({CONF_DEVICE: DEVICE_ID})[CONF_CLOUD_CONTROL] is False
         )
         result = await flow.async_step_auto(selection)
-    expected = call(flow.hass, DEVICE_ID, "user", "password", server)
+    expected = call(
+        flow.hass,
+        DEVICE_ID,
+        {CONF_ACCOUNT: "user", CONF_PASSWORD: "password", CONF_SERVER: server},
+    )
     assert factory.call_args_list == [expected, expected]
     assert result["data"][CONF_CLOUD_CONTROL] is True
     assert result["data"][CONF_CLOUD_NAME] == server
@@ -2394,7 +2557,11 @@ async def test_cloud_only_real_device_probe(
             {CONF_DEVICE: DEVICE_ID, CONF_CLOUD_CONTROL: True},
         )
     assert result["data"][CONF_CLOUD_CONTROL] is True
-    factory.assert_called_once_with(flow.hass, DEVICE_ID, "u", "p", server)
+    factory.assert_called_once_with(
+        flow.hass,
+        DEVICE_ID,
+        {CONF_ACCOUNT: "u", CONF_PASSWORD: "p", CONF_SERVER: server},
+    )
     assert result["data"][CONF_SUBTYPE] == subtype
     sender.assert_awaited_once()
     assert sender.await_args is not None

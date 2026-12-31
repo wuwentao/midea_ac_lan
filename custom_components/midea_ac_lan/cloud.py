@@ -25,6 +25,7 @@ from midealan.cloud import (
     MideaAirCloud,
     MideaCloud,
     get_midea_cloud,
+    normalize_country_code,
 )
 from midealan.devices.e1.cloud import E1CloudClient
 from midealan.devices.e3.cloud import E3CloudClient, E3DayReport
@@ -40,10 +41,12 @@ from .const import (
     CONF_ACCOUNT,
     CONF_CLOUD_CONTROL,
     CONF_CLOUD_NAME,
+    CONF_COUNTRY_CODE,
     CONF_SERVER,
     CONF_TLS,
     DEFAULT_CLOUD,
     DOMAIN,
+    REGIONAL_CLOUDS,
     STORAGE_PATH,
 )
 
@@ -121,6 +124,26 @@ def remove_account_credentials(hass: HomeAssistant) -> None:
     save_json(str(path), {"removed": True}, private=True)
 
 
+def account_country(server: str | None, value: object) -> str | None:
+    """Validate the region for this cloud.
+
+    Returns
+    -------
+    The app country code or None for Auto, unsupported clouds and stale values.
+
+    """
+    if (
+        not isinstance(server, str)
+        or server not in REGIONAL_CLOUDS
+        or not isinstance(value, str)
+    ):
+        return None
+    try:
+        return normalize_country_code(value)
+    except ValueError:
+        return None
+
+
 def load_account_credentials(hass: HomeAssistant) -> dict[str, Any]:
     """Load the shared cloud credentials. Blocking; call in an executor.
 
@@ -147,11 +170,17 @@ def load_account_credentials(hass: HomeAssistant) -> dict[str, Any]:
         return {}
     if stored.get("removed") is True:
         return {"removed": True}
-    return {
+    credentials = {
         CONF_ACCOUNT: stored.get(CONF_ACCOUNT),
         CONF_PASSWORD: stored.get(CONF_PASSWORD),
         CONF_SERVER: stored.get(CONF_SERVER),
     }
+    if country := account_country(
+        stored.get(CONF_SERVER),
+        stored.get(CONF_COUNTRY_CODE),
+    ):
+        credentials[CONF_COUNTRY_CODE] = country
+    return credentials
 
 
 def save_account_credentials(
@@ -159,21 +188,17 @@ def save_account_credentials(
     account: str,
     password: str,
     server: str,
+    country_code: str | None = None,
 ) -> None:
     """Write the shared cloud credentials. Blocking; call in an executor."""
     storage_dir = Path(hass.config.path(STORAGE_PATH))
     storage_dir.mkdir(parents=True, exist_ok=True)
     # The file holds the account password in plaintext, so restrict it to the
     # owner (0o600) instead of save_json's default world-readable 0o644.
-    save_json(
-        account_store_path(hass),
-        {
-            CONF_ACCOUNT: account,
-            CONF_PASSWORD: password,
-            CONF_SERVER: server,
-        },
-        private=True,
-    )
+    credentials = {CONF_ACCOUNT: account, CONF_PASSWORD: password, CONF_SERVER: server}
+    if country := account_country(server, country_code):
+        credentials[CONF_COUNTRY_CODE] = country
+    save_json(account_store_path(hass), credentials, private=True)
 
 
 def lift_account_credentials(
@@ -203,12 +228,16 @@ def lift_account_credentials(
     password = config_entry.options.get(CONF_PASSWORD)
     if account and password:
         server = config_entry.options.get(CONF_SERVER) or DEFAULT_CLOUD
-        save_account_credentials(hass, account, password, server)
-        return {
+        country = account_country(server, config_entry.options.get(CONF_COUNTRY_CODE))
+        save_account_credentials(hass, account, password, server, country)
+        credentials = {
             CONF_ACCOUNT: account,
             CONF_PASSWORD: password,
             CONF_SERVER: server,
         }
+        if country:
+            credentials[CONF_COUNTRY_CODE] = country
+        return credentials
     return stored
 
 
@@ -562,15 +591,13 @@ def build_cloud_sender(
     if cloud_only and config_entry.data.get(CONF_CLOUD_NAME) != server:
         _LOGGER.error("Restore the original cloud service for cloud-only control")
         return None
-    return account_cloud_sender(hass, device_id, account, password, server)
+    return account_cloud_sender(hass, device_id, hass.data[DOMAIN][CLOUD_CREDENTIALS])
 
 
 def account_cloud_sender(
     hass: HomeAssistant,
     device_id: int,
-    account: str,
-    password: str,
-    server: str,
+    credentials: Mapping[str, str],
 ) -> CloudSendFactory | None:
     """Share one relay session across setup probes and runtime queries.
 
@@ -579,10 +606,14 @@ def account_cloud_sender(
     The bound sender or None if initialization failed.
 
     """
+    server = credentials.get(CONF_SERVER) or DEFAULT_CLOUD
     if not _supports_transparent_send(server):
         return None
+    account = credentials[CONF_ACCOUNT]
+    password = credentials[CONF_PASSWORD]
     client_store = hass.data.setdefault(DOMAIN, {}).setdefault(CLOUD_CLIENTS, {})
-    client_key = (server, str(account), str(password))
+    country = account_country(server, credentials.get(CONF_COUNTRY_CODE))
+    client_key = (server, str(account), str(password), country)
     cloud = client_store.get(client_key)
     if cloud is None:
         try:
@@ -591,6 +622,7 @@ def account_cloud_sender(
                 async_get_clientsession(hass),
                 str(account),
                 str(password),
+                country_code=country,
             )
         except (CloudError, ElementMissing):
             _LOGGER.exception(

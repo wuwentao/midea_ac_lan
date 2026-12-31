@@ -56,6 +56,12 @@
         "description": "¿Quitar las credenciales de Home Assistant? Se desactivarán el control en la nube y los informes. Se conservarán los dispositivos y las claves locales.",
         "title": "Quitar cuenta guardada en la nube"
       },
+      "region": {
+        "data": {
+          "country_code": "Región de la cuenta (Automático o país)"
+        },
+        "title": "Región de la cuenta (Automático o país)"
+      },
       "login": {
         "data": {
           "account": "Cuenta",

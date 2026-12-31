@@ -56,6 +56,12 @@
         "description": "Odstrániť prihlasovacie údaje z Home Assistant? Ovládanie cez cloud a prehľady prestanú fungovať. Zariadenia a miestne kľúče zostanú zachované.",
         "title": "Odstrániť uložený cloudový účet"
       },
+      "region": {
+        "data": {
+          "country_code": "Región účtu (Automaticky alebo krajina)"
+        },
+        "title": "Región účtu (Automaticky alebo krajina)"
+      },
       "login": {
         "data": {
           "account": "Account",

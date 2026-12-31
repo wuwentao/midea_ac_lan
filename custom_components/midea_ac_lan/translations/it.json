@@ -56,6 +56,12 @@
         "description": "Rimuovere le credenziali da Home Assistant? Il controllo cloud e i rapporti verranno disattivati. I dispositivi e le chiavi locali verranno conservati.",
         "title": "Rimuovi account cloud salvato"
       },
+      "region": {
+        "data": {
+          "country_code": "Regione dell'account (Automatico o paese)"
+        },
+        "title": "Regione dell'account (Automatico o paese)"
+      },
       "login": {
         "data": {
           "account": "Account",

@@ -30,6 +30,7 @@ from custom_components.midea_ac_lan.const import (
     CLOUD_CREDENTIALS,
     CONF_ACCOUNT,
     CONF_CLOUD_CONTROL,
+    CONF_COUNTRY_CODE,
     CONF_SERVER,
     CONF_TLS,
     DEFAULT_CLOUD,
@@ -231,6 +232,25 @@ def test_save_and_load_account_credentials_round_trip(tmp_path: Path) -> None:
         CONF_PASSWORD: "secret",
         CONF_SERVER: "SmartHome",
     }
+
+
+def test_country_storage_and_migration(tmp_path: Path) -> None:
+    """Restore a legacy country, discard stale values and allow resetting to Auto."""
+    hass = _storage_hass(tmp_path)
+    entry = Mock(
+        options={
+            CONF_ACCOUNT: "test",
+            CONF_PASSWORD: "example",
+            CONF_SERVER: "TSmartLife",
+            CONF_COUNTRY_CODE: "tr",
+        },
+    )
+    assert lift_account_credentials(hass, entry)[CONF_COUNTRY_CODE] == "TR"
+    assert load_account_credentials(hass)[CONF_COUNTRY_CODE] == "TR"
+    save_account_credentials(hass, "test", "example", "TSmartLife", "auto")
+    assert CONF_COUNTRY_CODE not in load_account_credentials(hass)
+    assert cloud_module.account_country("SmartHome", "invalid") is None
+    assert cloud_module.account_country("Midea Air", "TR") is None
 
 
 def test_save_account_credentials_is_owner_only(tmp_path: Path) -> None:
@@ -533,6 +553,25 @@ def test_build_cloud_sender_builds_sender_for_alias_cloud() -> None:
     assert get_cloud.call_args.args[0] == DEFAULT_CLOUD
 
 
+def test_cloud_sender_separates_account_regions() -> None:
+    """A changed region must not reuse the previous relay session."""
+    hass = Mock()
+    _cache_credentials(hass, server="SmartHome")
+    entry = Mock(data={CONF_TLS: True}, options={CONF_CLOUD_CONTROL: True})
+    with (
+        patch.object(cloud_module, "async_get_clientsession"),
+        patch.object(cloud_module, "get_midea_cloud") as factory,
+    ):
+        for code in ("TR", "DE", "auto"):
+            hass.data[DOMAIN][CLOUD_CREDENTIALS][CONF_COUNTRY_CODE] = code
+            assert build_cloud_sender(hass, entry, 7)
+    assert [item.kwargs["country_code"] for item in factory.call_args_list] == [
+        "TR",
+        "DE",
+        None,
+    ]
+
+
 def test_build_cloud_sender_reuses_shared_cloud_client() -> None:
     """Share one login/backoff state across appliances using one account."""
     hass = Mock()
@@ -619,4 +658,4 @@ def test_direct_sender_never_switches_services() -> None:
     data[cloud_module.CONF_CLOUD_NAME] = "Toshiba Iolife"
     with patch.object(cloud_module, "async_get_clientsession", return_value=Mock()):
         assert build_cloud_sender(hass, entry, 1) is not None
-    assert cloud_module.account_cloud_sender(hass, 1, "u", "p", "unknown") is None
+    assert cloud_module.account_cloud_sender(hass, 1, {CONF_SERVER: "unknown"}) is None

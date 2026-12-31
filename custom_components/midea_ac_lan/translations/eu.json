@@ -56,6 +56,12 @@
         "description": "Kendu saioa hasteko datuak Home Assistant-etik? Hodeiko kontrola eta txostenak desaktibatuko dira. Gailuak eta tokiko gakoak mantenduko dira.",
         "title": "Kendu gordetako hodeiko kontua"
       },
+      "region": {
+        "data": {
+          "country_code": "Kontuaren eskualdea (Automatikoa edo herrialdea)"
+        },
+        "title": "Kontuaren eskualdea (Automatikoa edo herrialdea)"
+      },
       "login": {
         "data": {
           "account": "Kontua",

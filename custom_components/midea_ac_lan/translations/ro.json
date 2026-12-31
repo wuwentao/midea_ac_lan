@@ -56,6 +56,12 @@
         "description": "Elimini datele de autentificare din Home Assistant? Controlul prin cloud și rapoartele se vor opri. Dispozitivele și cheile locale se păstrează.",
         "title": "Elimină contul cloud salvat"
       },
+      "region": {
+        "data": {
+          "country_code": "Regiunea contului (Automat sau țară)"
+        },
+        "title": "Regiunea contului (Automat sau țară)"
+      },
       "login": {
         "data": {
           "account": "Cont",

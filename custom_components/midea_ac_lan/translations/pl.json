@@ -56,6 +56,12 @@
         "description": "Usunąć dane logowania z Home Assistant? Sterowanie w chmurze i raporty przestaną działać. Urządzenia i klucze lokalne zostaną zachowane.",
         "title": "Usuń zapisane konto w chmurze"
       },
+      "region": {
+        "data": {
+          "country_code": "Region konta (Automatycznie lub kraj)"
+        },
+        "title": "Region konta (Automatycznie lub kraj)"
+      },
       "login": {
         "data": {
           "account": "Konto",

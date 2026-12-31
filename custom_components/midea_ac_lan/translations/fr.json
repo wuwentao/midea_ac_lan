@@ -56,6 +56,12 @@
         "description": "Retirer les identifiants de Home Assistant ? Les commandes cloud et les rapports seront désactivés. Les appareils et les clés locales seront conservés.",
         "title": "Retirer le compte cloud enregistré"
       },
+      "region": {
+        "data": {
+          "country_code": "Région du compte (Automatique ou pays)"
+        },
+        "title": "Région du compte (Automatique ou pays)"
+      },
       "login": {
         "data": {
           "account": "Account",

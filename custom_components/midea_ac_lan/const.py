@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Any, cast
 from weakref import WeakKeyDictionary
 
 from homeassistant.const import Platform
-from midealan.cloud import SUPPORTED_CLOUDS
+from midealan.cloud import COUNTRY_CODES, SUPPORTED_CLOUDS
 
 if TYPE_CHECKING:
     from midealan.device import MideaDevice
@@ -24,6 +24,15 @@ CONF_SN = "sn"
 CONF_SN8 = "sn8"
 CONF_MANUFACTURER_CODE = "manufacturer_code"
 CONF_CLOUD_NAME = "cloud_name"
+CONF_COUNTRY_CODE = "country_code"
+
+REGIONAL_CLOUDS = frozenset({"SmartHome", "TSmartLife"})
+
+# The app country router is a fallback after automatic account lookup.
+COUNTRY_CODE_OPTIONS = [{"value": "auto", "label": "Auto"}]
+COUNTRY_CODE_OPTIONS.extend(
+    {"value": code, "label": f"{name} ({code})"} for code, name in COUNTRY_CODES
+)
 CONF_REFRESH_INTERVAL = "refresh_interval"
 CONF_MAC = "mac"
 # Marks an entry for a udp_version >= 4 ("TLS") device. These devices use a

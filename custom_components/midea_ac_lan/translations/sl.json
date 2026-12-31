@@ -56,6 +56,12 @@
         "description": "Želite odstraniti podatke za prijavo iz Home Assistanta? Upravljanje prek oblaka in poročila se bodo ustavila. Naprave in lokalni ključi se ohranijo.",
         "title": "Odstrani shranjeni račun v oblaku"
       },
+      "region": {
+        "data": {
+          "country_code": "Regija računa (Samodejno ali država)"
+        },
+        "title": "Regija računa (Samodejno ali država)"
+      },
       "login": {
         "data": {
           "account": "Račun",

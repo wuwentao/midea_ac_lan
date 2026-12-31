@@ -319,6 +319,7 @@ Cloud control is optional. LAN entries continue to use local control.
 In **Settings → Devices & services → Midea AC LAN**, start adding an entry. You can manage the account even if every appliance is already configured.
 
 - **Set cloud account** lets you choose the server and enter the account and password. Home Assistant saves the credentials only after a successful login. A failed login leaves the previous credentials in place. Change the password itself in the official app.
+  For SmartHome and TSmartLife personal logins, the next screen offers **Auto** (default) or the country shown under **Region** in the app. A country is used only if both automatic account lookups miss. Use **Set cloud account** again to change it or return to Auto.
 - **Remove saved cloud account** asks for confirmation. It removes the shared login from Home Assistant and clears cached sessions. Cloud control and reports stop. Appliance entries, local keys and entity IDs are preserved.
 - **Clear login cache only** clears the temporary login used for discovery. The saved account remains available.
 

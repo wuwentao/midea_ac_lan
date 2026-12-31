@@ -56,6 +56,12 @@
         "description": "Vols treure les credencials de Home Assistant? Es desactivaran el control al núvol i els informes. Es conservaran els dispositius i les claus locals.",
         "title": "Elimina el compte del núvol desat"
       },
+      "region": {
+        "data": {
+          "country_code": "Regió del compte (Automàtic o país)"
+        },
+        "title": "Regió del compte (Automàtic o país)"
+      },
       "login": {
         "data": {
           "account": "Compte",

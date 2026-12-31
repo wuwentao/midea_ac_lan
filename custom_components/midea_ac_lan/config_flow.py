@@ -62,6 +62,7 @@ from homeassistant.helpers.json import save_json
 from homeassistant.helpers.selector import (
     SelectSelector,
     SelectSelectorConfig,
+    SelectSelectorMode,
     TextSelector,
     TextSelectorConfig,
     TextSelectorType,
@@ -97,6 +98,7 @@ from .cloud import (
     _CloudSender,
     _supports_transparent_send,
     account_cloud_sender,
+    account_country,
     account_lock,
     finish_account_write,
     load_account_credentials,
@@ -110,6 +112,7 @@ from .const import (
     CONF_ACCOUNT,
     CONF_CLOUD_CONTROL,
     CONF_CLOUD_NAME,
+    CONF_COUNTRY_CODE,
     CONF_KEY,
     CONF_MAC,
     CONF_MANUFACTURER_CODE,
@@ -120,12 +123,14 @@ from .const import (
     CONF_SN8,
     CONF_SUBTYPE,
     CONF_TLS,
+    COUNTRY_CODE_OPTIONS,
     DEFAULT_CLOUD,
     DEVICES,
     DOMAIN,
     EXTRA_CONTROL,
     EXTRA_SENSOR,
     PENDING_CLOUD_RELOADS,
+    REGIONAL_CLOUDS,
     SETUP_COMPLETE,
     STORAGE_PATH,
     normalize_entity_options,
@@ -256,6 +261,7 @@ async def _commit_account(
             credentials[CONF_ACCOUNT],
             credentials[CONF_PASSWORD],
             credentials[CONF_SERVER],
+            credentials.get(CONF_COUNTRY_CODE),
         )
     data = hass.data[DOMAIN]
     data.pop(CLOUD_CLIENTS, None)
@@ -507,6 +513,38 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
             errors={"base": error} if error else None,
         )
 
+    async def async_step_region(
+        self,
+        user_input: dict[str, Any] | None = None,
+    ) -> ConfigFlowResult:
+        """Ask for the account region only after a supported server is selected.
+
+        Returns
+        -------
+        The region form or the next step of the original login flow.
+
+        """
+        if user_input is None:
+            return self.async_show_form(
+                step_id="region",
+                data_schema=vol.Schema(
+                    {
+                        vol.Required(CONF_COUNTRY_CODE, default="auto"): SelectSelector(
+                            SelectSelectorConfig(
+                                options=COUNTRY_CODE_OPTIONS,
+                                mode=SelectSelectorMode.DROPDOWN,
+                            ),
+                        ),
+                    },
+                ),
+            )
+        resume, login, revision = self._pending_region
+        del self._pending_region
+        # A concurrent removal must also win while the region form is open.
+        if revision is not self.hass.data.get(DOMAIN, {}).get("account_revision"):
+            return await resume()
+        return await resume({**login, CONF_COUNTRY_CODE: user_input[CONF_COUNTRY_CODE]})
+
     async def async_step_cloud_account(
         self,
         user_input: dict[str, Any] | None = None,
@@ -524,6 +562,19 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
             account = user_input[CONF_ACCOUNT].strip()
             password = user_input[CONF_PASSWORD]
             server = user_input[CONF_SERVER]
+            if (
+                account
+                and password
+                and server in REGIONAL_CLOUDS
+                and CONF_COUNTRY_CODE not in user_input
+            ):
+                self._pending_region = (
+                    self.async_step_cloud_account,
+                    user_input,
+                    revision,
+                )
+                return await self.async_step_region()
+            country = account_country(server, user_input.get(CONF_COUNTRY_CODE))
             try:
                 valid = (
                     account
@@ -533,6 +584,7 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                         account,
                         password,
                         force_login=True,
+                        country_code=country,
                     )
                 )
             except (ClientError, MideaLanError, TimeoutError):
@@ -545,6 +597,7 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                                 CONF_ACCOUNT: account,
                                 CONF_PASSWORD: password,
                                 CONF_SERVER: server,
+                                **({CONF_COUNTRY_CODE: country} if country else {}),
                             },
                             revision=revision,
                         ),
@@ -677,6 +730,7 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
         cloud_servers[next(iter(default_keys))] = SKIP_LOGIN
         # user input data exist
         if user_input is not None:
+            country = None
             # check skip login option
             if user_input[CONF_SERVER] == next(iter(default_keys)):
                 # use preset account and DEFAULT_CLOUD cloud
@@ -692,11 +746,22 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                 account = user_input[CONF_ACCOUNT]
                 password = user_input[CONF_PASSWORD]
                 login_mode = "input"
+                if (
+                    cloud_server in REGIONAL_CLOUDS
+                    and CONF_COUNTRY_CODE not in user_input
+                ):
+                    self._pending_region = (self.async_step_login, user_input, revision)
+                    return await self.async_step_region()
+                country = account_country(
+                    cloud_server,
+                    user_input.get(CONF_COUNTRY_CODE),
+                )
 
             if not await self._check_cloud_login(
                 cloud_name=cloud_server,
                 account=account,
                 password=password,
+                country_code=country,
                 force_login=True,
             ):
                 _LOGGER.debug(
@@ -716,6 +781,8 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                 CONF_PASSWORD: password,
                 CONF_SERVER: cloud_server,
             }
+            if country:
+                credentials[CONF_COUNTRY_CODE] = country
             if not await finish_account_write(
                 self._publish_login(credentials, login_mode, revision),
             ):
@@ -883,6 +950,7 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
         account: str | None = None,
         password: str | None = None,
         force_login: bool = False,
+        country_code: str | None = None,
     ) -> bool:
         """Check cloud login.
 
@@ -907,6 +975,7 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                 self.session,
                 account,
                 password,
+                country_code=country_code,
             )
         # check cloud login after self.cloud exist
         if await self.cloud.login():
@@ -1324,13 +1393,7 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
                 or 0,
             },
         )
-        sender = account_cloud_sender(
-            self.hass,
-            device_id,
-            login[CONF_ACCOUNT],
-            login[CONF_PASSWORD],
-            login[CONF_SERVER],
-        )
+        sender = account_cloud_sender(self.hass, device_id, login)
         if sender is None:
             return await self.async_step_auto(error="cannot_connect")
         try:
@@ -1404,6 +1467,10 @@ class MideaLanConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
             cloud_name=login[CONF_SERVER],
             account=login[CONF_ACCOUNT],
             password=login[CONF_PASSWORD],
+            country_code=account_country(
+                login[CONF_SERVER],
+                login.get(CONF_COUNTRY_CODE),
+            ),
         ):
             _LOGGER.debug(
                 "Login with cached %s account %s failed in %s server",
@@ -1808,7 +1875,7 @@ class MideaLanOptionsFlowHandler(OptionsFlow):
         Cloud credentials live only in the shared account.json, never in a
         device's entry options: one Midea account per install serves every
         cloud feature. Persisting them to the shared store and dropping the
-        three keys from the entry keeps a single source of truth (no duplicate,
+        credential keys from the entry keeps a single source of truth (no duplicate,
         drifting per-device copies).
 
         Returns
@@ -1844,6 +1911,14 @@ class MideaLanOptionsFlowHandler(OptionsFlow):
                     CONF_PASSWORD: password,
                     CONF_SERVER: server,
                 }
+                # A password update can retain the region only for the same login.
+                country = (
+                    account_country(server, stored.get(CONF_COUNTRY_CODE))
+                    if same and server == kept
+                    else None
+                )
+                if country:
+                    credentials[CONF_COUNTRY_CODE] = country
             # Test a fresh client outside the lock. Never reuse a previous
             # authenticated session to validate the newly supplied password.
             try:
@@ -1852,6 +1927,7 @@ class MideaLanOptionsFlowHandler(OptionsFlow):
                     async_get_clientsession(self.hass),
                     account,
                     password,
+                    country_code=country,
                 )
                 if not await client.login():
                     return "login_failed"
@@ -1865,7 +1941,7 @@ class MideaLanOptionsFlowHandler(OptionsFlow):
         return {
             key: value
             for key, value in user_input.items()
-            if key not in {CONF_ACCOUNT, CONF_PASSWORD, CONF_SERVER}
+            if key not in {CONF_ACCOUNT, CONF_PASSWORD, CONF_SERVER, CONF_COUNTRY_CODE}
         }
 
     async def async_step_init(

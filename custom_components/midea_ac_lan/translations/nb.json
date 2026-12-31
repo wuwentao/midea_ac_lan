@@ -56,6 +56,12 @@
         "description": "Vil du fjerne påloggingsinformasjonen fra Home Assistant? Skystyring og rapporter slutter å virke. Enheter og lokale nøkler beholdes.",
         "title": "Fjern lagret skykonto"
       },
+      "region": {
+        "data": {
+          "country_code": "Kontoregion (Automatisk eller land)"
+        },
+        "title": "Kontoregion (Automatisk eller land)"
+      },
       "login": {
         "data": {
           "account": "Konto",

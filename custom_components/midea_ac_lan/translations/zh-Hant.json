@@ -56,6 +56,12 @@
         "description": "要從 Home Assistant 移除已儲存的登入資訊嗎？雲端控制和用量報告將停用，裝置和本機金鑰會保留。",
         "title": "移除已儲存的雲端帳號"
       },
+      "region": {
+        "data": {
+          "country_code": "帳號區域（自動或選擇國家/地區）"
+        },
+        "title": "帳號區域（自動或選擇國家/地區）"
+      },
       "login": {
         "data": {
           "account": "帳號",

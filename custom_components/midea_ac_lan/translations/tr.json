@@ -56,6 +56,12 @@
         "description": "Giriş bilgileri Home Assistant’tan kaldırılsın mı? Bulut kontrolü ve raporlar durur. Cihazlar ve yerel anahtarlar korunur.",
         "title": "Kayıtlı bulut hesabını kaldır"
       },
+      "region": {
+        "data": {
+          "country_code": "Hesap bölgesi (Otomatik veya ülke)"
+        },
+        "title": "Hesap bölgesi (Otomatik veya ülke)"
+      },
       "login": {
         "data": {
           "account": "Hesap",

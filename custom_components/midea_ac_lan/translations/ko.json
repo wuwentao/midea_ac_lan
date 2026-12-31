@@ -56,6 +56,12 @@
         "description": "Home Assistant에서 로그인 정보를 삭제할까요? 클라우드 제어와 보고서가 중지됩니다. 기기와 로컬 키는 유지됩니다.",
         "title": "저장된 클라우드 계정 삭제"
       },
+      "region": {
+        "data": {
+          "country_code": "계정 지역 (자동 또는 국가)"
+        },
+        "title": "계정 지역 (자동 또는 국가)"
+      },
       "login": {
         "data": {
           "account": "계정",

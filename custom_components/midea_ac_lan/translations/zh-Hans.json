@@ -56,6 +56,12 @@
         "description": "从 Home Assistant 删除已保存的登录信息？云端控制和用量报告将停用，设备和本地密钥会保留。",
         "title": "删除已保存的云账号"
       },
+      "region": {
+        "data": {
+          "country_code": "账号区域（自动或选择国家/地区）"
+        },
+        "title": "账号区域（自动或选择国家/地区）"
+      },
       "login": {
         "data": {
           "account": "账号",

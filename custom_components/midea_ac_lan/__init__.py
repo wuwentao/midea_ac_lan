@@ -63,6 +63,7 @@ from .const import (
     CONF_ACCOUNT,
     CONF_CLOUD_CONTROL,
     CONF_CLOUD_NAME,
+    CONF_COUNTRY_CODE,
     CONF_KEY,
     CONF_MAC,
     CONF_MANUFACTURER_CODE,
@@ -852,7 +853,7 @@ async def _migrate_cloud_credentials(
     from the first entry that carries both an account and a password -- the
     loader keeps the first non-empty record, so this is idempotent and
     collision-safe across the per-entry migrations Home Assistant runs at
-    startup -- then drop the three credential keys from the entry options so the
+    startup -- then drop the credential keys from the entry options so the
     account lives in exactly one place.
 
     ``advance_version`` bumps the entry to minor version 4. The 2.1 -> 2.2
@@ -874,7 +875,7 @@ async def _migrate_cloud_credentials(
     pruned = {
         key: value
         for key, value in options.items()
-        if key not in {CONF_ACCOUNT, CONF_PASSWORD, CONF_SERVER}
+        if key not in {CONF_ACCOUNT, CONF_PASSWORD, CONF_SERVER, CONF_COUNTRY_CODE}
     }
     update: dict[str, Any] = {}
     if advance_version:

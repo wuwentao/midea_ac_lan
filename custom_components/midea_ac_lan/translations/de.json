@@ -56,6 +56,12 @@
         "description": "Anmeldedaten aus Home Assistant entfernen? Cloud-Steuerung und Berichte werden deaktiviert. Geräte und lokale Schlüssel bleiben erhalten.",
         "title": "Gespeichertes Cloud-Konto entfernen"
       },
+      "region": {
+        "data": {
+          "country_code": "Kontoregion (Automatisch oder Land)"
+        },
+        "title": "Kontoregion (Automatisch oder Land)"
+      },
       "login": {
         "data": {
           "account": "Konto",

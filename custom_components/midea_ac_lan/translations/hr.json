@@ -56,6 +56,12 @@
         "description": "Ukloniti podatke za prijavu iz Home Assistanta? Upravljanje putem oblaka i izvješća prestat će raditi. Uređaji i lokalni ključevi ostat će spremljeni.",
         "title": "Ukloni spremljeni račun u oblaku"
       },
+      "region": {
+        "data": {
+          "country_code": "Regija računa (Automatski ili država)"
+        },
+        "title": "Regija računa (Automatski ili država)"
+      },
       "login": {
         "data": {
           "account": "Račun",
