@@ -53,6 +53,19 @@ def test_ac_cancel_preset_before_reply() -> None:
     assert [write.args[0].eco_mode for write in send.call_args_list] == [True, False]
 
 
+def test_ac_cancel_preset_with_older_library(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Clear only a reported preset when the installed library lacks the helper."""
+    monkeypatch.delattr(MideaACDevice, "clear_climate_preset", raising=False)
+    device = _ac_device()
+    entity = MideaACClimate(device, "climate", config_entry())
+    with patch.object(device, "set_attribute") as write:
+        entity.set_preset_mode(PRESET_NONE)
+        write.assert_not_called()
+        device._attributes[ACAttributes.eco_mode] = True
+        entity.set_preset_mode(PRESET_NONE)
+        write.assert_called_once_with(attr="eco_mode", value=False)
+
+
 async def test_ac_fan_service_then_climate_swing(hass: HomeAssistant) -> None:
     """Keep an unconfirmed fan setting across consecutive service and entity writes."""
     device = _ac_device()
