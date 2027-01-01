@@ -4198,6 +4198,13 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
             ACAttributes.fresh_air_mode: {
                 "type": Platform.SELECT,
                 "required_attribute": ACAttributes.fresh_air_mode,
+                "required_device_property": "supports_fresh_air",
+                "availability_update_attributes": [
+                    "fresh_air_1",
+                    "fresh_air_2",
+                    "fresh_air_power",
+                    "fresh_air_fan_speed",
+                ],
                 "translation_key": "fresh_air_mode",
                 "name": "Fresh Air Speed",
                 "icon": "mdi:fan-chevron-up",
@@ -4208,7 +4215,8 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "translation_key": "fresh_air_exhaust",
                 "name": "Fresh Air Exhaust",
                 "icon": "mdi:fan-reverse",
-                "required_attribute": FRESH_AIR_EXHAUST_POWER,
+                "available_value_attribute": FRESH_AIR_EXHAUST_POWER,
+                "availability_update_attributes": [FRESH_AIR_EXHAUST_POWER],
             },
             FRESH_AIR_EXHAUST_MODE: {
                 "type": Platform.SELECT,
@@ -4216,7 +4224,8 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
                 "name": "Fresh Air Exhaust Speed",
                 "icon": "mdi:fan-chevron-down",
                 "options": "fresh_air_exhaust_fan_speeds",
-                "required_attribute": FRESH_AIR_EXHAUST_POWER,
+                "available_value_attribute": FRESH_AIR_EXHAUST_POWER,
+                "availability_update_attributes": [FRESH_AIR_EXHAUST_POWER],
             },
             # Only a validated humidify record permits writes. Purify and
             # fresh air can report the shared speed on their own.
@@ -4245,12 +4254,14 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
             },
             ACAttributes.aux_heating: {
                 "type": Platform.SWITCH,
+                "required_capability": "ptc",
                 "translation_key": "aux_heating",
                 "name": "Aux Heating",
                 "icon": "mdi:heat-wave",
             },
             ACAttributes.aux_heat_mode: {
                 "type": Platform.SELECT,
+                "required_capability": "ptc",
                 "translation_key": "aux_heat_mode",
                 "name": "Aux Heat Mode",
                 "icon": "mdi:heat-wave",
@@ -4258,6 +4269,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
             },
             ACAttributes.boost_mode: {
                 "type": Platform.SWITCH,
+                "required_any_capability": ["turbo_cool", "turbo_heat"],
                 "translation_key": "boost_mode",
                 "name": "Boost Mode",
                 "icon": "mdi:turbine",
@@ -4301,6 +4313,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
             },
             ACAttributes.breezeless: {
                 "type": Platform.SWITCH,
+                "required_capability": "breezeless",
                 "translation_key": "breezeless",
                 "name": "Breezeless",
                 "icon": "mdi:tailwind",
@@ -4319,6 +4332,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
             },
             ACAttributes.eco_mode: {
                 "type": Platform.SWITCH,
+                "required_capability": "eco",
                 "translation_key": "eco_mode",
                 "name": "ECO Mode",
                 "icon": "mdi:leaf-circle",
@@ -4337,6 +4351,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
             },
             ACAttributes.indirect_wind: {
                 "type": Platform.SWITCH,
+                "required_capability": "indirect_wind",
                 "translation_key": "indirect_wind",
                 "name": "Indirect Wind",
                 "icon": "mdi:tailwind",
@@ -4362,12 +4377,14 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
             },
             ACAttributes.screen_display: {
                 "type": Platform.SWITCH,
+                "required_capability": "display_control",
                 "translation_key": "screen_display",
                 "name": "Screen Display",
                 "icon": "mdi:television-ambient-light",
             },
             ACAttributes.screen_display_alternate: {
                 "type": Platform.SWITCH,
+                "available_value_attribute": ACAttributes.screen_display_alternate,
                 "translation_key": "screen_display_alternate",
                 "name": "Screen Display Alternate",
                 "icon": "mdi:television-ambient-light",
@@ -4380,6 +4397,7 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
             },
             ACAttributes.out_silent: {
                 "type": Platform.SWITCH,
+                "required_capability": "out_silent",
                 "translation_key": "out_silent",
                 "name": "Outdoor Silent Mode",
                 "icon": "mdi:hvac-off",
@@ -4392,48 +4410,56 @@ MIDEA_DEVICES: dict[int, dict[str, dict[str, Any] | str]] = {
             },
             ACAttributes.swing_horizontal: {
                 "type": Platform.SWITCH,
+                "required_swing_mode": "horizontal",
                 "translation_key": "swing_horizontal",
                 "name": "Swing Horizontal",
                 "icon": "mdi:arrow-split-vertical",
             },
             ACAttributes.swing_vertical: {
                 "type": Platform.SWITCH,
+                "required_swing_mode": "vertical",
                 "translation_key": "swing_vertical",
                 "name": "Swing Vertical",
                 "icon": "mdi:arrow-split-horizontal",
             },
             ACAttributes.anion: {
                 "type": Platform.SWITCH,
+                "required_capability": "anion",
                 "translation_key": "anion",
                 "name": "Anion",
                 "icon": "mdi:vanish",
             },
             ACAttributes.sound: {
                 "type": Platform.SWITCH,
+                "required_capability": "sound",
                 "translation_key": "sound",
                 "name": "Sound",
                 "icon": "mdi:volume-high",
             },
             ACAttributes.self_clean: {
                 "type": Platform.SWITCH,
+                "required_capability": "self_clean",
                 "translation_key": "self_clean",
                 "name": "Self Clean",
                 "icon": "mdi:air-filter",
             },
             ACAttributes.degerming: {
                 "type": Platform.SWITCH,
+                "available_value_attribute": ACAttributes.degerming,
                 "translation_key": "degerming",
                 "name": "Degerming",
                 "icon": "mdi:bacteria-outline",
             },
             ACAttributes.ieco: {
                 "type": Platform.SWITCH,
+                "required_capability": "ieco",
                 "translation_key": "ieco",
                 "name": "iECO",
                 "icon": "mdi:leaf",
             },
             ACAttributes.cool_power_saving: {
                 "type": Platform.SWITCH,
+                "required_capability": "cool_power_saving",
                 "translation_key": "cool_power_saving",
                 "name": "Cool Power Saving",
                 "icon": "mdi:leaf-circle-outline",

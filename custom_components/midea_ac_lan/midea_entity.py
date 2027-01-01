@@ -1,6 +1,7 @@
 """Base entity for Midea Lan."""
 
 import logging
+from collections.abc import Mapping
 from typing import Any, cast
 
 from homeassistant.const import MAJOR_VERSION, MINOR_VERSION
@@ -145,19 +146,89 @@ class MideaEntity(Entity):
         """Whether the integration should poll for updates."""
         return False
 
+    def _required_capability_available(self) -> bool:
+        """Whether this entity's optional hardware feature was reported."""
+        required_capability = self._config.get("required_capability")
+        if not required_capability:
+            return True
+        capabilities = getattr(self._device, "capabilities", {})
+        if not isinstance(capabilities, Mapping):
+            return not getattr(self._device, "capabilities_reported", False)
+        # A missing capability map on a legacy protocol keeps the existing
+        # controls available. Explicit customize overrides still take effect,
+        # even before a B5 response is available.
+        if required_capability not in capabilities:
+            return not getattr(self._device, "capabilities_reported", False)
+        return bool(capabilities[required_capability])
+
+    def _required_any_capability_available(self) -> bool:
+        """Whether at least one of the alternative hardware features exists."""
+        required = self._config.get("required_any_capability")
+        if not required:
+            return True
+        capabilities = getattr(self._device, "capabilities", {})
+        if not isinstance(capabilities, Mapping):
+            return not getattr(self._device, "capabilities_reported", False)
+        reported = [key for key in required if key in capabilities]
+        if not reported:
+            return not getattr(self._device, "capabilities_reported", False)
+        return any(bool(capabilities[key]) for key in reported)
+
+    def _required_device_property_available(self) -> bool:
+        """Whether the library confirms this optional device feature."""
+        property_name = self._config.get("required_device_property")
+        # Older midea-lan releases do not expose this feature property. Keep
+        # their historical behavior until the library API is available.
+        return property_name is None or bool(
+            getattr(self._device, property_name, True),
+        )
+
+    def _required_swing_mode_available(self) -> bool:
+        """Whether the B5 profile reports this swing direction."""
+        required_swing_mode = self._config.get("required_swing_mode")
+        if required_swing_mode is None:
+            return True
+        capabilities = getattr(self._device, "capabilities", {})
+        reported_modes = (
+            capabilities.get("swing_modes")
+            if isinstance(capabilities, Mapping)
+            else None
+        )
+        if isinstance(reported_modes, list):
+            return required_swing_mode in reported_modes
+        return not getattr(self._device, "capabilities_reported", False)
+
+    def _required_attribute_available(self) -> bool:
+        """Whether this entity's optional reported state has been received."""
+        value_attribute = self._config.get("available_value_attribute")
+        required_attribute = self._config.get("required_attribute")
+        return (
+            (
+                value_attribute is None
+                or self._device.get_attribute(value_attribute) is not None
+            )
+            and (
+                required_attribute is None
+                or self._device.get_attribute(required_attribute) is not None
+            )
+        )
+
     @property
     def available(self) -> bool:
         """Whether the entity is available."""
         if not self._device.available:
             return False
+        if (
+            not self._required_capability_available()
+            or not self._required_any_capability_available()
+            or not self._required_device_property_available()
+            or not self._required_swing_mode_available()
+        ):
+            return False
         state_attribute = self._config.get("available_attribute")
         if state_attribute and not self._device.get_attribute(state_attribute):
             return False
-        value_attribute = self._config.get("available_value_attribute")
-        return (
-            value_attribute is None
-            or self._device.get_attribute(value_attribute) is not None
-        )
+        return self._required_attribute_available()
 
     @property
     def icon(self) -> str:
@@ -237,10 +308,16 @@ class MideaEntity(Entity):
             )
             return
 
+        availability_update_attributes = self._config.get(
+            "availability_update_attributes",
+            [],
+        )
         if (
             self._state_attribute_key not in status
             and "available" not in status
             and self._config.get("available_attribute") not in status
+            and "capabilities" not in status
+            and not any(key in status for key in availability_update_attributes)
         ):
             return
 

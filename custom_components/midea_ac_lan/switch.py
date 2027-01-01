@@ -102,6 +102,13 @@ class MideaSwitch(MideaEntity, ToggleEntity):
 
     def turn_on(self, **kwargs: Any) -> None:  # ruff:ignore[any-type, unused-method-argument]
         """Turn on switch."""
+        if (
+            not self._required_capability_available()
+            or not self._required_any_capability_available()
+            or not self._required_attribute_available()
+            or not self._required_swing_mode_available()
+        ):
+            return
         if self._config.get("off_only_when_active"):
             set_guarded_mode_attribute(
                 self._device,
@@ -122,6 +129,13 @@ class MideaSwitch(MideaEntity, ToggleEntity):
 
     def turn_off(self, **kwargs: Any) -> None:  # ruff:ignore[any-type, unused-method-argument]
         """Turn off switch."""
+        if (
+            not self._required_capability_available()
+            or not self._required_any_capability_available()
+            or not self._required_attribute_available()
+            or not self._required_swing_mode_available()
+        ):
+            return
         if self._config.get("off_only_when_active"):
             if not set_guarded_mode_attribute(
                 self._device,

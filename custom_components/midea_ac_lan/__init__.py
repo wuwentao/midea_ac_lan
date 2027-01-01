@@ -380,6 +380,143 @@ async def async_setup(  # ruff: ignore[complex-structure, too-many-statements]
                     requested_attr,
                 )
                 return
+            required_capability = item.get("required_capability") if item else None
+            if required_capability:
+                capabilities = getattr(dev, "capabilities", {})
+                capabilities_reported = getattr(
+                    dev,
+                    "capabilities_reported",
+                    False,
+                )
+                if (
+                    isinstance(capabilities, Mapping)
+                    and required_capability in capabilities
+                ):
+                    capability_available = bool(capabilities[required_capability])
+                else:
+                    # Preserve legacy devices that do not report B5. An explicit
+                    # customize override remains authoritative even before B5.
+                    capability_available = not capabilities_reported
+                if not capability_available:
+                    _LOGGER.error(
+                        "Appliance [%s] has not reported capability %s "
+                        "for attribute %s",
+                        device_id,
+                        required_capability,
+                        requested_attr,
+                    )
+                    return
+            required_any_capability = (
+                item.get("required_any_capability") if item else None
+            )
+            if required_any_capability:
+                capabilities = getattr(dev, "capabilities", {})
+                capabilities_reported = getattr(
+                    dev,
+                    "capabilities_reported",
+                    False,
+                )
+                reported = (
+                    [
+                        key
+                        for key in required_any_capability
+                        if isinstance(capabilities, Mapping) and key in capabilities
+                    ]
+                )
+                capability_available = (
+                    any(bool(capabilities[key]) for key in reported)
+                    if reported
+                    else not capabilities_reported
+                )
+                if not capability_available:
+                    _LOGGER.error(
+                        "Appliance [%s] has none of the required capabilities %s "
+                        "for attribute %s",
+                        device_id,
+                        required_any_capability,
+                        requested_attr,
+                    )
+                    return
+            required_swing_mode = (
+                item.get("required_swing_mode") if item else None
+            )
+            if required_swing_mode is not None:
+                capabilities = getattr(dev, "capabilities", {})
+                reported_modes = (
+                    capabilities.get("swing_modes")
+                    if isinstance(capabilities, Mapping)
+                    else None
+                )
+                swing_available = (
+                    required_swing_mode in reported_modes
+                    if isinstance(reported_modes, list)
+                    else not getattr(dev, "capabilities_reported", False)
+                )
+                if not swing_available:
+                    _LOGGER.error(
+                        "Appliance [%s] does not report %s swing support for %s",
+                        device_id,
+                        required_swing_mode,
+                        requested_attr,
+                    )
+                    return
+            required_device_property = (
+                item.get("required_device_property") if item else None
+            )
+            if (
+                required_device_property is not None
+                and not bool(getattr(dev, required_device_property, True))
+            ):
+                _LOGGER.error(
+                    "Appliance [%s] does not report support for %s",
+                    device_id,
+                    requested_attr,
+                )
+                return
+            required_value_attributes = (
+                (
+                    item.get("available_value_attribute"),
+                    item.get("required_attribute"),
+                )
+                if item
+                else ()
+            )
+            for required_value_attribute in required_value_attributes:
+                if (
+                    required_value_attribute is not None
+                    and dev.get_attribute(required_value_attribute) is None
+                ):
+                    _LOGGER.error(
+                        "Appliance [%s] has not reported attribute %s for %s",
+                        device_id,
+                        required_value_attribute,
+                        requested_attr,
+                    )
+                    return
+            if item is not None and item.get("type") == Platform.SELECT:
+                options: Any = item.get("options")
+                options_dict_name = item.get("options_dict")
+                options_method = item.get("options_method")
+                if options_method:
+                    options = getattr(dev, options_method)(attr)
+                elif options_dict_name:
+                    options = getattr(dev, options_dict_name, None)
+                elif isinstance(options, str):
+                    options = getattr(dev, options, None)
+                if options is not None:
+                    allowed_values = (
+                        options.keys() if isinstance(options, Mapping) else options
+                    )
+                    if value not in allowed_values and str(value) not in {
+                        str(option) for option in allowed_values
+                    }:
+                        _LOGGER.error(
+                            "Appliance [%s] does not support option %s for %s",
+                            device_id,
+                            value,
+                            requested_attr,
+                        )
+                        return
             if item is not None and item.get("type") in EXTRA_SWITCH:
                 if (
                     attr == ACAttributes.breeze_mode

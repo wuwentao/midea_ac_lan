@@ -149,6 +149,16 @@ class MideaSelect(MideaEntity, SelectEntity):
             If a mapped option is not supported.
 
         """
+        if (
+            not self._required_capability_available()
+            or not self._required_any_capability_available()
+            or not self._required_device_property_available()
+            or not self._required_attribute_available()
+            or not self._required_swing_mode_available()
+        ):
+            return
+        if option not in self.options:
+            raise ValueError(f"Unsupported select option: {option}")
         value: Any = option
         if isinstance(self._options_name, dict):
             value = self._get_dict_key_by_value(self._options_name, option)

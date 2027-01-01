@@ -258,6 +258,124 @@ def test_availability_and_selection(
     assert not entity.available
 
 
+def test_fresh_air_select_requires_confirmed_device_support(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Hide Fresh Air speed and block writes when the appliance lacks support."""
+    install_config(
+        {
+            "fresh_air_mode": {
+                "type": Platform.SELECT,
+                "options": ["off", "low", "high"],
+                "required_device_property": "supports_fresh_air",
+            },
+        },
+    )
+    device, _ = device_factory(attributes={"fresh_air_mode": "off"})
+    device.supports_fresh_air = False
+    entity = MideaSelect(device, "fresh_air_mode")
+
+    assert not entity.available
+    entity.select_option("high")
+    device.set_attribute.assert_not_called()
+
+    device.supports_fresh_air = True
+    assert entity.available
+    entity.select_option("high")
+    device.set_attribute.assert_called_once_with("fresh_air_mode", "high")
+    with pytest.raises(ValueError, match="Unsupported select option"):
+        entity.select_option("turbo")
+    device.set_attribute.assert_called_once_with("fresh_air_mode", "high")
+
+
+def test_optional_select_requires_reported_b5_capability(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Hide PTC mode selection and block writes when B5 reports no PTC."""
+    install_config(
+        {
+            "aux_heat_mode": {
+                "type": Platform.SELECT,
+                "options": ["off", "aux_heat", "aux_only"],
+                "required_capability": "ptc",
+            },
+        },
+    )
+    device, _ = device_factory(attributes={"aux_heat_mode": "off"})
+    device.capabilities = {"ptc": False}
+    device.capabilities_reported = True
+    entity = MideaSelect(device, "aux_heat_mode")
+
+    assert not entity.available
+    entity.select_option("aux_only")
+    device.set_attribute.assert_not_called()
+
+    device.capabilities = {"ptc": True}
+    assert entity.available
+    entity.select_option("aux_only")
+    device.set_attribute.assert_called_once_with("aux_heat_mode", "aux_only")
+
+
+def test_select_write_waits_for_required_attribute_report(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Do not allow direct select writes until a required B1 state is reported."""
+    install_config(
+        {
+            "fresh_air_exhaust_mode": {
+                "type": Platform.SELECT,
+                "options": ["off", "low", "high"],
+                "required_attribute": "fresh_air_exhaust_power",
+            },
+        },
+    )
+    device, values = device_factory(
+        attributes={"fresh_air_exhaust_power": None},
+    )
+    entity = MideaSelect(device, "fresh_air_exhaust_mode")
+
+    assert not entity.available
+    entity.select_option("high")
+    device.set_attribute.assert_not_called()
+
+    values["fresh_air_exhaust_power"] = False
+    assert entity.available
+    entity.select_option("high")
+    device.set_attribute.assert_called_once_with("fresh_air_exhaust_mode", "high")
+
+
+def test_select_write_respects_reported_swing_direction(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Do not allow a direct select write for an unreported swing direction."""
+    install_config(
+        {
+            "airflow_horizontal": {
+                "type": Platform.SELECT,
+                "options": ["fixed"],
+                "required_swing_mode": "horizontal",
+            },
+        },
+    )
+    device, _ = device_factory()
+    device.capabilities = {"swing_modes": ["vertical"]}
+    device.capabilities_reported = True
+    entity = MideaSelect(device, "airflow_horizontal")
+
+    assert not entity.available
+    entity.select_option("fixed")
+    device.set_attribute.assert_not_called()
+
+    device.capabilities = {"swing_modes": ["vertical", "horizontal"]}
+    assert entity.available
+    entity.select_option("fixed")
+    device.set_attribute.assert_called_once_with("airflow_horizontal", "fixed")
+
+
 def test_airflow_select_availability_tracks_capabilities(
     device_factory: DeviceFactory,
     install_config: InstallConfig,

@@ -298,7 +298,7 @@ def test_base_commands(
         call(attr="power", value=True),
         call(attr="power", value=False),
     ]
-    assert "Error setting temperature" in caplog.text
+    assert "Error setting temperature" not in caplog.text
 
     entity.hass = SimpleNamespace()
     entity.schedule_update_if_running = Mock()
@@ -528,6 +528,30 @@ def test_ac_swing_capability(
     assert entity._capability_swing() is expected
 
 
+def test_ac_swing_modes_do_not_fallback_after_b5_report(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Do not advertise swing axes omitted from a completed B5 response."""
+    entity, device, _ = make_ac(
+        device_factory,
+        install_config,
+        capabilities={"modes": ["cool"]},
+    )
+    device.capabilities_reported = True
+    assert entity.swing_modes == [SWING_OFF]
+    assert not entity.supported_features & ClimateEntityFeature.SWING_MODE
+
+    # Devices without a B5 response retain the historical default profile.
+    device.capabilities_reported = False
+    assert entity.swing_modes == [
+        SWING_OFF,
+        SWING_VERTICAL,
+        SWING_HORIZONTAL,
+        SWING_BOTH,
+    ]
+
+
 def test_ac_capability_and_customize_priority(
     device_factory: DeviceFactory,
     install_config: InstallConfig,
@@ -583,6 +607,108 @@ def test_ac_capability_and_customize_priority(
     assert customized.preset_modes == [PRESET_NONE]
     assert customized.supported_features & ClimateEntityFeature.SWING_MODE
     assert not customized.supported_features & ClimateEntityFeature.PRESET_MODE
+
+
+def test_ac_preset_writes_respect_reported_capabilities(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Do not send hidden ECO/boost presets when B5 reports no support."""
+    entity, device, _ = make_ac(
+        device_factory,
+        install_config,
+        capabilities={
+            "modes": ["cool"],
+            "eco": False,
+            "turbo_cool": False,
+            "turbo_heat": False,
+        },
+    )
+    assert PRESET_ECO not in entity.preset_modes
+    assert PRESET_BOOST not in entity.preset_modes
+
+    entity.set_preset_mode(PRESET_ECO)
+    entity.set_preset_mode(PRESET_BOOST)
+    device.set_attribute.assert_not_called()
+
+
+def test_ac_climate_writes_respect_reported_mode_and_fan_capabilities(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Direct climate calls cannot bypass B5-filtered HVAC or fan modes."""
+    entity, device, _ = make_ac(
+        device_factory,
+        install_config,
+        capabilities={
+            "modes": ["cool"],
+            "fan_speeds": ["low"],
+        },
+    )
+    assert HVACMode.HEAT not in entity.hvac_modes
+    assert FAN_HIGH not in entity.fan_modes
+
+    entity.set_hvac_mode(HVACMode.HEAT)
+    entity.set_temperature(
+        **{ATTR_TEMPERATURE: 23, ATTR_HVAC_MODE: HVACMode.HEAT},
+    )
+    entity.set_fan_mode(FAN_HIGH)
+    device.set_attribute.assert_not_called()
+    device.set_target_temperature.assert_not_called()
+
+    entity.set_hvac_mode(HVACMode.COOL)
+    entity.set_temperature(
+        **{ATTR_TEMPERATURE: 23, ATTR_HVAC_MODE: HVACMode.COOL},
+    )
+    entity.set_fan_mode(FAN_LOW)
+    assert device.set_attribute.call_args_list == [
+        call(attr="mode", value=2),
+        call(attr=ACAttributes.fan_speed, value=40),
+    ]
+    device.set_target_temperature.assert_called_once_with(
+        target_temperature=23.0,
+        mode=2,
+        zone=None,
+    )
+
+
+@pytest.mark.parametrize(
+    ("reported", "expected"),
+    [
+        ([], [SWING_OFF]),
+        (["vertical"], [SWING_OFF, SWING_VERTICAL]),
+        (["horizontal"], [SWING_OFF, SWING_HORIZONTAL]),
+        (
+            ["vertical", "horizontal"],
+            [SWING_OFF, SWING_VERTICAL, SWING_HORIZONTAL, SWING_BOTH],
+        ),
+    ],
+)
+def test_ac_swing_modes_match_reported_directions(
+    reported: list[str],
+    expected: list[str],
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Expose only valid combined swing commands for the B5 directions."""
+    entity, device, _ = make_ac(
+        device_factory,
+        install_config,
+        capabilities={"swing_modes": reported},
+    )
+    assert entity.swing_modes == expected
+    assert bool(entity.supported_features & ClimateEntityFeature.SWING_MODE) == (
+        len(expected) > 1
+    )
+
+    entity.set_swing_mode(SWING_BOTH)
+    if SWING_BOTH in expected:
+        device.set_swing.assert_called_once_with(
+            swing_vertical=True,
+            swing_horizontal=True,
+        )
+    else:
+        device.set_swing.assert_not_called()
 
 
 @pytest.mark.parametrize(
@@ -668,10 +794,10 @@ def test_ac_fan_mode_thresholds(
     [
         ("invalid", DEFAULT_FAN_MODES),
         ({}, DEFAULT_FAN_MODES),
-        ({"fan_speeds": "invalid"}, DEFAULT_FAN_MODES),
+        ({"fan_speeds": "invalid"}, []),
         ({"fan_speeds": ["custom"]}, DEFAULT_FAN_MODES),
         ({"fan_speeds": ["low", "auto"]}, [FAN_LOW, FAN_AUTO]),
-        ({"fan_speeds": []}, DEFAULT_FAN_MODES),
+        ({"fan_speeds": []}, []),
     ],
 )
 def test_ac_fan_modes_from_capabilities(
@@ -680,13 +806,29 @@ def test_ac_fan_modes_from_capabilities(
     device_factory: DeviceFactory,
     install_config: InstallConfig,
 ) -> None:
-    """Map B5 fan profiles and fall back for unusable profiles."""
+    """Map B5 fan profiles; fall back only when no profile was reported."""
     entity, _, _ = make_ac(
         device_factory,
         install_config,
         capabilities=capabilities,
     )
     assert entity.fan_modes == expected
+
+
+def test_ac_empty_reported_fan_modes_block_direct_writes(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """An explicit empty B5 fan profile must not enable unsupported writes."""
+    entity, device, _ = make_ac(
+        device_factory,
+        install_config,
+        capabilities={"fan_speeds": []},
+    )
+
+    assert entity.fan_modes == []
+    entity.set_fan_mode(FAN_HIGH)
+    device.set_attribute.assert_not_called()
 
 
 def test_ac_fan_mode_fallbacks(
@@ -771,7 +913,8 @@ def test_ac_state_and_commands(
         call(attr=ACAttributes.fan_speed, value=80),
     ]
     assert device.set_target_temperature.call_args_list == [
-        call(target_temperature=22.5, mode=None, zone=None),
+        # The device step was changed to 1 C above; don't send a 0.5 C value.
+        call(target_temperature=22.0, mode=None, zone=None),
         call(target_temperature=23.0, mode=2, zone=None),
     ]
     device.set_swing.assert_called_once_with(
@@ -779,6 +922,52 @@ def test_ac_state_and_commands(
         swing_horizontal=True,
     )
     assert "Error setting temperature" in caplog.text
+
+@pytest.mark.parametrize(
+    "temperature_step",
+    [0, -0.5, float("nan"), float("inf"), True],
+)
+def test_ac_climate_invalid_temperature_step_falls_back(
+    temperature_step: float,
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Use the conservative half-degree increment for invalid device values."""
+    entity, device, _ = make_ac(device_factory, install_config)
+    device.temperature_step = temperature_step
+
+    assert entity.target_temperature_step == pytest.approx(0.5)
+    entity.set_temperature(**{ATTR_TEMPERATURE: 22.26})
+
+    device.set_target_temperature.assert_called_once_with(
+        target_temperature=22.5,
+        mode=None,
+        zone=None,
+    )
+
+
+@pytest.mark.parametrize(
+    "temperature_step",
+    [1.0, 0.25],
+)
+def test_ac_climate_uses_reported_temperature_step(
+    temperature_step: float,
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Round setpoints to the actual device increment."""
+    entity, device, _ = make_ac(device_factory, install_config)
+    device.temperature_step = temperature_step
+
+    expected = 22.0 if temperature_step == 1.0 else 22.25
+    assert entity.target_temperature_step == pytest.approx(temperature_step)
+    entity.set_temperature(**{ATTR_TEMPERATURE: 22.26})
+
+    device.set_target_temperature.assert_called_once_with(
+        target_temperature=expected,
+        mode=None,
+        zone=None,
+    )
 
 
 def test_ac_climate_converter_fallback_for_older_library(
@@ -922,6 +1111,25 @@ def test_ac_swing_commands_preserve_legacy_modes(
             swing_vertical=vertical,
             swing_horizontal=horizontal,
         )
+
+
+def test_ac_swing_state_is_normalized_to_reported_capabilities(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Do not report a swing combination that B5 says the unit cannot support."""
+    entity, device, _ = make_ac(
+        device_factory,
+        install_config,
+        attributes={
+            ACAttributes.swing_vertical: True,
+            ACAttributes.swing_horizontal: True,
+        },
+        capabilities={"swing_modes": ["vertical"]},
+    )
+    device.capabilities_reported = True
+    assert entity.swing_modes == [SWING_OFF, SWING_VERTICAL]
+    assert entity.swing_mode == SWING_OFF
 
 
 @pytest.mark.parametrize("raw", [0, 0xFF, "invalid", None])

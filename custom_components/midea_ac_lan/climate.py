@@ -2,6 +2,7 @@
 
 import json
 import logging
+from math import floor, isfinite
 from typing import Any, ClassVar, cast, override
 
 from homeassistant.components.climate import (
@@ -272,6 +273,13 @@ class MideaClimate(NativeTemperatureCompat, MideaEntity, ClimateEntity):
         """Midea Climate set preset mode."""
         old_mode = self.preset_mode
         preset_mode = preset_mode.lower()
+        # Not every subclass declares a preset list.
+        supported = getattr(self, "_attr_preset_modes", None)
+        if supported is not None:
+            supported = self.preset_modes
+        if supported is not None and preset_mode not in supported:
+            _LOGGER.debug("Ignoring unsupported preset mode: %s", preset_mode)
+            return
         if preset_mode == PRESET_AWAY:
             self._device.set_attribute(attr="frost_protect", value=True)
         elif preset_mode == PRESET_COMFORT:
@@ -612,22 +620,34 @@ class MideaACClimate(MideaClimate):  # ruff: ignore[too-many-public-methods]
             if wanted_f:
                 self._customize_fan_modes = wanted_f
 
-    def _capability_swing(self) -> bool:
-        """Whether swing is available (customize > B5 capability > default).
-
-        Returns:
-            ``True`` when the swing control should be exposed.
-
-        """
-        if self._customize_swing is not None:
-            return self._customize_swing
+    @property
+    def swing_modes(self) -> list[str]:
+        """Swing combinations actually supported (customize > B5 > defaults)."""
+        if self._customize_swing is False:
+            return [SWING_OFF]
+        if self._customize_swing is True:
+            return list(self._attr_swing_modes)
         caps = getattr(self._device, "capabilities", {})
-        if not isinstance(caps, dict):
-            return True
-        swing_modes = caps.get("swing_modes")
-        if isinstance(swing_modes, list):
-            return bool("vertical" in swing_modes or "horizontal" in swing_modes)
-        return True
+        if isinstance(caps, dict):
+            reported = caps.get("swing_modes")
+            if isinstance(reported, list):
+                vertical = "vertical" in reported
+                horizontal = "horizontal" in reported
+                modes = [SWING_OFF]
+                if vertical:
+                    modes.append(SWING_VERTICAL)
+                if horizontal:
+                    modes.append(SWING_HORIZONTAL)
+                if vertical and horizontal:
+                    modes.append(SWING_BOTH)
+                return modes
+            if getattr(self._device, "capabilities_reported", False):
+                return [SWING_OFF]
+        return list(self._attr_swing_modes)
+
+    def _capability_swing(self) -> bool:
+        """Whether at least one swing direction is supported."""
+        return len(self.swing_modes) > 1
 
     @property
     def hvac_modes(self) -> list[HVACMode]:
@@ -755,6 +775,9 @@ class MideaACClimate(MideaClimate):  # ruff: ignore[too-many-public-methods]
 
     def set_hvac_mode(self, hvac_mode: HVACMode) -> None:
         """Midea AC Climate set hvac mode (via the fixed map index)."""
+        if hvac_mode not in self.hvac_modes:
+            _LOGGER.debug("Ignoring unsupported HVAC mode: %s", hvac_mode)
+            return
         if hvac_mode == HVACMode.OFF:
             self.turn_off()
         else:
@@ -772,8 +795,25 @@ class MideaACClimate(MideaClimate):  # ruff: ignore[too-many-public-methods]
         if ATTR_TEMPERATURE not in kwargs:
             return
         temperature = self._target_native_to_celsius(float(kwargs[ATTR_TEMPERATURE]))
-        temperature = float(int((temperature * 2) + 0.5)) / 2
+        temperature_step = self._device.temperature_step
+        if (
+            isinstance(temperature_step, bool)
+            or not isinstance(temperature_step, (int, float))
+            or not isfinite(temperature_step)
+            or temperature_step <= 0
+        ):
+            temperature_step = 0.5
+        temperature = (
+            floor((temperature / temperature_step) + 0.5) * temperature_step
+        )
+        temperature = round(temperature, 2)
         hvac_mode = kwargs.get(ATTR_HVAC_MODE)
+        if hvac_mode is not None and hvac_mode not in self.hvac_modes:
+            _LOGGER.debug(
+                "Ignoring temperature request with unsupported HVAC mode: %s",
+                hvac_mode,
+            )
+            return
         if hvac_mode == HVACMode.OFF:
             self.turn_off()
         else:
@@ -827,9 +867,11 @@ class MideaACClimate(MideaClimate):  # ruff: ignore[too-many-public-methods]
         caps = getattr(self._device, "capabilities", {})
         if not isinstance(caps, dict) or not caps:
             return list(self._fan_speeds.keys())
-        fan_speeds_list = caps.get("fan_speeds")
-        if not isinstance(fan_speeds_list, list):
+        if "fan_speeds" not in caps:
             return list(self._fan_speeds.keys())
+        fan_speeds_list = caps["fan_speeds"]
+        if not isinstance(fan_speeds_list, list):
+            return []
         # stepless/inverter fan: expose every discrete speed, not just "full"
         if "custom" in fan_speeds_list:
             return list(self._fan_speeds.keys())
@@ -841,27 +883,35 @@ class MideaACClimate(MideaClimate):  # ruff: ignore[too-many-public-methods]
             FAN_FULL_SPEED: "custom",
             FAN_AUTO: "auto",
         }
-        modes = [
+        return [
             name for name in self._fan_speeds if cap_by_fan.get(name) in fan_speeds_list
         ]
-        return modes or list(self._fan_speeds.keys())
 
     @property
     def target_temperature_step(self) -> float:
         """Midea AC Climate target temperature step."""
         if self._uses_lua_fahrenheit:
             return float(PRECISION_WHOLE)
-        return float(
-            PRECISION_WHOLE if self._device.temperature_step == 1 else PRECISION_HALVES,
-        )
+        temperature_step = self._device.temperature_step
+        if (
+            isinstance(temperature_step, bool)
+            or not isinstance(temperature_step, (int, float))
+            or not isfinite(temperature_step)
+            or temperature_step <= 0
+        ):
+            return float(PRECISION_HALVES)
+        return float(temperature_step)
 
     @property
     def swing_mode(self) -> str:
-        """Midea AC Climate swing mode."""
+        """Midea AC Climate swing mode, normalized to the reported capabilities."""
         swing_mode = (
             1 if self._device.get_attribute(ACAttributes.swing_vertical) else 0
         ) + (2 if self._device.get_attribute(ACAttributes.swing_horizontal) else 0)
-        return self._attr_swing_modes[swing_mode]
+        reported_mode = self._attr_swing_modes[swing_mode]
+        # Firmware can retain/report a louver bit that B5 says this model does
+        # not support. Never expose a state outside the entity's own options.
+        return reported_mode if reported_mode in self.swing_modes else SWING_OFF
 
     @property
     def current_humidity(self) -> float | None:
@@ -903,12 +953,18 @@ class MideaACClimate(MideaClimate):  # ruff: ignore[too-many-public-methods]
 
     def set_fan_mode(self, fan_mode: str) -> None:
         """Midea AC Climate set fan mode."""
+        if fan_mode not in (self.fan_modes or []):
+            _LOGGER.debug("Ignoring unsupported fan mode: %s", fan_mode)
+            return
         fan_speed = self._fan_speeds.get(fan_mode)
-        if fan_speed:
+        if fan_speed is not None:
             self._device.set_attribute(attr=ACAttributes.fan_speed, value=fan_speed)
 
     def set_swing_mode(self, swing_mode: str) -> None:
         """Midea AC Climate set swing mode."""
+        if swing_mode not in self.swing_modes:
+            _LOGGER.debug("Ignoring unsupported swing mode: %s", swing_mode)
+            return
         swing = self._attr_swing_modes.index(swing_mode)
         swing_vertical = swing & 1 > 0
         swing_horizontal = swing & 2 > 0

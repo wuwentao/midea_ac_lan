@@ -187,6 +187,31 @@ async def test_async_setup_registers_and_runs_services(  # ruff:ignore[too-many-
                     "type": Platform.SWITCH,
                     "off_only_when_active": True,
                 },
+                "capability_mode": {
+                    "type": Platform.SWITCH,
+                    "required_capability": "feature_x",
+                },
+                "optional_b1": {
+                    "type": Platform.SWITCH,
+                    "available_value_attribute": "optional_b1",
+                },
+                "required_b1": {
+                    "type": Platform.SELECT,
+                    "required_attribute": "required_b1",
+                },
+                "fresh_air_mode": {
+                    "type": Platform.SELECT,
+                    "required_device_property": "supports_fresh_air",
+                    "options": "fresh_air_fan_speeds",
+                },
+                "boost_mode": {
+                    "type": Platform.SWITCH,
+                    "required_any_capability": ["turbo_cool", "turbo_heat"],
+                },
+                "swing_horizontal": {
+                    "type": Platform.SWITCH,
+                    "required_swing_mode": "horizontal",
+                },
                 "sensor": {"type": Platform.SENSOR},
             },
         },
@@ -265,6 +290,163 @@ async def test_async_setup_registers_and_runs_services(  # ruff:ignore[too-many-
         call(attr="mode", value=True),
         call(attr="other_mode", value=True),
     ]
+    device.set_attribute.reset_mock()
+
+    # Legacy devices without B5 retain the old service behavior.
+    device.capabilities = {}
+    device.capabilities_reported = False
+    await set_attribute(
+        SimpleNamespace(
+            data={"device_id": 7, "attribute": "capability_mode", "value": True},
+        ),
+    )
+    device.set_attribute.assert_called_once_with(
+        attr="capability_mode",
+        value=True,
+    )
+    device.set_attribute.reset_mock()
+
+    # Once B5 has been reported, a missing capability must block writes.
+    device.capabilities_reported = True
+    await set_attribute(
+        SimpleNamespace(
+            data={"device_id": 7, "attribute": "capability_mode", "value": True},
+        ),
+    )
+    device.set_attribute.assert_not_called()
+    device.capabilities = {"feature_x": True}
+    await set_attribute(
+        SimpleNamespace(
+            data={"device_id": 7, "attribute": "capability_mode", "value": True},
+        ),
+    )
+    device.set_attribute.assert_called_once_with(
+        attr="capability_mode",
+        value=True,
+    )
+    device.set_attribute.reset_mock()
+    device.capabilities = {"feature_x": False}
+    await set_attribute(
+        SimpleNamespace(
+            data={"device_id": 7, "attribute": "capability_mode", "value": True},
+        ),
+    )
+    device.set_attribute.assert_not_called()
+    device.capabilities = {"feature_x": True}
+    device.set_attribute.reset_mock()
+
+    # B1-only writes are blocked until the device has reported that attribute.
+    device.get_attribute.side_effect = (
+        lambda attribute: None if attribute == "optional_b1" else False
+    )
+    await set_attribute(
+        SimpleNamespace(
+            data={"device_id": 7, "attribute": "optional_b1", "value": True},
+        ),
+    )
+    device.set_attribute.assert_not_called()
+    # An explicit False is a valid report, not a missing capability.
+    device.get_attribute.side_effect = lambda _attribute: False
+    await set_attribute(
+        SimpleNamespace(
+            data={"device_id": 7, "attribute": "optional_b1", "value": True},
+        ),
+    )
+    device.set_attribute.assert_called_once_with(attr="optional_b1", value=True)
+    device.set_attribute.reset_mock()
+    device.get_attribute.side_effect = None
+    device.get_attribute.return_value = False
+
+    # required_attribute is also a write guard for controls whose state must
+    # already have been reported (e.g. the Fresh Air exhaust mode selector).
+    device.get_attribute.side_effect = (
+        lambda attribute: None if attribute == "required_b1" else False
+    )
+    await set_attribute(
+        SimpleNamespace(
+            data={"device_id": 7, "attribute": "required_b1", "value": "high"},
+        ),
+    )
+    device.set_attribute.assert_not_called()
+    device.get_attribute.side_effect = lambda _attribute: False
+    await set_attribute(
+        SimpleNamespace(
+            data={"device_id": 7, "attribute": "required_b1", "value": "high"},
+        ),
+    )
+    device.set_attribute.assert_called_once_with(attr="required_b1", value="high")
+    device.set_attribute.reset_mock()
+    device.get_attribute.side_effect = None
+    device.get_attribute.return_value = False
+
+    # Swing service writes must match the direction reported in B5.
+    device.capabilities = {"swing_modes": ["vertical"]}
+    device.capabilities_reported = True
+    await set_attribute(
+        SimpleNamespace(
+            data={"device_id": 7, "attribute": "swing_horizontal", "value": True},
+        ),
+    )
+    device.set_attribute.assert_not_called()
+    device.capabilities = {"swing_modes": ["horizontal"]}
+    await set_attribute(
+        SimpleNamespace(
+            data={"device_id": 7, "attribute": "swing_horizontal", "value": True},
+        ),
+    )
+    device.set_attribute.assert_called_once_with(
+        attr="swing_horizontal",
+        value=True,
+    )
+    device.set_attribute.reset_mock()
+    device.capabilities = {}
+
+    # Fresh Air selector writes require the library's confirmed model/protocol path.
+    device.supports_fresh_air = False
+    await set_attribute(
+        SimpleNamespace(
+            data={"device_id": 7, "attribute": "fresh_air_mode", "value": "high"},
+        ),
+    )
+    device.set_attribute.assert_not_called()
+    device.supports_fresh_air = True
+    device.fresh_air_fan_speeds = ["low", "high"]
+    await set_attribute(
+        SimpleNamespace(
+            data={"device_id": 7, "attribute": "fresh_air_mode", "value": "high"},
+        ),
+    )
+    device.set_attribute.assert_called_once_with(
+        attr="fresh_air_mode",
+        value="high",
+    )
+    await set_attribute(
+        SimpleNamespace(
+            data={"device_id": 7, "attribute": "fresh_air_mode", "value": "turbo"},
+        ),
+    )
+    device.set_attribute.assert_called_once_with(
+        attr="fresh_air_mode",
+        value="high",
+    )
+    device.set_attribute.reset_mock()
+
+    # Boost is supported when either B5 turbo capability is advertised.
+    device.capabilities = {"turbo_cool": False, "turbo_heat": False}
+    device.capabilities_reported = True
+    await set_attribute(
+        SimpleNamespace(
+            data={"device_id": 7, "attribute": "boost_mode", "value": True},
+        ),
+    )
+    device.set_attribute.assert_not_called()
+    device.capabilities["turbo_heat"] = True
+    await set_attribute(
+        SimpleNamespace(
+            data={"device_id": 7, "attribute": "boost_mode", "value": True},
+        ),
+    )
+    device.set_attribute.assert_called_once_with(attr="boost_mode", value=True)
     device.set_attribute.reset_mock()
 
     device.device_type = DeviceType.AC
