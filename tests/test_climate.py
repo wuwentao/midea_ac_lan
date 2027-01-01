@@ -779,7 +779,7 @@ def test_ac_state_and_commands(
         swing_vertical=False,
         swing_horizontal=True,
     )
-    assert "Error setting temperature" in caplog.text
+    assert "unsupported HVAC mode: invalid" in caplog.text
 
 
 def test_ac_climate_rejects_unsupported_hvac_mode_writes(
