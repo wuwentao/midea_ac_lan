@@ -771,14 +771,86 @@ def test_ac_state_and_commands(
         call(attr=ACAttributes.fan_speed, value=80),
     ]
     assert device.set_target_temperature.call_args_list == [
-        call(target_temperature=22.5, mode=None, zone=None),
+        # The device step was changed to 1 C above; don't send a 0.5 C value.
+        call(target_temperature=22.0, mode=None, zone=None),
         call(target_temperature=23.0, mode=2, zone=None),
     ]
     device.set_swing.assert_called_once_with(
         swing_vertical=False,
         swing_horizontal=True,
     )
-    assert "Error setting temperature" in caplog.text
+    assert "unsupported HVAC mode: invalid" in caplog.text
+
+
+def test_ac_climate_rejects_unsupported_hvac_mode_writes(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Reject direct mode and combined setpoint writes outside B5 modes."""
+    entity, device, _ = make_ac(device_factory, install_config)
+    device.capabilities = {"modes": ["cool"]}
+    device.capabilities_reported = True
+
+    assert entity.hvac_modes == [HVACMode.OFF, HVACMode.COOL, HVACMode.FAN_ONLY]
+    entity.set_hvac_mode(HVACMode.HEAT)
+    entity.set_temperature(
+        **{ATTR_TEMPERATURE: 22, ATTR_HVAC_MODE: HVACMode.HEAT},
+    )
+
+    device.set_attribute.assert_not_called()
+    device.set_target_temperature.assert_not_called()
+
+    entity.set_hvac_mode(HVACMode.COOL)
+    entity.set_temperature(
+        **{ATTR_TEMPERATURE: 22, ATTR_HVAC_MODE: HVACMode.COOL},
+    )
+    device.set_attribute.assert_called_once_with(attr="mode", value=2)
+    device.set_target_temperature.assert_called_once_with(
+        target_temperature=22.0,
+        mode=2,
+        zone=None,
+    )
+
+
+@pytest.mark.parametrize(
+    "temperature_step",
+    [0, -0.5, float("nan"), float("inf"), True],
+)
+def test_ac_climate_invalid_temperature_step_falls_back(
+    temperature_step: float,
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Use the conservative half-degree increment for invalid device values."""
+    entity, device, _ = make_ac(device_factory, install_config)
+    device.temperature_step = temperature_step
+
+    assert entity.target_temperature_step == pytest.approx(0.5)
+    entity.set_temperature(**{ATTR_TEMPERATURE: 22.26})
+
+    device.set_target_temperature.assert_called_once_with(
+        target_temperature=22.5,
+        mode=None,
+        zone=None,
+    )
+
+
+def test_ac_climate_quarter_degree_temperature_step(
+    device_factory: DeviceFactory,
+    install_config: InstallConfig,
+) -> None:
+    """Preserve quarter-degree increments reported by capable devices."""
+    entity, device, _ = make_ac(device_factory, install_config)
+    device.temperature_step = 0.25
+
+    assert entity.target_temperature_step == pytest.approx(0.25)
+    entity.set_temperature(**{ATTR_TEMPERATURE: 22.26})
+
+    device.set_target_temperature.assert_called_once_with(
+        target_temperature=22.25,
+        mode=None,
+        zone=None,
+    )
 
 
 def test_ac_climate_converter_fallback_for_older_library(
