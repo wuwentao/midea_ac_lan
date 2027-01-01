@@ -1,18 +1,99 @@
-"""Tests for AC climate temperature-unit adaptation."""
+"""Tests for AC climate commands and temperature-unit adaptation."""
 
-from unittest.mock import Mock, call
+from threading import get_ident
+from unittest.mock import Mock, call, patch
 
 import pytest
+from homeassistant.components.climate import PRESET_ECO, PRESET_NONE, SWING_VERTICAL
 from homeassistant.const import (
     ATTR_TEMPERATURE,
     PRECISION_HALVES,
     PRECISION_WHOLE,
     UnitOfTemperature,
 )
+from homeassistant.core import HomeAssistant
+from midealan.const import ProtocolVersion
 from midealan.devices.ac import DeviceAttributes as ACAttributes
+from midealan.devices.ac import MideaACDevice
+from midealan.devices.ac.message import StateSet
 
+from custom_components.midea_ac_lan import async_setup
+from custom_components.midea_ac_lan.climate import MideaACClimate
+from custom_components.midea_ac_lan.const import DEVICES, DOMAIN
 from tests.helpers import DeviceFactory, InstallConfig
-from tests.test_climate import make_ac
+from tests.test_climate import config_entry, make_ac
+
+
+def _ac_device() -> MideaACDevice:
+    """Build a real AC device without opening a connection."""
+    return MideaACDevice(
+        name="AC",
+        device_id=1,
+        ip_address="192.0.2.10",
+        port=6444,
+        token="",
+        key="",
+        device_protocol=ProtocolVersion.V3,
+        model="22040057",
+        subtype=44204,
+        customize="",
+    )
+
+
+def test_ac_cancel_preset_before_reply() -> None:
+    """Cancel ECO while HA still reports no preset, without duplicate writes."""
+    device = _ac_device()
+    entity = MideaACClimate(device, "climate", config_entry())
+    with patch.object(device, "build_send") as send:
+        entity.set_preset_mode(PRESET_ECO)
+        assert entity.preset_mode == PRESET_NONE
+        entity.set_preset_mode(PRESET_NONE)
+        entity.set_preset_mode(PRESET_NONE)
+
+    assert [write.args[0].eco_mode for write in send.call_args_list] == [True, False]
+
+
+def test_ac_cancel_preset_with_older_library(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Clear only a reported preset when the installed library lacks the helper."""
+    monkeypatch.delattr(MideaACDevice, "clear_climate_preset", raising=False)
+    device = _ac_device()
+    entity = MideaACClimate(device, "climate", config_entry())
+    with patch.object(device, "set_attribute") as write:
+        entity.set_preset_mode(PRESET_NONE)
+        write.assert_not_called()
+        device._attributes[ACAttributes.eco_mode] = True
+        entity.set_preset_mode(PRESET_NONE)
+        write.assert_called_once_with(attr="eco_mode", value=False)
+
+
+async def test_ac_fan_service_then_climate_swing(hass: HomeAssistant) -> None:
+    """Keep an unconfirmed fan setting across consecutive service and entity writes."""
+    device = _ac_device()
+    device.set_available()
+    device._attributes[ACAttributes.fan_speed] = 40
+    await async_setup(hass, {})
+    hass.data[DOMAIN][DEVICES] = {device.device_id: device}
+    entity = MideaACClimate(device, "climate", config_entry())
+    loop_thread = get_ident()
+    writes: list[StateSet] = []
+
+    def capture(message: StateSet) -> None:
+        assert get_ident() != loop_thread
+        writes.append(message)
+
+    with patch.object(device, "build_send", side_effect=capture):
+        await hass.services.async_call(
+            DOMAIN,
+            "set_attribute",
+            {"device_id": device.device_id, "attribute": "fan_speed", "value": 60},
+            blocking=True,
+        )
+        await hass.async_add_executor_job(entity.set_swing_mode, SWING_VERTICAL)
+
+    fan, swing = writes
+    assert fan.fan_speed == swing.fan_speed == 60
+    assert swing.swing_vertical
+    assert device.get_attribute(ACAttributes.fan_speed) == 40
 
 
 def enable_fahrenheit_api(device: Mock) -> None:
