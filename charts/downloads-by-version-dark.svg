@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="936" viewBox="0 0 960 936" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
 <rect width="960" height="936" fill="#1a1a19"/>
 <text x="28" y="34" fill="#ffffff" font-size="19" font-weight="600">GitHub release downloads by version</text>
-<text x="28" y="54" fill="#c3c2b7" font-size="13">528,791 downloads across 37 releases</text>
+<text x="28" y="54" fill="#c3c2b7" font-size="13">529,594 downloads across 37 releases</text>
 <line x1="176.0" y1="78" x2="176.0" y2="892" stroke="#2c2c2a" stroke-width="1"/>
 <text x="176.0" y="912" fill="#c3c2b7" font-size="12" text-anchor="middle">0</text>
 <line x1="405.3" y1="78" x2="405.3" y2="892" stroke="#2c2c2a" stroke-width="1"/>
@@ -11,17 +11,17 @@
 <line x1="864.0" y1="78" x2="864.0" y2="892" stroke="#2c2c2a" stroke-width="1"/>
 <text x="864.0" y="912" fill="#c3c2b7" font-size="12" text-anchor="middle">60,000</text>
 <text x="168" y="93.0" fill="#ffffff" font-size="12" text-anchor="end">v2026.12.0<tspan dx="4" fill="#898781" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">(2026-12-15)</tspan></text>
-<rect x="176" y="82.5" width="429.7" height="13" rx="3" fill="#3987e5"/>
-<text x="611.7" y="93.0" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">37,477</text>
+<rect x="176" y="82.5" width="438.8" height="13" rx="3" fill="#3987e5"/>
+<text x="620.8" y="93.0" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">38,264</text>
 <text x="168" y="115.0" fill="#ffffff" font-size="12" text-anchor="end">v2026.11.0<tspan dx="4" fill="#898781" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">(2026-11-20)</tspan></text>
-<rect x="176" y="104.5" width="478.6" height="13" rx="3" fill="#3987e5"/>
-<text x="660.6" y="115.0" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">41,740</text>
+<rect x="176" y="104.5" width="478.7" height="13" rx="3" fill="#3987e5"/>
+<text x="660.7" y="115.0" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">41,744</text>
 <text x="168" y="137.0" fill="#ffffff" font-size="12" text-anchor="end">v2026.10.0<tspan dx="4" fill="#898781" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">(2026-10-23)</tspan></text>
 <rect x="176" y="126.5" width="667.5" height="13" rx="3" fill="#3987e5"/>
-<text x="849.5" y="137.0" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">58,211</text>
+<text x="849.5" y="137.0" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">58,214</text>
 <text x="168" y="159.0" fill="#ffffff" font-size="12" text-anchor="end">v2026.9.2<tspan dx="4" fill="#898781" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">(2026-09-28)</tspan></text>
 <rect x="176" y="148.5" width="426.7" height="13" rx="3" fill="#3987e5"/>
-<text x="608.7" y="159.0" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">37,210</text>
+<text x="608.7" y="159.0" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">37,214</text>
 <text x="168" y="181.0" fill="#ffffff" font-size="12" text-anchor="end">v2026.9.1<tspan dx="4" fill="#898781" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">(2026-09-09)</tspan></text>
 <rect x="176" y="170.5" width="365.5" height="13" rx="3" fill="#3987e5"/>
 <text x="547.5" y="181.0" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">31,877</text>
@@ -39,16 +39,16 @@
 <text x="358.0" y="269.0" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">15,351</text>
 <text x="168" y="291.0" fill="#ffffff" font-size="12" text-anchor="end">v0.6.12<tspan dx="4" fill="#898781" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">(2026-06-17)</tspan></text>
 <rect x="176" y="280.5" width="480.8" height="13" rx="3" fill="#3987e5"/>
-<text x="662.8" y="291.0" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">41,932</text>
+<text x="662.8" y="291.0" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">41,933</text>
 <text x="168" y="313.0" fill="#ffffff" font-size="12" text-anchor="end">v0.6.11<tspan dx="4" fill="#898781" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">(2026-03-21)</tspan></text>
 <rect x="176" y="302.5" width="424.4" height="13" rx="3" fill="#3987e5"/>
-<text x="606.4" y="313.0" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">37,009</text>
+<text x="606.4" y="313.0" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">37,010</text>
 <text x="168" y="335.0" fill="#ffffff" font-size="12" text-anchor="end">v0.6.10<tspan dx="4" fill="#898781" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">(2025-09-30)</tspan></text>
 <rect x="176" y="324.5" width="556.6" height="13" rx="3" fill="#3987e5"/>
-<text x="738.6" y="335.0" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">48,544</text>
+<text x="738.6" y="335.0" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">48,545</text>
 <text x="168" y="357.0" fill="#ffffff" font-size="12" text-anchor="end">v0.6.9<tspan dx="4" fill="#898781" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">(2025-08-07)</tspan></text>
 <rect x="176" y="346.5" width="298.3" height="13" rx="3" fill="#3987e5"/>
-<text x="480.3" y="357.0" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">26,017</text>
+<text x="480.3" y="357.0" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">26,018</text>
 <text x="168" y="379.0" fill="#ffffff" font-size="12" text-anchor="end">v0.6.8<tspan dx="4" fill="#898781" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">(2025-05-19)</tspan></text>
 <rect x="176" y="368.5" width="329.2" height="13" rx="3" fill="#3987e5"/>
 <text x="511.2" y="379.0" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">28,711</text>
@@ -111,7 +111,7 @@
 <text x="187.8" y="797.0" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">509</text>
 <text x="168" y="819.0" fill="#ffffff" font-size="12" text-anchor="end">v0.4.2<tspan dx="4" fill="#898781" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">(2024-06-21)</tspan></text>
 <rect x="176" y="808.5" width="6.0" height="13" rx="3" fill="#3987e5"/>
-<text x="188.0" y="819.0" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">525</text>
+<text x="188.0" y="819.0" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">526</text>
 <text x="168" y="841.0" fill="#ffffff" font-size="12" text-anchor="end">v0.4.1<tspan dx="4" fill="#898781" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">(2024-06-02)</tspan></text>
 <rect x="176" y="830.5" width="5.4" height="13" rx="3" fill="#3987e5"/>
 <text x="187.4" y="841.0" fill="#ffffff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600" text-anchor="start">475</text>
