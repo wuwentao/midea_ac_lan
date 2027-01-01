@@ -272,7 +272,11 @@ class MideaClimate(NativeTemperatureCompat, MideaEntity, ClimateEntity):
         """Midea Climate set preset mode."""
         old_mode = self.preset_mode
         preset_mode = preset_mode.lower()
-        if preset_mode not in self.preset_modes:
+        # Not every subclass declares a preset list.
+        supported = getattr(self, "_attr_preset_modes", None)
+        if supported is not None:
+            supported = self.preset_modes
+        if supported is not None and preset_mode not in supported:
             _LOGGER.debug("Ignoring unsupported preset mode: %s", preset_mode)
             return
         if preset_mode == PRESET_AWAY:
